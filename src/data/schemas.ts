@@ -1,0 +1,30 @@
+// Schémas vus de dessus. __L = pied gauche, __R = pied droit, __G = position de départ (fantôme)
+const RAW: Record<string, string> = {
+  garde: `<svg viewBox="0 0 200 190" role="img" aria-label="Garde vue de dessus"><text x="100" y="16" text-anchor="middle" class="lb">adversaire ↑</text><line x1="80" y1="30" x2="80" y2="180" class="rail"/><line x1="120" y1="30" x2="120" y2="180" class="rail"/>__L(80,70,0)__R(120,135,45)<text x="150" y="150" class="lb">45°</text></svg>`,
+  avant: `<svg viewBox="0 0 200 190" role="img" aria-label="Pas glissé avant"><text x="100" y="16" text-anchor="middle" class="lb">adversaire ↑</text><line x1="80" y1="30" x2="80" y2="185" class="rail"/><line x1="120" y1="30" x2="120" y2="185" class="rail"/>__G(80,100,0)__G(120,160,45)__L(80,60,0)__R(120,120,45)<line x1="55" y1="98" x2="55" y2="64" class="ar"/><text x="44" y="84" class="nb">1</text><line x1="152" y1="158" x2="152" y2="124" class="ar"/><text x="162" y="144" class="nb">2</text></svg>`,
+  recul: `<svg viewBox="0 0 200 190" role="img" aria-label="Pas glissé arrière avec jab"><text x="100" y="16" text-anchor="middle" class="lb">adversaire ↑</text><line x1="80" y1="30" x2="80" y2="185" class="rail"/><line x1="120" y1="30" x2="120" y2="185" class="rail"/>__G(80,60,0)__G(120,120,45)__L(80,100,0)__R(120,160,45)<line x1="152" y1="122" x2="152" y2="156" class="ar"/><text x="162" y="142" class="nb">1</text><line x1="55" y1="62" x2="55" y2="96" class="ar"/><text x="44" y="82" class="nb">2</text><line x1="96" y1="58" x2="96" y2="30" class="ar red"/><text x="104" y="40" class="lb">jab</text></svg>`,
+  lateral: `<svg viewBox="0 0 200 190" role="img" aria-label="Pas latéral vers la gauche"><text x="100" y="16" text-anchor="middle" class="lb">adversaire ↑</text>__G(100,70,0)__G(140,130,45)__L(60,70,0)__R(100,130,45)<line x1="90" y1="40" x2="66" y2="40" class="ar"/><text x="76" y="34" class="nb">1</text><line x1="130" y1="170" x2="106" y2="170" class="ar"/><text x="116" y="186" class="nb">2</text></svg>`,
+  pivot: `<svg viewBox="0 0 200 190" role="img" aria-label="Pivot sur le pied avant">__L(100,70,0)__G(135,130,45)__R(45,105,135)<path d="M138 155 A 66 66 0 0 1 52 136" class="ar" fill="none"/><circle cx="100" cy="70" r="4" class="pv"/><text x="112" y="56" class="lb">pivot</text><text x="100" y="182" text-anchor="middle" class="lb">le pied arrière balaie ¼ de tour</text></svg>`,
+  box: `<svg viewBox="0 0 200 190" role="img" aria-label="Le carré au sol"><rect x="40" y="35" width="120" height="120" class="sq"/><line x1="40" y1="150" x2="40" y2="44" class="ar"/><line x1="46" y1="35" x2="152" y2="35" class="ar"/><line x1="160" y1="40" x2="160" y2="146" class="ar"/><line x1="155" y1="155" x2="48" y2="155" class="ar"/><g transform="translate(100 95) scale(.6) translate(-100 -95)">__L(85,75,0)__R(115,120,45)</g><text x="100" y="182" text-anchor="middle" class="lb">toujours face au même mur</text></svg>`,
+  jab: `<svg viewBox="0 0 200 190" role="img" aria-label="Jab vers le post-it"><rect x="84" y="10" width="24" height="20" class="pi"/><text x="116" y="25" class="lb">post-it</text><line x1="92" y1="108" x2="96" y2="36" class="ar red"/><circle cx="90" cy="120" r="10" class="fl"/><circle cx="124" cy="126" r="10" class="fr"/><text x="12" y="66" class="lb">tout droit,</text><text x="12" y="80" class="lb">retour rapide</text><text x="100" y="160" text-anchor="middle" class="lb">poing droit (foncé) :</text><text x="100" y="176" text-anchor="middle" class="lb">collé à la joue</text></svg>`,
+  jabav: `<svg viewBox="0 0 200 190" role="img" aria-label="Jab en avançant"><rect x="76" y="8" width="24" height="20" class="pi"/><line x1="84" y1="92" x2="88" y2="34" class="ar red"/><text x="96" y="62" class="nb">1</text><text x="106" y="62" class="lb">poing</text>__G(80,140,0)__L(80,112,0)<line x1="52" y1="146" x2="52" y2="118" class="ar"/><text x="20" y="136" class="nb">2</text><text x="20" y="152" class="lb">pied</text>__R(118,165,45)<text x="140" y="150" class="nb">3</text><text x="140" y="166" class="lb">suit</text></svg>`,
+  direct: `<svg viewBox="0 0 200 190" role="img" aria-label="Direct : le talon arrière tourne, la hanche pivote, le bras part en dernier"><rect x="96" y="8" width="24" height="20" class="pi"/><line x1="116" y1="112" x2="110" y2="36" class="ar red"/><circle cx="84" cy="96" r="10" class="fl"/><circle cx="118" cy="122" r="10" class="fr"/>__L(80,150,0)__R(126,168,70)<path d="M150 182 A 22 22 0 0 0 150 150" class="ar" fill="none"/><text x="156" y="146" class="nb">1</text><text x="130" y="72" class="nb">3</text><text x="14" y="72" class="lb">gauche</text><text x="14" y="86" class="lb">à la joue</text><text x="14" y="184" class="lb">talon qui tourne</text></svg>`,
+}
+
+const foot = (x: number, y: number, r: number, c: string, t: string) =>
+  `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="11" ry="21" class="${c}"/></g>${t ? `<text x="${x}" y="${y + 5}" text-anchor="middle" class="ft ${c}t">${t}</text>` : ''}`
+
+const CSS = `<style>.lb{font:12px Inter,system-ui,sans-serif;fill:var(--mute)}.nb{font:700 17px "Barlow Condensed",sans-serif;fill:var(--redink)}.ft{font:600 13px Inter,sans-serif}.flt{fill:#fff}.frt{fill:var(--bg)}.fl{fill:var(--red)}.fr{fill:var(--ink)}.gh{fill:none;stroke:var(--mute);stroke-dasharray:3 3}.rail{stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}.ar{stroke:var(--ink);stroke-width:2;marker-end:url(#ah)}.ar.red{stroke:var(--red);marker-end:url(#ahr)}.sq{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 5}.pi{fill:var(--amber)}.pv{fill:var(--amber)}</style>`
+
+export function schemaSvg(key: string | null | undefined): string {
+  if (!key) return ''
+  const s = RAW[key]
+  if (!s) return ''
+  return s
+    .replace(/__L\((\d+),(\d+),(\d+)\)/g, (_m, x, y, r) => foot(+x, +y, +r, 'fl', 'G'))
+    .replace(/__R\((\d+),(\d+),(\d+)\)/g, (_m, x, y, r) => foot(+x, +y, +r, 'fr', 'D'))
+    .replace(/__G\((\d+),(\d+),(\d+)\)/g, (_m, x, y, r) => foot(+x, +y, +r, 'gh', ''))
+    .replace(/(<svg[^>]*>)/, '$1' + CSS)
+}
+
+export const hasSchema = (key: string | null | undefined) => !!key && key in RAW

@@ -1,0 +1,52 @@
+import { useEffect, useMemo, useState } from 'react'
+import { fmtDate } from '../logic/dates'
+import { uid } from '../logic/state'
+import { deleteVideo, listVideos, saveVideo, type VideoRec } from '../logic/videos'
+
+/** Filmer un round et le comparer à une vidéo plus ancienne */
+export default function VideoPanel({ date, seanceId }: { date: string; seanceId: number }) {
+  const [all, setAll] = useState<VideoRec[]>([])
+  const [busy, setBusy] = useState(false)
+  const reload = () => listVideos().then(setAll)
+  useEffect(() => { reload() }, [])
+
+  const mine = all.filter(v => v.date === date && v.seanceId === seanceId)
+  const current = mine[mine.length - 1]
+  const before = all.filter(v => v.date < date)
+  // référence : la toute première vidéo (ton point de départ), sinon la plus récente
+  const ref = before[0]
+
+  const refUrl = useMemo(() => (ref ? URL.createObjectURL(ref.blob) : ''), [ref])
+  const curUrl = useMemo(() => (current ? URL.createObjectURL(current.blob) : ''), [current])
+  useEffect(() => () => { if (refUrl) URL.revokeObjectURL(refUrl) }, [refUrl])
+  useEffect(() => () => { if (curUrl) URL.revokeObjectURL(curUrl) }, [curUrl])
+
+  const onFile = async (f?: File) => {
+    if (!f) return
+    setBusy(true)
+    try { await saveVideo({ id: uid(), date, seanceId, blob: f }) } finally { setBusy(false); reload() }
+  }
+
+  return (
+    <div className="col">
+      <div className="vids">
+        <div className="vid">
+          {ref ? <video src={refUrl} controls playsInline preload="metadata" /> : <div className="ph">Ta première vidéo servira de point de départ</div>}
+          <div className="cap">{ref ? `Départ · ${fmtDate(ref.date)}` : 'Départ'}</div>
+        </div>
+        <div className="vid" style={current ? { borderColor: 'var(--red)', borderWidth: 2 } : undefined}>
+          {current ? <video src={curUrl} controls playsInline preload="metadata" /> : <div className="ph">Pas encore filmé aujourd'hui</div>}
+          <div className="cap row between">
+            <span>Aujourd'hui</span>
+            {current && <button className="xs mute" onClick={() => deleteVideo(current.id).then(reload)}>Supprimer</button>}
+          </div>
+        </div>
+      </div>
+      <label className="btn ghost" style={{ cursor: 'pointer' }}>
+        {busy ? 'Enregistrement…' : current ? 'Refilmer' : 'Filmer ou choisir une vidéo'}
+        <input type="file" accept="video/*" hidden onChange={e => onFile(e.target.files?.[0])} />
+      </label>
+      <p className="xs mute" style={{ margin: 0 }}>Les vidéos restent sur ce téléphone, elles ne sont envoyées nulle part.</p>
+    </div>
+  )
+}

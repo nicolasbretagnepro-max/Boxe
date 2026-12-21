@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import { GESTES } from '../data/gestes'
+import { repsHistory, reviewGeste, validateGeste, weekStreak } from '../logic/coach'
+import { fmtDate, fmtLong } from '../logic/dates'
+import { sessionFor } from '../logic/plan'
+import { uid, type AppState, type Feel } from '../logic/state'
+import { go, useStore } from '../store'
+
+export default function Fin() {
+  const { state, update } = useStore()
+  const pos = state.pos
+  const [met, setMet] = useState<boolean | null>(null)
+  const [feel, setFeel] = useState<Feel | null>(null)
+  if (!pos) {
+    return <div className="wrap full"><h1>Pas de séance en cours</h1><a className="btn" href="#/today">Retour à l'accueil</a></div>
+  }
+  const plan = sessionFor(state, pos.date, pos.minutes, pos.seanceId)
+  const q = plan.seance
+  const score = pos.checks.filter(Boolean).length
+  const need = q.id === 8 ? 4 : 3
+  const suggested = score >= need
+  const allReps = Object.values(pos.reps).reduce((a, [o, n]) => [a[0] + o, a[1] + n], [0, 0])
+  const pct = allReps[1] ? Math.round((100 * allReps[0]) / allReps[1]) : null
+  const chartG = (plan.priority?.geste && pos.reps[plan.priority.geste] ? plan.priority.geste : Object.keys(pos.reps)[0]) ?? null
+  const hist = chartG ? [...repsHistory(state, chartG, 5), ...(pos.reps[chartG]?.[1] ? [{ date: pos.date, pct: Math.round((100 * pos.reps[chartG][0]) / pos.reps[chartG][1]) }] : [])] : []
+  const minutes = Math.max(1, Math.round(pos.worked / 60))
+  const finalMet = met ?? suggested
+
+  const finish = () => {
+    update((s): AppState => {
+      const gestes = { ...s.gestes }
+      if (finalMet) for (const g of q.focus) if (gestes[g]?.status !== 'acquired') gestes[g] = validateGeste(gestes[g], pos.date)
+      if (!finalMet) for (const g of q.focus) if (!gestes[g]) gestes[g] = { status: 'learning' }
+      for (const st of plan.steps.filter(x => x.tag === 'rappel' && x.g)) {
+        const r = pos.reps[st.g!]
+        const ok = !r || !r[1] || r[0] / r[1] >= 0.7
+        gestes[st.g!] = reviewGeste(gestes[st.g!], ok, pos.date)
+      }
+      return {
+        ...s,
+        gestes,
+        seances: { ...s.seances, [q.id]: finalMet ? 'ok' : (s.seances[q.id] === 'ok' ? 'ok' : 'redo') },
+        sessions: [...s.sessions, { id: uid(), date: pos.date, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: finalMet, reps: pos.reps }],
+        pos: undefined,
+      }
+    })
+    go('today')
+  }
+
+  const streakAfter = weekStreak({ ...state, sessions: [...state.sessions, { id: 'x', date: pos.date, seanceId: q.id, minutes, completed: true, reps: {} }] }, pos.date)
+  const maxPct = Math.max(100, ...hist.map(h => h.pct))
+
+  return (
+    <div className="wrap full">
+      <div>
+        <div className="eyebrow">{fmtLong(pos.date)} · {q.name}</div>
+        <h1 style={{ fontSize: 44 }}>Séance terminée</h1>
+      </div>
+      <div className="grid3">
+        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{minutes}</div><div className="xs mute">min de travail</div></div>
+        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{q.criteria.length ? `${score}/${q.criteria.length}` : '—'}</div><div className="xs mute">critères</div></div>
+        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{pct === null ? '—' : pct + ' %'}</div><div className="xs mute">répét. propres</div></div>
+      </div>
+
+      {chartG && hist.length > 0 && (
+        <div className="card">
+          <b>{GESTES[chartG].n} : ta progression</b>
+          <div className="small mute">Répétitions propres, séance par séance</div>
+          <div className="chart" style={{ marginTop: 10 }} role="img" aria-label={hist.map(h => `${fmtDate(h.date)} : ${h.pct} %`).join(', ')}>
+            {hist.map((h, k) => (
+              <div key={k}><span className="xs mute">{h.pct}</span><span className="v" style={{ height: `${(80 * h.pct) / maxPct}%` }} /><span className="xs mute">{fmtDate(h.date)}</span></div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="card col">
+        <b>Critère atteint ?</b>
+        <div className="small ink2">{q.goal}</div>
+        <div className="grid2">
+          <button className="seg" aria-pressed={finalMet} onClick={() => setMet(true)}>Oui, validé</button>
+          <button className="seg" aria-pressed={!finalMet} onClick={() => setMet(false)}>Pas encore</button>
+        </div>
+        <div className="xs mute">{finalMet ? `Les gestes de la séance passent en acquis. Ils reviendront en rappel dans 3 jours.` : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
+      </div>
+
+      <div className="col">
+        <b>C'était comment ?</b>
+        <div className="grid3">
+          {([['facile', 'Trop facile'], ['juste', 'Juste bien'], ['dur', 'Trop dur']] as const).map(([k, l]) => (
+            <button key={k} className="seg" aria-pressed={feel === k} onClick={() => setFeel(k)}>{l}</button>
+          ))}
+        </div>
+        <span className="xs mute">Après deux séances trop dures ou trop faciles, l'app te propose une autre durée.</span>
+      </div>
+
+      <div className="card row">
+        <div className="num" style={{ fontSize: 40, color: 'var(--green)' }}>{streakAfter}</div>
+        <div><b>semaine{streakAfter > 1 ? 's' : ''} complète{streakAfter > 1 ? 's' : ''} d'affilée</b><div className="small mute">{state.settings.homePerWeek} séances maison par semaine</div></div>
+      </div>
+
+      <button className="btn" onClick={finish}>Enregistrer et terminer</button>
+    </div>
+  )
+}

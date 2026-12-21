@@ -1,0 +1,40 @@
+import { useEffect } from 'react'
+import { askPersist } from './logic/storage'
+import Apercu from './screens/Apercu'
+import Fin from './screens/Fin'
+import Geste from './screens/Geste'
+import Journal, { JournalForm } from './screens/Journal'
+import Parcours from './screens/Parcours'
+import Planning from './screens/Planning'
+import Player from './screens/Player'
+import Reglages from './screens/Reglages'
+import Sparring from './screens/Sparring'
+import Today from './screens/Today'
+import { StoreProvider, useRoute } from './store'
+import { SvgDefs } from './ui/common'
+
+function Screen() {
+  const [r, ...p] = useRoute()
+  switch (r) {
+    case 'apercu': return <Apercu params={p} />
+    case 'play': return <Player />
+    case 'fin': return <Fin />
+    case 'journal': return p[0] === 'new' ? <JournalForm params={p.slice(1)} /> : <Journal />
+    case 'planning': return <Planning />
+    case 'parcours': return <Parcours />
+    case 'geste': return <Geste k={p[0]} />
+    case 'sparring': return <Sparring />
+    case 'reglages': return <Reglages />
+    default: return <Today />
+  }
+}
+
+export default function App() {
+  useEffect(() => { askPersist() }, [])
+  return (
+    <StoreProvider>
+      <SvgDefs />
+      <main><Screen /></main>
+    </StoreProvider>
+  )
+}

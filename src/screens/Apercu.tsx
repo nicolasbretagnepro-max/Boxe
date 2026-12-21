@@ -1,0 +1,72 @@
+import { totalSeconds } from '../logic/coach'
+import { fmtLong, today } from '../logic/dates'
+import { sessionFor } from '../logic/plan'
+import { back, go, useStore } from '../store'
+import { Icon, stepDur } from '../ui/common'
+
+export default function Apercu({ params }: { params: string[] }) {
+  const { state, update } = useStore()
+  const t = today()
+  const minutes = ([20, 30, 45].includes(+params[0]) ? +params[0] : state.settings.minutes) as 20 | 30 | 45
+  const date = params[1] || t
+  const sid = params[2] ? +params[2] : undefined
+  const plan = sessionFor(state, date, minutes, sid)
+  const q = plan.seance
+  const isToday = date === t
+
+  const start = () => {
+    update(s => ({ ...s, pos: { seanceId: q.id, step: 0, minutes, date: t, reps: {}, checks: [], worked: 0 } }))
+    go('play')
+  }
+
+  let lastB = ''
+  return (
+    <div className="wrap full">
+      <div className="row between">
+        <button className="back" onClick={() => back()}>‹ Retour</button>
+        <span className="small mute">{fmtLong(date)}</span>
+      </div>
+      <div>
+        <div className="eyebrow">{q.name} · Niveau 1</div>
+        <h1 style={{ fontSize: 36 }}>{q.sub}</h1>
+      </div>
+      <div className="row wrapf" style={{ gap: 6 }}>
+        <span className="chip">≈ {Math.round(totalSeconds(plan.steps) / 60)} min</span>
+        {q.mat.map(m => <span key={m} className="chip">{m}</span>)}
+        {plan.noLegs && <span className="chip amber">Club demain : pas de jambes</span>}
+      </div>
+      <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>Critère pour passer à la suite :</b> {q.goal}</div>
+
+      <div className="col" style={{ gap: 6 }}>
+        {plan.steps.map((p, i) => {
+          const head = p.b !== lastB ? (lastB = p.b, <div key={'h' + i} className="label" style={{ marginTop: 8 }}>{p.b}</div>) : null
+          return (
+            <div key={i}>
+              {head}
+              <details>
+                <summary style={{ fontWeight: 500 }}>
+                  <span className="steprow grow" style={{ minHeight: 0 }}>
+                    <span className="k">{i + 1}</span>
+                    <span>{p.t}{p.tag === 'priorite' && <span className="chip amber" style={{ marginLeft: 6, padding: '2px 8px' }}>coach</span>}{p.tag === 'rappel' && <span className="chip" style={{ marginLeft: 6, padding: '2px 8px' }}>rappel</span>}</span>
+                    <span className="d">{stepDur(p)}</span>
+                  </span>
+                </summary>
+                <div className="dbody">
+                  <p><b>{p.cue}</b></p>
+                  <ul className="clean">{p.list.map(x => <li key={x}>{x}</li>)}</ul>
+                  {p.g && <a className="link" href={`#/geste/${p.g}`}>Fiche du geste ›</a>}
+                </div>
+              </details>
+            </div>
+          )
+        })}
+      </div>
+
+      {isToday ? (
+        <div style={{ position: 'sticky', bottom: 16 }}><button className="btn" onClick={start}>{Icon.play}Commencer la séance</button></div>
+      ) : (
+        <p className="small mute">Aperçu : le contenu exact sera ajusté le jour même (priorité du coach, rappels).</p>
+      )}
+    </div>
+  )
+}
