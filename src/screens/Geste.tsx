@@ -1,6 +1,6 @@
 import { GESTES } from '../data/gestes'
 import { SEANCES } from '../data/seances'
-import { repsHistory } from '../logic/coach'
+import { allClub, repsHistory } from '../logic/coach'
 import { fmtDate } from '../logic/dates'
 import { back, useStore } from '../store'
 import { Demo, Schema } from '../ui/common'
@@ -11,7 +11,7 @@ export default function Geste({ k }: { k: string }) {
   if (!G) return <div className="wrap full"><h1>Geste introuvable</h1><a className="btn" href="#/parcours">Parcours</a></div>
   const p = state.gestes[k]
   const hist = repsHistory(state, k, 6)
-  const notes = state.club.filter(c => c.geste === k && c.correction).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3)
+  const notes = allClub(state).filter(c => c.geste === k && c.correction).slice(0, 3)
   const used = SEANCES.filter(s => s.steps.some(st => st.g === k)).map(s => s.name)
   const status = p?.status === 'acquired' ? 'Validé' : p?.status === 'learning' ? 'En cours' : 'Pas encore travaillé'
 

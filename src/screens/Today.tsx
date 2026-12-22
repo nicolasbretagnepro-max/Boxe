@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
 import { LEVELS } from '../data/seances'
-import { feelAdvice, levelProgress, planWeek, totalSeconds, weekCount } from '../logic/coach'
+import { feelAdvice, levelProgress, totalSeconds, weekCount } from '../logic/coach'
 import { diffDays, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { go, useStore } from '../store'
@@ -15,9 +15,7 @@ export default function Today() {
   const plan = sessionFor(state, t, minutes)
   const done = weekCount(state, t)
   const per = state.settings.homePerWeek
-  const todayPlan = planWeek(state, t).find(d => d.date === t)!
-  const plannedToday = todayPlan.kinds.includes('home')
-  const doneToday = todayPlan.doneHome
+  const doneToday = state.sessions.some(s => s.date === t && s.completed)
   const lvl = LEVELS[0]
   const acquired = levelProgress(state, lvl.gestes)
   const draft = state.pos && state.pos.date === t ? state.pos : null
@@ -60,13 +58,13 @@ export default function Today() {
       ) : (
         <a href="#/journal/new" className="card dash" style={{ textDecoration: 'none' }}>
           <div className="label">Priorité de la semaine</div>
-          <div className="small ink2" style={{ marginTop: 4 }}>Aucune correction récente. Après ton prochain cours, note ce que le coach t'a corrigé : ça devient ta priorité.</div>
+          <div className="small ink2" style={{ marginTop: 4 }}>Aucune correction récente. Après ton prochain cours, raconte-le à Claude dans la conversation : la correction du coach deviendra ta priorité.</div>
         </a>
       )}
 
       <div className="card red col" style={{ gap: 12 }}>
         <div className="eyebrow">
-          {doneToday ? 'Séance du jour faite · séance bonus possible' : plannedToday ? 'Séance du jour' : 'Pas prévu aujourd\'hui · séance bonus'} · {plan.seance.name}
+          {doneToday ? 'Séance faite aujourd\'hui · une autre est possible' : 'Ta prochaine séance'} · {plan.seance.name}
         </div>
         <h2 style={{ fontSize: 32 }}>{plan.seance.sub}</h2>
         <div className="row" role="group" aria-label="Durée">
@@ -98,11 +96,9 @@ export default function Today() {
         </a>
       </div>
 
-      <a href="#/journal/new" className="card dash row" style={{ textDecoration: 'none', minHeight: 56 }}>
-        <span className="mute">{Icon.plus}</span>
-        <b>Retour du club</b>
-        <span className="small mute" style={{ marginLeft: 'auto' }}>30 s, après le cours</span>
-      </a>
+      <div className="card dash small ink2">
+        <b style={{ color: 'var(--ink)' }}>Après le club</b> : raconte ton cours à Claude dans la conversation, il remplit ton journal et ajuste tes séances. <a className="link" href="#/journal/new" style={{ minHeight: 0 }}>Ou note-le ici</a>
+      </div>
       <TabBar cur="today" />
     </div>
   )

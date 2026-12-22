@@ -1,11 +1,8 @@
 export type Feel = 'facile' | 'juste' | 'dur'
 
 export interface Settings {
-  /** jours JS (0 = dimanche) */
+  /** jour(s) de club habituels, JS (0 = dimanche) : sert seulement à éviter le renfo jambes la veille */
   clubDays: number[]
-  runDays: number[]
-  /** jours où une séance maison est possible */
-  homeDays: number[]
   homePerWeek: number
   minutes: 20 | 30 | 45
   snd: boolean
@@ -45,6 +42,12 @@ export interface ClubLog {
   energy?: 'vide' | 'correct' | 'forme'
   /** sparring : coups pris */
   hit?: string
+  /** entrée notée par Claude à partir de la conversation */
+  by?: 'claude'
+  title?: string
+  /** ce qui a été travaillé, en clair */
+  contenu?: string[]
+  difficultes?: string[]
 }
 
 export interface AppState {
@@ -55,21 +58,18 @@ export interface AppState {
   sessions: SessionLog[]
   club: ClubLog[]
   sparring: { date?: string; objectif?: string }
-  /** déplacements du planning : date → séance maison ajoutée ou retirée */
-  overrides: Record<string, 'home' | 'none'>
   /** séance en cours, pour reprendre après une interruption */
   pos?: Draft
 }
 
 export const defaultState = (): AppState => ({
   v: 1,
-  settings: { clubDays: [4], runDays: [2, 0], homeDays: [1, 3, 6], homePerWeek: 2, minutes: 30, snd: true, voice: true },
+  settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true },
   seances: {},
   gestes: {},
   sessions: [],
   club: [],
   sparring: {},
-  overrides: {},
 })
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)

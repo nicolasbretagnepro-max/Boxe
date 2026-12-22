@@ -134,3 +134,9 @@ ul.clean, ol.clean { margin: 6px 0 0; padding-left: 20px } ul.clean li, ol.clean
 .toast { position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; z-index: 9 }
 dl.glos dt { font-weight: 600; margin-top: 10px } dl.glos dd { margin: 2px 0 0; color: var(--mute); font-size: 15px }
 .sticky-go { position: sticky; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 3 }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px }
+.calday { position: relative; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums }
+.calday.out { color: var(--mute); opacity: .45 }
+.calday.today { box-shadow: inset 0 0 0 2px var(--ink) }
+.calday.home { background: var(--red); color: #fff; font-weight: 700 }
+.clubdot { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: inline-block }

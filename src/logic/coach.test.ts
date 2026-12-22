@@ -4,8 +4,8 @@ import { GESTES } from '../data/gestes'
 import { schemaSvg } from '../data/schemas'
 import { addDays, weekStart } from './dates'
 import {
-  buildSession, currentPriority, dueReview, feelAdvice, moveHome, nextSeance, pickHomeDays,
-  planWeek, reviewGeste, totalSeconds, validateGeste, weekStreak,
+  allClub, buildSession, currentPriority, dueReview, feelAdvice, nextSeance,
+  reviewGeste, totalSeconds, validateGeste, weekStreak,
 } from './coach'
 import { defaultState, type ClubLog, type SessionLog } from './state'
 import { normalize } from './storage'
@@ -112,22 +112,21 @@ describe('rappels espacés', () => {
   })
 })
 
-describe('planning', () => {
-  it('place 2 séances maison loin du club du jeudi', () => {
-    const s = defaultState().settings // club jeudi, maison possible lun/mer/sam
-    const days = pickHomeDays(s)
-    expect(days).toHaveLength(2)
-    expect(days).toContain(1)
-    expect(days).toContain(6)
-  })
-  it('marque la veille du club sans jambes et suit les déplacements', () => {
+describe('journal du club', () => {
+  it('le cours raconté à Claude devient la priorité, avec son exercice maison', () => {
     const st = defaultState()
-    st.overrides = moveHome({}, '2026-12-26', '2026-12-23')
-    const week = planWeek(st, '2026-12-23')
-    const wed = week.find(d => d.date === '2026-12-23')!
-    expect(wed.kinds).toContain('home')
-    expect(wed.noLegs).toBe(true)
-    expect(week.find(d => d.date === '2026-12-26')!.kinds).not.toContain('home')
+    const p = currentPriority(allClub(st), '2026-12-22')
+    expect(p?.geste).toBe('esq4')
+    const steps = buildSession(SEANCES[0], { minutes: 30, priority: p, review: null, noLegs: false })
+    const prio = steps.find(s => s.b === 'Priorité coach')!
+    expect(prio.rt).toBeTruthy()
+    expect(prio.list[0]).toMatch(/^Coach/)
+  })
+  it('les notes saisies dans l\'app s\'ajoutent à celles de Claude', () => {
+    const st = defaultState()
+    st.club = [club('2026-12-28', 'Garde trop basse', 'garde')]
+    expect(allClub(st)[0].date).toBe('2026-12-28')
+    expect(allClub(st).length).toBe(2)
   })
 })
 

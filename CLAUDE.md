@@ -1,0 +1,20 @@
+# Boxe : consignes pour Claude
+
+App perso d'entraînement de boxe anglaise de Nico (React + Vite, PWA sur GitHub Pages). Réponds en français, tutoiement.
+
+## Retour du club raconté dans la conversation
+
+Quand Nico raconte un cours ou un sparring, ajoute une entrée en tête de `CLUB_NOTES` dans `src/data/journal.ts` :
+
+- `id` : `club-AAAA-MM-JJ` (ou `sparring-AAAA-MM-JJ`), `by: 'claude'`
+- `title` : l'exercice principal, avec les bons termes de boxe (1 = jab, 2 = direct, 3 = crochet avant, 4 = crochet arrière…)
+- `contenu`, `difficultes` : ce qu'il a dit, reformulé clairement
+- `correction` : les mots du coach, sans les inventer ni les embellir
+- `geste` : une clé de `GESTES` (`src/data/gestes.ts`) ; si le geste n'existe pas, crée-le avec un `drill` faisable seul (haltères et corde à sauter, pas de sac, pas de partenaire)
+
+La correction la plus récente (moins de 14 jours) devient la priorité des séances maison.
+Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'écrire.
+
+## Avant de pousser
+
+`npm test` puis `npm run build`. Chaque push sur `main` est publié automatiquement.

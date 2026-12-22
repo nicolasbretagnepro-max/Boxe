@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SPARRING_OBJECTIFS } from '../data/seances'
-import { planWeek } from '../logic/coach'
+import { allClub } from '../logic/coach'
 import { addDays, diffDays, fmtLong, today } from '../logic/dates'
 import { back, useStore } from '../store'
 
@@ -11,20 +11,9 @@ export default function Sparring() {
   const [date, setDate] = useState(sp.date ?? addDays(t, 7))
   const [obj, setObj] = useState(sp.objectif ?? SPARRING_OBJECTIFS[0])
   const [edit, setEdit] = useState(!sp.date || diffDays(sp.date, t) < 0)
-  const last = [...state.club].filter(c => c.kind === 'sparring').sort((a, b) => (a.date < b.date ? 1 : -1))[0]
+  const last = allClub(state).filter(c => c.kind === 'sparring')[0]
 
   const save = () => { update(s => ({ ...s, sparring: { date, objectif: obj } })); setEdit(false) }
-
-  // séances maison prévues d'ici au sparring
-  const until: { date: string; done: boolean }[] = []
-  if (sp.date && !edit) {
-    for (let w = t; w <= sp.date; w = addDays(w, 7)) {
-      for (const d of planWeek(state, w)) {
-        if (d.date >= t && d.date < sp.date && d.kinds.includes('home') && !until.some(u => u.date === d.date)) until.push({ date: d.date, done: d.doneHome })
-      }
-    }
-  }
-  const veille = sp.date ? addDays(sp.date, -1) : null
 
   return (
     <div className="wrap full">
@@ -54,17 +43,7 @@ export default function Sparring() {
             <div style={{ fontSize: 19, fontWeight: 600, marginTop: 4 }}>{sp.objectif}</div>
             <div className="small" style={{ color: '#ffe2e4', marginTop: 4 }}>{fmtLong(sp.date!)} · intensité 30 à 50 %, expire sur chaque coup</div>
           </div>
-          <div className="col" style={{ gap: 4 }}>
-            <b>D'ici là</b>
-            {until.length === 0 && <span className="small mute">Aucune séance maison prévue avant le sparring.</span>}
-            {until.map(u => (
-              <div key={u.date} className="row" style={{ minHeight: 44 }}>
-                <span style={{ width: 24, height: 24, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, background: u.done ? 'var(--greenbtn)' : 'none', border: u.done ? 0 : '2px solid var(--line)', color: '#fff' }}>{u.done ? '✓' : ''}</span>
-                <div><b>Séance maison</b><div className="small mute">{fmtLong(u.date)}{u.date === veille ? ' · veille : sparring imaginaire, léger' : ''}</div></div>
-              </div>
-            ))}
-            <div className="small mute">Dans chaque séance, garde ton objectif en tête pendant le shadow.</div>
-          </div>
+          <div className="card tight small ink2">D'ici là, garde cet objectif en tête pendant le shadow de chaque séance maison. La veille, fais un shadow léger : un « sparring imaginaire » de 2 ou 3 rounds.</div>
           <button className="btn ghost sm" style={{ width: '100%' }} onClick={() => setEdit(true)}>Modifier la date ou l'objectif</button>
         </>
       )}

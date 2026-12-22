@@ -17,7 +17,6 @@ export function normalize(raw: unknown): AppState {
     sessions: Array.isArray(r.sessions) ? r.sessions : [],
     club: Array.isArray(r.club) ? r.club : [],
     sparring: r.sparring ?? {},
-    overrides: r.overrides ?? {},
   }
 }
 

@@ -54,6 +54,8 @@ export interface Geste {
   reuse: string
   sch: string | null
   v: string[]
+  /** exercice maison utilisé quand ce geste devient la priorité du coach */
+  drill?: { cue: string; list: string[]; rt?: string[] }
 }
 
 export interface Level {

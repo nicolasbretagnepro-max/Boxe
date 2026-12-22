@@ -26,7 +26,7 @@ export const Icon = {
 }
 
 export function TabBar({ cur }: { cur: string }) {
-  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['planning', 'Planning', Icon.cal], ['parcours', 'Parcours', Icon.path], ['journal', 'Journal', Icon.note]]
+  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['suivi', 'Suivi', Icon.cal], ['parcours', 'Parcours', Icon.path], ['journal', 'Journal', Icon.note]]
   return (
     <nav className="tabs" aria-label="Navigation">
       {tabs.map(([k, l, i]) => (

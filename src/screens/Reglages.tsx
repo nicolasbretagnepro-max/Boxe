@@ -40,11 +40,10 @@ export default function Reglages() {
       <h1>Réglages</h1>
 
       <h2>Ta semaine</h2>
-      <Days label="Jours de club" value={s.clubDays} onChange={v => set({ clubDays: v })} />
-      <Days label="Jours de running" value={s.runDays} onChange={v => set({ runDays: v })} />
-      <Days label="Jours possibles pour la maison" value={s.homeDays} onChange={v => set({ homeDays: v })} />
+      <Days label="Jour de club habituel" value={s.clubDays} onChange={v => set({ clubDays: v })} />
+      <p className="xs mute" style={{ margin: 0 }}>Sert seulement à éviter le renfo des jambes la veille du club.</p>
       <div className="col">
-        <span style={{ fontWeight: 600 }}>Séances maison par semaine</span>
+        <span style={{ fontWeight: 600 }}>Objectif de séances maison par semaine</span>
         <div className="grid3">{[1, 2, 3].map(n => <button key={n} className="seg" aria-pressed={s.homePerWeek === n} onClick={() => set({ homePerWeek: n })}>{n}</button>)}</div>
       </div>
       <div className="col">

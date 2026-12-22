@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { GESTES, GRADED } from '../data/gestes'
-import { currentPriority } from '../logic/coach'
+import { allClub, currentPriority } from '../logic/coach'
 import { fmtLong, today } from '../logic/dates'
 import { uid, type ClubLog } from '../logic/state'
 import { back, go, useStore } from '../store'
 import { Icon, TabBar } from '../ui/common'
 
-const CHOICES = ['garde', 'pas', 'lateral', 'pivot', 'jab', 'direct', 'undeux', 'djab', 'jabrec']
+const CHOICES = ['garde', 'pas', 'lateral', 'pivot', 'jab', 'direct', 'undeux', 'djab', 'jabrec', 'esq4']
 
 export function JournalForm({ params }: { params: string[] }) {
   const { state, update } = useStore()
@@ -93,26 +93,32 @@ export function JournalForm({ params }: { params: string[] }) {
 export default function Journal() {
   const { state, update } = useStore()
   const t = today()
-  const prio = currentPriority(state.club, t)
-  const logs = [...state.club].sort((a, b) => (a.date < b.date ? 1 : -1))
+  const logs = allClub(state)
+  const prio = currentPriority(logs, t)
   const del = (id: string) => { if (confirm('Supprimer cette entrée ?')) update(s => ({ ...s, club: s.club.filter(c => c.id !== id) })) }
   return (
     <div className="wrap">
       <h1>Journal</h1>
+      <div className="card small ink2">
+        <b style={{ color: 'var(--ink)' }}>Le plus simple :</b> après le cours, raconte-le à Claude dans la conversation, même avec tes mots à toi. Il retrouve le nom des exercices, remplit le journal et met à jour ta priorité.
+      </div>
       <div className="grid2">
-        <a href="#/journal/new" className="btn sm" style={{ width: '100%' }}>{Icon.plus}Retour du club</a>
+        <a href="#/journal/new" className="btn sm ghost" style={{ width: '100%' }}>{Icon.plus}Cours</a>
         <a href="#/journal/new/sparring" className="btn sm ghost" style={{ width: '100%' }}>{Icon.plus}Sparring</a>
       </div>
       {prio && <div className="card warn small"><b>Priorité actuelle :</b> {prio.text}</div>}
-      {logs.length === 0 && <p className="mute">Rien encore. Après ton prochain cours, note la correction du coach : c'est le levier n°1 de ta progression.</p>}
+      {logs.length === 0 && <p className="mute">Rien encore.</p>}
       {logs.map(c => (
-        <div key={c.id} className="card col" style={{ gap: 4 }}>
+        <div key={c.id} className="card col" style={{ gap: 6 }}>
           <div className="row between">
-            <span className="small mute">{fmtLong(c.date)} · {c.kind}</span>
-            <button className="xs mute" onClick={() => del(c.id)} style={{ minHeight: 32 }}>Supprimer</button>
+            <span className="small mute">{fmtLong(c.date)} · {c.kind}{c.by === 'claude' ? ' · noté avec Claude' : ''}</span>
+            {c.by !== 'claude' && <button className="xs mute" onClick={() => del(c.id)} style={{ minHeight: 32 }}>Supprimer</button>}
           </div>
-          {c.correction && <div style={{ fontWeight: 600 }}>« {c.correction} »</div>}
-          {c.geste && GESTES[c.geste] && <span className="chip" style={{ alignSelf: 'flex-start' }}>{GESTES[c.geste].n}</span>}
+          {c.title && <div className="num" style={{ fontSize: 22 }}>{c.title}</div>}
+          {c.contenu && <ul className="clean small ink2" style={{ marginTop: 0 }}>{c.contenu.map(x => <li key={x}>{x}</li>)}</ul>}
+          {c.difficultes && c.difficultes.length > 0 && <div className="small"><span style={{ color: 'var(--amber)', fontWeight: 600 }}>Difficile :</span> {c.difficultes.join(' ; ')}</div>}
+          {c.correction && <div className="small"><span style={{ fontWeight: 600 }}>Coach :</span> « {c.correction} »</div>}
+          {c.geste && GESTES[c.geste] && <a href={`#/geste/${c.geste}`} className="chip" style={{ alignSelf: 'flex-start', textDecoration: 'none' }}>{GESTES[c.geste].n} ›</a>}
           {c.worked && <div className="small"><span style={{ color: 'var(--greentxt)', fontWeight: 600 }}>A marché :</span> {c.worked}</div>}
           {c.hit && <div className="small"><span style={{ color: 'var(--redtxt)', fontWeight: 600 }}>Pris :</span> {c.hit}</div>}
         </div>
