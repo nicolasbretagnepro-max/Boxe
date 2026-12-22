@@ -10,23 +10,33 @@ export type TopPose = {
   lf: number // jab : 0 garde, 1 bras tendu
   rf: number // direct : 0 à 1
   rh: number // crochet arrière : 0 à 1
-  ghost: number // trace de la position de départ
+  ghost: number // (inutilisé, compatibilité)
+  htx: number; hty: number // cible du crochet arrière (coordonnées écran)
   opp: number // adversaire visible 0 à 1
   o2: number // direct de l'adversaire 0 à 1
 }
 
-export const TOP0: TopPose = { ax: 118, ay: 118, r: 0, fdx: 0, fdy: 0, bdx: 0, bdy: 0, bx: 0, lf: 0, rf: 0, rh: 0, ghost: 0, opp: 0, o2: 0 }
+export const TOP0: TopPose = { ax: 118, ay: 118, r: 0, fdx: 0, fdy: 0, bdx: 0, bdy: 0, bx: 0, lf: 0, rf: 0, rh: 0, ghost: 0, opp: 0, o2: 0, htx: 0, hty: 0 }
 
 const BACK: Pt = [40, 52]
 const BODY: Pt = [22, 30]
 
-function Foot({ at, angle, lead, faint }: { at: Pt; angle: number; lead: boolean; faint?: boolean }) {
+function Foot({ at, angle, lead, ghost }: { at: Pt; angle: number; lead: boolean; ghost?: boolean }) {
   return (
-    <g transform={`translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${angle.toFixed(1)})`} opacity={faint ? 0.22 : 1}>
-      <ellipse rx="10.5" ry="20" className={'a-sole ' + (lead ? 'lead' : 'rear')} />
-      {!faint && <text y="5" textAnchor="middle" className="a-ft">{lead ? 'G' : 'D'}</text>}
+    <g transform={`translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${angle.toFixed(1)})`}>
+      <path d="M0 -17 C 8 -17 9.5 -6 8.5 4 C 7.5 13 4.5 17 0 17 C -4.5 17 -7.5 13 -8.5 4 C -9.5 -6 -8 -17 0 -17 Z" className={ghost ? 'a-ghost' : 'a-sole ' + (lead ? 'lead' : 'rear')} />
+      {!ghost && <text y="5" textAnchor="middle" className="a-ft">{lead ? 'G' : 'D'}</text>}
     </g>
   )
+}
+
+export function Arrow({ a, b }: { a: Pt; b: Pt }) {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1])
+  if (d < 7) return null
+  const ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d
+  const s: Pt = [a[0] + ux * 4, a[1] + uy * 4], e: Pt = [b[0] - ux * 6, b[1] - uy * 6]
+  const h1: Pt = [e[0] - ux * 7 - uy * 5, e[1] - uy * 7 + ux * 5], h2: Pt = [e[0] - ux * 7 + uy * 5, e[1] - uy * 7 - ux * 5]
+  return <path d={`M${s[0]} ${s[1]}L${e[0]} ${e[1]}M${h1[0]} ${h1[1]}L${e[0]} ${e[1]}L${h2[0]} ${h2[1]}`} className="a-arrow" />
 }
 
 export function topGeometry(p: TopPose) {
@@ -42,41 +52,55 @@ export function topGeometry(p: TopPose) {
   // poing arrière : à la joue ; tendu vers l'avant (direct) ; en arc vers l'avant-gauche (crochet)
   const ox = p.bx + (p.fdx + p.bdx) / 2, oy = (p.fdy + p.bdy) / 2
   const base: Pt = [30, 14]
-  const arc = Math.sin(Math.PI * p.rh)
-  const rx = base[0] - 18 * p.rf + (-38 * p.rh) + 22 * arc
-  const ry = base[1] - 50 * p.rf + (-14 * p.rh) - 14 * arc
-  const rfist = W([rx + ox, ry + oy])
+  const rx = base[0] - 18 * p.rf, ry = base[1] - 50 * p.rf
+  let rfist = W([rx + ox, ry + oy])
+  if (p.rh > 0.001) {
+    // crochet : arc depuis la garde jusqu'à la cible, bombé vers l'extérieur
+    const s = rfist
+    const e: Pt = p.htx ? [p.htx, p.hty] : W([-10 + ox, -24 + oy])
+    const mx = (s[0] + e[0]) / 2, my = (s[1] + e[1]) / 2
+    const dx = e[0] - s[0], dy = e[1] - s[1], d = Math.hypot(dx, dy) || 1
+    const c: Pt = [mx + (dy / d) * 26, my - (dx / d) * 26]
+    const u = p.rh, v = 1 - u
+    rfist = [v * v * s[0] + 2 * v * u * c[0] + u * u * e[0], v * v * s[1] + 2 * v * u * c[1] + u * u * e[1]]
+  }
   return { front, back, body, head, lsh, rsh, lfist, rfist }
 }
 
-export function TopFigure({ p, focus }: { p: TopPose; focus?: string; trail?: TopPose[] }) {
+export function TopFigure({ p, focus, from }: { p: TopPose; focus?: string; trail?: TopPose[]; from?: TopPose }) {
   const g = topGeometry(p)
   const g0 = topGeometry({ ...TOP0, ax: p.ax, ay: p.ay, r: p.r })
+  const f = from ? topGeometry(from) : null
   const fp: Record<string, Pt[]> = { front: [g.front], back: [g.back], feet: [g.front, g.back], lead: [g.lfist], rear: [g.rfist], head: [g.head] }
-  const opp: Pt = [118, 58]
+  const opp: Pt = [118, 70]
+  const sAng = (Math.atan2(g.rsh[1] - g.lsh[1], g.rsh[0] - g.lsh[0]) * 180) / Math.PI
+  const mid: Pt = [(g.lsh[0] + g.rsh[0]) / 2, (g.lsh[1] + g.rsh[1]) / 2]
   return (
     <g>
       {p.opp > 0.01 ? (
         <g opacity={p.opp}>
-          <ellipse cx={opp[0]} cy={opp[1]} rx="30" ry="11" className="a-opp" />
+          <ellipse cx={opp[0]} cy={opp[1]} rx="26" ry="12" className="a-opp" />
           <circle cx={opp[0]} cy={opp[1] + 1} r="9" className="a-opp" />
-          <text x={opp[0] + 36} y={opp[1] + 4} className="a-lbl">adversaire</text>
+          <text x={opp[0]} y={opp[1] - 17} textAnchor="middle" className="a-lbl">adversaire</text>
           {p.o2 > 0.01 && (() => {
             const s: Pt = [opp[0] - 16, opp[1] + 10]
             const e: Pt = [s[0] + (g0.head[0] - s[0]) * p.o2, s[1] + (g0.head[1] - s[1]) * p.o2]
-            return <><line x1={s[0]} y1={s[1]} x2={e[0]} y2={e[1]} className="a-opptrail" /><circle cx={e[0]} cy={e[1]} r="7.5" className="a-oppglove" /></>
+            return <><line x1={s[0]} y1={s[1]} x2={e[0]} y2={e[1]} className="a-opparm" /><circle cx={e[0]} cy={e[1]} r="7.5" className="a-oppglove" /></>
           })()}
         </g>
-      ) : <text x={opp[0]} y={opp[1] - 4} textAnchor="middle" className="a-lbl">adversaire ↑</text>}
-      {p.ghost > 0.01 && <g opacity={p.ghost}><Foot at={g0.front} angle={0} lead faint /><Foot at={g0.back} angle={45} lead={false} faint /></g>}
+      ) : <text x={opp[0]} y={58} textAnchor="middle" className="a-lbl">adversaire ↑</text>}
+      {/* d'où viennent les pieds */}
+      {f && Math.hypot(f.front[0] - g.front[0], f.front[1] - g.front[1]) > 7 && <><Foot at={f.front} angle={from!.r} lead ghost /><Arrow a={f.front} b={g.front} /></>}
+      {f && Math.hypot(f.back[0] - g.back[0], f.back[1] - g.back[1]) > 7 && <><Foot at={f.back} angle={45 + from!.r} lead={false} ghost /><Arrow a={f.back} b={g.back} /></>}
       <Foot at={g.back} angle={45 + p.r} lead={false} />
       <Foot at={g.front} angle={p.r} lead />
-      <line x1={g.lsh[0]} y1={g.lsh[1]} x2={g.rsh[0]} y2={g.rsh[1]} className="a-shoulders" />
+      {/* buste vu de dessus : épaules, bras, gants, tête */}
       <line x1={g.lsh[0]} y1={g.lsh[1]} x2={g.lfist[0]} y2={g.lfist[1]} className="a-arm lead" />
       <line x1={g.rsh[0]} y1={g.rsh[1]} x2={g.rfist[0]} y2={g.rfist[1]} className="a-arm rear" />
-      <circle cx={g.head[0]} cy={g.head[1]} r="11" className="a-head" />
-      <circle cx={g.lfist[0]} cy={g.lfist[1]} r="8" className="a-glove lead" />
-      <circle cx={g.rfist[0]} cy={g.rfist[1]} r="8" className="a-glove rear" />
+      <ellipse cx={mid[0]} cy={mid[1]} rx={Math.hypot(g.rsh[0] - g.lsh[0], g.rsh[1] - g.lsh[1]) / 2 + 7} ry="10" transform={`rotate(${sAng.toFixed(1)} ${mid[0].toFixed(1)} ${mid[1].toFixed(1)})`} className="a-torsotop" />
+      <circle cx={g.head[0]} cy={g.head[1]} r="10" className="a-head" />
+      <circle cx={g.lfist[0]} cy={g.lfist[1]} r="7.5" className="a-glove lead" />
+      <circle cx={g.rfist[0]} cy={g.rfist[1]} r="7.5" className="a-glove rear" />
       {focus && fp[focus]?.map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r="19" className="a-focus" />)}
     </g>
   )
@@ -143,19 +167,19 @@ export const TOP: Record<string, Timeline<TopPose>> = {
     ],
   },
   esq4: {
-    start: { ...T, ax: 112, ay: 112, opp: 0.9 },
+    start: { ...T, ax: 114, ay: 104, opp: 0.9 },
     keys: [
       { go: 300, hold: 150, set: {} },
-      { go: 180, hold: 120, set: { lf: 1 }, label: '1-2', focus: 'lead' },
-      { go: 180, hold: 120, set: { lf: 0, rf: 1 } },
+      { go: 170, hold: 120, set: { lf: 1 }, e: 'out', label: '1-2', focus: 'lead' },
+      { go: 170, hold: 120, set: { lf: 0, rf: 1 }, e: 'out' },
       { go: 200, hold: 100, set: { rf: 0 } },
-      { go: 380, hold: 250, set: { o2: 1, bx: -13 }, label: 'Son 2 arrive : tête à gauche, genoux fléchis', focus: 'head' },
+      { go: 360, hold: 300, set: { o2: 1, bx: -13 }, label: 'Son 2 arrive : tête à gauche, genoux fléchis', focus: 'head' },
       { go: 250, hold: 100, set: { o2: 0 } },
-      { go: 380, hold: 150, set: { fdx: -24, bx: -8 }, label: 'Pas à gauche', focus: 'front' },
-      { go: 600, hold: 200, set: { ax: 82, fdx: 0, bx: 0, r: 35 }, label: 'Pivot sur le pied gauche : te voilà sur son côté droit, face à lui', focus: 'back' },
-      { go: 260, hold: 500, set: { rh: 1 }, label: 'La rotation lance le crochet droit au corps', focus: 'rear' },
+      { go: 360, hold: 200, set: { fdx: -24, bx: -8 }, label: 'Pas à gauche', focus: 'front' },
+      { go: 560, hold: 250, set: { ax: 90, fdx: 0, bx: 0, r: 40 }, label: 'Pivot sur le pied gauche : te voilà sur son côté droit', focus: 'back' },
+      { go: 240, hold: 550, set: { rh: 1, htx: 98, hty: 78 }, e: 'out', label: 'La rotation lance le crochet droit dans son flanc', focus: 'rear' },
       { go: 260, hold: 300, set: { rh: 0 }, label: 'Garde haute' },
-      { go: 800, hold: 500, set: { ax: 112, r: 0 } },
+      { go: 800, hold: 500, set: { ax: 114, r: 0 } },
     ],
   },
 }

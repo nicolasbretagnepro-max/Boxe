@@ -65,7 +65,7 @@ export function Thumb({ g }: { g: string }) {
   if (!m) return null
   const tl = (m.view === 'side' ? SIDE : m.view === 'top' ? TOP : FRONT)[m.id] as Timeline<Num>
   const f = frameAt(tl, thumbTime(g))
-  const vb = m.view === 'side' ? '78 0 232 200' : m.view === 'top' ? '62 44 152 160' : '20 0 200 220'
+  const vb = m.view === 'side' ? '78 0 232 206' : m.view === 'top' ? '62 40 152 164' : '20 0 200 220'
   return (
     <svg viewBox={vb} className="thumb" aria-hidden="true">
       {m.view === 'side' ? <SideFigure p={f.pose as SidePose} /> : m.view === 'top' ? <TopFigure p={f.pose as TopPose} /> : <FrontFigure p={f.pose as FrontPose} />}
@@ -109,16 +109,16 @@ export default function Anim({ g, compact, at }: { g: string; compact?: boolean;
   const now = at ?? t
   const f = frameAt(tl, now)
   const trail = [3, 2, 1].map(i => frameAt(tl, now - i * 28).pose)
-  const vb = m.view === 'side' ? '78 0 232 200' : m.view === 'top' ? '62 44 152 160' : '20 0 200 220'
+  const vb = m.view === 'side' ? '78 0 232 206' : m.view === 'top' ? '62 40 152 164' : '20 0 200 220'
   return (
     <div ref={box} className={'anim' + (compact ? ' compact' : '')}>
       <button className="anim-stage" onClick={() => setPlay(!play)} aria-label={play ? 'Mettre en pause l’animation' : 'Lire l’animation'}>
         <svg viewBox={vb} role="img" aria-label={f.label ?? ''}>
-          {m.view === 'side' ? <SideFigure p={f.pose as SidePose} focus={f.focus} trail={trail as SidePose[]} />
-            : m.view === 'top' ? <TopFigure p={f.pose as TopPose} focus={f.focus} />
+          {m.view === 'side' ? <SideFigure p={f.pose as SidePose} focus={f.focus} trail={trail as SidePose[]} from={f.from as SidePose} />
+            : m.view === 'top' ? <TopFigure p={f.pose as TopPose} focus={f.focus} from={f.from as TopPose} />
             : <FrontFigure p={f.pose as FrontPose} focus={f.focus} trail={trail as FrontPose[]} />}
-          <text x={m.view === 'side' ? 86 : m.view === 'top' ? 66 : 26} y={m.view === 'top' ? 200 : 14} className="a-view">{VIEW_LABEL[m.view]}</text>
         </svg>
+        <span className="anim-view">{VIEW_LABEL[m.view]}</span>
         {!play && <span className="anim-play" aria-hidden="true">▶</span>}
       </button>
       <div className="anim-bar">

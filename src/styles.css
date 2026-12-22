@@ -174,7 +174,7 @@ dl.glos dt { font-weight: 600; margin-top: 10px } dl.glos dd { margin: 2px 0 0; 
 .a-shoulders { stroke: var(--ink2); stroke-width: 14 }
 .anim svg .a-head { stroke: var(--card); stroke-width: 3 }
 .a-arm { stroke-width: 7 }
-.a-opp { fill: none; stroke: var(--mute); stroke-width: 2; stroke-dasharray: 4 4 }
+.a-opp { fill: var(--amber); fill-opacity: .12; stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 4 3; stroke-opacity: .8 }
 .a-oppglove { fill: var(--amber) }
 .a-opptrail { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 3 4; opacity: .7 }
 .ringw.sm { width: 108px; margin: 0; flex: none }
@@ -196,3 +196,11 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .nthumb .thumb { width: 100%; height: 100%; display: block }
 .nthumb .a-lbl, .nthumb .a-view, .nthumb .a-focus { display: none }
 .tabs a { font-size: 12px }
+.a-ghost { fill: none; stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .8 }
+.a-arrow { fill: none; stroke: var(--amber); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round }
+.a-torsotop { fill: var(--ink2); stroke: var(--card); stroke-width: 2 }
+.a-opparm { stroke: var(--amber); stroke-width: 12; stroke-linecap: round; opacity: .4 }
+.a-ghostline { stroke: var(--mute); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 2 5; opacity: .7; fill: none }
+.a-oppsleeve { fill: var(--amber); opacity: .28 }
+.a-oppzone { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 3 4; opacity: .9 }
+.anim-view { position: absolute; right: 12px; top: 8px; font-size: 11px; font-weight: 600; color: var(--mute); letter-spacing: .02em; pointer-events: none }

@@ -24,6 +24,8 @@ export interface Timeline<P extends Num> {
 
 export interface Frame<P extends Num> {
   pose: P
+  /** pose au début de l'image clé en cours (pour montrer d'où l'on vient) */
+  from: P
   label?: string
   focus?: string
   /** index de l'image clé en cours (pour la pastille 1, 2, 3…) */
@@ -65,15 +67,15 @@ export function frameAt<P extends Num>(tl: Timeline<P>, t: number): Frame<P> {
         const a = prev[key] ?? target[key]
         pose[key] = a + (target[key] - a) * e
       }
-      return { pose: pose as P, label: k.label, focus: k.focus, step: i, total: tl.keys.length }
+      return { pose: pose as P, from: prev, label: k.label, focus: k.focus, step: i, total: tl.keys.length }
     }
     rest -= k.go
-    if (rest < (k.hold ?? 0)) return { pose: target, label: k.label, focus: k.focus, step: i, total: tl.keys.length }
+    if (rest < (k.hold ?? 0)) return { pose: target, from: prev, label: k.label, focus: k.focus, step: i, total: tl.keys.length }
     rest -= k.hold ?? 0
     prev = target
   }
   const last = tl.keys.length - 1
-  return { pose: poses[last], label: tl.keys[last]?.label, focus: tl.keys[last]?.focus, step: last, total: tl.keys.length }
+  return { pose: poses[last], from: poses[last - 1] ?? tl.start, label: tl.keys[last]?.label, focus: tl.keys[last]?.focus, step: last, total: tl.keys.length }
 }
 
 /* ---------- Géométrie ---------- */

@@ -1,4 +1,5 @@
 import { ik, reach, type Pt, type Timeline } from './engine'
+import { Arrow } from './top'
 
 /** Vue de profil d'un boxeur droitier (garde orthodoxe), tourné vers la droite.
  *  Côté gauche (avant) en rouge, côté droit (arrière) en gris. */
@@ -44,8 +45,9 @@ export function sideGeometry(p: SidePose) {
 const L = (a: Pt, b: Pt) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`
 const LL = (a: Pt, b: Pt, c: Pt) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}L${c[0].toFixed(1)} ${c[1].toFixed(1)}`
 
-export function SideFigure({ p, focus, trail }: { p: SidePose; focus?: string; trail?: SidePose[] }) {
+export function SideFigure({ p, focus, trail, from }: { p: SidePose; focus?: string; trail?: SidePose[]; from?: SidePose }) {
   const g = sideGeometry(p)
+  const f0 = from ? sideGeometry(from) : null
   const fp: Record<string, Pt[]> = {
     lead: [g.lf], rear: [g.rf], hands: [g.lf, g.rf], chin: [[g.head[0] + 6, g.head[1] + 10]],
     elbows: [g.le], feet: [g.fa, g.ba], front: [g.fa], back: [g.ba], heel: [g.ba],
@@ -63,6 +65,8 @@ export function SideFigure({ p, focus, trail }: { p: SidePose; focus?: string; t
         const h = sideGeometry(q)
         return <g key={i} opacity={0.12 + 0.08 * i}><circle cx={h.lf[0]} cy={h.lf[1]} r="10" className="a-glove lead" /><circle cx={h.rf[0]} cy={h.rf[1]} r="10" className="a-glove rear" /></g>
       })}
+      {f0 && Math.abs(f0.fa[0] - g.fa[0]) > 6 && <><path d={L([f0.fa[0], GROUND - 2], [f0.fa[0] + 17, GROUND - 2])} className="a-ghostline" /><Arrow a={[f0.fa[0] + 8, GROUND + 7]} b={[g.fa[0] + 8, GROUND + 7]} /></>}
+      {f0 && Math.abs(f0.ba[0] - g.ba[0]) > 6 && <><path d={L([f0.ba[0], GROUND - 2], [f0.ba[0] + 15, GROUND - 2])} className="a-ghostline" /><Arrow a={[f0.ba[0] + 7, GROUND + 7]} b={[g.ba[0] + 7, GROUND + 7]} /></>}
       {/* côté arrière, derrière */}
       <path d={LL(g.hip, g.bk, g.ba)} className="a-limb rear" />
       <path d={L(g.ba, g.btoe)} className="a-foot rear" />
