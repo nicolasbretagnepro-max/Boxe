@@ -49,7 +49,7 @@ export function topGeometry(p: TopPose) {
   return { front, back, body, head, lsh, rsh, lfist, rfist }
 }
 
-export function TopFigure({ p, focus }: { p: TopPose; focus?: string }) {
+export function TopFigure({ p, focus }: { p: TopPose; focus?: string; trail?: TopPose[] }) {
   const g = topGeometry(p)
   const g0 = topGeometry({ ...TOP0, ax: p.ax, ay: p.ay, r: p.r })
   const fp: Record<string, Pt[]> = { front: [g.front], back: [g.back], feet: [g.front, g.back], lead: [g.lfist], rear: [g.rfist], head: [g.head] }
@@ -124,10 +124,21 @@ export const TOP: Record<string, Timeline<TopPose>> = {
     start: { ...T, ax: 112, ay: 104, opp: 0.8 },
     keys: [
       { go: 400, hold: 250, set: {} },
-      { go: 200, hold: 250, set: { lf: 1 }, label: '1 · Jab', focus: 'lead' },
+      { go: 180, hold: 250, set: { lf: 1 }, e: 'out', label: '1 · Jab', focus: 'lead' },
       { go: 200, hold: 250, set: { lf: 0 }, label: '2 · Le poing revient d’abord', focus: 'lead' },
       { go: 700, hold: 600, set: { r: -70 }, label: '3 · Puis pivot sur le pied gauche', focus: 'back' },
       { go: 300, hold: 500, set: {}, label: 'Tu n’es plus dans son axe' },
+      { go: 700, hold: 500, set: { r: 0 } },
+    ],
+  },
+  c12piv: {
+    start: { ...T, ax: 112, ay: 104, opp: 0.8 },
+    keys: [
+      { go: 400, hold: 200, set: {} },
+      { go: 170, hold: 120, set: { lf: 1 }, e: 'out', label: '1 · Jab', focus: 'lead' },
+      { go: 190, hold: 200, set: { lf: 0, rf: 1 }, e: 'out', label: '2 · Direct', focus: 'rear' },
+      { go: 200, hold: 150, set: { rf: 0 }, label: 'Les mains reviennent' },
+      { go: 650, hold: 500, set: { r: -70 }, label: 'Sortie en pivot : tu n’es plus dans son axe', focus: 'back' },
       { go: 700, hold: 500, set: { r: 0 } },
     ],
   },

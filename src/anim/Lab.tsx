@@ -1,11 +1,14 @@
 import Anim from './Anim'
 import { SIDE } from './side'
 import { TOP } from './top'
+import { FRONT } from './front'
 import type { Num, Timeline } from './engine'
+
+const ID2G: Record<string, string> = { c12: 'c12' }
 
 /** Planche de vérification : chaque image clé de chaque animation (route #/lab) */
 export default function Lab({ g }: { g?: string }) {
-  const all: [string, Timeline<Num>][] = [...Object.entries(SIDE), ...Object.entries(TOP)] as [string, Timeline<Num>][]
+  const all: [string, Timeline<Num>][] = [...Object.entries(SIDE).map(([k, v]) => [k, v]), ...Object.entries(TOP), ...Object.entries(FRONT)] as [string, Timeline<Num>][]
   const list = g ? all.filter(([k]) => k === g) : all
   return (
     <div className="wrap full">
@@ -15,7 +18,7 @@ export default function Lab({ g }: { g?: string }) {
         return (
           <div key={k} className="col">
             <h2>{k}</h2>
-            <div className="grid2">{times.map(t => <Anim key={t} g={k === 'garde' ? 'garde' : k} at={t} compact />)}</div>
+            <div className="grid2">{times.map(t => <Anim key={t} g={ID2G[k] ?? k} at={t} compact />)}</div>
           </div>
         )
       })}

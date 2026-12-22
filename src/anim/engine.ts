@@ -13,6 +13,8 @@ export interface Key<P extends Num> {
   label?: string
   /** point à mettre en évidence (nom défini par la vue) */
   focus?: string
+  /** courbe : 'io' doux (défaut), 'out' explosif puis freine (coups) */
+  e?: 'io' | 'out'
 }
 
 export interface Timeline<P extends Num> {
@@ -30,6 +32,7 @@ export interface Frame<P extends Num> {
 }
 
 export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 
 /** Poses complètes après chaque image clé */
 function resolve<P extends Num>(tl: Timeline<P>): P[] {
@@ -56,7 +59,7 @@ export function frameAt<P extends Num>(tl: Timeline<P>, t: number): Frame<P> {
     const k = tl.keys[i]
     const target = poses[i]
     if (rest < k.go) {
-      const e = ease(rest / k.go)
+      const e = (k.e === 'out' ? easeOut : ease)(rest / k.go)
       const pose = {} as Num
       for (const key of Object.keys(target)) {
         const a = prev[key] ?? target[key]
@@ -102,4 +105,11 @@ export const rot = (p: Pt, deg: number, o: Pt = [0, 0]): Pt => {
   const r = (deg * Math.PI) / 180, c = Math.cos(r), s = Math.sin(r)
   const x = p[0] - o[0], y = p[1] - o[1]
   return [o[0] + x * c - y * s, o[1] + x * s + y * c]
+}
+
+/** Cinématique inverse : des deux positions possibles du coude ou du genou, garde la plus proche de hint */
+export function ikHint(a: Pt, b: Pt, l1: number, l2: number, hint: Pt): Pt {
+  const p1 = ik(a, b, l1, l2, 1), p2 = ik(a, b, l1, l2, -1)
+  const d1 = Math.hypot(p1[0] - hint[0], p1[1] - hint[1]), d2 = Math.hypot(p2[0] - hint[0], p2[1] - hint[1])
+  return d1 <= d2 ? p1 : p2
 }

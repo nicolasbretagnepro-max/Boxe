@@ -185,3 +185,14 @@ dl.glos dt { font-weight: 600; margin-top: 10px } dl.glos dd { margin: 2px 0 0; 
 ol.keys { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: k; display: flex; flex-direction: column; gap: 8px }
 ol.keys li { counter-increment: k; display: flex; gap: 10px; align-items: baseline; font-size: 15px; color: var(--ink2); line-height: 1.35 }
 ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--card2); color: var(--ink); font: 700 13px/22px Inter, sans-serif; text-align: center }
+.a-gloveline { fill: none; stroke: rgba(0,0,0,.22); stroke-width: 1.5 }
+.a-chest { fill: var(--ink); stroke: var(--ink); stroke-width: 10; stroke-linejoin: round }
+.a-shorts { fill: var(--red); opacity: .55; stroke: none }
+.a-neck { stroke: var(--ink); stroke-width: 9; stroke-linecap: round }
+.a-shadow { fill: rgba(0,0,0,.25) }
+.a-view { font: 600 9.5px Inter, system-ui, sans-serif; fill: var(--mute); opacity: .8; letter-spacing: .03em }
+.ncard { display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-decoration: none; color: inherit; min-height: 84px }
+.nthumb { width: 76px; height: 76px; flex: none; border-radius: 12px; background: var(--card2); overflow: hidden; display: grid; place-items: center }
+.nthumb .thumb { width: 100%; height: 100%; display: block }
+.nthumb .a-lbl, .nthumb .a-view, .nthumb .a-focus { display: none }
+.tabs a { font-size: 12px }

@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { duration, frameAt, type Num, type Timeline } from './engine'
 import { SIDE, SideFigure, type SidePose } from './side'
 import { TOP, TopFigure, type TopPose } from './top'
+import { FRONT, FrontFigure, type FrontPose } from './front'
 
-/** Geste → animation */
-const MAP: Record<string, { view: 'side' | 'top'; id: string }> = {
+type View = 'side' | 'top' | 'front'
+/** Geste ou notion → animation */
+const MAP: Record<string, { view: View; id: string }> = {
   garde: { view: 'side', id: 'garde' },
   pas: { view: 'side', id: 'pas' },
   shadow: { view: 'side', id: 'garde' },
@@ -17,7 +19,28 @@ const MAP: Record<string, { view: 'side' | 'top'; id: string }> = {
   djab: { view: 'side', id: 'djab' },
   jabpivot: { view: 'top', id: 'jabpivot' },
   esq4: { view: 'top', id: 'esq4' },
+  direct: { view: 'side', id: 'direct' },
+  retrait: { view: 'side', id: 'retrait' },
+  undeux: { view: 'side', id: 'c12' },
+  c12: { view: 'side', id: 'c12' },
+  c123: { view: 'front', id: 'c123' },
+  c1632: { view: 'front', id: 'c1632' },
+  c12piv: { view: 'top', id: 'c12piv' },
+  roll32: { view: 'front', id: 'roll32' },
+  hook3: { view: 'front', id: 'hook3' },
+  hook4: { view: 'front', id: 'hook4' },
+  upper5: { view: 'front', id: 'upper5' },
+  upper6: { view: 'front', id: 'upper6' },
+  body3: { view: 'front', id: 'body3' },
+  block: { view: 'front', id: 'block' },
+  parry: { view: 'front', id: 'parry' },
+  slipout: { view: 'front', id: 'slipout' },
+  slipin: { view: 'front', id: 'slipin' },
+  roll: { view: 'front', id: 'roll' },
+  shoulder: { view: 'front', id: 'shoulder' },
 }
+
+const VIEW_LABEL: Record<View, string> = { side: 'Vue de profil', top: 'Vue de dessus', front: 'Vue de face, comme dans un miroir' }
 
 /** Schéma statique → animation équivalente */
 export const SCH2ANIM: Record<string, string> = { garde: 'garde', avant: 'pas', recul: 'jabrec', lateral: 'lateral', box: 'carre', pivot: 'pivot', jab: 'jab', jabav: 'jabav' }
@@ -26,9 +49,33 @@ export const hasAnim = (g?: string | null) => !!g && g in MAP && g !== 'shadow'
 
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** Image fixe représentative (fin de la 2e image clé), pour les vignettes */
+export function thumbTime(g: string) {
+  const m = MAP[g]
+  if (!m) return 0
+  const tl = (m.view === 'side' ? SIDE : m.view === 'top' ? TOP : FRONT)[m.id] as Timeline<Num>
+  let acc = 0
+  const n = Math.min(tl.keys.length - 1, tl.keys.findIndex((k, i) => i > 0 && k.focus) >= 0 ? tl.keys.findIndex((k, i) => i > 0 && k.focus) : 1)
+  for (let i = 0; i <= n; i++) acc += tl.keys[i].go + (i < n ? tl.keys[i].hold ?? 0 : 0)
+  return acc + 1
+}
+
+export function Thumb({ g }: { g: string }) {
+  const m = MAP[g]
+  if (!m) return null
+  const tl = (m.view === 'side' ? SIDE : m.view === 'top' ? TOP : FRONT)[m.id] as Timeline<Num>
+  const f = frameAt(tl, thumbTime(g))
+  const vb = m.view === 'side' ? '78 0 232 200' : m.view === 'top' ? '62 44 152 160' : '20 0 200 220'
+  return (
+    <svg viewBox={vb} className="thumb" aria-hidden="true">
+      {m.view === 'side' ? <SideFigure p={f.pose as SidePose} /> : m.view === 'top' ? <TopFigure p={f.pose as TopPose} /> : <FrontFigure p={f.pose as FrontPose} />}
+    </svg>
+  )
+}
+
 export default function Anim({ g, compact, at }: { g: string; compact?: boolean; /** temps figé (ms), pour les vérifications */ at?: number }) {
   const m = MAP[g]
-  const tl = (m?.view === 'side' ? SIDE[m.id] : m ? TOP[m.id] : undefined) as Timeline<Num> | undefined
+  const tl = (m ? (m.view === 'side' ? SIDE : m.view === 'top' ? TOP : FRONT)[m.id] : undefined) as Timeline<Num> | undefined
   const [t, setT] = useState(0)
   const [play, setPlay] = useState(() => !reduced())
   const [slow, setSlow] = useState(false)
@@ -59,13 +106,18 @@ export default function Anim({ g, compact, at }: { g: string; compact?: boolean;
   }, [play, slow, tl])
 
   if (!tl) return null
-  const f = frameAt(tl, at ?? t)
-  const vb = m.view === 'side' ? '78 0 232 200' : '62 44 152 160'
+  const now = at ?? t
+  const f = frameAt(tl, now)
+  const trail = [3, 2, 1].map(i => frameAt(tl, now - i * 28).pose)
+  const vb = m.view === 'side' ? '78 0 232 200' : m.view === 'top' ? '62 44 152 160' : '20 0 200 220'
   return (
     <div ref={box} className={'anim' + (compact ? ' compact' : '')}>
       <button className="anim-stage" onClick={() => setPlay(!play)} aria-label={play ? 'Mettre en pause l’animation' : 'Lire l’animation'}>
         <svg viewBox={vb} role="img" aria-label={f.label ?? ''}>
-          {m.view === 'side' ? <SideFigure p={f.pose as SidePose} focus={f.focus} /> : <TopFigure p={f.pose as TopPose} focus={f.focus} />}
+          {m.view === 'side' ? <SideFigure p={f.pose as SidePose} focus={f.focus} trail={trail as SidePose[]} />
+            : m.view === 'top' ? <TopFigure p={f.pose as TopPose} focus={f.focus} />
+            : <FrontFigure p={f.pose as FrontPose} focus={f.focus} trail={trail as FrontPose[]} />}
+          <text x={m.view === 'side' ? 86 : m.view === 'top' ? 66 : 26} y={m.view === 'top' ? 200 : 14} className="a-view">{VIEW_LABEL[m.view]}</text>
         </svg>
         {!play && <span className="anim-play" aria-hidden="true">▶</span>}
       </button>

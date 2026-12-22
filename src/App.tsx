@@ -6,6 +6,7 @@ import Geste from './screens/Geste'
 import Journal, { JournalForm } from './screens/Journal'
 import Parcours from './screens/Parcours'
 import Suivi from './screens/Suivi'
+import Biblio, { Notion } from './screens/Biblio'
 import Player from './screens/Player'
 import Reglages from './screens/Reglages'
 import Sparring from './screens/Sparring'
@@ -23,6 +24,7 @@ function Screen() {
     case 'journal': return p[0] === 'new' ? <JournalForm params={p.slice(1)} /> : <Journal />
     case 'suivi': case 'planning': return <Suivi />
     case 'parcours': return <Parcours />
+    case 'biblio': return p[0] ? <Notion k={p[0]} /> : <Biblio />
     case 'geste': return <Geste k={p[0]} />
     case 'sparring': return <Sparring />
     case 'reglages': return <Reglages />

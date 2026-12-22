@@ -1,4 +1,4 @@
-import { GESTES, LEXIQUE, PALIERS } from '../data/gestes'
+import { GESTES } from '../data/gestes'
 import { LEVELS, SEANCES } from '../data/seances'
 import { levelProgress, nextSeance } from '../logic/coach'
 import { today } from '../logic/dates'
@@ -71,20 +71,7 @@ export default function Parcours() {
         ))}
       </div>
 
-      <h2 style={{ marginTop: 6 }}>Bibliothèque</h2>
-      <div className="libgrid">
-        {Object.entries(GESTES).map(([k, G]) => (
-          <a key={k} href={`#/geste/${k}`} className="gcard"><h3>{G.n}</h3><p>{G.brief}</p></a>
-        ))}
-      </div>
-      <details>
-        <summary>Lexique : les mots du coach</summary>
-        <div className="dbody"><dl className="glos">{LEXIQUE.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>
-      </details>
-      <details>
-        <summary>Les 6 paliers pour apprendre un geste</summary>
-        <div className="dbody">{['comprendre', 'ralentir', 'repeter', 'bouger', 'varier', 'situation'].map(k => <p key={k}><b>{PALIERS[k][0]}.</b> {PALIERS[k][1]}</p>)}</div>
-      </details>
+      <a className="card tight row" href="#/biblio" style={{ textDecoration: 'none' }}><b className="grow">Toutes les notions en animation</b><span className="small mute">Bibliothèque ›</span></a>
       <TabBar cur="parcours" />
     </div>
   )

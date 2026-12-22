@@ -14,6 +14,7 @@ export const Icon = {
   home: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>,
   cal: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
   path: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M4 20h4v-6h4V9h4V4h4" /></svg>,
+  book: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /><path d="M9 7h6" /></svg>,
   note: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>,
   gear: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>,
   play: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 4l13 8-13 8z" /></svg>,
@@ -26,7 +27,7 @@ export const Icon = {
 }
 
 export function TabBar({ cur }: { cur: string }) {
-  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['suivi', 'Suivi', Icon.cal], ['parcours', 'Parcours', Icon.path], ['journal', 'Journal', Icon.note]]
+  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['suivi', 'Suivi', Icon.cal], ['parcours', 'Parcours', Icon.path], ['biblio', 'Biblio', Icon.book], ['journal', 'Journal', Icon.note]]
   return (
     <nav className="tabs" aria-label="Navigation">
       {tabs.map(([k, l, i]) => (

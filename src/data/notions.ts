@@ -1,0 +1,63 @@
+/** Bibliothèque : les notions à connaître, chacune avec son animation.
+ *  Convention : boxeur droitier (garde orthodoxe), gauche devant. */
+
+export type Cat = 'base' | 'coups' | 'defense' | 'combos'
+
+export interface Notion {
+  key: string
+  cat: Cat
+  name: string
+  /** numéro du coup ou de l'enchaînement */
+  num?: string
+  brief: string
+  /** 3 repères maximum */
+  keys: string[]
+  when: string
+  /** animation (clé de Anim) */
+  anim: string
+  /** fiche détaillée dans GESTES, s'il y en a une */
+  geste?: string
+}
+
+export const CATS: { key: Cat; label: string }[] = [
+  { key: 'base', label: 'Garde et déplacements' },
+  { key: 'coups', label: 'Coups' },
+  { key: 'defense', label: 'Défenses' },
+  { key: 'combos', label: 'Enchaînements' },
+]
+
+export const NOTIONS: Notion[] = [
+  // Garde et déplacements
+  { key: 'garde', cat: 'base', name: 'La garde', brief: 'Ta position de base : protégé, en équilibre, prêt à partir.', keys: ['Pieds sur deux rails, talon arrière décollé', 'Poings aux pommettes, coudes collés', 'Menton baissé, épaules relâchées'], when: 'Tout part de la garde et tout y revient, après chaque action.', anim: 'garde', geste: 'garde' },
+  { key: 'pas', cat: 'base', name: 'Le pas glissé', brief: 'Avancer ou reculer sans sauter ni perdre sa garde.', keys: ['Le pied le plus proche de la direction part en premier', 'L’autre suit de la même distance', 'Petits pas, les pieds rasent le sol'], when: 'Pour régler la distance, à chaque instant.', anim: 'pas', geste: 'pas' },
+  { key: 'lateral', cat: 'base', name: 'Le pas latéral', brief: 'Glisser sur le côté en restant face à l’adversaire.', keys: ['Vers la gauche : pied gauche d’abord', 'Vers la droite : pied droit d’abord', 'Les pieds ne se croisent jamais'], when: 'Pour sortir de sa ligne d’attaque sans reculer.', anim: 'lateral', geste: 'lateral' },
+  { key: 'carre', cat: 'base', name: 'Le carré', brief: 'Enchaîner avant, côté, arrière, côté sans se retourner.', keys: ['Toujours face au même mur', 'Garde haute dans les virages', 'Regard devant, pas sur les pieds'], when: 'En échauffement : c’est l’automatisme des déplacements.', anim: 'carre', geste: 'carre' },
+  { key: 'pivot', cat: 'base', name: 'Le pivot', brief: 'Tourner sur le pied avant pour changer d’angle.', keys: ['Sur la plante du pied gauche, jamais le talon', 'Le pied droit balaie derrière toi', 'Tu finis en garde complète'], when: 'Après une attaque, ou pour sortir d’un coin sans reculer.', anim: 'pivot', geste: 'pivot' },
+
+  // Coups
+  { key: 'jab', cat: 'coups', num: '1', name: 'Le jab', brief: 'Direct du bras avant : rapide, précis, le plus utilisé.', keys: ['Part tout droit, sans armer', 'L’épaule monte protéger le menton', 'Retour aussi vite, la droite reste à la joue'], when: 'Pour mesurer, gêner, ouvrir la garde et préparer tout le reste.', anim: 'jab', geste: 'jab' },
+  { key: 'direct', cat: 'coups', num: '2', name: 'Le direct', brief: 'Direct du bras arrière : ton coup le plus puissant à distance.', keys: ['Le talon arrière tourne vers l’extérieur', 'La hanche pivote, le bras part en dernier', 'La gauche reste collée à la joue'], when: 'Après un jab, ou en contre quand son bras revient.', anim: 'direct', geste: 'direct' },
+  { key: 'hook3', cat: 'coups', num: '3', name: 'Le crochet avant', brief: 'Coup circulaire du bras gauche, bras plié à 90°.', keys: ['Le coude monte à hauteur du poing', 'C’est la rotation du buste et du pied avant qui frappe', 'Trajectoire courte, pas large'], when: 'À mi-distance ou au contact, souvent après un direct.', anim: 'hook3' },
+  { key: 'hook4', cat: 'coups', num: '4', name: 'Le crochet arrière', brief: 'Même mécanique que le 3, avec le bras droit.', keys: ['Rotation du pied arrière et du buste', 'Court : à garder pour le contact', 'La gauche protège le menton'], when: 'Au contact, après un 3 qui a ouvert sa garde.', anim: 'hook4' },
+  { key: 'upper5', cat: 'coups', num: '5', name: 'L’uppercut avant', brief: 'Coup montant du bras gauche, entre ses gants.', keys: ['Fléchis sur la jambe gauche', 'Ce sont les jambes qui font monter le poing', 'Ne baisse pas la main pour armer'], when: 'À courte distance, quand il est penché ou fermé.', anim: 'upper5' },
+  { key: 'upper6', cat: 'coups', num: '6', name: 'L’uppercut arrière', brief: 'Coup montant du bras droit, au centre.', keys: ['Fléchis sur la jambe droite', 'Rotation et poussée en même temps', 'Pas de trop loin : il t’exposerait'], when: 'Au contact, contre un adversaire qui baisse la tête.', anim: 'upper6' },
+  { key: 'body3', cat: 'coups', num: '3 corps', name: 'Les coups au corps', brief: 'Mêmes numéros, mais au foie ou aux côtes.', keys: ['Descends avec les jambes, pas le buste', 'Le regard reste sur lui', 'Remonte vite en garde'], when: 'Pour faire baisser ses coudes, puis remonter à la tête.', anim: 'body3' },
+
+  // Défenses
+  { key: 'block', cat: 'defense', name: 'Le blocage', brief: 'Encaisser sur les gants et les avant-bras.', keys: ['Gants collés au visage, coudes serrés', 'Le regard ne se ferme pas', 'Réponds dès que son coup revient'], when: 'La défense de base, sur tous les coups, quand tu es surpris.', anim: 'block' },
+  { key: 'parry', cat: 'defense', name: 'La parade', brief: 'Dévier son jab d’une petite tape du gant droit.', keys: ['Petit geste, sans tendre le bras', 'Vers l’intérieur, au dernier moment', 'Contre tout de suite au jab ou au direct'], when: 'Contre un jab répété : tu gardes l’équilibre et la distance.', anim: 'parry' },
+  { key: 'slipout', cat: 'defense', name: 'L’esquive extérieure', brief: 'La tête sort à l’extérieur du bras qui frappe.', keys: ['Sur son jab : tête à droite', 'Sur son direct : tête à gauche', 'Fléchis les genoux, garde haute'], when: 'La plus sûre des esquives : tu sors de sa ligne, loin de son autre main.', anim: 'slipout' },
+  { key: 'slipin', cat: 'defense', name: 'L’esquive intérieure', brief: 'La tête passe entre ses bras.', keys: ['Sur son jab : tête à gauche', 'Sur son direct : tête à droite', 'Plus risquée : contre aussitôt'], when: 'Pour contrer de près, quand tu lis bien son coup.', anim: 'slipin' },
+  { key: 'roll', cat: 'defense', name: 'Rouler sous le crochet', brief: 'Passer sous son crochet en dessinant un U.', keys: ['Ce sont les jambes qui descendent', 'Le regard reste sur lui', 'Tu remontes de l’autre côté, chargé'], when: 'Contre les crochets, surtout s’il les enchaîne.', anim: 'roll' },
+  { key: 'retrait', cat: 'defense', name: 'Le retrait', brief: 'Reculer le buste juste hors de portée.', keys: ['Quelques centimètres suffisent', 'Le poids passe sur la jambe arrière', 'Direct dès que son bras revient'], when: 'Contre les directs, pour le faire frapper dans le vide.', anim: 'retrait' },
+  { key: 'shoulder', cat: 'defense', name: 'La touche épaule', brief: 'Son direct glisse sur ton épaule gauche.', keys: ['Buste tourné vers la droite', 'Épaule gauche haute, menton caché derrière', 'Contre au direct, dans le même temps'], when: 'Contre son direct droit. Ne protège pas du crochet gauche.', anim: 'shoulder' },
+
+  // Enchaînements
+  { key: 'djab', cat: 'combos', num: '1-1', name: 'Le double jab', brief: 'Un jab court qui mesure, un jab complet qui touche.', keys: ['Retour à mi-chemin entre les deux', 'Change le rythme : « ta-TAM »', 'Toujours en mouvement'], when: 'Pour entrer sur un adversaire qui recule.', anim: 'djab', geste: 'djab' },
+  { key: 'c12', cat: 'combos', num: '1-2', name: 'Le 1-2', brief: 'Jab puis direct : l’enchaînement de base.', keys: ['Le 2 part pendant que le 1 revient', 'Le talon arrière tourne sur le 2', 'Les deux mains reviennent'], when: 'Ton attaque principale, à préparer au jab.', anim: 'c12', geste: 'undeux' },
+  { key: 'c12piv', cat: 'combos', num: '1-2 + pivot', name: '1-2 et sortie en pivot', brief: 'Tu frappes, puis tu n’es plus dans son axe.', keys: ['Les poings reviennent d’abord', 'Pivot sur le pied gauche', 'Garde complète avant de repartir'], when: 'Après chaque attaque : ne jamais rester devant.', anim: 'c12piv' },
+  { key: 'c123', cat: 'combos', num: '1-2-3', name: 'Le 1-2-3', brief: 'Le direct charge le crochet.', keys: ['Alterner les mains', 'Du long (1, 2) vers le court (3)', 'Finir par une sortie'], when: 'Quand il reste à portée après ton 1-2.', anim: 'c123' },
+  { key: 'c1632', cat: 'combos', num: '1-6-3-2', name: 'Le 1-6-3-2', brief: 'Alterner les niveaux et les mains.', keys: ['Pas avant sur le 1', 'Flexion sur le 6', 'Chaque coup charge le suivant'], when: 'Au contact, contre une garde fermée.', anim: 'c1632' },
+  { key: 'roll32', cat: 'combos', num: 'rouler-3-2', name: 'Rouler, 3, 2', brief: 'Transformer une esquive en attaque.', keys: ['Passe sous son crochet', 'Tu remontes chargé : crochet', 'Puis direct'], when: 'Contre un adversaire qui lance des crochets.', anim: 'roll32' },
+  { key: 'esq4', cat: 'combos', name: 'Esquive, pivot et crochet au corps', brief: 'Ton exercice du 21 déc. : tu sors sur son côté droit et tu frappes au flanc.', keys: ['Tête à gauche sur son direct', 'Pas à gauche et pivot', 'La rotation lance le crochet droit au corps'], when: 'Contre quelqu’un qui renvoie un direct après ton 1-2.', anim: 'esq4', geste: 'esq4' },
+]
