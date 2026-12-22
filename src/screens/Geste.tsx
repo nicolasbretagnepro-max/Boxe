@@ -4,6 +4,7 @@ import { allClub, repsHistory } from '../logic/coach'
 import { fmtDate } from '../logic/dates'
 import { back, useStore } from '../store'
 import { Demo, Schema } from '../ui/common'
+import Anim, { hasAnim } from '../anim/Anim'
 
 export default function Geste({ k }: { k: string }) {
   const { state } = useStore()
@@ -24,6 +25,8 @@ export default function Geste({ k }: { k: string }) {
         <div style={{ fontSize: 17, fontWeight: 500, marginTop: 8 }}>{G.brief}</div>
       </div>
 
+      {hasAnim(k) ? <Anim g={k} /> : G.sch ? <Schema k={G.sch} /> : null}
+
       <div className="card tight row between">
         <div>
           <div className="xs mute">Ton niveau</div>
@@ -35,7 +38,6 @@ export default function Geste({ k }: { k: string }) {
         </div>
       </div>
 
-      {G.sch && <Schema k={G.sch} />}
       <Demo keys={G.v} />
 
       <div className="card"><b>Pourquoi c'est utile</b><p className="ink2" style={{ margin: '4px 0 0' }}>{G.why}</p></div>

@@ -12,6 +12,7 @@ import Sparring from './screens/Sparring'
 import Today from './screens/Today'
 import { StoreProvider, useRoute } from './store'
 import { SvgDefs } from './ui/common'
+import Lab from './anim/Lab'
 
 function Screen() {
   const [r, ...p] = useRoute()
@@ -25,6 +26,7 @@ function Screen() {
     case 'geste': return <Geste k={p[0]} />
     case 'sparring': return <Sparring />
     case 'reglages': return <Reglages />
+    case 'lab': return <Lab g={p[0]} />
     default: return <Today />
   }
 }

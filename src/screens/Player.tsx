@@ -4,7 +4,9 @@ import { counts } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import type { Draft } from '../logic/state'
 import { go, useStore } from '../store'
-import { BadOk, Demo, Icon, Schema, WhyStep, fmt, stepDur } from '../ui/common'
+import { Demo, Icon, Schema, fmt, stepDur } from '../ui/common'
+import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
+import { PALIERS } from '../data/gestes'
 import VideoPanel from '../ui/VideoPanel'
 
 type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'manual' | 'done'
@@ -173,6 +175,10 @@ export default function Player() {
   const next = steps[i + 1]
   const q = plan.seance
   const checks = q.criteria.map((_, k) => !!pos.checks[k])
+  const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
+  const all = r ? [p.cue, ...p.list] : p.list
+  const keys = all.slice(0, 3)
+  const more = all.slice(3)
 
   return (
     <div className="wrap full" style={{ gap: 12 }}>
@@ -192,40 +198,42 @@ export default function Player() {
         {G && !p.t.toLowerCase().includes(G.n.toLowerCase().replace(/^(le|la) /, '')) && !['mobil', 'test', 'renfo', 'shadow'].includes(p.g!) && <div className="small mute" style={{ marginTop: 2 }}>{G.n}</div>}
       </div>
 
-      <div className="ringw">
-        <svg viewBox="0 0 240 240" aria-hidden="true">
-          <circle cx="120" cy="120" r="106" fill="none" strokeWidth="14" className="trk" />
-          <circle cx="120" cy="120" r="106" fill="none" strokeWidth="14" strokeLinecap="round" className={'pr ' + (ph === 'rest' ? 'rest' : ph === 'prep' ? 'prep' : '')}
-            strokeDasharray="666" strokeDashoffset={666 * (1 - frac)} style={ph === 'done' || ph === 'idle' ? { transition: 'none' } : undefined} />
-        </svg>
-        <div className="ringc">
-          <span className="num" role="timer" aria-live="off">{clock}</span>
-          <span className="small mute">{ph === 'done' ? 'Séance terminée' : p.n > 1 ? (p.w ? 'Round ' : 'Tour ') + t.r + ' / ' + p.n : ph === 'prep' ? 'Lis la consigne' : stepDur(p)}</span>
+      {animKey ? <Anim g={animKey} /> : p.sch ? <Schema k={p.sch} /> : null}
+
+      <div className="card tight row" style={{ gap: 14 }}>
+        <div className="ringw sm">
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <circle cx="120" cy="120" r="104" fill="none" strokeWidth="18" className="trk" />
+            <circle cx="120" cy="120" r="104" fill="none" strokeWidth="18" strokeLinecap="round" className={'pr ' + (ph === 'rest' ? 'rest' : ph === 'prep' ? 'prep' : '')}
+              strokeDasharray="654" strokeDashoffset={654 * (1 - frac)} style={ph === 'done' || ph === 'idle' ? { transition: 'none' } : undefined} />
+          </svg>
+          <div className="ringc">
+            <span className="num" role="timer" aria-live="off">{clock}</span>
+          </div>
+        </div>
+        <div className="col grow" style={{ gap: 8, alignItems: 'stretch' }}>
+          <span className="small mute">{ph === 'done' ? 'Séance terminée' : p.n > 1 ? (p.w ? 'Round ' : 'Tour ') + t.r + ' / ' + p.n : ph === 'prep' ? 'Prépare-toi' : ph === 'idle' ? 'Appuie pour lancer' : '\u00a0'}</span>
+          <div className="ctl" style={{ justifyContent: 'flex-start', gap: 10 }}>
+            <button className="sm" aria-label="Étape précédente" onClick={() => jump(i - 1)}>{Icon.prev}</button>
+            <button className={'big' + (ph === 'manual' || ph === 'done' ? ' txt' : '')} aria-label={t.run ? 'Pause' : 'Démarrer'} onClick={onGo}>
+              {ph === 'manual' ? (p.n > 1 && t.r < p.n ? 'Tour fait ✓' : 'Fait ✓') : ph === 'done' ? 'Terminer ›' : t.run ? Icon.pause : Icon.play}
+            </button>
+            <button className="sm" aria-label="Étape suivante" onClick={() => jump(i + 1)}>{Icon.next}</button>
+          </div>
         </div>
       </div>
 
-      <div className="ctl">
-        <button className="sm" aria-label="Étape précédente" onClick={() => jump(i - 1)}>{Icon.prev}</button>
-        <button className={'big' + (ph === 'manual' || ph === 'done' ? ' txt' : '')} aria-label={t.run ? 'Pause' : 'Démarrer'} onClick={onGo}>
-          {ph === 'manual' ? (p.n > 1 && t.r < p.n ? 'Tour fait ✓' : 'Fait ✓') : ph === 'done' ? 'Terminer ›' : t.run ? Icon.pause : Icon.play}
-        </button>
-        <button className="sm" aria-label="Étape suivante" onClick={() => jump(i + 1)}>{Icon.next}</button>
-      </div>
-      <div className="row" style={{ justifyContent: 'center', gap: 8 }}>
-        <button className="chip" aria-pressed={opt.snd} style={{ minHeight: 40, opacity: opt.snd ? 1 : 0.55 }} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
-        <button className="chip" aria-pressed={opt.voice} style={{ minHeight: 40, opacity: opt.voice ? 1 : 0.55 }} onClick={() => toggleOpt('voice')}>Voix {opt.voice ? 'oui' : 'non'}</button>
-      </div>
-
       <div className="card">
-        <div style={{ fontSize: 19, fontWeight: 600, lineHeight: 1.35 }}>{r || p.cue}</div>
-        <ul className="clean ink2">{(r ? [p.cue, ...p.list] : p.list).map(x => <li key={x}>{x}</li>)}</ul>
-        {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Comprendre : {G.n.toLowerCase()} ›</a>}
+        <div style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.3 }}>{r || p.cue}</div>
+        {keys.length > 0 && (
+          <ol className="keys">{keys.map(x => <li key={x}>{x}</li>)}</ol>
+        )}
       </div>
 
       {repG && (
         <div className="card tight counter">
           <div className="grow">
-            <div className="small mute">Répétitions propres · {G?.n.toLowerCase()}</div>
+            <div className="small mute">Répétitions propres</div>
             <div className="num" style={{ fontSize: 30 }}>{repG[0]} <span className="mute" style={{ fontSize: 22 }}>/ {repG[1]}</span></div>
           </div>
           <button aria-label="Une répétition ratée" onClick={() => rep(false)}>✕</button>
@@ -245,10 +253,21 @@ export default function Player() {
         </div>
       )}
 
-      <Demo keys={p.v} />
-      {p.sch && <Schema k={p.sch} />}
-      {['comprendre', 'ralentir', 'repeter', 'bouger', 'varier', 'rappel', 'situation'].includes(p.pk) && <BadOk g={p.g} open={['comprendre', 'ralentir'].includes(p.pk)} />}
-      <WhyStep pk={p.pk} />
+      <details>
+        <summary>Détails de l'exercice</summary>
+        <div className="dbody col" style={{ gap: 10 }}>
+          {more.length > 0 && <ul className="clean ink2" style={{ marginTop: 0 }}>{more.map(x => <li key={x}>{x}</li>)}</ul>}
+          {G && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--redtxt)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
+          {G && <div className="small"><b style={{ color: 'var(--greentxt)' }}>C'est bon si :</b> {G.ok}</div>}
+          {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
+          <Demo keys={p.v} />
+          {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
+          <div className="row" style={{ gap: 8 }}>
+            <button className="chip" aria-pressed={opt.snd} style={{ minHeight: 40, opacity: opt.snd ? 1 : 0.55 }} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
+            <button className="chip" aria-pressed={opt.voice} style={{ minHeight: 40, opacity: opt.voice ? 1 : 0.55 }} onClick={() => toggleOpt('voice')}>Voix {opt.voice ? 'oui' : 'non'}</button>
+          </div>
+        </div>
+      </details>
 
       {next ? (
         <div className="card tight row small" style={{ background: 'var(--card2)', border: 0 }}>
