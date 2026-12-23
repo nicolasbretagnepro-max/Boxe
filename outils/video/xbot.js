@@ -26,6 +26,8 @@ const basisQ = (d, r) => {
   return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z))
 }
 
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
+export const cloneModel = m => clone(m)
 export async function loadXbot(url = './Xbot.glb') {
   const g = await new GLTFLoader().loadAsync(url)
   return g.scene
@@ -91,7 +93,14 @@ export class XBoxer {
   frameRot(n, q) { this.setWorld(n, q.clone().multiply(this.bind[n].q)) }
   wp(n) { return this.B[n].getWorldPosition(V()) }
 
+  /** calcul dans le repère du boxeur, puis replacement (permet un adversaire tourné) */
   update(p) {
+    const pos = this.g.position.clone(), q = this.g.quaternion.clone()
+    this.g.position.set(0, 0, 0); this.g.quaternion.identity(); this.g.updateMatrixWorld(true)
+    this.solve(p)
+    this.g.position.copy(pos); this.g.quaternion.copy(q); this.g.updateMatrixWorld(true)
+  }
+  solve(p) {
     const pel = frame(p.pyaw, p.lean * 0.3, p.roll * 0.3)
     const ch = frame(p.pyaw + p.cyaw, p.lean, p.roll)
     const aim = frame(p.ayaw, p.lean * 0.5, p.roll * 0.6)

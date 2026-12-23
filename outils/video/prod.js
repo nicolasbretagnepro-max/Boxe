@@ -104,7 +104,7 @@ export const esquiveD = {
   ],
 }
 
-import { LATERAL, DJAB, JABREC } from './clips.js'
+import { LATERAL, DJAB, JABREC2 } from './clips.js'
 const PROF_ = (z = 0.1) => [[0, orbit(-95, 6.0, 1.3, [0, 1.0, z]), [0, 0.98, z + 0.05], 27]]
 const FEETF = S => { S.footprint([...GUARD.lf.slice(0, 3)], 0xffffff, 0.28); S.footprint([...GUARD.rf.slice(0, 3)], 0xffffff, 0.28) }
 export const lateral = {
@@ -124,10 +124,54 @@ export const djab = {
   ],
 }
 export const jabrec = {
-  name: 'jabrec', me: JABREC,
+  name: 'jabrec', me: JABREC2,
   shots: [
-    { dur: 3.0, bob: false, anim: tmap([[0, 0.04], [3.0, 0.68]]), cam: PROF_(0.1), helpers: FEETF, overlay: T('Le jab en reculant', 'COUP N° 1') },
-    { dur: 2.4, bob: false, anim: tmap([[0, 0.04], [2.4, 0.68]]), cam: [[0, orbit(-40, 6.0), [0.1, 1.0, 0.1], 27], [2.4, orbit(-55, 6.0), [0.1, 1.0, 0.1], 27]], helpers: FEETF, overlay: T('Le jab en reculant', 'COUP N° 1') },
-    { dur: 1.35, me: concat(JABREC, shift(JABREC, 0.64, -0.2)), anim: u => 0.03 + u, cam: [[0, orbit(-75, 6.4), [0, 1.0, -0.05], 27]], overlay: T('Le jab en reculant', 'COUP N° 1') },
+    { dur: 3.0, bob: false, anim: tmap([[0, 0.04], [3.0, 0.6]]), cam: PROF_(0.1), helpers: FEETF, overlay: T('Le jab en reculant', 'COUP N° 1') },
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.04], [2.4, 0.6]]), cam: [[0, orbit(-40, 6.0), [0.1, 1.0, 0.1], 27], [2.4, orbit(-55, 6.0), [0.1, 1.0, 0.1], 27]], helpers: FEETF, overlay: T('Le jab en reculant', 'COUP N° 1') },
+    { dur: 1.2, me: concat(JABREC2, shift(JABREC2, 0.58, -0.2)), anim: u => 0.03 + u, cam: [[0, orbit(-75, 6.4), [0, 1.0, -0.05], 27]], overlay: T('Le jab en reculant', 'COUP N° 1') },
+  ],
+}
+
+import { HOOK4, UPPER5, PIVOT, PIVOT2, JABPIV, ESQ2, ESQ2_OPP } from './clips.js'
+export const crochet4 = {
+  name: 'crochet4', me: HOOK4,
+  shots: [
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.6]]), cam: [[0, orbit(-25, 5.8), TG, 26], [2.6, orbit(-10, 5.8), TG, 26]], overlay: T('Le crochet arrière', 'COUP N° 4') },
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.6]]), cam: [[0, [-0.9, 5.4, 3.0], [0.05, 1.05, 0.15], 25]], overlay: T('Le crochet arrière', 'COUP N° 4') },
+    { dur: 1.2, me: concat(HOOK4, shift(HOOK4, 0.58, 0)), anim: u => 0.02 + u, cam: [[0, orbit(-45, 5.8), TG, 26]], overlay: T('Le crochet arrière', 'COUP N° 4') },
+  ],
+}
+export const uppercut5 = {
+  name: 'uppercut5', me: UPPER5,
+  shots: [
+    { dur: 3.0, bob: false, anim: tmap([[0, 0.02], [3.0, 0.66]]), cam: [[0, orbit(82, 5.7, 1.3, [0, 1, 0.15]), [0, 1.02, 0.15], 26]], overlay: T('L’uppercut avant', 'COUP N° 5') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(35, 5.7), [0, 1.02, 0.15], 26], [2.6, orbit(20, 5.7), [0, 1.02, 0.15], 26]], overlay: T('L’uppercut avant', 'COUP N° 5') },
+    { dur: 1.3, me: concat(UPPER5, shift(UPPER5, 0.64, 0)), anim: u => 0.02 + u, cam: [[0, orbit(60, 5.7), [0, 1.02, 0.15], 26]], overlay: T('L’uppercut avant', 'COUP N° 5') },
+  ],
+}
+const PTOP = [[0, [0.1, 6.8, -0.75], [0.1, 0.5, 0.0], 20]]
+export const pivot = {
+  name: 'pivot', me: PIVOT,
+  shots: [
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.05], [0.3, 0.12], [2.1, 0.46], [2.6, 0.5]]), cam: PTOP, helpers: FEETF, overlay: T('Le pivot', 'DÉPLACEMENT') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.05], [0.3, 0.12], [2.1, 0.46], [2.6, 0.5]]), cam: [[0, orbit(-30, 6.0, 1.4), [0.08, 0.98, 0.05], 27]], helpers: FEETF, overlay: T('Le pivot', 'DÉPLACEMENT') },
+    { dur: 1.3, me: PIVOT2, anim: u => 0.02 + u, cam: [[0, orbit(-30, 6.0, 1.4), [0.08, 0.98, 0.05], 27]], overlay: T('Le pivot', 'DÉPLACEMENT') },
+  ],
+}
+export const jabpivot = {
+  name: 'jabpivot', me: JABPIV,
+  shots: [
+    { dur: 3.6, bob: false, anim: tmap([[0, 0.04], [1.7, 0.58], [3.3, 0.94], [3.6, 0.98]]), cam: [[0, orbit(-60, 6.2, 1.4), [0.08, 0.98, 0.15], 27]], helpers: FEETF, overlay: T('Jab + pivot', 'ENCHAÎNEMENT') },
+    { dur: 3.2, bob: false, anim: tmap([[0, 0.04], [1.4, 0.58], [2.9, 0.94], [3.2, 0.98]]), cam: [[0, [0.1, 7.2, -0.6], [0.1, 0.5, 0.15], 20]], helpers: FEETF, overlay: T('Jab + pivot', 'ENCHAÎNEMENT') },
+    { dur: 1.1, anim: u => 0.02 + u, cam: [[0, orbit(-60, 6.2, 1.4), [0.08, 0.98, 0.15], 27]], overlay: T('Jab + pivot', 'ENCHAÎNEMENT') },
+  ],
+}
+const TE2 = T('Contre au corps', 'ESQUIVE · PAS · PIVOT · CROCHET')
+export const esq21 = {
+  name: 'esq21', me: ESQ2, opp: ESQ2_OPP, oppAt: [0, 0, 1.0],
+  shots: [
+    { dur: 4.6, bob: false, anim: tmap([[0, 0.02], [1.4, 0.33], [2.9, 0.66], [3.5, 0.82], [3.9, 0.9], [4.6, 1.18]]), cam: [[0, [4.9, 1.7, 1.6], [0.05, 1.05, 0.52], 32]], overlay: TE2 },
+    { dur: 4.0, bob: false, anim: tmap([[0, 0.02], [1.2, 0.33], [2.6, 0.66], [3.1, 0.82], [3.4, 0.9], [4.0, 1.18]]), cam: [[0, [0.12, 7.4, -0.6], [0.12, 1.0, 0.5], 22]], overlay: TE2 },
+    { dur: 1.3, bob: false, anim: u => 0.02 + u, cam: [[0, [4.9, 1.7, 1.6], [0.05, 1.05, 0.52], 32]], overlay: TE2 },
   ],
 }

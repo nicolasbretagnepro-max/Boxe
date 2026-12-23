@@ -15,12 +15,14 @@ window.test = (name, t, pos, tgt, fov = 30) => {
   const v = VIDEOS[name]
   return renderShot({ ...v, shots: [{ dur: 1, anim: () => t, bob: false, cam: [[0, pos, tgt, fov]] }] }, 0, 0)
 }
-import { loadXbot, XBoxer } from './xbot.js'
-import { DA2 } from './da2.js'
+import { loadXbot, XBoxer, cloneModel } from './xbot.js'
+import { DA2, OPPM } from './da2.js'
 const xmodel = await loadXbot()
+const xmodel2 = cloneModel(xmodel)
 S.setMe(new XBoxer(S.scene, xmodel, DA2.nuit.me()))
+S.setOpp(new XBoxer(S.scene, xmodel2, OPPM())); S.opp.g.visible = false
 import * as P2 from './prod.js'
-Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD, lateral: P2.lateral, djab: P2.djab, jabrec: P2.jabrec })
+Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD, lateral: P2.lateral, djab: P2.djab, jabrec: P2.jabrec, crochet4: P2.crochet4, uppercut5: P2.uppercut5, pivot: P2.pivot, jabpivot: P2.jabpivot, esq21: P2.esq21 })
 const { applyDA2: _a } = await import('./da2.js'); _a('nuit')
 window.dbg = (name, t) => {
   window.test(name, t, [0, 3, 5], [0, 1, 0])
@@ -92,7 +94,7 @@ window.gtest = (lg, rg) => {
   const f = v => [v.x, v.y, v.z].map(x => +x.toFixed(3))
   return 'data:,' + btoa(JSON.stringify({ H: f(J.H), LG: f(J.LG), RG: f(J.RG), C: f(J.C), dL: +J.LG.distanceTo(J.H).toFixed(3), dR: +J.RG.distanceTo(J.H).toFixed(3) }))
 }
-window.ready = true
+
 window.slipCheck = (clip, ts) => {
   const ang = (A, B, Cc) => { const u = A.clone().sub(B).normalize(), v = Cc.clone().sub(B).normalize(); return Math.round(Math.acos(Math.max(-1, Math.min(1, u.dot(v)))) * 180 / Math.PI) }
   const out = []
@@ -100,13 +102,20 @@ window.slipCheck = (clip, ts) => {
     out.push([t, +J.H.x.toFixed(3), +J.H.y.toFixed(3), +J.H.z.toFixed(3), +J.LK.x.toFixed(3), +J.LK.z.toFixed(3), +J.LG.distanceTo(J.H).toFixed(2), +J.RG.distanceTo(J.H).toFixed(2), +J.RK.x.toFixed(3), +J.RK.z.toFixed(3), ang(J.RS, J.RE, J.RG), +J.RG.x.toFixed(2), +J.RG.y.toFixed(2), +J.RG.z.toFixed(2), +J.RE.y.toFixed(2)]) }
   return 'data:,' + btoa(JSON.stringify(out))
 }
-window.ready = true
+
 window.probe = (clip, ts) => {
   const f = x => +x.toFixed(2)
   const ang = (A, B, Q) => Math.round(A.clone().sub(B).angleTo(Q.clone().sub(B)) * 180 / Math.PI)
   return 'data:,' + btoa(JSON.stringify(ts.map(t => { const p = poseAt(C[clip], t); S.me.update(p); const J = S.me.J
     const th = s => { const v = S.me.g.localToWorld(S.me.J[s].clone()); return v }
     const up = i => { const m = S.me.gloves[i].matrix; S.me.gloves[i].updateMatrix(); return [m.elements[4], m.elements[5], m.elements[6]].map(f) }
-    return { t, tete: [J.H.x, J.H.y, J.H.z].map(f), pG: p.lf.slice(0, 2).map(f), pD: p.rf.slice(0, 2).map(f), gG: [J.LG.x, J.LG.y, J.LG.z].map(f), gGt: f(J.LG.distanceTo(J.H)), gDt: f(J.RG.distanceTo(J.H)), aG: ang(J.LS, J.LE, J.LG), cG: f(J.LE.y - J.LG.y), pouceG: up(0), pouceD: up(1) } })))
+    return { t, tete: [J.H.x, J.H.y, J.H.z].map(f), pG: p.lf.slice(0, 2).map(f), pD: p.rf.slice(0, 2).map(f), gG: [J.LG.x, J.LG.y, J.LG.z].map(f), gGt: f(J.LG.distanceTo(J.H)), gDt: f(J.RG.distanceTo(J.H)), aG: ang(J.LS, J.LE, J.LG), cG: f(J.LE.y - J.LG.y), aD: ang(J.RS, J.RE, J.RG), cD: f(J.RE.y - J.RG.y), gD: [J.RG.x, J.RG.y, J.RG.z].map(f), pouceG: up(0), pouceD: up(1) } })))
+}
+
+
+window.duel = (t, pos, tgt, fov = 26) => {
+  applyDA2('nuit'); S.clearHelpers(); S.me.setOpacity(1)
+  S.opp.g.visible = true; S.opp.g.position.set(0, 0, 1.0); S.opp.g.rotation.set(0, Math.PI, 0)
+  S.opp.update(poseAt(C.ESQ2_OPP, t)); S.me.update(poseAt(C.ESQ2, t)); S.setCamera(pos, tgt, fov); return S.draw(() => {})
 }
 window.ready = true

@@ -6,10 +6,11 @@ const GARDE = V('garde', 'Garde', 'La garde, vue sous tous les angles')
 const PAS = V('pas', 'Avant / arrière', 'De profil, de dessus, puis à vitesse réelle. En blanc : les pieds au départ')
 const LATERAL = V('lateral', 'Latéral', 'De face, de dessus, puis à vitesse réelle. En blanc : les pieds au départ')
 const JAB = V('jab', 'Jab', 'Avec un petit pas avant : ralentis, puis vitesse réelle')
-const JABREC = V('jabrec', 'En reculant', 'Le pied arrière se pose, le jab part, le pied avant revient avec le poing')
+const JABREC = V('jabrec', 'En reculant', 'Le pied arrière recule et le jab part en même temps ; le pied avant revient avec le poing')
 const DJAB = V('djab', 'Double jab', 'Un jab court, un jab complet, un petit pas à chaque fois')
 const DIRECT = V('direct', 'Direct', 'Talon, hanche, puis bras')
 const UNDEUX = V('undeux', '1-2 + pas arrière', 'Ralenti, puis vitesse réelle')
+const PIVOT = V('pivot', 'Pivot', 'De dessus, de trois-quarts, puis deux pivots à vitesse réelle. En blanc : les pieds au départ')
 const ESQG = V('esquive', 'À gauche', 'Contre son direct (extérieure) ou son jab (intérieure). En blanc : le coup évité')
 const ESQD = V('esquive-droite', 'À droite', 'Contre son jab (extérieure) ou son direct (intérieure). En blanc : le coup évité')
 
@@ -30,6 +31,11 @@ export const VIDEOS: Record<string, Video[]> = {
   upper6: [V('uppercut', 'Uppercut arrière', 'De profil, de face, puis à vitesse réelle')],
   slipout: [ESQG, ESQD],
   slipin: [ESQG, ESQD],
-  esq4: [V('esq4', 'Exercice du 21/12', 'Esquive, pas, pivot, crochet au corps')],
+  esq4: [V('esq21', 'Contre au corps', 'Ton exercice du 21/12 : esquive et pas ensemble, pivot, crochet sous son bras')],
+  pivot: [PIVOT],
+  jabpivot: [V('jabpivot', 'Jab + pivot', 'Le poing revient d’abord, puis pivot de 45°')],
+  c12piv: [UNDEUX, PIVOT],
+  hook4: [V('crochet4', 'Crochet arrière', 'De face, d’en haut, puis à vitesse réelle')],
+  upper5: [V('uppercut5', 'Uppercut avant', 'De profil, de trois-quarts, puis à vitesse réelle')],
 }
 export const videosOf = (k?: string | null): Video[] => (k ? VIDEOS[k] ?? [] : [])
