@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SEANCES } from '../data/seances'
+import { ALL_SEANCES, BONUS, SEANCES } from '../data/seances'
 import { GESTES } from '../data/gestes'
 import { schemaSvg } from '../data/schemas'
 import { addDays, weekStart } from './dates'
@@ -27,14 +27,14 @@ describe('dates', () => {
 
 describe('contenu', () => {
   it('chaque étape renvoie à un geste et un schéma existants', () => {
-    for (const s of SEANCES) for (const p of s.steps) {
+    for (const s of ALL_SEANCES) for (const p of s.steps) {
       if (p.g) expect(GESTES[p.g], `${s.name} ${p.t}`).toBeTruthy()
       if (p.sch) expect(schemaSvg(p.sch), p.sch).toContain('<svg')
       if (p.rt) expect(p.rt.length).toBeGreaterThanOrEqual(p.n)
     }
   })
   it('chaque séance a 5 critères et des gestes suivis', () => {
-    for (const s of SEANCES) {
+    for (const s of ALL_SEANCES) {
       expect(s.criteria).toHaveLength(5)
       for (const g of s.focus) expect(GESTES[g]).toBeTruthy()
     }
@@ -67,7 +67,7 @@ describe('séance du jour', () => {
     expect(t30).toBeLessThan(t45)
   })
   it('tient dans la durée choisie, même avec priorité et rappel', () => {
-    for (const s of SEANCES) for (const m of [20, 30] as const) {
+    for (const s of ALL_SEANCES) for (const m of [20, 30] as const) {
       const steps = buildSession(s, { minutes: m, priority: { text: 'x', geste: 'jab', date: '2026-12-17' }, reviews: ['pivot'], noLegs: false })
       expect(totalSeconds(steps) / 60, `${s.name} ${m} min`).toBeLessThanOrEqual(m * 1.15)
     }
@@ -203,7 +203,7 @@ describe('rappels : aucun geste oublié', () => {
 describe('contenu cohérent avec la durée', () => {
   it('le round à filmer existe toujours, et c\'est le dernier', () => {
     const p = { text: 'x', geste: 'esq4', date: '2026-12-21' }
-    for (const s of SEANCES) for (const minutes of [20, 30, 45] as const) for (const priority of [null, p]) {
+    for (const s of ALL_SEANCES) for (const minutes of [20, 30, 45] as const) for (const priority of [null, p]) {
       const film = buildSession(s, { minutes, priority, reviews: [], noLegs: false }).find(x => x.film)
       if (!film) continue
       expect(film.rt, `${s.name} ${minutes}`).toHaveLength(film.n)
@@ -236,5 +236,26 @@ describe('vidéos de test', () => {
   it('retrouve aussi le départ des vidéos déjà enregistrées', () => {
     const a = v(id('zz', 1798000000000), '2026-12-23'), b = v(id('aa', 1798000900000), '2026-12-23')
     expect(comparePair([a, b], '2026-12-23', 1)).toEqual({ ref: a, current: b })
+  })
+})
+
+describe('séances à la carte', () => {
+  it('ne changent ni la prochaine séance ni la fin du niveau', () => {
+    const s = defaultState()
+    s.seances = { 1: 'ok', [BONUS[0].id]: 'redo' }
+    expect(nextSeance(s).id).toBe(2)
+    expect(sessionFor(s, '2026-12-23', 30, BONUS[0].id).seance.sub).toBe('Défendre et répondre')
+  })
+  it('gardent les trois couples défense-riposte, quelle que soit la durée', () => {
+    const p = { text: 'Un peu trop raide.', geste: 'esq4', date: '2026-12-21' }
+    for (const minutes of [20, 30, 45] as const) {
+      const g = buildSession(BONUS[0], { minutes, priority: p, reviews: ['jab'], noLegs: false }).map(x => x.g)
+      for (const k of ['contre2', 'contre3', 'roll32', 'esq4', 'shadow']) expect(g, `${minutes} min`).toContain(k)
+    }
+  })
+  it('gardent le round lent et le round en rythme en 30 minutes', () => {
+    const p = { text: 'Un peu trop raide.', geste: 'esq4', date: '2026-12-21' }
+    const steps = buildSession(BONUS[0], { minutes: 30, priority: p, reviews: [], noLegs: false })
+    for (const k of ['contre2', 'contre3', 'roll32']) expect(steps.find(x => x.g === k)!.n).toBe(2)
   })
 })

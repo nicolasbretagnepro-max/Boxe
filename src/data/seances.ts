@@ -130,6 +130,23 @@ export const SEANCES: Seance[] = [
     ] },
 ]
 
+/** Séances à la carte : jouables quand on veut, sans toucher à la progression du niveau */
+export const BONUS: Seance[] = [
+  { id: 101, bonus: true, name: 'À la carte', short: 'À la carte', sub: 'Défendre et répondre', focus: ['contre2', 'contre3', 'roll32'], mat: ['Corde', 'Téléphone'], goal: 'Au shadow filmé, chaque défense est suivie d’une riposte, et au moins 3 critères sur 5.',
+    criteria: ['Les épaules tournent du côté où tu esquives', 'Les genoux fléchissent, la taille ne casse pas', 'Regard devant pendant toute la défense', 'La riposte part dès la fin de l’esquive', 'Mains revenues en garde après chaque riposte'],
+    steps: [
+      mobP,
+      st('Échauffement', 'Corde', 90, 2, 30, 'echauf', 'corde', 'Épaules basses, poignets souples', ['Pointe des pieds, sauts de 2-3 cm', 'Trop dur : saute sans corde en mimant'], { v: ['rp'], rt: ['Rebond simple, relâché.', 'Boxer skip.'] }),
+      st('Le geste', 'Les deux esquives', 120, 1, 0, 'comprendre', 'esquive', 'Les épaules tournent du côté où tu esquives', ['5 à gauche, puis 5 à droite, très lentes', 'Les genoux fléchissent, la tête sort juste assez', 'Stop 1 seconde en bas : regard devant, mains au visage ?']),
+      st('Défendre et répondre', 'Esquive à droite, direct', 90, 2, 30, 'repeter', 'contre2', 'Imagine son jab', ['Tête à droite, poids sur la jambe arrière', 'Le direct part de là : talon, hanche, bras', 'Expire sur le coup, puis garde complète'], { rt: ['Lent : 1 seconde de pause entre l’esquive et le direct.', 'En un seul temps, à 60-70 %, relâché.', 'Ajoute un pas de sortie après le direct.'] }),
+      st('Défendre et répondre', 'Esquive à gauche, crochet avant', 90, 2, 30, 'repeter', 'contre3', 'Imagine son direct', ['Tête à gauche, poids sur la jambe avant', 'La hanche repart à droite et emmène le crochet', 'Main droite à la joue du début à la fin'], { rt: ['Lent : 1 seconde de pause entre l’esquive et le crochet.', 'En un seul temps, à 60-70 %, relâché.', 'Ajoute un pas de sortie après le crochet.'] }),
+      st('Défendre et répondre', 'Rouler, 3, 2', 90, 2, 30, 'repeter', 'roll32', 'Imagine son crochet arrière', ['La tête passe dessous, de droite à gauche', 'Ce sont les genoux qui descendent', 'Tu remontes sur la jambe avant : crochet, puis direct'], { rt: ['Lent : un U complet, une pause, puis 3 et 2.', 'Sans pause : la remontée lance le crochet.', 'Ajoute un pas de sortie après le 2.'] }),
+      st('Mise en situation', 'Shadow défense et riposte', 120, 3, 60, 'situation', 'shadow', 'Pas de défense sans riposte', ['Il attaque toujours en premier', 'Une riposte, puis tu sors', 'Le dernier round se filme'], { film: true, rt: ['Il lance un jab : esquive à droite, direct.', 'Il lance un 1-2 : esquive à droite, puis à gauche, crochet avant.', 'Libre et relâché, avec les trois réponses. Lance la vidéo maintenant.'] }),
+      st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Chaque défense a-t-elle sa riposte ?', ['Étire hanches et mollets', 'Regarde la vidéo du dernier round', 'Coche les critères tenus']),
+    ] },
+]
+export const ALL_SEANCES: Seance[] = [...SEANCES, ...BONUS]
+
 export const LEVELS: Level[] = [
   { id: 1, name: 'Fondations', sub: 'Garde, déplacements, jab, direct, 1-2', gestes: ['garde', 'pas', 'lateral', 'carre', 'pivot', 'jab', 'jabav', 'jabrec', 'djab', 'jabpivot', 'direct', 'undeux'], upcoming: [] },
   { id: 2, name: 'Arsenal', sub: 'Crochets, uppercuts, travail au corps', gestes: [], upcoming: ['Crochet avant (3)', 'Crochet arrière (4)', 'Uppercuts (5 / 6)', 'Coups au corps', '1-2-3 + pivot'] },

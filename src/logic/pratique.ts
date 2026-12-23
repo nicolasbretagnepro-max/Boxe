@@ -23,6 +23,9 @@ export const UNITS: Record<string, [string, string]> = {
   jabpivot: ['jabs + pivot', 'poing revenu, pivot, garde complète.'],
   direct: ['directs', 'le talon arrière tourne, la main gauche reste à la joue.'],
   undeux: ['1-2', 'les deux mains reviennent, et tu sors.'],
+  contre2: ['ripostes', 'esquive et direct en un seul temps, main gauche haute.'],
+  contre3: ['ripostes', 'esquive et crochet en un seul temps, main droite à la joue.'],
+  roll32: ['enchaînements', 'le U, le crochet et le direct sans arrêt.'],
   esq4: ['enchaînements', 'sans temps mort, épaules relâchées.'],
 }
 

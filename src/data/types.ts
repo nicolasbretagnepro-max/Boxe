@@ -47,6 +47,8 @@ export interface Seance {
   /** critères du test vidéo */
   criteria: string[]
   steps: Step[]
+  /** séance à la carte, hors progression du niveau */
+  bonus?: boolean
 }
 
 export interface Geste {

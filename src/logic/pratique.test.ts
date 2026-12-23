@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
-import { SEANCES } from '../data/seances'
+import { ALL_SEANCES } from '../data/seances'
 import type { Step } from '../data/types'
 import { counts, totalSeconds, weekCount, weekStreak } from './coach'
 import { afterNote, canPractice, gesteLevel, miniGeste, miniSteps, UNITS } from './pratique'
@@ -29,7 +29,7 @@ describe('note sur 10', () => {
   })
   it('chaque geste compté a son unité et sa définition de « propre »', () => {
     for (const g of GRADED) expect(UNITS[g], g).toBeTruthy()
-    for (const s of SEANCES) for (const p of s.steps) if (counts(p)) expect(UNITS[p.g!], p.t).toBeTruthy()
+    for (const s of ALL_SEANCES) for (const p of s.steps) if (counts(p)) expect(UNITS[p.g!], p.t).toBeTruthy()
   })
 })
 

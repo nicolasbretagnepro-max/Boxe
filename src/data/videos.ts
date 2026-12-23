@@ -13,6 +13,7 @@ const UNDEUX = V('undeux', '1-2 + pas arrière', 'Ralenti, puis vitesse réelle'
 const PIVOT = V('pivot', 'Pivot', 'De dessus, de trois-quarts, puis deux pivots à vitesse réelle. En blanc : les pieds au départ')
 const ESQG = V('esquive', 'À gauche', 'Épaules vers la gauche. Contre son direct (extérieure) ou son jab (intérieure)')
 const ESQD = V('esquive-droite', 'À droite', 'Épaules vers la droite. Contre son jab (extérieure) ou son direct (intérieure)')
+const HOOK3 = V('crochet', 'Crochet avant', 'De face, de dos, puis à vitesse réelle')
 
 /** clé = geste d'une séance ou notion de la bibliothèque */
 export const VIDEOS: Record<string, Video[]> = {
@@ -27,7 +28,10 @@ export const VIDEOS: Record<string, Video[]> = {
   direct: [DIRECT],
   undeux: [UNDEUX],
   c12: [UNDEUX],
-  hook3: [V('crochet', 'Crochet avant', 'De face, de dos, puis à vitesse réelle')],
+  hook3: [HOOK3],
+  esquive: [ESQG, ESQD],
+  contre2: [ESQD, DIRECT],
+  contre3: [ESQG, HOOK3],
   upper6: [V('uppercut', 'Uppercut arrière', 'De profil, de face, puis à vitesse réelle')],
   slipout: [ESQG, ESQD],
   slipin: [ESQG, ESQD],

@@ -358,7 +358,7 @@ export default function Player() {
       {top('teal')}
       <div className="s-mid">
         <h1 style={{ fontSize: 64, lineHeight: 1 }}>{pos.mini ? '5 minutes faites' : 'Séance terminée'}</h1>
-        {!pos.mini && <p className="ink2" style={{ fontSize: 17 }}>Critère pour passer à la suite : {q.goal}</p>}
+        {!pos.mini && <p className="ink2" style={{ fontSize: 17 }}>{q.bonus ? 'Objectif' : 'Critère pour passer à la suite'} : {q.goal}</p>}
       </div>
       <button className="btn big" onClick={() => go('fin')}>Voir le bilan</button>
     </>)

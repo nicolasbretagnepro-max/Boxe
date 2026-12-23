@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
-import { SEANCES } from '../data/seances'
+import { ALL_SEANCES } from '../data/seances'
 import { allClub, weekCount, weekStreak } from '../logic/coach'
 import { addDays, fmtLong, iso, parse, today, weekStart } from '../logic/dates'
 import { notionOf } from '../logic/pratique'
@@ -84,7 +84,7 @@ export default function Carnet() {
 
 function Home({ s }: { s: SessionLog }) {
   const [ok, n] = Object.values(s.reps).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0])
-  const title = s.mini ? `5 minutes : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance'
+  const title = s.mini ? `5 minutes : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : ALL_SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance'
   const parts = [`${s.minutes} min`, n > 0 && `${ok} propres sur ${n}`, s.criterionMet === true && 'critère atteint', s.criterionMet === false && 'à refaire']
   return <>
     <div className="small mute">{fmtLong(s.date)}</div>

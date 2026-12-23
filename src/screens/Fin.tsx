@@ -91,7 +91,7 @@ export default function Fin() {
           <button className="seg" aria-pressed={finalMet} onClick={() => setMet(true)}>Oui, validé</button>
           <button className="seg" aria-pressed={!finalMet} onClick={() => setMet(false)}>Pas encore</button>
         </div>
-        <div className="xs mute">{finalMet ? `Les gestes de la séance passent en acquis. Ils reviendront en rappel dans 3 jours.` : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
+        <div className="xs mute">{finalMet ? `Les gestes de la séance passent en acquis. Ils reviendront en rappel dans 3 jours.` : q.bonus ? 'Normal et prévu : refais-la quand tu veux. Ta prochaine séance ne change pas.' : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
       </div>
 
       {reviews.length > 0 && (

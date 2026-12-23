@@ -27,15 +27,15 @@ export default function Apercu({ params }: { params: string[] }) {
         <span className="small mute">{fmtLong(date)}</span>
       </div>
       <div>
-        <div className="eyebrow">{q.name} · Niveau 1</div>
+        <div className="eyebrow">{q.name}{q.bonus ? ' · Quand tu veux' : ' · Niveau 1'}</div>
         <h1 style={{ fontSize: 36 }}>{q.sub}</h1>
       </div>
       <div className="row wrapf" style={{ gap: 6 }}>
         <span className="chip">≈ {Math.round(totalSeconds(plan.steps) / 60)} min</span>
         {q.mat.map(m => <span key={m} className="chip">{m}</span>)}
-        {plan.noLegs && <span className="chip amber">Club demain : pas de jambes</span>}
+        {plan.noLegs && q.steps.some(s => s.legs) && <span className="chip amber">Club demain : pas de jambes</span>}
       </div>
-      <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>Critère pour passer à la suite :</b> {q.goal}</div>
+      <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>{q.bonus ? 'Objectif :' : 'Critère pour passer à la suite :'}</b> {q.goal}</div>
 
       <div className="col" style={{ gap: 6 }}>
         {plan.steps.map((p, i) => {

@@ -1,5 +1,5 @@
 import { GESTES } from '../data/gestes'
-import { LEVELS, SEANCES } from '../data/seances'
+import { BONUS, LEVELS, SEANCES } from '../data/seances'
 import { isDue, levelProgress, nextSeance } from '../logic/coach'
 import { today } from '../logic/dates'
 import { ETAPES, gesteLevel, notionOf } from '../logic/pratique'
@@ -46,6 +46,14 @@ export default function Parcours() {
               <span className="lv" role="img" aria-label={`étape ${v} sur 4`}>{ETAPES.map((e, j) => <i key={e} className={j < v ? 'on' : ''} />)}</span>
             </a>
           )
+        })}
+      </div>
+
+      <h2>À la carte</h2>
+      <div className="links">
+        {BONUS.map(s => {
+          const n = state.sessions.filter(x => x.completed && x.seanceId === s.id).length
+          return <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`}><span className="grow">{s.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{n ? `Faite ${n} fois, à refaire quand tu veux` : 'Quand tu veux, sans changer ta progression'}</span></span>{Icon.right}</a>
         })}
       </div>
 

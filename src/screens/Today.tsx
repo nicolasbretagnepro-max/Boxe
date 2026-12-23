@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
+import { BONUS } from '../data/seances'
 import { allClub, feelAdvice, levelDone } from '../logic/coach'
 import { addDays, diffDays, fmtLong, parse, today, weekStart } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
@@ -89,6 +90,7 @@ export default function Today() {
       </button>
 
       <div className="links">
+        {BONUS.map(b => <a key={b.id} href={`#/apercu/${minutes}/${t}/${b.id}`}><span className="grow">{b.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>Séance à la carte, hors parcours</span></span>{Icon.right}</a>)}
         <a href="#/journal/new"><span className="grow">Raconter mon cours</span>{Icon.right}</a>
         <a href="#/sparring"><span className="grow">{sp ? `Sparring ${diffDays(sp.date!, t) === 0 ? "aujourd'hui" : `dans ${diffDays(sp.date!, t)} jour${diffDays(sp.date!, t) > 1 ? 's' : ''}`}` : 'Préparer un sparring'}{sp?.objectif && <span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{sp.objectif}</span>}</span>{Icon.right}</a>
       </div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import Anim, { hasAnim } from '../anim/Anim'
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
-import { SEANCES } from '../data/seances'
+import { ALL_SEANCES } from '../data/seances'
 import { allClub, repsHistory } from '../logic/coach'
 import { fmtDate, today } from '../logic/dates'
 import { ETAPES, gesteLevel, miniDraft, notionOf } from '../logic/pratique'
@@ -56,7 +56,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
   const p = gk ? state.gestes[gk] : undefined
   const hist = gk ? repsHistory(state, gk, 6) : []
   const notes = gk ? allClub(state).filter(c => c.geste === gk && c.correction).slice(0, 3) : []
-  const used = gk ? SEANCES.filter(s => s.steps.some(st => st.g === gk)).map(s => s.name) : []
+  const used = gk ? ALL_SEANCES.filter(s => s.steps.some(st => st.g === gk)).map(s => (s.bonus ? s.sub : s.name)) : []
   const anim = n ? <Anim g={n.anim} /> : hasAnim(k) ? <Anim g={k} /> : G?.sch ? <Schema k={G.sch} /> : null
 
   return (
@@ -76,7 +76,8 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
       )}
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h1>{n?.name ?? G!.n}</h1>
-        {n?.num && <span className="num" style={{ fontSize: 34, color: 'var(--redink)', whiteSpace: 'nowrap' }}>{n.num}</span>}
+        {/* les numéros longs (« rouler-3-2 ») répètent le nom et ne tiennent pas à côté */}
+        {n?.num && n.num.length <= 7 && <span className="num" style={{ fontSize: 34, color: 'var(--redink)', whiteSpace: 'nowrap' }}>{n.num}</span>}
       </div>
       {views.length > 1 && (
         <div className="segm" role="group" aria-label="Contenu de la fiche">

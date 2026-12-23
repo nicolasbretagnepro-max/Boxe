@@ -36,6 +36,9 @@ const MAP: Record<string, { view: View; id: string }> = {
   parry: { view: 'front', id: 'parry' },
   slipout: { view: 'front', id: 'slipout' },
   slipin: { view: 'front', id: 'slipin' },
+  esquive: { view: 'front', id: 'slipout' },
+  contre2: { view: 'front', id: 'slipout' },
+  contre3: { view: 'front', id: 'slipout' },
   roll: { view: 'front', id: 'roll' },
   shoulder: { view: 'front', id: 'shoulder' },
 }
