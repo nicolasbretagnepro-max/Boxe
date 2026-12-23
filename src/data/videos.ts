@@ -11,8 +11,8 @@ const DJAB = V('djab', 'Double jab', 'Un jab court, un jab complet, un petit pas
 const DIRECT = V('direct', 'Direct', 'Talon, hanche, puis bras')
 const UNDEUX = V('undeux', '1-2 + pas arrière', 'Ralenti, puis vitesse réelle')
 const PIVOT = V('pivot', 'Pivot', 'De dessus, de trois-quarts, puis deux pivots à vitesse réelle. En blanc : les pieds au départ')
-const ESQG = V('esquive', 'À gauche', 'Contre son direct (extérieure) ou son jab (intérieure). En blanc : le coup évité')
-const ESQD = V('esquive-droite', 'À droite', 'Contre son jab (extérieure) ou son direct (intérieure). En blanc : le coup évité')
+const ESQG = V('esquive', 'À gauche', 'Épaules vers la gauche. Contre son direct (extérieure) ou son jab (intérieure)')
+const ESQD = V('esquive-droite', 'À droite', 'Épaules vers la droite. Contre son jab (extérieure) ou son direct (intérieure)')
 
 /** clé = geste d'une séance ou notion de la bibliothèque */
 export const VIDEOS: Record<string, Video[]> = {
@@ -40,7 +40,9 @@ export const VIDEOS: Record<string, Video[]> = {
   esq4: [V('esq21', 'Contre au corps', 'Ton exercice du 21/12 : esquive et pas ensemble, pivot, crochet sous son bras')],
   pivot: [PIVOT],
   jabpivot: [V('jabpivot', 'Jab + pivot', 'Le poing revient d’abord, puis pivot de 45°')],
-  c12piv: [UNDEUX, PIVOT],
+  c12piv: [V('c12piv', '1-2 + pivot', 'Les poings reviennent, puis pivot. En blanc : les pieds au départ')],
+  roll32: [V('rouler32', 'Rouler, 3, 2', 'Sous son crochet arrière, de droite à gauche, puis crochet avant et direct')],
+  c1632: [V('c1632', '1-6-3-2', 'De face, de profil, puis à vitesse réelle')],
   hook4: [V('crochet4', 'Crochet arrière', 'De face, d’en haut, puis à vitesse réelle')],
   upper5: [V('uppercut5', 'Uppercut avant', 'De profil, de trois-quarts, puis à vitesse réelle')],
 }

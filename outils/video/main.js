@@ -22,7 +22,7 @@ const xmodel2 = cloneModel(xmodel)
 S.setMe(new XBoxer(S.scene, xmodel, DA2.nuit.me()))
 S.setOpp(new XBoxer(S.scene, xmodel2, OPPM())); S.opp.g.visible = false
 import * as P2 from './prod.js'
-Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD, lateral: P2.lateral, djab: P2.djab, jabrec: P2.jabrec, crochet4: P2.crochet4, uppercut5: P2.uppercut5, pivot: P2.pivot, jabpivot: P2.jabpivot, esq21: P2.esq21, blocage: P2.blocage, parade: P2.parade, retrait: P2.retrait, rouler: P2.rouler, corps3: P2.corps3, c123: P2.c123 })
+Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD, lateral: P2.lateral, djab: P2.djab, jabrec: P2.jabrec, crochet4: P2.crochet4, uppercut5: P2.uppercut5, pivot: P2.pivot, jabpivot: P2.jabpivot, esq21: P2.esq21, blocage: P2.blocage, parade: P2.parade, retrait: P2.retrait, rouler: P2.rouler, corps3: P2.corps3, c123: P2.c123, c12piv: P2.c12piv, rouler32: P2.rouler32, c1632: P2.c1632 })
 const { applyDA2: _a } = await import('./da2.js'); _a('nuit')
 window.dbg = (name, t) => {
   window.test(name, t, [0, 3, 5], [0, 1, 0])
@@ -139,6 +139,19 @@ window.contact7 = (name, ts) => {
     S.me.update(poseAt(v.me, t)); S.opp.update(poseAt(v.opp, t))
     const m = k => S.me.J[k].clone(), o = k => S.opp.g.localToWorld(S.opp.J[k].clone())
     return { t, H: P(m('H')), LG: P(m('LG')), RG: P(m('RG')), cou: ang(m('LS'), m('LE'), m('LG')), LGh: f(m('LG').distanceTo(m('H'))), RGh: f(m('RG').distanceTo(m('H'))), oLG: P(o('LG')), tete_gant: f(o('LG').distanceTo(m('H'))), tete_bras: f(Math.min(seg(m('H'), o('LE'), o('LG')), seg(m('H'), o('LS'), o('LE')))), RG_oLG: f(o('LG').distanceTo(m('RG'))), LG_oLG: f(o('LG').distanceTo(m('LG'))), oP: P(o('P')), oC: P(o('C')), oRE: P(o('RE')), oRG: P(o('RG')) }
+  })))
+}
+// lot 8 : dégagements complets entre les deux boxeurs
+window.contact8 = (name, ts) => {
+  const v = VIDEOS[name]; S.opp.g.position.set(...v.oppAt); S.opp.g.rotation.set(0, Math.PI, 0)
+  const f = x => +x.toFixed(2), P = p => [p.x, p.y, p.z].map(f).join(' ')
+  const seg = (p, a, b) => { const d = b.clone().sub(a), k = Math.max(0, Math.min(1, p.clone().sub(a).dot(d) / d.lengthSq())); return p.distanceTo(a.clone().addScaledVector(d, k)) }
+  const ang = (a, b, c) => Math.round(a.clone().sub(b).angleTo(c.clone().sub(b)) * 57.3)
+  return 'data:,' + btoa(JSON.stringify(ts.map(t => {
+    S.me.update(poseAt(v.me, t)); S.opp.update(poseAt(v.opp, t))
+    const m = k => S.me.J[k].clone(), o = k => S.opp.g.localToWorld(S.opp.J[k].clone()), H = m('H'), d = (a, b) => f(a.distanceTo(b))
+    const arm = s => f(Math.min(seg(H, o(s + 'E'), o(s + 'G')), seg(H, o(s + 'S'), o(s + 'E'))))
+    return { t, H: P(H), oH: P(o('H')), LG: P(m('LG')), RG: P(m('RG')), cG: ang(m('LS'), m('LE'), m('LG')), cD: ang(m('RS'), m('RE'), m('RG')), 'H-oLG': d(H, o('LG')), 'H-oRG': d(H, o('RG')), 'H-brasG': arm('L'), 'H-brasD': arm('R'), 'LG-oH': d(m('LG'), o('H')), 'RG-oH': d(m('RG'), o('H')), 'LG-oLG': d(m('LG'), o('LG')), 'LG-oRG': d(m('LG'), o('RG')), 'RG-oLG': d(m('RG'), o('LG')), 'RG-oRG': d(m('RG'), o('RG')) }
   })))
 }
 window.ready = true

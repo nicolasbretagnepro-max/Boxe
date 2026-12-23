@@ -68,9 +68,9 @@ export const esquive = {
 import { SLIPL2 } from './clips.js'
 export const GHOST2 = { from: [0.14, 1.6, 1.0], to: [-0.03, 1.62, 0.08], t0: 0.12, t1: 0.3, back: 0.5, head: [-0.03, 1.618, 0.051] }
 export const esquive2 = {
-  name: 'esquive2', me: SLIPL2, ghost: GHOST2,
+  name: 'esquive2', me: SLIPL3, ghost: GHOST2,
   shots: [
-    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(8, 5.4, 1.65, [0.05, 1.0, 0.1]), [0.05, 1.25, 0.15], 24]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(8, 5.4, 1.65, [0.05, 1.0, 0.1]), [0.05, 1.05, 0.12], 29]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
     { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.66]]), cam: [[0, [0.08, 6.4, -0.6], [0.08, 1.0, 0.18], 19]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
     { dur: 0.9, anim: u => 0.02 + u, cam: [[0, orbit(-30), [0.1, 1.02, 0.3], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
   ],
@@ -96,9 +96,9 @@ export const pas = {
 }
 export const GHOSTR = { from: [-0.16, 1.6, 1.0], to: [-0.03, 1.62, 0.08], t0: 0.12, t1: 0.3, back: 0.5, head: [-0.03, 1.618, 0.051] }
 export const esquiveD = {
-  name: 'esquiveD', me: SLIPR, ghost: GHOSTR,
+  name: 'esquiveD', me: SLIPR3, ghost: GHOSTR,
   shots: [
-    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(-8, 5.4, 1.65, [-0.05, 1.0, 0.0]), [-0.05, 1.25, 0.05], 24]], overlay: T('L’esquive à droite', 'DÉFENSE') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(-8, 5.4, 1.65, [-0.05, 1.0, 0.0]), [-0.05, 1.05, 0.02], 29]], overlay: T('L’esquive à droite', 'DÉFENSE') },
     { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.66]]), cam: [[0, [-0.08, 6.4, -0.75], [-0.08, 1.0, 0.1], 19]], overlay: T('L’esquive à droite', 'DÉFENSE') },
     { dur: 0.9, anim: u => 0.02 + u, cam: [[0, orbit(-30), [0.05, 1.02, 0.25], 26]], overlay: T('L’esquive à droite', 'DÉFENSE') },
   ],
@@ -226,5 +226,31 @@ export const c123 = {
     { dur: 3.8, bob: false, anim: tmap([[0, 0.05], [3.8, 1.1]]), cam: [[0, orbit(-40, 5.6, 1.35, [0, 1.0, 0.1]), [0.05, 1.0, 0.1], 28], [2.0, orbit(-35, 5.6, 1.35, [0, 1.0, 0.1]), [0.05, 1.0, 0.1], 28], [2.7, orbit(0, 5.6, 1.35, [0, 1.0, 0.1]), [0.0, 1.0, 0.1], 28], [3.8, orbit(0, 5.6, 1.35, [0, 1.0, 0.1]), [0.0, 1.0, 0.1], 28]], overlay: T('Le 1-2-3', 'ENCHAÎNEMENT') },
     { dur: 3.2, bob: false, anim: tmap([[0, 0.05], [3.2, 1.1]]), cam: [[0, orbit(150, 5.6, 2.1, [0, 1.0, 0.1]), [0, 1.0, 0.12], 28]], overlay: T('Le 1-2-3', 'ENCHAÎNEMENT') },
     { dur: 1.3, anim: u => 0.02 + u, cam: [[0, orbit(-20, 6.2, 1.35, [0, 1.0, 0.1]), [0.05, 1.0, 0.1], 28]], overlay: T('Le 1-2-3', 'ENCHAÎNEMENT') },
+  ],
+}
+
+import { SLIPL3, SLIPR3, C12PIV, ROLL32, ROLL32_OPP, R32_D, C1632 } from './clips.js'
+export const c12piv = {
+  name: 'c12piv', me: C12PIV,
+  shots: [
+    { dur: 4.2, bob: false, anim: tmap([[0, 0.06], [2.3, 0.86], [3.9, 1.25], [4.2, 1.28]]), cam: [[0, orbit(-60, 6.2, 1.4), [0.08, 0.98, 0.15], 27]], helpers: FEETF, overlay: T('1-2 + pivot', 'ENCHAÎNEMENT') },
+    { dur: 3.6, bob: false, anim: tmap([[0, 0.06], [1.8, 0.86], [3.3, 1.25], [3.6, 1.28]]), cam: [[0, [0.1, 7.2, -0.6], [0.1, 0.5, 0.15], 20]], helpers: FEETF, overlay: T('1-2 + pivot', 'ENCHAÎNEMENT') },
+    { dur: 1.4, bob: false, anim: u => 0.04 + u, cam: [[0, orbit(-60, 6.2, 1.4), [0.08, 0.98, 0.15], 27]], overlay: T('1-2 + pivot', 'ENCHAÎNEMENT') },
+  ],
+}
+export const rouler32 = {
+  name: 'rouler32', me: ROLL32, opp: ROLL32_OPP, oppAt: [0, 0, R32_D],
+  shots: [
+    { dur: 4.6, bob: false, anim: tmap([[0, 0.03], [4.6, 1.24]]), cam: [[0, [5.2, 1.5, -0.6], [0.02, 1.0, 0.36], 31]], overlay: T('Rouler, 3, 2', 'ENCHAÎNEMENT') },
+    { dur: 4.0, bob: false, anim: tmap([[0, 0.03], [4.0, 1.24]]), cam: [[0, [1.9, 1.8, -5.1], [0.02, 1.0, 0.32], 29]], overlay: T('Rouler, 3, 2', 'ENCHAÎNEMENT') },
+    { dur: 1.4, bob: false, anim: u => 0.0 + u, cam: [[0, [5.2, 1.5, -0.6], [0.02, 1.0, 0.36], 31]], overlay: T('Rouler, 3, 2', 'ENCHAÎNEMENT') },
+  ],
+}
+export const c1632 = {
+  name: 'c1632', me: C1632,
+  shots: [
+    { dur: 5.0, bob: false, anim: tmap([[0, 0.05], [5.0, 1.42]]), cam: [[0, orbit(-40, 5.8, 1.35, [0, 1.0, 0.15]), [0.03, 1.0, 0.15], 28], [2.2, orbit(-35, 5.8, 1.35, [0, 1.0, 0.15]), [0.03, 1.0, 0.15], 28], [2.9, orbit(-5, 5.8, 1.35, [0, 1.0, 0.15]), [0, 1.0, 0.15], 28], [3.3, orbit(-5, 5.8, 1.35, [0, 1.0, 0.15]), [0, 1.0, 0.15], 28], [4.1, orbit(-40, 5.8, 1.35, [0, 1.0, 0.15]), [0.03, 1.0, 0.15], 28], [5.0, orbit(-40, 5.8, 1.35, [0, 1.0, 0.15]), [0.03, 1.0, 0.15], 28]], overlay: T('Le 1-6-3-2', 'ENCHAÎNEMENT') },
+    { dur: 4.2, bob: false, anim: tmap([[0, 0.05], [4.2, 1.42]]), cam: [[0, orbit(-95, 6.0, 1.3, [0, 1.0, 0.25]), [0, 1.0, 0.25], 28]], overlay: T('Le 1-6-3-2', 'ENCHAÎNEMENT') },
+    { dur: 1.6, bob: false, anim: u => 0.02 + u, cam: [[0, orbit(-35, 6.2, 1.35, [0, 1.0, 0.15]), [0.03, 1.0, 0.15], 28]], overlay: T('Le 1-6-3-2', 'ENCHAÎNEMENT') },
   ],
 }
