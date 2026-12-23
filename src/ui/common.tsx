@@ -48,7 +48,7 @@ export const OWN_VIDEOS: Record<string, OV[]> = {
   jab: [{ src: 'jab', t: 'Le jab avec petit pas avant : ralentis, puis vitesse réelle' }],
   direct: [{ src: 'direct', t: 'Le direct : talon, hanche, puis bras' }],
   hook3: [{ src: 'crochet', t: 'Le crochet avant : de face, de dos, puis vitesse réelle' }],
-  upper6: [{ src: 'uppercut', t: 'L’uppercut arrière : de trois-quarts, de profil, puis vitesse réelle' }],
+  upper6: [{ src: 'uppercut', t: 'L’uppercut arrière : de profil, de face, puis vitesse réelle' }],
   undeux: [UNDEUX], c12: [UNDEUX],
   slipout: [ESQG, ESQD], slipin: [ESQG, ESQD],
   esq4: [{ src: 'esq4', t: 'Ton exercice du 21/12 : esquive, pas, pivot, crochet au corps' }],

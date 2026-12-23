@@ -76,13 +76,13 @@ export const esquive2 = {
   ],
 }
 
-import { UPPER6, PASG, SLIPR } from './clips.js'
+import { UPPER6B, PASG, SLIPR } from './clips.js'
 export const uppercut = {
-  name: 'uppercut', me: UPPER6,
+  name: 'uppercut', me: UPPER6B,
   shots: [
-    { dur: 2.4, bob: false, anim: tmap([[0, 0.03], [2.4, 0.58]]), cam: [[0, orbit(-40), TG, 26], [2.4, orbit(-55), TG, 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
-    { dur: 2.2, bob: false, anim: tmap([[0, 0.03], [2.2, 0.58]]), cam: [[0, orbit(-95, 5.6, 1.3, [0, 1.0, 0.2]), [0, 1.05, 0.22], 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
-    { dur: 1.2, me: concat(UPPER6, shift(UPPER6, 0.58, 0)), anim: u => 0.03 + u, cam: [[0, orbit(-40), TG, 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
+    { dur: 3.0, bob: false, anim: tmap([[0, 0.02], [3.0, 0.66]]), cam: [[0, orbit(-95, 5.6, 1.3, [0, 1.0, 0.2]), [0, 1.02, 0.2], 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(-35), TG, 26], [2.6, orbit(-20), TG, 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
+    { dur: 1.3, me: concat(UPPER6B, shift(UPPER6B, 0.64, 0)), anim: u => 0.02 + u, cam: [[0, orbit(-60), TG, 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
   ],
 }
 const FEET0 = S => { S.footprint([GUARD.lf[0], GUARD.lf[1], GUARD.lf[2]], 0xffffff, 0.28); S.footprint([GUARD.rf[0], GUARD.rf[1], GUARD.rf[2]], 0xffffff, 0.28) }
