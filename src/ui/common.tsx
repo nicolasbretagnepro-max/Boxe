@@ -40,7 +40,7 @@ export function TabBar({ cur }: { cur: string }) {
 /** Vidéos créées pour l'app (mannequin 3D), hébergées avec elle : pas de pub, lecture dans l'écran */
 export const OWN_VIDEOS: Record<string, { src: string; t: string }> = {
   garde: { src: 'garde', t: 'La garde, vue sous tous les angles' },
-  jab: { src: 'jab', t: 'Le jab : ralentis de trois-quarts et de profil, puis vitesse réelle' },
+  jab: { src: 'jab', t: 'Le jab avec petit pas avant : ralentis, puis vitesse réelle' },
   esq4: { src: 'esq4', t: 'Ton exercice du 21/12 : esquive, pas, pivot, crochet au corps' },
   direct: { src: 'direct', t: 'Le direct : talon, hanche, puis bras' },
   undeux: { src: 'undeux', t: 'Le 1-2 + pas arrière : ralenti, puis vitesse réelle' },

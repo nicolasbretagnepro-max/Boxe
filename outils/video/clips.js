@@ -105,3 +105,21 @@ export const C12B = {
   rf: [[0.3, G.rf], [0.44, RFP, 'o'], [0.58, RFP], [0.8, G.rf], [0.85, G.rf], [1.0, RFB]],
   lf: [[0.32, G.lf], [0.47, LFT], [0.58, LFT], [0.8, G.lf], [0.98, G.lf], [1.13, LFB]],
 }
+
+// Jab avec petit pas glissé avant : le pied avant glisse pendant que le poing part, le pied arrière suit
+const STEPJ = 0.12
+export const JABS = {
+  ...JAB,
+  lf: [[0.1, G.lf], [0.27, [G.lf[0], G.lf[1] + STEPJ, G.lf[2], 0], 'o']],
+  rf: [[0.3, G.rf], [0.46, [G.rf[0], G.rf[1] + STEPJ, G.rf[2], G.rf[3]]]],
+  hz: [[0.1, 0], [0.27, 0.07, 'o'], [0.46, STEPJ]],
+}
+// 1-2 puis sortie en pas arrière, enchaînée dès que le 2 revient
+const STEPB = 0.3
+const RFB2 = [G.rf[0], G.rf[1] - STEPB, G.rf[2], G.rf[3]], LFB2 = [G.lf[0], G.lf[1] - STEPB, G.lf[2], 0]
+export const C12B2 = {
+  ...C12B,
+  hz: [[0.1, 0], [0.27, 0.03], [0.32, 0.03], [0.47, 0.07], [0.58, 0.07], [0.7, 0.02], [0.98, -STEPB]],
+  rf: [[0.3, G.rf], [0.44, RFP, 'o'], [0.58, RFP], [0.68, G.rf], [0.84, RFB2]],
+  lf: [[0.32, G.lf], [0.47, LFT], [0.58, LFT], [0.68, G.lf], [0.8, G.lf], [0.98, LFB2]],
+}
