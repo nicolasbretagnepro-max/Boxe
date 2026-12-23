@@ -33,9 +33,9 @@ export const GUARD = {
   ayaw: 0, hdx: 0, hpitch: 0.18,
   lf: [0.11, 0.2, -0.15, 0], rf: [-0.17, -0.24, -0.75, 0.3],
   // gants dans le repère « visée » (gauche, haut, avant) depuis le centre de la poitrine
-  lg: [0.06, 0.15, 0.3], rg: [-0.09, 0.14, 0.2],
+  lg: [0.08, 0.13, 0.3], rg: [-0.13, 0.12, 0.17],
   le: [0.2, -1, 0], re: [-0.2, -1, 0],
-  lroll: 0, rroll: 0, lsh: 0, rsh: 0, kneeOut: 0.25,
+  lroll: 0, rroll: 0, lsh: 0, rsh: 0, kneeOut: 0.8,
   lw: 0, rw: 0, lgw: [0, 1.4, 0.5], rgw: [0, 1.4, 0.5],
 }
 export function poseAt(tracks, t) {
@@ -135,6 +135,17 @@ function skinTorso(g, A, Cc, B, f0, f1) {
     }
   }
   g.attributes.position.needsUpdate = true; g.computeVertexNormals()
+  // coutures : ligne médiane avant (k = RING/4) et anneau de la taille (h ≈ 0.3)
+  const P3 = i => V(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])
+  const front = [], waist = []
+  for (let r = 1; r < ROWS - 1; r++) front.push(P3(r * RING + RING / 4))
+  const rw = Math.round(ROWS * 0.3)
+  for (let k = 0; k <= RING; k++) waist.push(P3(rw * RING + (k % RING)))
+  return { front, waist }
+}
+function seam(mesh, pts, r, closed = false) {
+  mesh.geometry.dispose()
+  mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed), pts.length * 2, r, 6, closed)
 }
 
 export function materials(kind = 'me') {
@@ -144,6 +155,8 @@ export function materials(kind = 'me') {
     shorts: new THREE.MeshStandardMaterial({ color: me ? 0x15181f : 0x2a3140, roughness: 0.75 }),
     band: new THREE.MeshStandardMaterial({ color: me ? 0xd8202c : 0x3d6fd6, roughness: 0.5 }),
     glove: new THREE.MeshStandardMaterial({ color: me ? 0xd8202c : 0x2f62d0, roughness: 0.32, metalness: 0.05 }),
+    gloveR: new THREE.MeshStandardMaterial({ color: me ? 0xd8202c : 0x2f62d0, roughness: 0.32, metalness: 0.05 }),
+    joint: new THREE.MeshStandardMaterial({ color: 0x8d9198, roughness: 0.5 }),
     cuff: new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 }),
     shoe: new THREE.MeshStandardMaterial({ color: 0x0d0f14, roughness: 0.6 }),
   }
@@ -157,9 +170,21 @@ export class Boxer {
     this.thigh = [add(capsule(M.skin, 0.082, 0.06)), add(capsule(M.skin, 0.082, 0.06))]
     this.short = [add(capsule(M.shorts, 0.092, 0.085)), add(capsule(M.shorts, 0.092, 0.085))]
     this.shin = [add(capsule(M.skin, 0.06, 0.04)), add(capsule(M.skin, 0.06, 0.04))]
-    this.foot = [add(capsule(M.shoe, 0.045, 0.04)), add(capsule(M.shoe, 0.045, 0.04))]
+    // pied articulé : talon + voûte (s'inclinent quand le talon se lève) + orteils (restent à plat)
+    this.foot = [0, 1].map(() => ({
+      heel: add(ellipsoid(M.shoe, 0.038, 0.034, 0.045)),
+      mid: add(ellipsoid(M.shoe, 0.046, 0.03, 0.085)),
+      toes: add(ellipsoid(M.shoe, 0.046, 0.022, 0.05)),
+      ball: add(ellipsoid(M.joint, 0.044, 0.021, 0.012)),
+      ankle: add(ellipsoid(M.joint, 0.036, 0.036, 0.036)),
+    }))
+    this.kneecap = [add(ellipsoid(M.joint, 0.036, 0.042, 0.022)), add(ellipsoid(M.joint, 0.036, 0.042, 0.022))]
+    this.seamF = add(new THREE.Mesh(new THREE.BufferGeometry(), M.joint))
+    this.seamW = add(new THREE.Mesh(new THREE.BufferGeometry(), M.joint))
+    this.face = add(ellipsoid(M.joint, 0.058, 0.062, 0.02))
     this.upper = [add(capsule(M.skin, 0.058, 0.046)), add(capsule(M.skin, 0.058, 0.046))]
     this.fore = [add(capsule(M.skin, 0.045, 0.038)), add(capsule(M.skin, 0.045, 0.038))]
+    this.jt = ['LE', 'RE', 'LK', 'RK'].map(() => add(ellipsoid(M.joint, 0.05, 0.05, 0.05)))
     this.delt = [add(ellipsoid(M.skin, 0.07, 0.065, 0.07)), add(ellipsoid(M.skin, 0.07, 0.065, 0.07))]
     this.neck = add(capsule(M.skin, 0.05, 0.045))
     this.torso = add(new THREE.Mesh(torsoGeo(), M.skin)); this.torso.castShadow = true; this.torso.receiveShadow = true
@@ -169,19 +194,25 @@ export class Boxer {
     this.band.castShadow = true
     this.head = add(ellipsoid(M.skin, 0.088, 0.112, 0.1))
     this.jaw = add(ellipsoid(M.skin, 0.068, 0.06, 0.075))
-    this.glove = [0, 1].map(() => {
+    this.glove = [0, 1].map(s => {
+      const GM = s === 0 ? M.glove : M.gloveR
       const g = new THREE.Group()
-      const fist = ellipsoid(M.glove, 0.068, 0.074, 0.088)
+      const fist = ellipsoid(GM, 0.068, 0.074, 0.088)
       fist.position.z = 0.035
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.075, 20), M.cuff)
       cuff.rotation.x = Math.PI / 2; cuff.position.z = -0.045; cuff.castShadow = true
-      const thumb = ellipsoid(M.glove, 0.026, 0.032, 0.055)
+      const thumb = ellipsoid(GM, 0.026, 0.032, 0.055)
       thumb.userData.thumb = true
       g.add(fist, cuff, thumb); g.userData = { thumb }
       return add(g)
     })
   }
 
+  /** applique une direction artistique : { skin, joint, shorts, band, glove, gloveR, cuff, shoe } (couleurs) ou matériaux */
+  restyle(st) {
+    for (const k in st) if (this.M[k]) { const m = this.M[k]; if (st[k].isMaterial) { this.g.traverse(x => { if (x.material === m) x.material = st[k] }); this.M[k] = st[k] } else m.color.set(st[k]) }
+    this.jt.forEach(j => (j.visible = !!st.joints))
+  }
   setOpacity(o) {
     for (const m of Object.values(this.M)) { m.transparent = o < 1; m.opacity = o; m.depthWrite = o >= 1; m.needsUpdate = true }
     this.g.traverse(x => { if (x.isMesh) x.castShadow = o >= 1 })
@@ -199,7 +230,9 @@ export class Boxer {
     orient(this.pelvis, P.clone().addScaledVector(pel.u, -0.01), pel.l, pel.u, pel.f)
     orient(this.band, P.clone().addScaledVector(pel.u, 0.075), pel.l, pel.u, pel.f)
     this.band.scale.set(1, 1, 0.76)
-    skinTorso(this.torso.geometry, P.clone().addScaledVector(pel.u, 0.02), P.clone().addScaledVector(pel.u, 0.22), C.clone().addScaledVector(ch.u, 0.13), pel, ch)
+    const sm = skinTorso(this.torso.geometry, P.clone().addScaledVector(pel.u, 0.02), P.clone().addScaledVector(pel.u, 0.22), C.clone().addScaledVector(ch.u, 0.13), pel, ch)
+    seam(this.seamF, sm.front.map(v => v.clone()), 0.004)
+    seam(this.seamW, sm.waist, 0.005, true)
 
     // tête : regarde dans la direction de visée
     const neckB = C.clone().addScaledVector(ch.u, 0.13)
@@ -209,6 +242,8 @@ export class Boxer {
     placeCapsule(this.neck, neckB, H.clone().addScaledVector(hf.u, -0.06))
     orient(this.head, H, hf.l, hf.u, hf.f)
     orient(this.jaw, H.clone().addScaledVector(hf.u, -0.065).addScaledVector(hf.f, 0.03), hf.l, hf.u, hf.f)
+    // visière du visage : montre où regarde la tête
+    orient(this.face, H.clone().addScaledVector(hf.f, 0.088).addScaledVector(hf.u, 0.005), hf.l, hf.u, hf.f)
 
     // bras
     for (const s of [0, 1]) {
@@ -223,6 +258,7 @@ export class Boxer {
       const { joint: E, end: G } = ik(S, tgt, 0.28, 0.27, pole)
       J[s === 0 ? 'LS' : 'RS'] = S; J[s === 0 ? 'LE' : 'RE'] = E; J[s === 0 ? 'LG' : 'RG'] = G
       placeCapsule(this.upper[s], S, E)
+      this.jt[s].position.copy(E)
       const dirF = G.clone().sub(E).normalize()
       placeCapsule(this.fore[s], E, G.clone().addScaledVector(dirF, -0.07))
       orient(this.delt[s], S.clone().addScaledVector(ch.u, -0.01), ch.l, ch.u, ch.f)
@@ -248,8 +284,14 @@ export class Boxer {
       const B = V(F[0], 0, F[1])
       const ank = B.clone().addScaledVector(d, -0.12 * Math.cos(phi)).add(V(0, 0.085 + 0.12 * Math.sin(phi), 0))
       const heel = B.clone().addScaledVector(d, -0.17 * Math.cos(phi)).add(V(0, 0.045 + 0.17 * Math.sin(phi), 0))
-      const toe = B.clone().addScaledVector(d, 0.05).add(V(0, 0.04, 0))
-      placeCapsule(this.foot[s], heel, toe)
+      const ft = this.foot[s]
+      const up = V(0, 1, 0), lat = new THREE.Vector3().crossVectors(up, d)
+      orient(ft.toes, B.clone().addScaledVector(d, 0.045).add(V(0, 0.022, 0)), lat, up, d)
+      orient(ft.ball, B.clone().add(V(0, 0.024, 0)), lat, up, d)
+      const f2 = B.clone().add(V(0, 0.03, 0)).sub(heel).normalize(), u2 = new THREE.Vector3().crossVectors(f2, lat)
+      orient(ft.mid, heel.clone().lerp(B, 0.55).add(V(0, 0.012, 0)), lat, u2, f2)
+      orient(ft.heel, heel.clone().addScaledVector(f2, 0.025), lat, u2, f2)
+      ft.ankle.position.copy(ank)
       const Hp = P.clone().addScaledVector(pel.l, sg * 0.095).addScaledVector(pel.u, -0.04)
       const out = V(0, 0, 0).addScaledVector(pel.l, sg * p.kneeOut)
       const { joint: K } = ik(Hp, ank, 0.44, 0.43, d.clone().add(out))
@@ -257,6 +299,13 @@ export class Boxer {
       placeCapsule(this.thigh[s], Hp, K)
       placeCapsule(this.short[s], Hp.clone().addScaledVector(pel.u, 0.02), Hp.clone().lerp(K, 0.42))
       placeCapsule(this.shin[s], K, ank)
+      this.jt[2 + s].position.copy(K)
+      // rotule : montre l'axe du genou
+      const thighD = K.clone().sub(Hp).normalize(), shinD = ank.clone().sub(K).normalize()
+      const kf = thighD.clone().sub(shinD).normalize()
+      const ku0 = thighD.clone().add(shinD).negate().normalize()
+      const kl = new THREE.Vector3().crossVectors(ku0, kf).normalize(), ku = new THREE.Vector3().crossVectors(kf, kl)
+      orient(this.kneecap[s], K.clone().addScaledVector(kf, 0.048), kl, ku, kf)
     }
   }
 }

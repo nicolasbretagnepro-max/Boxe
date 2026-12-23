@@ -1,9 +1,14 @@
 // Scène, caméra, rendu composite (3D + textes) — chaque image est calculée à la demande.
 import * as THREE from 'three'
 import { Boxer, poseAt, V } from './rig.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 
 export const W = 720, H = 1280
-const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+export const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
 gl.setSize(W, H); gl.setPixelRatio(1)
 gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap
 gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05
@@ -12,15 +17,15 @@ gl.outputColorSpace = THREE.SRGBColorSpace
 export const scene = new THREE.Scene()
 scene.background = new THREE.Color(0x0a0c11)
 scene.fog = new THREE.Fog(0x0a0c11, 6, 14)
-scene.add(new THREE.HemisphereLight(0xc9d2e3, 0x14161c, 0.75))
-const key = new THREE.DirectionalLight(0xffffff, 2.3)
+export const hemi = new THREE.HemisphereLight(0xc9d2e3, 0x14161c, 0.75); scene.add(hemi)
+export const key = new THREE.DirectionalLight(0xffffff, 2.3)
 key.position.set(-2.5, 5, 3.5); key.castShadow = true
 key.shadow.mapSize.set(2048, 2048)
 Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 0.5, far: 15 })
 key.shadow.bias = -0.0004; key.shadow.radius = 4
 scene.add(key)
-const rim = new THREE.DirectionalLight(0xff8a7a, 1.0); rim.position.set(3, 2.5, -3); scene.add(rim)
-const fill = new THREE.DirectionalLight(0x9db4ff, 0.5); fill.position.set(3, 1.5, 3); scene.add(fill)
+export const rim = new THREE.DirectionalLight(0xff8a7a, 1.0); rim.position.set(3, 2.5, -3); scene.add(rim)
+export const fill = new THREE.DirectionalLight(0x9db4ff, 0.5); fill.position.set(3, 1.5, 3); scene.add(fill)
 
 // sol : disque sombre avec un léger halo au centre
 const floorTex = (() => {
@@ -34,13 +39,14 @@ const floorTex = (() => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
   return t
 })()
-const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }))
+export const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }))
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor)
 
 export const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 50)
 
 // acteurs
-export const me = new Boxer(scene, 'me')
+export let me = new Boxer(scene, 'me')
+export function setMe(actor) { me.g.visible = false; me = actor }
 export const opp = new Boxer(scene, 'opp')
 opp.g.visible = false
 
@@ -99,8 +105,24 @@ export function setCamera(pos, target, fov = 30) {
   cam.position.set(...pos); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(V(...target))
 }
 
+let composer = null
+/** rendu soigné : éclairage d'ambiance (réflexions douces) + occlusion ambiante */
+export function enableQuality(on = true, envI = 0.6) {
+  if (!on) { composer = null; scene.environment = null; return }
+  const pm = new THREE.PMREMGenerator(gl)
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
+  scene.environmentIntensity = envI
+  composer = new EffectComposer(gl)
+  composer.setPixelRatio(1); composer.setSize(W, H)
+  composer.addPass(new RenderPass(scene, cam))
+  const ao = new GTAOPass(scene, cam, W, H)
+  ao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.2, samples: 16 })
+  ao.blendIntensity = 0.85
+  composer.addPass(ao)
+  composer.addPass(new OutputPass())
+}
 export function draw(overlay) {
-  gl.render(scene, cam)
+  if (composer) composer.render(); else gl.render(scene, cam)
   ctx.clearRect(0, 0, W, H)
   ctx.drawImage(gl.domElement, 0, 0)
   overlay?.(ctx)
