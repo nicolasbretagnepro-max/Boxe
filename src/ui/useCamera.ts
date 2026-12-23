@@ -12,10 +12,13 @@ const mime = () => ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9
 export function useCamera(onTake: (b: Blob) => void) {
   const [stream, setStream] = useState<MediaStream | null>(null)
   const [error, setError] = useState('')
+  const [opening, setOpening] = useState(false)
   const [recording, setRecording] = useState(false)
   const live = useRef<MediaStream | null>(null)
   const rec = useRef<{ r: MediaRecorder; keep: boolean } | null>(null)
   const alive = useRef(true)
+  // change à chaque fermeture : une caméra autorisée trop tard ne reste pas allumée
+  const ask = useRef(0)
   const take = useRef(onTake); take.current = onTake
 
   /** garde = false : la prise est jetée */
@@ -29,6 +32,8 @@ export function useCamera(onTake: (b: Blob) => void) {
   }, [])
 
   const close = useCallback(() => {
+    ask.current++
+    setOpening(false)
     stop(false)
     live.current?.getTracks().forEach(t => t.stop())
     live.current = null
@@ -37,16 +42,19 @@ export function useCamera(onTake: (b: Blob) => void) {
 
   const open = useCallback(async () => {
     setError('')
+    setOpening(true)
+    const id = ++ask.current
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } })
-      if (!alive.current) { s.getTracks().forEach(t => t.stop()); return }
+      if (!alive.current || id !== ask.current) { s.getTracks().forEach(t => t.stop()); return }
       live.current = s
       setStream(s)
     } catch (e) {
+      if (id !== ask.current) return
       setError((e as DOMException).name === 'NotAllowedError'
-        ? "L'accès à la caméra est refusé. Autorise-le dans les réglages du téléphone, ou filme avec le bouton du bilan."
-        : "La caméra ne s'ouvre pas. Tu pourras filmer avec le bouton du bilan.")
-    }
+        ? "L'accès à la caméra est refusé. Autorise-le dans les réglages du téléphone, ou filme avec son appareil photo."
+        : "La caméra ne s'ouvre pas dans l'app. Filme avec l'appareil photo du téléphone.")
+    } finally { if (alive.current && id === ask.current) setOpening(false) }
   }, [])
 
   const start = useCallback(() => {
@@ -65,7 +73,7 @@ export function useCamera(onTake: (b: Blob) => void) {
       rec.current = c
       setRecording(true)
     } catch {
-      setError("L'enregistrement ne démarre pas. Tu pourras filmer avec le bouton du bilan.")
+      setError("L'enregistrement ne démarre pas. Filme avec l'appareil photo du téléphone.")
       close()
     }
   }, [close])
@@ -75,5 +83,5 @@ export function useCamera(onTake: (b: Blob) => void) {
     return () => { alive.current = false; close() }
   }, [close])
 
-  return { stream, error, recording, open, close, start, stop }
+  return { stream, error, opening, recording, open, close, start, stop }
 }

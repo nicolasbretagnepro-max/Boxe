@@ -73,7 +73,7 @@ export function BadOk({ g, open }: { g: string | null; open?: boolean }) {
       <div className="dbody">
         <ul className="clean">{G.bad.map(b => <li key={b}>{b}</li>)}</ul>
         <div className="card ok tight" style={{ marginTop: 10 }}><b>C'est bon si</b><br />{G.ok}</div>
-        <p className="small mute">Règle d'or : 2 répétitions fausses de suite → pause, retour au ralenti jusqu'à 3 propres.</p>
+        <p className="small mute">Règle d'or : 2 répétitions fausses de suite → pause, retour au ralenti jusqu'à en réussir 3 de suite.</p>
       </div>
     </details>
   )

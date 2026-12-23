@@ -4,7 +4,7 @@ import { GESTES, PALIERS } from '../data/gestes'
 import type { Step } from '../data/types'
 import { counts, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
-import { afterNote, GOAL, notionOf, UNITS } from '../logic/pratique'
+import { afterNote, GOAL, notionOf, reussis, UNITS } from '../logic/pratique'
 import { uid, type Draft } from '../logic/state'
 import { saveTake } from '../logic/videos'
 import { go, useStore } from '../store'
@@ -17,10 +17,13 @@ type Phase = 'idle' | 'prep' | 'work' | 'note' | 'rest' | 'manual' | 'done'
 
 /** Séries ajoutées au maximum dans une séance : elle garde à peu près sa durée */
 const MAX_EXTRA = 2
-const SLOW = "Au ralenti, jusqu'à 3 propres de suite"
+const SLOW = "Au ralenti, jusqu'à en réussir 3 de suite"
 
 const filmable = (p: Step, round: number, rounds: number) =>
-  !!p.w && (p.filmAll || (p.film && round === rounds) || (p.pk === 'test' && p.g === 'test'))
+  !!p.w && (p.filmAll || (p.film && round === rounds) || waits(p))
+
+/** La vidéo de départ ne démarre jamais toute seule : il faut d'abord poser le téléphone */
+const waits = (p: Step) => p.pk === 'test' && p.g === 'test' && p.w > 0
 
 /** Une consigne courte s'affiche en très grand, une longue un peu moins */
 const cueSize = (t: string) => (t.length <= 32 ? 44 : t.length <= 60 ? 34 : 27)
@@ -76,7 +79,7 @@ function Preview({ stream }: { stream: MediaStream }) {
 }
 
 /** Note sur 10 après une série */
-function NoteScreen({ g, left, hint, onDone }: { g: string; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void }) {
+function NoteScreen({ g, left, hint, onDone, onSkip }: { g: string; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void; onSkip: () => void }) {
   const [n, setN] = useState<number | null>(null)
   const [unit, clean] = UNITS[g]
   const h = n === null ? null : hint(n)
@@ -87,17 +90,20 @@ function NoteScreen({ g, left, hint, onDone }: { g: string; left: string; hint: 
         <span className="num s-clock" role="timer" style={{ fontSize: 34 }}>{left}</span>
       </div>
       <div style={{ marginTop: 12 }}>
-        <h1 className="s-q">Combien {/^[aeiouéè]/.test(unit) ? "d'" : 'de '}{unit} propres sur 10 ?</h1>
-        <p className="ink2" style={{ margin: '10px 0 0', fontSize: 17 }}>Propre : {clean}</p>
+        <h1 className="s-q">Sur 10 {unit}, tu en as réussi combien ?</h1>
+        <p className="ink2" style={{ margin: '10px 0 0', fontSize: 17 }}><b style={{ color: 'var(--ink)' }}>C'est réussi si :</b> {clean}</p>
       </div>
-      <div className="s-notes" role="group" aria-label="Répétitions propres sur 10">
+      <div className="s-notes" role="group" aria-label="Répétitions réussies sur 10">
         {Array.from({ length: 10 }, (_, k) => k + 1).map(k => (
           <button key={k} className="num" aria-pressed={n === k} onClick={() => setN(k)}>{k}</button>
         ))}
       </div>
-      <button className="s-zero" aria-pressed={n === 0} onClick={() => setN(0)}>Aucune de propre</button>
+      <div className="row wrapf">
+        <button className="s-zero" aria-pressed={n === 0} onClick={() => setN(0)}>0 sur 10</button>
+        <button className="s-zero" onClick={onSkip}>Je n'ai pas compté</button>
+      </div>
       <div className="s-hint" aria-live="polite">
-        {h ? <><div className="num" style={{ fontSize: 28 }}>{h[0]}</div><div className="ink2">{h[1]}</div></> : <div className="ink2">Pense à ta dernière série de 10. L'objectif est de {GOAL}.</div>}
+        {h ? <><div className="num" style={{ fontSize: 28 }}>{h[0]}</div><div className="ink2">{h[1]}</div></> : <div className="ink2">Une estimation suffit. À partir de {GOAL}, tu passes à la suite. En dessous, tu refais une série.</div>}
       </div>
       <div className="grow" />
       <div className="s-go"><button className="btn big" disabled={n === null} onClick={() => n !== null && onDone(n)}>{n === null ? 'Choisis une note' : `Valider ${n} sur 10`}</button></div>
@@ -150,7 +156,7 @@ export default function Player() {
         camRef.current.start()
       }
     }
-    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Combien de propres sur dix ?') }
+    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Combien de réussis sur dix ?') }
     if (ph === 'rest') { if (!talk) beep(opt.snd, 520, 0.15, 2); voice('Repos') }
     if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice((dur > 10 ? 'Repos. ' : '') + 'Prochain : ' + st.t + '. ' + st.cue) }
     if (ph === 'manual') { beep(opt.snd, 880, 0.3); voice(st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
@@ -178,13 +184,21 @@ export default function Player() {
       iRef.current++
       Object.assign(t, { r: 1, extra: 0, slow: false })
       setPos(d => ({ ...d, step: iRef.current }))
+      if (waits(steps[iRef.current])) {
+        Object.assign(t, { ph: 'idle', run: false, left: steps[iRef.current].w })
+        beep(opt.snd, 660, 0.15)
+        say(opt.voice, 'Maintenant, ta vidéo de départ. Va à ton téléphone.')
+        window.scrollTo(0, 0)
+        force()
+        return
+      }
       setPhase('prep', Math.max(10, rest))
     } else {
       t.run = false
       setPhase('done', 0)
       wake(false)
     }
-  }, [steps, setPhase, setPos, begin])
+  }, [steps, setPhase, setPos, begin, opt.snd, opt.voice])
 
   const advance = useCallback(() => {
     const t = T.current, st = steps[iRef.current]
@@ -201,7 +215,8 @@ export default function Player() {
       }
       const rest = to === 'round' ? st.r : restAfter(st)
       if (counts(st)) setPhase('note', Math.max(20, rest))
-      else proceed(to, rest)
+      // le temps de revenir au téléphone
+      else proceed(to, waits(st) ? 20 : rest)
       return
     }
     // pas de note donnée à temps : la séance continue comme prévu
@@ -260,11 +275,21 @@ export default function Player() {
   }
   // 10 secondes pour poser le téléphone et reculer
   const startFilm = () => { audio(); t.run = true; wake(true); setPhase('prep', 10, 'Place-toi. Ça démarre dans dix secondes.') }
+  const closeCam = () => {
+    cam.close()
+    if (waits(p)) resetStep()
+    force()
+  }
+  const stopFilm = () => {
+    if (waits(p)) { advance(); return }
+    cam.stop(true); setTimeout(cam.close, 0)
+  }
   const skipRest = () => { audio(); advance() }
   const pause = () => { t.run = false; hush(); force() }
   const resume = () => { audio(); t.run = true; t.end = performance.now() + t.left * 1000; wake(true); force() }
   const more15 = () => { t.end += 15000; t.left += 15; t.dur += 15; force() }
   const filmThis = () => {
+    audio()
     setVideoMsg('')
     // le temps de poser le téléphone et de se placer
     if (t.run && t.left < 20) { t.left = 20; t.dur = 20; t.end = performance.now() + 20000 }
@@ -344,11 +369,15 @@ export default function Player() {
         {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
         <div className="row wrapf" style={{ gap: 8 }}>
           <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
-          {i > 0 && <button className="pick" onClick={() => jump(i - 1)}>Exercice précédent</button>}
-          {next && <button className="pick" onClick={() => jump(i + 1)}>Passer cet exercice</button>}
         </div>
       </div>
     </details>
+  )
+  const nav = (
+    <div className="s-nav">
+      {i > 0 ? <button onClick={() => jump(i - 1)}>{Icon.left}Exercice précédent</button> : <span />}
+      {next && <button onClick={() => jump(i + 1)}>Passer{Icon.right}</button>}
+    </div>
   )
   const msg = (cam.error || videoMsg) && <div className="small ink2" role="status">{cam.error || videoMsg}</div>
   const screen = (cls: string, content: ReactNode) => <div className={'sess ' + cls}>{content}</div>
@@ -366,8 +395,9 @@ export default function Player() {
 
   if (ph === 'note' && !paused) {
     return screen('', <>
-      <div className="s-segs teal" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
-      <NoteScreen key={`${i}-${t.r}`} g={p.g!} left={fmt(t.left)} hint={hint} onDone={giveNote} />
+      {top('teal')}
+      {nav}
+      <NoteScreen key={`${i}-${t.r}`} g={p.g!} left={fmt(t.left)} hint={hint} onDone={giveNote} onSkip={() => { t.slow = false; proceed(t.r < n ? 'round' : 'next', Math.max(5, Math.ceil(t.left))) }} />
     </>)
   }
 
@@ -379,7 +409,7 @@ export default function Player() {
         <Preview stream={cam.stream!} />
         <div className="row between s-top" style={{ position: 'relative' }}>
           <span className={'s-rec' + (cam.recording ? ' on' : '')} role="status">{cam.recording ? 'Enregistrement' : 'Place-toi'}</span>
-          <button className="s-round" aria-label="Fermer la caméra" onClick={() => { cam.close(); if (ph === 'idle') force() }}>{Icon.close}</button>
+          <button className="s-round" aria-label="Fermer la caméra" onClick={closeCam}>{Icon.close}</button>
         </div>
         <div className="grow s-feet" aria-hidden="true"><i /></div>
         <div className="s-panel">
@@ -392,7 +422,7 @@ export default function Player() {
           <div className="row">
             {work ? <>
               <button className="btn ghost big" onClick={() => { cam.stop(false); setPhase('prep', 8, 'On recommence. Place-toi.') }}>Recommencer</button>
-              <button className="btn white big" onClick={() => { cam.stop(true); setTimeout(cam.close, 0) }}>Arrêter</button>
+              <button className="btn white big" onClick={stopFilm}>Arrêter</button>
             </> : <>
               {ph !== 'idle' && <button className="btn ghost big fit" onClick={more15}>+ 15 s</button>}
               <button className="btn teal big" onClick={ph === 'idle' ? startFilm : skipRest}>Commencer</button>
@@ -410,6 +440,7 @@ export default function Player() {
         <h1 style={{ fontSize: p.t.length > 22 ? 32 : 40, lineHeight: 1 }}>{p.t}</h1>
         <div className={'num s-time' + (showList ? ' small' : '')} role="timer">{fmt(t.left)}</div>
         {roundLabel && <div style={{ fontSize: 20, fontWeight: 600, color: 'var(--redtxt)' }}>{roundLabel}</div>}
+        {counts(p) && <div className="ink2">Compte tes {reussis(p.g!)}, par séries de 10</div>}
       </div>
       <div className="s-cue">
         {showList
@@ -424,11 +455,36 @@ export default function Player() {
     </>)
   }
 
+  // la vidéo de départ : à quoi elle sert, puis un seul gros bouton
+  if (waits(p) && ph === 'idle') {
+    return screen('', <>
+      {top('teal')}
+      {nav}
+      <div className="col" style={{ gap: 6 }}>
+        <div className="ink2" style={{ fontWeight: 600 }}>1 minute, facultatif</div>
+        <h1 style={{ fontSize: 44, lineHeight: 1 }}>{p.t}</h1>
+      </div>
+      <div className="s-count"><b>À quoi ça sert :</b> garder une trace de ton niveau d'aujourd'hui. Tu la compareras à une nouvelle vidéo en fin de séance, puis à la séance 8, pour voir tes progrès.</div>
+      <ol className="s-keys">{p.list.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+      {msg}
+      <details key={cam.error} open={!canRecord() || !!cam.error}>
+        <summary>Filmer autrement</summary>
+        <div className="dbody"><VideoPanel date={pos.date} seanceId={q.id} depart /></div>
+      </details>
+      <div className="grow" />
+      <div className="s-go col">
+        {canRecord() && <button className="btn teal big" disabled={cam.opening} onClick={filmThis}>{cam.opening ? 'Ouverture…' : 'Ouvrir la caméra'}</button>}
+        <button className="btn ghost big" onClick={() => jump(i + 1)}>Continuer sans la caméra</button>
+      </div>
+    </>)
+  }
+
   // à ton rythme : installation, renfo, bilan
   if (!p.w && !paused && ph !== 'prep' && ph !== 'rest') {
     const last = n === 1 || t.r >= n
     return screen('', <>
       {top('teal')}
+      {nav}
       <div className="col" style={{ gap: 6 }}>
         {tag}
         <div className="ink2" style={{ fontWeight: 600 }}>{roundLabel || 'À ton rythme'}</div>
@@ -463,6 +519,7 @@ export default function Player() {
   const label = paused ? 'En pause' : ph === 'idle' ? 'Prêt ?' : 'Repos'
   return screen('', <>
     {top('teal')}
+    {nav}
     <div className="row" style={{ gap: 14, alignItems: 'center' }}>
       {ph !== 'idle' && <span className="num s-clock s-rest" role="timer">{fmt(t.left)}</span>}
       <b className="s-clock" style={{ fontSize: 20 }}>{label}</b>
@@ -476,13 +533,9 @@ export default function Player() {
       <h1 style={{ fontSize: 46, lineHeight: 1 }}>{p.t}</h1>
     </div>
     <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+    {counts(p) && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {UNITS[p.g!][1]}</div>}
     {msg}
-    {canFilm && !paused && (
-      <button className="btn ghost big" onClick={filmThis}>
-        {p.pk === 'test' ? 'Me filmer' : 'Filmer ce round'}
-      </button>
-    )}
-    {p.pk === 'test' && p.g === 'test' && <VideoPanel date={pos.date} seanceId={q.id} depart={i !== lastTest} />}
+    {canFilm && !paused && <button className="btn ghost big" disabled={cam.opening} onClick={filmThis}>{cam.opening ? 'Ouverture…' : 'Filmer ce round'}</button>}
     {details(rest)}
     <div className="grow" />
     <div className="s-go row">

@@ -9,7 +9,7 @@ import type { AppState, Draft, GesteProgress, Mark, SessionLog } from './state'
 /** Objectif des paliers : 8 répétitions propres sur 10 */
 export const GOAL = 8
 
-/** Ce que l'on compte, et ce que « propre » veut dire */
+/** Ce que l'on compte, et à quoi on reconnaît une répétition réussie */
 export const UNITS: Record<string, [string, string]> = {
   garde: ['retours en garde', 'poings aux pommettes, pieds sur deux rails.'],
   pas: ['pas', "l'écart de tes pieds n'a pas changé."],
@@ -33,6 +33,9 @@ export const UNITS: Record<string, [string, string]> = {
   feinte2: ['enchaînements', 'la feinte ressemble au départ de ton vrai jab.'],
   esq4: ['enchaînements', 'sans temps mort, épaules relâchées.'],
 }
+
+/** « pas réussis », « ripostes réussies » */
+export const reussis = (g: string) => `${UNITS[g][0]} ${UNITS[g][0] === 'ripostes' ? 'réussies' : 'réussis'}`
 
 export interface NoteResult {
   /** refaire une série du même exercice, ou passer à la suite */
@@ -61,7 +64,7 @@ export function afterNote(p: Step, note: number, round: number, rounds: number, 
 
 /* ---------- Où tu en es sur un geste ---------- */
 
-export const ETAPES = ['Découvert', 'Propre au ralenti', 'Propre à vitesse normale', 'Confirmé en vidéo ou par le coach']
+export const ETAPES = ['Découvert', 'Réussi au ralenti', 'Réussi à vitesse normale', 'Confirmé en vidéo ou par le coach']
 
 const hasReps = (s: SessionLog, g: string) => (s.reps[g]?.[1] ?? 0) > 0
 

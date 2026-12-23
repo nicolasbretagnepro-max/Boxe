@@ -51,9 +51,14 @@ export default function VideoPanel({ date, seanceId, depart = false }: { date: s
           </div>
         </div>
       </div>
-      <label className="btn ghost" style={{ cursor: 'pointer' }}>
-        {busy ? 'Enregistrement…' : current || redo ? 'Refilmer' : 'Filmer ou choisir une vidéo'}
-        <input type="file" accept="video/*" hidden onChange={e => onFile(e.target.files?.[0])} />
+      {/* sans « capture », certains téléphones n'ouvrent que la galerie */}
+      <label className="btn ghost filebtn">
+        {busy ? 'Enregistrement…' : current || redo ? "Refilmer avec l'appareil photo" : "Ouvrir l'appareil photo"}
+        <input type="file" accept="video/*" capture="user" className="sr" onChange={e => onFile(e.target.files?.[0])} />
+      </label>
+      <label className="btn ghost filebtn">
+        Choisir une vidéo déjà filmée
+        <input type="file" accept="video/*" className="sr" onChange={e => onFile(e.target.files?.[0])} />
       </label>
       <p className="xs mute" style={{ margin: 0 }}>Les vidéos restent sur ce téléphone, elles ne sont envoyées nulle part.</p>
     </div>

@@ -6,6 +6,7 @@ import { sessionFor } from '../logic/plan'
 import { notionOf } from '../logic/pratique'
 import { uid, type AppState, type Draft, type Feel } from '../logic/state'
 import { go, useStore } from '../store'
+import { Icon } from '../ui/common'
 
 export default function Fin() {
   const { state, update } = useStore()
@@ -62,6 +63,7 @@ export default function Fin() {
 
   return (
     <div className="wrap full">
+      <button className="s-quit" onClick={() => go('play')}>{Icon.left}Retour à la séance</button>
       <div>
         <div className="eyebrow">{fmtLong(pos.date)} · {q.name}</div>
         <h1 style={{ fontSize: 44 }}>Séance terminée</h1>
@@ -69,13 +71,13 @@ export default function Fin() {
       <div className="grid3">
         <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{minutes}</div><div className="xs mute">min de travail</div></div>
         <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{q.criteria.length ? `${score}/${q.criteria.length}` : '—'}</div><div className="xs mute">critères</div></div>
-        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{pct === null ? '—' : pct + ' %'}</div><div className="xs mute">répét. propres</div></div>
+        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{pct === null ? '—' : pct + ' %'}</div><div className="xs mute">répét. réussies</div></div>
       </div>
 
       {chartG && hist.length > 0 && (
         <div className="card">
           <b>{GESTES[chartG].n} : ta progression</b>
-          <div className="small mute">Répétitions propres, séance par séance</div>
+          <div className="small mute">Répétitions réussies, séance par séance</div>
           <div className="chart" style={{ marginTop: 10 }} role="img" aria-label={hist.map(h => `${fmtDate(h.date)} : ${h.pct} %`).join(', ')}>
             {hist.map((h, k) => (
               <div key={k}><span className="xs mute">{h.pct}</span><span className="v" style={{ height: `${(80 * h.pct) / maxPct}%` }} /><span className="xs mute">{fmtDate(h.date)}</span></div>
@@ -126,6 +128,7 @@ export default function Fin() {
       </div>
 
       <button className="btn" onClick={finish}>Enregistrer et terminer</button>
+      <button className="btn ghost" onClick={() => go('today')}>Finir plus tard</button>
     </div>
   )
 }
@@ -152,9 +155,10 @@ function FinMini({ pos }: { pos: Draft }) {
   }
   return (
     <div className="sess">
+      <button className="s-quit" onClick={() => go('play')}>{Icon.left}Retour</button>
       <div className="s-mid">
         <h1 style={{ fontSize: 60, lineHeight: 1 }}>{n?.name}</h1>
-        <p className="ink2" style={{ fontSize: 18 }}>{total > 0 ? `${ok} répétitions propres sur ${total}.` : 'Tes 5 minutes sont faites.'} C'est noté dans ton carnet.</p>
+        <p className="ink2" style={{ fontSize: 18 }}>{total > 0 ? `${ok} répétitions réussies sur ${total}.` : 'Tes 5 minutes sont faites.'} C'est noté dans ton carnet.</p>
         {pos.after && <p className="ink2">Ta séance en cours t'attend sur l'accueil.</p>}
       </div>
       <button className="btn big" onClick={finish}>Enregistrer et terminer</button>

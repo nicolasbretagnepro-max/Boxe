@@ -141,7 +141,7 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
       const prio: Step = {
         b: 'Priorité coach', t: G.n, w: 120, n: o.minutes === 20 ? 1 : 2, r: 30, pk: 'repeter', g: p.geste,
         cue: G.drill?.cue ?? p.text,
-        list: [coach, ...(G.drill?.list ?? ['Séries de 10 à 75 %, pause de contrôle après chacune', 'Compte les répétitions propres'])],
+        list: [coach, ...(G.drill?.list ?? ['Séries de 10 à 75 %, pause de contrôle après chacune', 'Compte les répétitions réussies'])],
         rt: G.drill?.rt, sch: G.sch ?? undefined, v: G.v, tag: 'priorite',
       }
       const at = steps.findIndex(s => s.pk === 'situation')
@@ -183,7 +183,7 @@ function addReview(steps: Step[], o: BuildOptions): Step[] {
     const G = GESTES[g]
     return {
       b: 'Rappel', t: G.n, w: o.reviews.length > 1 ? 90 : 120, n: 1, r: 0, pk: 'rappel', g,
-      cue: G.ok, list: ['Vitesse normale, une seule consigne : le critère', 'Compte les répétitions propres'],
+      cue: G.ok, list: ['Vitesse normale, une seule consigne : le critère', 'Compte les répétitions réussies'],
       sch: G.sch ?? undefined, v: G.v, tag: 'rappel',
     }
   })

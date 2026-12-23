@@ -46,7 +46,7 @@ export const PALIERS: Record<string, [string, string]> = {
   rappel: ['Rappel', "Refaire un geste quelques jours plus tard le fixe dans la mémoire (répétition espacée), et vérifie qu'il est resté juste."],
   comprendre: ['Palier 1 : comprendre', "Construire une image claire du geste avant de le répéter. Un geste répété faux s'apprend aussi bien qu'un geste juste."],
   ralentir: ['Palier 2 : ralentir', 'À vitesse lente, ton cerveau a le temps de corriger chaque détail. La pause de contrôle après chaque répétition sert de miroir.'],
-  repeter: ['Palier 3 : répéter', 'Automatiser le geste à 75 % de vitesse. 8 répétitions propres sur 10 = prêt à passer au palier suivant.'],
+  repeter: ['Palier 3 : répéter', 'Automatiser le geste à 75 % de vitesse. 8 répétitions réussies sur 10 = prêt à passer au palier suivant.'],
   bouger: ['Palier 4 : bouger', 'Ajouter les déplacements : en combat, on ne frappe presque jamais immobile.'],
   varier: ['Palier 5 : varier', 'Changer une contrainte (rythme, distance, direction) rend le geste utilisable dans des situations nouvelles.'],
   situation: ['Palier 6 : appliquer', "Le shadow avec une consigne relie les gestes aux décisions face à un adversaire imaginaire. C'est le pont vers le sparring."],
@@ -72,5 +72,5 @@ export const LEXIQUE: [string, string][] = [
   ['Touche épaule', "Recevoir le direct adverse sur l'épaule avant en pivotant le buste."],
   ['Contre', 'Le coup placé juste après une défense.'],
   ['Pause de contrôle', 'Se figer une seconde après un geste pour vérifier main libre, menton, appuis.'],
-  ['Règle d\'or', '2 répétitions fausses de suite : pause, retour au ralenti jusqu\'à 3 propres.'],
+  ['Règle d\'or', '2 répétitions fausses de suite : pause, retour au ralenti jusqu\'à en réussir 3 de suite.'],
 ]

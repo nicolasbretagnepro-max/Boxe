@@ -19,7 +19,7 @@ export const SEANCES: Seance[] = [
       st('Installation', "Préparer l'espace", 0, 1, 0, 'install', null, 'Une fois pour toutes', ['Dégage 2 m × 2 m', 'Colle un trait de scotch de 3 m au sol, dans le sens de la longueur', 'Pose le téléphone pour te filmer en pied']),
       mob,
       corde(['Rebond simple, pieds joints.', 'Rebond simple.', 'Rebond simple.']),
-      st('Rappel', 'Vidéo de départ', 60, 1, 0, 'test', 'test', "Bouge comme d'habitude, sans réfléchir", ['Lance la vidéo, en pied', "Déplace-toi comme tu boxes d'habitude", 'Ne la regarde pas tout de suite']),
+      st('Rappel', 'Ta vidéo de départ', 60, 1, 0, 'test', 'test', 'Boxe dans le vide pendant 1 minute', ['Pose le téléphone debout, à 2 ou 3 mètres de toi', 'Recule jusqu’à te voir en entier', 'Déplace-toi et envoie quelques coups, à ta façon : ça n’a pas besoin d’être bien fait']),
       st('Le geste', 'Comprendre la garde', 120, 1, 0, 'comprendre', 'garde', 'Les pieds sur deux rails', ['Un pied de chaque côté du trait', 'Pied gauche devant, pied droit derrière à 45°, talon décollé', 'Poings aux pommettes, coudes collés, menton bas', 'Test : penche-toi dans les 4 directions sans faire de pas'], { sch: 'garde', v: ['g'] }),
       st('Le geste', 'Ralentir', 120, 1, 0, 'ralentir', 'pas', 'Stop 1 seconde après chaque pas', ['10 pas avant, puis 10 pas arrière, très lentement', 'Avancer : gauche puis droit. Reculer : droit puis gauche', 'Petits pas : une demi-longueur de pied'], { sch: 'avant', v: ['pa'] }),
       st('Le geste', 'Répéter', 120, 2, 30, 'repeter', 'pas', 'Moins de 2 erreurs sur 10 pas', ['Même exercice, vitesse normale', 'Erreur = pied qui touche le trait ou pieds qui se rapprochent'], { sch: 'avant', v: ['pa', 'er'] }),

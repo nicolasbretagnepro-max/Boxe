@@ -85,7 +85,7 @@ export default function Carnet() {
 function Home({ s }: { s: SessionLog }) {
   const [ok, n] = Object.values(s.reps).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0])
   const title = s.mini ? `5 minutes : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : ALL_SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance'
-  const parts = [`${s.minutes} min`, n > 0 && `${ok} propres sur ${n}`, s.criterionMet === true && 'critère atteint', s.criterionMet === false && 'à refaire']
+  const parts = [`${s.minutes} min`, n > 0 && `${ok} sur ${n} réussis`, s.criterionMet === true && 'critère atteint', s.criterionMet === false && 'à refaire']
   return <>
     <div className="small mute">{fmtLong(s.date)}</div>
     <b>{title}</b>
