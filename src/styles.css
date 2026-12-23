@@ -211,5 +211,8 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .a-oppzone { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 3 4; opacity: .9 }
 .anim-view { position: absolute; right: 12px; top: 8px; font-size: 11px; font-weight: 600; color: var(--mute); letter-spacing: .02em; pointer-events: none }
 .update { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--redbtn); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.35) }
-.ownvid { display: flex; flex-direction: column; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px }
-.ownvid video { width: min(100%, 300px); aspect-ratio: 9 / 16; border-radius: 12px; background: #000 }
+
+.gvid { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden }
+.gvid-stage { display: block; width: 100%; position: relative; background: #05070a; padding: 0; border: 0; border-radius: 0 }
+.gvid-stage video { display: block; width: 100%; height: min(48vh, 420px); object-fit: contain }
+.nthumb img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; transform: scale(1.2); transform-origin: 40% 0% }

@@ -133,9 +133,11 @@ export class XBoxer {
       // gant + main : rotation du poing (0 = pouce en haut, 1 = paume vers le sol)
       const dirF = G.clone().sub(E).normalize()
       const roll = (s === 0 ? p.lroll : p.rroll) * Math.PI / 2
-      let side0 = V(0, 1, 0).addScaledVector(dirF, -dirF.y); if (side0.lengthSq() < 1e-4) side0 = aim.f.clone(); side0.normalize()
+      // référence : bras tendu devant = pouce en haut ; on suit l'avant-bras par la rotation la plus courte
+      // (avant-bras vertical = pouce vers soi). roll 1 = paume vers le sol (pouce vers l'intérieur), -1 = paume vers le ciel / vers soi
+      const side0 = V(0, 1, 0).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(aim.f.x, 0, aim.f.z).normalize(), dirF))
       const lat = new THREE.Vector3().crossVectors(side0, dirF).normalize()
-      const upG = side0.clone().multiplyScalar(Math.cos(roll)).addScaledVector(lat, sg * Math.sin(roll))
+      const upG = side0.clone().multiplyScalar(Math.cos(roll)).addScaledVector(lat, -sg * Math.sin(roll))
       this.aim(side + 'Hand', dirF, upG, V(0, 0, 1))
       const lG = new THREE.Vector3().crossVectors(upG, dirF)
       const gl = this.gloves[s]; gl.position.copy(G)

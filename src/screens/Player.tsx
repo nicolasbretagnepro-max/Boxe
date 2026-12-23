@@ -4,10 +4,11 @@ import { counts } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import type { Draft } from '../logic/state'
 import { go, useStore } from '../store'
-import { Icon, OwnVideo, Schema, fmt, stepDur } from '../ui/common'
+import { Icon, Schema, fmt, stepDur } from '../ui/common'
 import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
 import { PALIERS } from '../data/gestes'
 import VideoPanel from '../ui/VideoPanel'
+import Demo from '../ui/Demo'
 
 type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'manual' | 'done'
 
@@ -198,7 +199,7 @@ export default function Player() {
         {G && !p.t.toLowerCase().includes(G.n.toLowerCase().replace(/^(le|la) /, '')) && !['mobil', 'test', 'renfo', 'shadow'].includes(p.g!) && <div className="small mute" style={{ marginTop: 2 }}>{G.n}</div>}
       </div>
 
-      {animKey ? <Anim g={animKey} /> : p.sch ? <Schema k={p.sch} /> : null}
+      <Demo g={p.g}>{animKey ? <Anim g={animKey} /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
 
       <div className="card tight row" style={{ gap: 14 }}>
         <div className="ringw sm">
@@ -229,8 +230,6 @@ export default function Player() {
           <ol className="keys">{keys.map(x => <li key={x}>{x}</li>)}</ol>
         )}
       </div>
-
-      <OwnVideo g={p.g} />
 
       {repG && (
         <div className="card tight counter">

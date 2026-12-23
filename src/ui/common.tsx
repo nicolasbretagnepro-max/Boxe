@@ -37,38 +37,6 @@ export function TabBar({ cur }: { cur: string }) {
   )
 }
 
-/** Vidéos créées pour l'app (mannequin 3D), hébergées avec elle : pas de pub, lecture dans l'écran */
-type OV = { src: string; t: string }
-const ESQG: OV = { src: 'esquive', t: 'L’esquive à gauche : en blanc, le coup évité et la position de départ de la tête' }
-const ESQD: OV = { src: 'esquive-droite', t: 'L’esquive à droite : en blanc, le coup évité et la position de départ de la tête' }
-const UNDEUX: OV = { src: 'undeux', t: 'Le 1-2 + pas arrière : ralenti, puis vitesse réelle' }
-export const OWN_VIDEOS: Record<string, OV[]> = {
-  garde: [{ src: 'garde', t: 'La garde, vue sous tous les angles' }],
-  pas: [{ src: 'pas', t: 'Le pas glissé : de profil, de dessus (en blanc, les pieds au départ), puis vitesse réelle' }],
-  jab: [{ src: 'jab', t: 'Le jab avec petit pas avant : ralentis, puis vitesse réelle' }],
-  direct: [{ src: 'direct', t: 'Le direct : talon, hanche, puis bras' }],
-  hook3: [{ src: 'crochet', t: 'Le crochet avant : de face, de dos, puis vitesse réelle' }],
-  upper6: [{ src: 'uppercut', t: 'L’uppercut arrière : de profil, de face, puis vitesse réelle' }],
-  undeux: [UNDEUX], c12: [UNDEUX],
-  slipout: [ESQG, ESQD], slipin: [ESQG, ESQD],
-  esq4: [{ src: 'esq4', t: 'Ton exercice du 21/12 : esquive, pas, pivot, crochet au corps' }],
-}
-
-export function OwnVideo({ g }: { g?: string | null }) {
-  const list = g ? OWN_VIDEOS[g] : undefined
-  if (!list) return null
-  return (
-    <>
-      {list.map(v => (
-        <div className="ownvid" key={v.src}>
-          <video src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} controls playsInline muted loop preload="none" />
-          <span className="xs mute">{v.t}</span>
-        </div>
-      ))}
-    </>
-  )
-}
-
 export function Schema({ k }: { k?: string | null }) {
   const s = schemaSvg(k)
   return s ? <div className="schema" dangerouslySetInnerHTML={{ __html: s }} /> : null

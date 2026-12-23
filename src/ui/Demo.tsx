@@ -1,0 +1,44 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { videosOf } from '../data/videos'
+
+/**
+ * Démonstration d'un geste : la vidéo si elle existe, en boucle et sans le son, sinon l'animation.
+ * Sans réseau, on retombe sur l'animation.
+ */
+export default function Demo({ g, children }: { g?: string | null; children?: ReactNode }) {
+  const list = videosOf(g)
+  const [i, setI] = useState(0)
+  const [ko, setKo] = useState(false)
+  const [slow, setSlow] = useState(false)
+  const [play, setPlay] = useState(true)
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => { setI(0); setKo(false) }, [g])
+  const v = list[Math.min(i, list.length - 1)]
+  useEffect(() => { if (ref.current) ref.current.playbackRate = slow ? 0.5 : 1 }, [slow, v?.src])
+
+  if (!v || ko) return <>{children}</>
+  const toggle = () => {
+    const el = ref.current
+    if (!el) return
+    if (el.paused) el.play().catch(() => {}); else el.pause()
+  }
+  return (
+    <div className="gvid">
+      {list.length > 1 && (
+        <div className="row" style={{ gap: 6, padding: '10px 12px 0' }} role="group" aria-label="Choix de la vidéo">
+          {list.map((x, k) => <button key={x.src} className="pick" aria-pressed={k === i} onClick={() => setI(k)}>{x.nom}</button>)}
+        </div>
+      )}
+      <button className="gvid-stage" onClick={toggle} aria-label={play ? 'Mettre la vidéo en pause' : 'Lire la vidéo'}>
+        <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline preload="auto"
+          onLoadedMetadata={e => { e.currentTarget.playbackRate = slow ? 0.5 : 1 }}
+          onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
+        {!play && <span className="anim-play" aria-hidden="true">▶</span>}
+      </button>
+      <div className="anim-bar">
+        <span className="small mute grow">{v.t}</span>
+        <button className="anim-speed" aria-pressed={slow} onClick={() => setSlow(!slow)}>{slow ? 'Ralenti' : '×1'}</button>
+      </div>
+    </div>
+  )
+}

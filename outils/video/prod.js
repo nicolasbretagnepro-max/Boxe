@@ -33,7 +33,7 @@ export const undeux = {
   shots: [
     { dur: 3.5, bob: false, anim: tmap([[0, 0.05], [3.5, 1.08]]), cam: [[0, orbit(-40, 5.6, 1.35, [0, 1.0, 0.1]), [0.1, 1.0, 0.1], 27], [1.6, orbit(-40, 5.6, 1.35, [0, 1.0, 0.1]), [0.1, 1.0, 0.1], 27], [3.0, orbit(-95, 5.8, 1.3, [0, 1.0, -0.05]), [0, 1.0, -0.05], 27], [3.5, orbit(-95, 5.8, 1.3, [0, 1.0, -0.05]), [0, 1.0, -0.05], 27]],
       overlay: T('Le 1-2 + pas arrière', 'ENCHAÎNEMENT') },
-    { dur: 1.1, anim: u => 0.05 + u, cam: [[0, orbit(-95, 5.8, 1.3, [0, 1.0, -0.05]), [0, 1.0, -0.05], 27]], overlay: T('Le 1-2 + pas arrière', 'ENCHAÎNEMENT') },
+    { dur: 1.1, anim: u => 0.05 + u, cam: [[0, orbit(-85, 6.6, 1.3, [0, 1.0, 0.18]), [0, 1.0, 0.18], 27]], overlay: T('Le 1-2 + pas arrière', 'ENCHAÎNEMENT') },
   ],
 }
 
@@ -101,5 +101,33 @@ export const esquiveD = {
     { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(-8, 5.4, 1.65, [-0.05, 1.0, 0.0]), [-0.05, 1.25, 0.05], 24]], overlay: T('L’esquive à droite', 'DÉFENSE') },
     { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.66]]), cam: [[0, [-0.08, 6.4, -0.75], [-0.08, 1.0, 0.1], 19]], overlay: T('L’esquive à droite', 'DÉFENSE') },
     { dur: 0.9, anim: u => 0.02 + u, cam: [[0, orbit(-30), [0.05, 1.02, 0.25], 26]], overlay: T('L’esquive à droite', 'DÉFENSE') },
+  ],
+}
+
+import { LATERAL, DJAB, JABREC } from './clips.js'
+const PROF_ = (z = 0.1) => [[0, orbit(-95, 6.0, 1.3, [0, 1.0, z]), [0, 0.98, z + 0.05], 27]]
+const FEETF = S => { S.footprint([...GUARD.lf.slice(0, 3)], 0xffffff, 0.28); S.footprint([...GUARD.rf.slice(0, 3)], 0xffffff, 0.28) }
+export const lateral = {
+  name: 'lateral', me: LATERAL,
+  shots: [
+    { dur: 3.4, bob: false, anim: tmap([[0, 0.05], [3.4, 1.0]]), cam: [[0, orbit(0, 6.2, 1.4, [0.12, 1, 0]), [0.12, 0.98, 0], 27]], helpers: FEETF, overlay: T('Le pas latéral', 'DÉPLACEMENT') },
+    { dur: 2.8, bob: false, anim: tmap([[0, 0.05], [2.8, 1.0]]), cam: [[0, [0.12, 6.6, -0.9], [0.12, 0.4, 0.0], 20]], helpers: FEETF, overlay: T('Le pas latéral', 'DÉPLACEMENT') },
+    { dur: 1.0, anim: u => 0.03 + u, cam: [[0, orbit(-25, 6.2, 1.4, [0.12, 1, 0]), [0.12, 0.98, 0], 27]], overlay: T('Le pas latéral', 'DÉPLACEMENT') },
+  ],
+}
+export const djab = {
+  name: 'djab', me: DJAB,
+  shots: [
+    { dur: 3.0, bob: false, anim: tmap([[0, 0.05], [3.0, 0.86]]), cam: PROF_(0.28), helpers: FEETF, overlay: T('Le double jab', 'ENCHAÎNEMENT 1-1') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.05], [2.6, 0.86]]), cam: [[0, orbit(-35, 6.0), [0.1, 1.0, 0.3], 27], [2.6, orbit(-20, 6.0), [0.1, 1.0, 0.3], 27]], overlay: T('Le double jab', 'ENCHAÎNEMENT 1-1') },
+    { dur: 0.95, anim: u => 0.02 + u, cam: [[0, orbit(-55, 6.2), [0.05, 1.0, 0.3], 27]], overlay: T('Le double jab', 'ENCHAÎNEMENT 1-1') },
+  ],
+}
+export const jabrec = {
+  name: 'jabrec', me: JABREC,
+  shots: [
+    { dur: 3.0, bob: false, anim: tmap([[0, 0.04], [3.0, 0.68]]), cam: PROF_(0.1), helpers: FEETF, overlay: T('Le jab en reculant', 'COUP N° 1') },
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.04], [2.4, 0.68]]), cam: [[0, orbit(-40, 6.0), [0.1, 1.0, 0.1], 27], [2.4, orbit(-55, 6.0), [0.1, 1.0, 0.1], 27]], helpers: FEETF, overlay: T('Le jab en reculant', 'COUP N° 1') },
+    { dur: 1.35, me: concat(JABREC, shift(JABREC, 0.64, -0.2)), anim: u => 0.03 + u, cam: [[0, orbit(-75, 6.4), [0, 1.0, -0.05], 27]], overlay: T('Le jab en reculant', 'COUP N° 1') },
   ],
 }

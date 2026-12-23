@@ -8,6 +8,6 @@ try:
     pg.goto('http://localhost:8765/index.html'); pg.wait_for_function('window.ready', timeout=30000)
     for name in sys.argv[1:]:
       rows = json.loads(base64.b64decode(pg.evaluate(f"audit('{name}')").split(',')[1]))
-      print('==', name, 'plan,t,anim,talonD,talonG,ecartLat,ecartLong,gantG-tete,gantD-tete,teteDevantGenou,hanche,hautBassin')
+      print('==', name, 'plan,t,anim,talonD,talonG,ecartLat,ecartLong,gantG-tete,gantD-tete,teteDevantGenou,hanche,hautBassin,angCoudeG,coudeG-gantG(y),teteX,genouGX,teteY,angCoudeD')
       for r in rows: print(r)
 finally: srv.kill()

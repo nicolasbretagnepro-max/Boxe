@@ -3,7 +3,9 @@ import Anim, { Thumb } from '../anim/Anim'
 import { LEXIQUE, PALIERS } from '../data/gestes'
 import { CATS, NOTIONS, type Cat } from '../data/notions'
 import { back } from '../store'
-import { OwnVideo, TabBar } from '../ui/common'
+import { TabBar } from '../ui/common'
+import Demo from '../ui/Demo'
+import { videosOf } from '../data/videos'
 
 export function Notion({ k }: { k: string }) {
   const n = NOTIONS.find(x => x.key === k)
@@ -20,12 +22,11 @@ export function Notion({ k }: { k: string }) {
         <h1 style={{ fontSize: 38 }}>{n.name}</h1>
         <div style={{ fontSize: 17, fontWeight: 500, marginTop: 6 }}>{n.brief}</div>
       </div>
-      <Anim g={n.anim} />
+      <Demo g={n.geste ?? n.key}><Anim g={n.anim} /></Demo>
       <div className="card">
         <b>Les 3 repères</b>
         <ol className="keys">{n.keys.map(x => <li key={x}>{x}</li>)}</ol>
       </div>
-      <OwnVideo g={n.geste ?? n.key} />
       <div className="card small"><b>Quand l’utiliser</b><p className="ink2" style={{ margin: '4px 0 0' }}>{n.when}</p></div>
       {n.geste && <a className="btn ghost" href={`#/geste/${n.geste}`}>Fiche complète et ta progression</a>}
       {next && (
@@ -43,7 +44,7 @@ export default function Biblio() {
   return (
     <div className="wrap">
       <div>
-        <div className="eyebrow">Les notions à connaître, en animation</div>
+        <div className="eyebrow">Les notions à connaître, en vidéo et en animation</div>
         <h1>Bibliothèque</h1>
       </div>
       <div className="row wrapf" style={{ gap: 6 }} role="group" aria-label="Catégorie">
@@ -55,10 +56,11 @@ export default function Biblio() {
           <h2 style={{ marginTop: 4 }}>{c.label}</h2>
           {list.filter(n => n.cat === c.key).map(n => (
             <a key={n.key} href={`#/biblio/${n.key}`} className="ncard">
-              <span className="nthumb"><Thumb g={n.anim} /></span>
+              <span className="nthumb">{videosOf(n.geste ?? n.key)[0] ? <img src={`./videos/${videosOf(n.geste ?? n.key)[0].src}.jpg`} alt="" loading="lazy" /> : <Thumb g={n.anim} />}</span>
               <span className="grow">
                 <span className="row" style={{ gap: 6 }}>
                   <b>{n.name}</b>
+                  {videosOf(n.geste ?? n.key).length > 0 && <span className="chip red" style={{ padding: '2px 8px', fontSize: 12 }}>Vidéo</span>}
                   {n.num && <span className="chip" style={{ padding: '2px 8px', fontSize: 12 }}>{n.num}</span>}
                 </span>
                 <span className="small mute" style={{ display: 'block', lineHeight: 1.35, marginTop: 2 }}>{n.brief}</span>

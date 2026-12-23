@@ -1,15 +1,17 @@
 # usage: python3 render.py jab  → out/jab.mp4 (un fichier par plan, puis concaténation)
+import sys, os
+PORT=str(20000+os.getpid()%20000)
 import sys, base64, subprocess, time, os, json
 from playwright.sync_api import sync_playwright
 name = sys.argv[1]; only = [int(x) for x in sys.argv[2:]]
 os.makedirs('out', exist_ok=True)
-srv = subprocess.Popen(['python3','-m','http.server','8765'], cwd='/home/claude/boxe-video', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen(['python3','-m','http.server',PORT], cwd='/home/claude/boxe-video', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.6)
 try:
   with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     pg = b.new_page(); pg.on('pageerror', lambda e: print('ERR', e))
-    pg.goto('http://localhost:8765/index.html'); pg.wait_for_function('window.ready', timeout=20000)
+    pg.goto(f'http://localhost:{PORT}/index.html'); pg.wait_for_function('window.ready', timeout=20000)
     durs = pg.evaluate(f"durations('{name}')")
     for i, d in enumerate(durs):
       if only and i not in only: continue
