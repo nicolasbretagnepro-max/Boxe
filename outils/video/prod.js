@@ -175,3 +175,30 @@ export const esq21 = {
     { dur: 1.3, bob: false, anim: u => 0.02 + u, cam: [[0, [4.9, 1.7, 1.6], [0.05, 1.05, 0.52], 32]], overlay: TE2 },
   ],
 }
+
+import { BLOCK, BLOCK_OPP, BLOCK_D, PARRY, PARRY_OPP, PULL, PULL_OPP } from './clips.js'
+const slow = (d, t1 = 0.64) => tmap([[0, 0.03], [d, t1]])
+export const blocage = {
+  name: 'blocage', me: BLOCK, opp: BLOCK_OPP, oppAt: [0, 0, BLOCK_D],
+  shots: [
+    { dur: 3.2, bob: false, anim: slow(3.2), cam: [[0, [-5.2, 1.6, -0.3], [-0.05, 1.03, 0.34], 30]], overlay: T('Le blocage', 'DÉFENSE') },
+    { dur: 2.8, bob: false, anim: slow(2.8), cam: [[0, [0.05, 6.4, -0.55], [0.05, 1.1, 0.45], 24]], overlay: T('Le blocage', 'DÉFENSE') },
+    { dur: 0.8, bob: false, anim: u => 0.02 + u, cam: [[0, [-4.6, 1.6, -2.4], [-0.05, 1.03, 0.34], 30]], overlay: T('Le blocage', 'DÉFENSE') },
+  ],
+}
+export const parade = {
+  name: 'parade', me: PARRY, opp: PARRY_OPP, oppAt: [0, 0, 0.97],
+  shots: [
+    { dur: 3.2, bob: false, anim: slow(3.2, 0.6), cam: [[0, [-5.6, 1.6, -0.2], [-0.05, 1.03, 0.44], 32]], overlay: T('La parade', 'DÉFENSE') },
+    { dur: 2.8, bob: false, anim: slow(2.8, 0.6), cam: [[0, [0.05, 7.0, -0.45], [0.05, 1.1, 0.55], 24]], overlay: T('La parade', 'DÉFENSE') },
+    { dur: 0.8, bob: false, anim: u => 0.02 + u, cam: [[0, [-4.6, 1.7, -2.6], [-0.05, 1.03, 0.44], 32]], overlay: T('La parade', 'DÉFENSE') },
+  ],
+}
+export const retrait = {
+  name: 'retrait', me: PULL, opp: PULL_OPP, oppAt: [0, 0, 0.91],
+  shots: [
+    { dur: 3.2, bob: false, anim: slow(3.2), cam: [[0, [-5.6, 1.5, 0.2], [-0.05, 1.03, 0.4], 32]], overlay: T('Le retrait', 'DÉFENSE') },
+    { dur: 2.6, bob: false, anim: slow(2.6), cam: [[0, [5.2, 1.7, -1.6], [0, 1.02, 0.42], 32]], overlay: T('Le retrait', 'DÉFENSE') },
+    { dur: 0.8, bob: false, anim: u => 0.02 + u, cam: [[0, [-5.6, 1.5, 0.2], [-0.05, 1.03, 0.4], 32]], overlay: T('Le retrait', 'DÉFENSE') },
+  ],
+}
