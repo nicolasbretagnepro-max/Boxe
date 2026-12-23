@@ -41,6 +41,9 @@ export function TabBar({ cur }: { cur: string }) {
 export const OWN_VIDEOS: Record<string, { src: string; t: string }> = {
   jab: { src: 'jab', t: 'Le jab : ralenti, repères et vitesse réelle' },
   esq4: { src: 'esq4', t: 'Ton exercice du 21/12 : esquive, pas, pivot, crochet au corps' },
+  direct: { src: 'direct', t: 'Le direct : talon, hanche, puis bras' },
+  undeux: { src: 'undeux', t: 'Le 1-2 : le 2 part pendant que le 1 revient' },
+  c12: { src: 'undeux', t: 'Le 1-2 : le 2 part pendant que le 1 revient' },
 }
 
 export function OwnVideo({ g }: { g?: string | null }) {
@@ -48,7 +51,7 @@ export function OwnVideo({ g }: { g?: string | null }) {
   if (!v) return null
   return (
     <div className="ownvid">
-      <video src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} controls playsInline muted preload="none" />
+      <video src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} controls playsInline muted loop preload="none" />
       <span className="xs mute">{v.t}</span>
     </div>
   )
