@@ -4,7 +4,7 @@ import { counts } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import type { Draft } from '../logic/state'
 import { go, useStore } from '../store'
-import { Demo, Icon, Schema, fmt, stepDur } from '../ui/common'
+import { Icon, OwnVideo, Schema, fmt, stepDur } from '../ui/common'
 import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
 import { PALIERS } from '../data/gestes'
 import VideoPanel from '../ui/VideoPanel'
@@ -230,7 +230,7 @@ export default function Player() {
         )}
       </div>
 
-      <Demo keys={[...(p.v ?? []), ...(G?.v ?? [])]} g={p.g} />
+      <OwnVideo g={p.g} />
 
       {repG && (
         <div className="card tight counter">

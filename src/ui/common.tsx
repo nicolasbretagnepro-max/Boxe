@@ -1,6 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { GESTES, PALIERS } from '../data/gestes'
-import { FR_FOR, videosFor } from '../data/videos'
 import { schemaSvg } from '../data/schemas'
 import type { Step } from '../data/types'
 
@@ -38,38 +37,19 @@ export function TabBar({ cur }: { cur: string }) {
   )
 }
 
-export function Demo({ keys, g, max }: { keys?: string[]; g?: string | null; max?: number }) {
-  const v = videosFor([...(g ? FR_FOR[g] ?? [] : []), ...(keys ?? [])], max)
-  const [open, setOpen] = useState<string | null>(null)
-  const [sound, setSound] = useState(false)
-  if (!v.length) return null
-  const cur = v.find(x => x.url === open)
+/** Vidéos créées pour l'app (mannequin 3D), hébergées avec elle : pas de pub, lecture dans l'écran */
+export const OWN_VIDEOS: Record<string, { src: string; t: string }> = {
+  jab: { src: 'jab', t: 'Le jab : ralenti, repères et vitesse réelle' },
+  esq4: { src: 'esq4', t: 'Ton exercice du 21/12 : esquive, pas, pivot, crochet au corps' },
+}
+
+export function OwnVideo({ g }: { g?: string | null }) {
+  const v = g ? OWN_VIDEOS[g] : undefined
+  if (!v) return null
   return (
-    <div className="col">
-      <div className="demo">
-        {v.map(x => x.yt ? (
-          <button key={x.url} aria-pressed={open === x.url} onClick={() => setOpen(open === x.url ? null : x.url)}>
-            <b>{open === x.url ? '■' : '▶'}</b>{x.t}
-          </button>
-        ) : (
-          <a key={x.url} href={x.url} target="_blank" rel="noopener"><b>↗</b>{x.t}</a>
-        ))}
-      </div>
-      {cur?.yt && (() => {
-        const id = cur.yt!.split('?')[0], start = cur.yt!.includes('start=') ? '&' + cur.yt!.split('?')[1] : ''
-        // en boucle et sans le son, comme une animation ; « Avec le son » passe en lecture normale
-        const params = sound ? `autoplay=1&playsinline=1&rel=0${start}` : `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&modestbranding=1${start}`
-        return (
-          <div className={'vplayer' + (cur.short ? ' short' : '')}>
-            <iframe key={id + sound} src={`https://www.youtube-nocookie.com/embed/${id}?${params}`} title={cur.t} allow="autoplay; encrypted-media; picture-in-picture" loading="lazy" />
-            <div className="row" style={{ gap: 14 }}>
-              <button className="link" style={{ minHeight: 36 }} onClick={() => setSound(!sound)}>{sound ? 'Sans le son' : 'Avec le son'}</button>
-              <a className="xs mute" href={cur.url} target="_blank" rel="noopener">YouTube ↗</a>
-            </div>
-          </div>
-        )
-      })()}
-      {v.some(x => x.lang === 'en') && <p className="xs mute" style={{ margin: 0 }}>Pour les vidéos en anglais, active les sous-titres traduits en français.</p>}
+    <div className="ownvid">
+      <video src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} controls playsInline muted preload="none" />
+      <span className="xs mute">{v.t}</span>
     </div>
   )
 }

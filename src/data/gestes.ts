@@ -1,7 +1,5 @@
 import type { Geste } from './types'
 
-export { VIDEOS } from './videos'
-
 export const SAFE = 'Tu effleures le post-it, tu ne frappes jamais le mur.'
 
 export const GESTES: Record<string, Geste> = {

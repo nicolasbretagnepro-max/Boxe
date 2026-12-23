@@ -32,19 +32,3 @@ describe('animations', () => {
   })
 })
 
-import { FR_FOR, VIDEOS } from '../data/videos'
-import { SEANCES } from '../data/seances'
-
-describe('vidéos', () => {
-  it('toutes les vidéos citées existent', () => {
-    const used = [
-      ...Object.values(FR_FOR).flat(),
-      ...Object.values(GESTES).flatMap(g => g.v),
-      ...SEANCES.flatMap(s => s.steps.flatMap(p => p.v ?? [])),
-    ]
-    for (const k of used) expect(VIDEOS[k], k).toBeTruthy()
-  })
-  it('les gestes des séances 1 à 4 ont au moins une vidéo en français ou une démo', () => {
-    for (const g of ['garde', 'jab', 'direct', 'undeux']) expect(FR_FOR[g]?.length, g).toBeGreaterThan(0)
-  })
-})

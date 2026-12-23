@@ -3,7 +3,7 @@ import { SEANCES } from '../data/seances'
 import { allClub, repsHistory } from '../logic/coach'
 import { fmtDate } from '../logic/dates'
 import { back, useStore } from '../store'
-import { Demo, Schema } from '../ui/common'
+import { OwnVideo, Schema } from '../ui/common'
 import Anim, { hasAnim } from '../anim/Anim'
 
 export default function Geste({ k }: { k: string }) {
@@ -38,7 +38,7 @@ export default function Geste({ k }: { k: string }) {
         </div>
       </div>
 
-      <Demo keys={G.v} g={k} />
+      <OwnVideo g={k} />
 
       <div className="card"><b>Pourquoi c'est utile</b><p className="ink2" style={{ margin: '4px 0 0' }}>{G.why}</p></div>
       <div className="card"><b>Comment le faire</b><ol className="clean ink2">{G.how.map(h => <li key={h}>{h}</li>)}</ol></div>
