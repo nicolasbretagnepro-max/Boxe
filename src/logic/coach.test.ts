@@ -258,4 +258,15 @@ describe('séances à la carte', () => {
     const steps = buildSession(BONUS[0], { minutes: 30, priority: p, reviews: [], noLegs: false })
     for (const k of ['contre2', 'contre3', 'roll32']) expect(steps.find(x => x.g === k)!.n).toBe(2)
   })
+  it('« Entrer, toucher, sortir » garde ses cinq exercices, et ses deux rounds en 30 minutes', () => {
+    const p = { text: 'Un peu trop raide.', geste: 'esq4', date: '2026-12-21' }
+    for (const minutes of [20, 30, 45] as const) {
+      const steps = buildSession(BONUS[1], { minutes, priority: p, reviews: [], noLegs: false })
+      for (const k of BONUS[1].focus) {
+        const s = steps.find(x => x.g === k)
+        expect(s, `${k} ${minutes}`).toBeTruthy()
+        if (minutes === 30) expect(s!.n).toBe(2)
+      }
+    }
+  })
 })

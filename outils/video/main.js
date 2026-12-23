@@ -22,7 +22,7 @@ const xmodel2 = cloneModel(xmodel)
 S.setMe(new XBoxer(S.scene, xmodel, DA2.nuit.me()))
 S.setOpp(new XBoxer(S.scene, xmodel2, OPPM())); S.opp.g.visible = false
 import * as P2 from './prod.js'
-Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD, lateral: P2.lateral, djab: P2.djab, jabrec: P2.jabrec, crochet4: P2.crochet4, uppercut5: P2.uppercut5, pivot: P2.pivot, jabpivot: P2.jabpivot, esq21: P2.esq21, blocage: P2.blocage, parade: P2.parade, retrait: P2.retrait, rouler: P2.rouler, corps3: P2.corps3, c123: P2.c123, c12piv: P2.c12piv, rouler32: P2.rouler32, c1632: P2.c1632 })
+Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD, lateral: P2.lateral, djab: P2.djab, jabrec: P2.jabrec, crochet4: P2.crochet4, uppercut5: P2.uppercut5, pivot: P2.pivot, jabpivot: P2.jabpivot, esq21: P2.esq21, blocage: P2.blocage, parade: P2.parade, retrait: P2.retrait, rouler: P2.rouler, corps3: P2.corps3, c123: P2.c123, c12piv: P2.c12piv, rouler32: P2.rouler32, c1632: P2.c1632, c112: P2.c112, c121: P2.c121, jabcorps: P2.jabcorps, parade2: P2.parade2, feinte2: P2.feinte2 })
 const { applyDA2: _a } = await import('./da2.js'); _a('nuit')
 window.dbg = (name, t) => {
   window.test(name, t, [0, 3, 5], [0, 1, 0])

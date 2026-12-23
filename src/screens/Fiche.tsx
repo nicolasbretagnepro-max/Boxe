@@ -77,7 +77,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h1>{n?.name ?? G!.n}</h1>
         {/* les numéros longs (« rouler-3-2 ») répètent le nom et ne tiennent pas à côté */}
-        {n?.num && n.num.length <= 7 && <span className="num" style={{ fontSize: 34, color: 'var(--redink)', whiteSpace: 'nowrap' }}>{n.num}</span>}
+        {n?.num && n.num.length <= 7 && !n.num.includes('corps') && <span className="num" style={{ fontSize: 34, color: 'var(--redink)', whiteSpace: 'nowrap' }}>{n.num}</span>}
       </div>
       {views.length > 1 && (
         <div className="segm" role="group" aria-label="Contenu de la fiche">

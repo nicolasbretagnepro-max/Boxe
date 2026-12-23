@@ -254,3 +254,29 @@ export const c1632 = {
     { dur: 1.6, bob: false, anim: u => 0.02 + u, cam: [[0, orbit(-35, 6.2, 1.35, [0, 1.0, 0.15]), [0.03, 1.0, 0.15], 28]], overlay: T('Le 1-6-3-2', 'ENCHAÎNEMENT') },
   ],
 }
+
+import { C112, C121, JABC, JABC_D, PARRY2, PARRY2_OPP, FEINT2, FEINT2_OPP, DEF_D } from './clips.js'
+const combo = (name, me, titre, over, fin, d1, d2, z, extra = {}) => ({
+  name, me, ...extra,
+  shots: [
+    { dur: d1, bob: false, anim: tmap([[0, 0.05], [d1, fin]]), cam: [[0, orbit(-95, 6.2, 1.3, [0, 1.0, z]), [0, 0.98, z + 0.05], 30]], overlay: T(titre, over) },
+    { dur: d2, bob: false, anim: tmap([[0, 0.05], [d2, fin]]), cam: [[0, orbit(-38, 6.0, 1.4, [0, 1.0, z]), [0.03, 0.98, z], 28]], overlay: T(titre, over) },
+    { dur: 1.4, bob: false, anim: u => 0.02 + u, cam: [[0, orbit(-60, 6.2, 1.4, [0, 1.0, z]), [0.03, 0.98, z], 29]], overlay: T(titre, over) },
+  ],
+})
+export const c112 = combo('c112', C112, 'Le 1-1-2', 'ENCHAÎNEMENT', 1.12, 4.2, 3.6, 0.25)
+export const c121 = combo('c121', C121, 'Le 1-2-1', 'ENCHAÎNEMENT', 1.14, 4.2, 3.6, 0.1)
+const face2 = (name, me, opp, d, titre, over, fin, d1, d2) => ({
+  name, me, opp, oppAt: [0, 0, d],
+  shots: [
+    { dur: d1, bob: false, anim: slow(d1, fin), cam: [[0, [-5.6, 1.6, 0.1], [-0.02, 1.02, 0.45], 32]], overlay: T(titre, over) },
+    { dur: d2, bob: false, anim: slow(d2, fin), cam: [[0, [-3.6, 1.8, -4.2], [0, 1.02, 0.42], 31]], overlay: T(titre, over) },
+    { dur: 1.1, bob: false, anim: u => 0.02 + u, cam: [[0, [-5.6, 1.6, 0.1], [-0.02, 1.02, 0.45], 32]], overlay: T(titre, over) },
+  ],
+})
+export const jabcorps = face2('jabcorps', JABC, {}, JABC_D, 'Le jab au corps', 'COUP N° 1', 0.64, 3.0, 2.6)
+jabcorps.shots[0].cam = [[0, [5.6, 1.5, 0.1], [0, 1.0, 0.47], 36]]
+jabcorps.shots[1].cam = [[0, [3.4, 1.7, -4.4], [0, 1.0, 0.42], 33]]
+jabcorps.shots[2].cam = jabcorps.shots[0].cam
+export const parade2 = face2('parade2', PARRY2, PARRY2_OPP, DEF_D, 'Parade, direct', 'DÉFENSE ET RIPOSTE', 0.86, 3.8, 3.4)
+export const feinte2 = face2('feinte2', FEINT2, FEINT2_OPP, 0.92, 'Feinte, direct', 'ENCHAÎNEMENT', 0.88, 3.8, 3.4)

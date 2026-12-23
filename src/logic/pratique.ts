@@ -26,6 +26,11 @@ export const UNITS: Record<string, [string, string]> = {
   contre2: ['ripostes', 'esquive et direct en un seul temps, main gauche haute.'],
   contre3: ['ripostes', 'esquive et crochet en un seul temps, main droite à la joue.'],
   roll32: ['enchaînements', 'le U, le crochet et le direct sans arrêt.'],
+  jabcorps: ['jabs', "bras à l'horizontale, la main droite n'a pas quitté la joue."],
+  c112: ['enchaînements', "même écart de pieds au moment du direct qu'au départ."],
+  c121: ['enchaînements', 'le dernier jab part avec le recul du pied arrière.'],
+  parade2: ['ripostes', 'parade et direct en un seul temps, main gauche haute.'],
+  feinte2: ['enchaînements', 'la feinte ressemble au départ de ton vrai jab.'],
   esq4: ['enchaînements', 'sans temps mort, épaules relâchées.'],
 }
 

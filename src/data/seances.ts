@@ -144,6 +144,19 @@ export const BONUS: Seance[] = [
       st('Mise en situation', 'Shadow défense et riposte', 120, 3, 60, 'situation', 'shadow', 'Pas de défense sans riposte', ['Il attaque toujours en premier', 'Une riposte, puis tu sors', 'Le dernier round se filme'], { film: true, rt: ['Il lance un jab : esquive à droite, direct.', 'Il lance un 1-2 : esquive à droite, puis à gauche, crochet avant.', 'Libre et relâché, avec les trois réponses. Lance la vidéo maintenant.'] }),
       st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Chaque défense a-t-elle sa riposte ?', ['Étire hanches et mollets', 'Regarde la vidéo du dernier round', 'Coche les critères tenus']),
     ] },
+  { id: 102, bonus: true, name: 'À la carte', short: 'À la carte', sub: 'Entrer, toucher, sortir', focus: ['c112', 'c121', 'jabcorps', 'parade2', 'feinte2'], mat: ['Corde', 'Téléphone'], goal: 'Au shadow filmé, chaque attaque a une entrée et une sortie, et au moins 3 critères sur 5.',
+    criteria: ['Tu n’entres jamais sans un jab ou une feinte', 'Même écart de pieds après chaque entrée', 'Main libre collée à la joue', 'Le corps se touche en fléchissant, pas en se penchant', 'Une sortie après chaque attaque'],
+    steps: [
+      mobP,
+      st('Échauffement', 'Corde', 90, 2, 30, 'echauf', 'corde', 'Épaules basses, poignets souples', ['Pointe des pieds, sauts de 2-3 cm', 'Trop dur : saute sans corde en mimant'], { v: ['rp'], rt: ['Rebond simple, relâché.', 'Boxer skip.'] }),
+      st('Entrer', '1-1-2', 75, 2, 20, 'repeter', 'c112', 'Deux petits pas, puis le direct', ['Un jab court, un jab complet', 'Le pied arrière se pose, puis le direct part', 'Contrôle l’écart de tes pieds à la fin'], { rt: ['Lent : une pause en garde après chaque enchaînement.', 'En rythme : « ta, ta-TAM ».', 'Ajoute un pas de sortie après le 2.'] }),
+      st('Entrer', 'Feinte de jab, direct', 75, 2, 20, 'repeter', 'feinte2', 'Fais-lui croire au jab', ['Épaule, main et appui du pied avant', 'Le bras s’arrête à mi-course', 'Le direct part aussitôt'], { rt: ['Lent : feinte, 1 seconde de pause, direct.', 'Deux vrais jabs, puis la feinte et le direct.', 'Mélange vrais jabs et feintes, sans ordre fixe.'] }),
+      st('Toucher', 'Jab au corps', 75, 2, 20, 'repeter', 'jabcorps', 'Ce sont les genoux qui descendent', ['L’épaule arrive à hauteur de la cible', 'Bras à l’horizontale, main droite au visage', 'Remonte aussitôt en garde'], { rt: ['Lent : stop 1 seconde en bas, bras tendu.', 'Vitesse normale, relâché.', 'Un jab au corps, un jab à la tête.'] }),
+      st('Toucher', 'Parade, direct', 75, 2, 20, 'repeter', 'parade2', 'Imagine son jab', ['Petite tape du gant droit, au dernier moment', 'La même main repart en direct', 'La main gauche reste au visage'], { rt: ['Lent : décompose la parade, puis le direct.', 'En un seul temps, à 60-70 %, relâché.', 'Ajoute un pas de sortie après le direct.'] }),
+      st('Sortir', '1-2-1', 75, 2, 20, 'repeter', 'c121', 'Le dernier jab couvre ta sortie', ['La hanche droite repart et lance le jab', 'Le pied arrière recule en même temps', 'Le pied avant revient avec le poing'], { rt: ['Lent : cale le jab et le recul ensemble.', 'En rythme et relâché.', 'Repars aussitôt en avant avec un nouveau 1-2-1.'] }),
+      st('Mise en situation', 'Shadow entrer, toucher, sortir', 120, 3, 60, 'situation', 'shadow', 'Entre, touche, sors : toujours les trois', ['Jamais plus de 3 coups d’affilée', 'Le dernier round se filme'], { film: true, rt: ['Il est immobile : 1-1-2 ou feinte pour entrer, sors en jab.', 'Il jabe : parade, direct. Réponds aussi par un jab au corps.', 'Libre et relâché. Lance la vidéo maintenant.'] }),
+      st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Chaque attaque a-t-elle une entrée et une sortie ?', ['Étire hanches et mollets', 'Regarde la vidéo du dernier round', 'Coche les critères tenus']),
+    ] },
 ]
 export const ALL_SEANCES: Seance[] = [...SEANCES, ...BONUS]
 
