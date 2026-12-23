@@ -49,6 +49,8 @@ export interface Seance {
   steps: Step[]
   /** séance à la carte, hors progression du niveau */
   bonus?: boolean
+  /** à savoir avant de commencer, et la fiche à revoir */
+  before?: [string, string]
 }
 
 export interface Geste {

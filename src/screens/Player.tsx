@@ -156,7 +156,7 @@ export default function Player() {
         camRef.current.start()
       }
     }
-    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Combien de réussis sur dix ?') }
+    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Tu en as réussi combien sur dix ?') }
     if (ph === 'rest') { if (!talk) beep(opt.snd, 520, 0.15, 2); voice('Repos') }
     if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice((dur > 10 ? 'Repos. ' : '') + 'Prochain : ' + st.t + '. ' + st.cue) }
     if (ph === 'manual') { beep(opt.snd, 880, 0.3); voice(st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }

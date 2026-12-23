@@ -84,7 +84,7 @@ describe('séance du jour', () => {
     expect(steps.filter(s => s.b === 'Priorité coach')).toHaveLength(0)
   })
   it('insère un rappel après l\'échauffement', () => {
-    const steps = buildSession(SEANCES[2], { minutes: 30, priority: null, reviews: ['pivot'], noLegs: false })
+    const steps = buildSession(SEANCES[2], { minutes: 30, priority: null, reviews: ['lateral'], noLegs: false })
     const i = steps.findIndex(s => s.tag === 'rappel')
     expect(steps[i - 1].pk).toBe('echauf')
   })
@@ -201,14 +201,32 @@ describe('rappels : aucun geste oublié', () => {
 })
 
 describe('contenu cohérent avec la durée', () => {
+  const p0 = { text: 'x', geste: 'esq4', date: '2026-12-21' }
+  const toutes = ALL_SEANCES.flatMap(s => ([20, 30, 45] as const).flatMap(minutes => [null, p0].map(priority => ({ s, minutes, steps: buildSession(s, { minutes, priority, reviews: [], noLegs: false }) }))))
+  it('un geste jugé en fin de séance est travaillé, même en version courte', () => {
+    for (const { s, minutes, steps } of toutes) {
+      if (s.id >= 7 && !s.bonus) continue // révision et bilan : les gestes ont été appris avant
+      for (const g of s.focus) expect(steps.some(x => x.g === g && !['situation', 'test'].includes(x.pk)), `${s.name} ${minutes} min : ${g}`).toBe(true)
+    }
+  })
+  it('la durée réelle reste proche de la durée choisie', () => {
+    for (const { s, minutes, steps } of toutes) expect(totalSeconds(steps) / 60, `${s.name} ${minutes}`).toBeLessThan(minutes * 1.17)
+  })
+  it('chaque étape a un titre parlant et unique dans sa séance', () => {
+    for (const s of ALL_SEANCES) {
+      const t = s.steps.map(x => x.t)
+      expect(new Set(t).size, s.name).toBe(t.length)
+      expect(t.join(), s.name).not.toMatch(/(^|,)(Ralentir|Répéter|Bouger|Varier|Enchaînement)(,|$)/)
+    }
+  })
   it('le round à filmer existe toujours, et c\'est le dernier', () => {
     const p = { text: 'x', geste: 'esq4', date: '2026-12-21' }
     for (const s of ALL_SEANCES) for (const minutes of [20, 30, 45] as const) for (const priority of [null, p]) {
       const film = buildSession(s, { minutes, priority, reviews: [], noLegs: false }).find(x => x.film)
       if (!film) continue
       expect(film.rt, `${s.name} ${minutes}`).toHaveLength(film.n)
-      expect(film.rt![film.n - 1]).toMatch(/Lance la vidéo/)
-      expect(film.rt!.slice(0, -1).join()).not.toMatch(/Lance la vidéo/)
+      expect(film.rt![film.n - 1]).toMatch(/round à filmer/)
+      expect(film.rt!.slice(0, -1).join()).not.toMatch(/round à filmer/)
     }
     expect(JSON.stringify(SEANCES)).not.toMatch(/round 3|3 rounds/)
   })

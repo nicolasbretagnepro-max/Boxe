@@ -4,7 +4,7 @@ import { BONUS } from '../data/seances'
 import { allClub, feelAdvice, levelDone } from '../logic/coach'
 import { addDays, diffDays, fmtLong, parse, today, weekStart } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
-import { miniDraft, miniGeste, notionOf } from '../logic/pratique'
+import { canReplace, miniDraft, miniGeste, notionOf } from '../logic/pratique'
 import { go, useStore } from '../store'
 import { dayKind, Icon, TabBar } from '../ui/common'
 import { Picture } from './Biblio'
@@ -27,6 +27,7 @@ export default function Today() {
   const pic = s.focus.map(notionOf).find(Boolean)
 
   const start = () => {
+    if (!canReplace(draft)) return
     update(x => ({ ...x, pos: { seanceId: s.id, step: 0, minutes, date: t, reps: {}, checks: [], worked: 0 } }))
     go('play')
   }

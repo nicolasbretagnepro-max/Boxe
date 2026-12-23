@@ -72,6 +72,7 @@ async function joue(p, nom, seul) {
     await controle(p, `${nom} › ${h}`)
     if (await y(p, 'text=Voir le bilan')) return vus
     if (await y(p, '.s-notes')) {
+      if (!/tu en as réussi combien/.test(h)) ko(nom, 'question de la note illisible')
       if (seul) await p.evaluate(() => { __avance += 70000 })
       else { await p.locator('.s-notes button').nth([8, 5, 2, 7][i % 4]).click(); await p.click('text=/^Valider/') }
     } else if (await y(p, 'text=Continuer sans la caméra')) {
@@ -154,6 +155,10 @@ const essais = {
     await p.click('text=Arrêter'); await p.waitForSelector('text=Vidéo enregistrée')
     await jusqua('.s-notes'); await p.click('text=Quitter'); await p.waitForTimeout(150)
     if (!await y(p, 'text=Reprendre la séance')) ko('retours', 'séance perdue en quittant')
+    // démarrer une autre séance prévient avant d'effacer celle qui est en cours
+    let prevenu = false; p.once('dialog', d => { prevenu = true; d.dismiss() })
+    const avant = (await p.etat()).pos.step; await p.click('text=Démarrer'); await p.waitForTimeout(150)
+    if (!prevenu || (await p.etat()).pos?.step !== avant) ko('retours', 'une séance en cours est effacée sans prévenir')
     await p.click('text=Reprendre la séance'); await p.waitForTimeout(150)
     await jusqua('text=Voir le bilan'); await p.click('text=Voir le bilan'); await p.click('text=Retour à la séance'); await p.waitForTimeout(150); await controle(p, 'retour du bilan')
     if (!await y(p, '.vid video')) ko('retours', 'vidéo de départ absente au bilan')

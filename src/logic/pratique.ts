@@ -22,7 +22,7 @@ export const UNITS: Record<string, [string, string]> = {
   djab: ['doubles jabs', 'un court, un complet.'],
   jabpivot: ['jabs + pivot', 'poing revenu, pivot, garde complète.'],
   direct: ['directs', 'le talon arrière tourne, la main gauche reste à la joue.'],
-  undeux: ['1-2', 'les deux mains reviennent, et tu sors.'],
+  undeux: ['1-2', 'le 2 part pendant que le 1 revient, et les deux mains reviennent en garde.'],
   contre2: ['ripostes', 'esquive et direct en un seul temps, main gauche haute.'],
   contre3: ['ripostes', 'esquive et crochet en un seul temps, main droite à la joue.'],
   roll32: ['enchaînements', 'le U, le crochet et le direct sans arrêt.'],
@@ -90,6 +90,15 @@ export function miniGeste(state: AppState, today: string): string {
 export const notionOf = (k: string) => NOTIONS.find(n => n.key === k) ?? NOTIONS.find(n => n.geste === k)
 export const canPractice = (k: string) => !!notionOf(k)
 
+/** Troisième exercice des 5 minutes : un déplacement ne s'ajoute pas à un déplacement, il se varie */
+const MOVE: Record<string, [string, string, string[]]> = {
+  coup: ['En te déplaçant', 'Un déplacement entre chaque répétition', ['Pas avant, arrière ou sur le côté', 'Reviens en garde avant de recommencer']],
+  pas: ['Change de rythme', 'Trois pas lents, trois pas vifs', ['En avançant, puis en reculant', 'Regard devant, jamais sur tes pieds']],
+  lateral: ['Change de côté', 'Deux pas à gauche, un à droite, puis l’inverse', ['Toujours face au même mur', 'Garde haute à chaque changement']],
+  carre: ['Change de sens', 'Un tour dans un sens, un tour dans l’autre', ['Toujours face au même mur', 'Accélère sur un côté du carré']],
+  pivot: ['Un pas, puis le pivot', 'Un pas avant ou arrière, puis pivote', ['Pose tes deux pieds avant de pivoter', 'Garde haute pendant toute la rotation']],
+}
+
 /** Quatre exercices courts, sans matériel. Le premier, très lent, sert d'échauffement. */
 export function miniSteps(k: string): Step[] {
   const n = notionOf(k)
@@ -98,10 +107,11 @@ export function miniSteps(k: string): Step[] {
   const base = { b: '5 minutes', n: 1, r: 15, g: g ?? n.key }
   const drill = g ? GESTES[g].drill : undefined
   const list = drill?.list ?? n.keys
+  const move = MOVE[n.key] ?? MOVE.coup
   return [
     { ...base, t: 'Au ralenti', w: 60, pk: 'ralentir', cue: n.keys[0], list },
     { ...base, t: 'À vitesse normale', w: 60, pk: 'repeter', cue: drill?.cue ?? n.keys[1] ?? n.keys[0], list: ['Séries de 10, 5 s de pause en garde', ...n.keys.slice(0, 2)] },
-    { ...base, t: 'En te déplaçant', w: 60, pk: 'bouger', cue: 'Un déplacement entre chaque répétition', list: ['Pas avant, arrière ou sur le côté', 'Reviens en garde avant de recommencer', n.keys[2] ?? n.keys[0]] },
+    { ...base, t: move[0], w: 60, pk: 'bouger', cue: move[1], list: [...move[2], n.keys[2] ?? n.keys[0]] },
     { ...base, r: 0, t: 'Shadow libre', w: 60, pk: 'situation', cue: 'Place le geste au bon moment', list: [n.when, 'Relâché : souffle sur chaque coup'] },
   ]
 }
@@ -111,3 +121,7 @@ export const miniDraft = (state: AppState, k: string, today: string): Draft => (
   seanceId: 0, step: 0, minutes: 20, date: today, reps: {}, checks: [], worked: 0,
   mini: k, after: state.pos?.mini ? state.pos.after : state.pos,
 })
+
+/** Démarrer une séance efface celle qui est en cours : on ne le fait pas sans prévenir */
+export const canReplace = (d: Draft | null | undefined): boolean =>
+  !d || d.step === 0 || confirm(`Tu as ${d.mini ? '5 minutes' : 'une séance'} en cours, à l'étape ${d.step + 1}. L'abandonner et en démarrer une nouvelle ?`)

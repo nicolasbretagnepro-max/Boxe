@@ -71,7 +71,7 @@ export default function Fin() {
       <div className="grid3">
         <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{minutes}</div><div className="xs mute">min de travail</div></div>
         <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{q.criteria.length ? `${score}/${q.criteria.length}` : '—'}</div><div className="xs mute">critères</div></div>
-        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{pct === null ? '—' : pct + ' %'}</div><div className="xs mute">répét. réussies</div></div>
+        <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{pct === null ? '—' : pct + ' %'}</div><div className="xs mute">de réussite</div></div>
       </div>
 
       {chartG && hist.length > 0 && (

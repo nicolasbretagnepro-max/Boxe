@@ -149,27 +149,35 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
     }
   }
   steps = addReview(steps, o)
-  if (o.minutes === 45) return steps
-  steps = fitDuration(steps, o.minutes)
+  steps = fitDuration(steps, o.minutes, seance.focus)
   return steps
 }
 
 /** Raccourcit la séance jusqu'à tenir dans la durée choisie (marge de 10 %) */
-function fitDuration(steps: Step[], minutes: number): Step[] {
+function fitDuration(steps: Step[], minutes: number, focus: string[]): Step[] {
   const target = minutes * 60 * 1.1
+  // un geste jugé en fin de séance garde toujours au moins un exercice
+  const only = (x: Step, all: Step[]) => !!x.g && focus.includes(x.g) && !all.some(y => y !== x && y.g === x.g && !['situation', 'test', 'rappel'].includes(y.pk))
   const cuts: ((s: Step[]) => Step[])[] = [
-    s => s.filter(x => x.pk !== 'varier' || x.tag),
+    // la version longue perd d'abord ses rounds en plus
+    ...(minutes === 45 ? [
+      (s: Step[]) => s.map(x => (x.pk === 'situation' && x.n > 3 ? cutRounds(x, 3) : x)),
+      (s: Step[]) => s.map(x => (x.pk === 'repeter' && x.n > 2 && !x.tag ? cutRounds(x, x.n - 1) : x)),
+    ] : []),
+    s => s.filter(x => x.pk !== 'varier' || x.tag || only(x, s)),
     s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 2) : x)),
     s => s.map(x => (x.pk === 'repeter' && x.n > 1 && !x.tag ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.pk === 'renfo' && x.n > 1 ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.g === 'corde' && x.n > 2 ? { ...x, n: 2 } : x)),
     s => s.map(x => (x.w && x.n === 1 && x.r > 15 ? { ...x, r: 15 } : x)),
-    s => s.filter(x => x.pk !== 'bouger' || x.tag),
+    s => s.filter(x => x.pk !== 'bouger' || x.tag || only(x, s)),
+    s => s.map(x => (x.pk === 'rappel' && x.n > 1 ? cutRounds(x, 1) : x)),
     s => s.map(x => (x.b === 'Priorité coach' && x.n > 1 ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.g === 'mobil' ? { ...x, w: 120 } : x)),
     s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 1) : x)),
     s => s.filter(x => x.pk !== 'renfo'),
     s => s.map(x => (x.g === 'corde' ? { ...x, n: 1 } : x)),
+    s => s.filter((x, i) => x.pk !== 'rappel' || x.tag || s[i - 1]?.pk !== 'rappel'),
   ]
   for (const cut of cuts) {
     if (totalSeconds(steps) <= target) break
@@ -183,7 +191,7 @@ function addReview(steps: Step[], o: BuildOptions): Step[] {
     const G = GESTES[g]
     return {
       b: 'Rappel', t: G.n, w: o.reviews.length > 1 ? 90 : 120, n: 1, r: 0, pk: 'rappel', g,
-      cue: G.ok, list: ['Vitesse normale, une seule consigne : le critère', 'Compte les répétitions réussies'],
+      cue: G.ok, list: G.drill?.list ?? ['Séries de 10 à vitesse normale', 'Un seul point à surveiller : la consigne ci-dessus'],
       sch: G.sch ?? undefined, v: G.v, tag: 'rappel',
     }
   })

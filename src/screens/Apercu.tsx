@@ -1,6 +1,7 @@
 import { totalSeconds } from '../logic/coach'
 import { fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
+import { canReplace } from '../logic/pratique'
 import { back, go, useStore } from '../store'
 import { Icon, stepDur } from '../ui/common'
 
@@ -15,6 +16,7 @@ export default function Apercu({ params }: { params: string[] }) {
   const isToday = date === t
 
   const start = () => {
+    if (!canReplace(state.pos)) return
     update(s => ({ ...s, pos: { seanceId: q.id, step: 0, minutes, date: t, reps: {}, checks: [], worked: 0 } }))
     go('play')
   }
@@ -32,10 +34,12 @@ export default function Apercu({ params }: { params: string[] }) {
       </div>
       <div className="row wrapf" style={{ gap: 6 }}>
         <span className="chip">≈ {Math.round(totalSeconds(plan.steps) / 60)} min</span>
-        {q.mat.map(m => <span key={m} className="chip">{m}</span>)}
-        {plan.noLegs && q.steps.some(s => s.legs) && <span className="chip amber">Club demain : pas de jambes</span>}
+        {q.mat.filter(m => m !== 'Haltères' || plan.steps.some(s => s.pk === 'renfo')).map(m => <span key={m} className="chip">{m}</span>)}
+        {plan.noLegs && q.steps.some(s => s.legs) && plan.steps.some(s => s.pk === 'renfo') && <span className="chip amber">Club demain : pas de jambes</span>}
       </div>
       <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>{q.bonus ? 'Objectif :' : 'Critère pour passer à la suite :'}</b> {q.goal}</div>
+
+      {q.before && <div className="card tight small"><b>Avant de commencer :</b> {q.before[0]} <a className="link" href={`#/geste/${q.before[1]}`}>Voir la fiche ›</a></div>}
 
       <div className="col" style={{ gap: 6 }}>
         {plan.steps.map((p, i) => {
