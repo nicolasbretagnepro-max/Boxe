@@ -19,11 +19,11 @@ export interface Notion {
   geste?: string
 }
 
-export const CATS: { key: Cat; label: string }[] = [
-  { key: 'base', label: 'Garde et déplacements' },
-  { key: 'coups', label: 'Coups' },
-  { key: 'defense', label: 'Défenses' },
-  { key: 'combos', label: 'Enchaînements' },
+export const CATS: { key: Cat; label: string; short: string }[] = [
+  { key: 'base', label: 'Garde et déplacements', short: 'Appuis' },
+  { key: 'coups', label: 'Coups', short: 'Coups' },
+  { key: 'defense', label: 'Défenses', short: 'Défense' },
+  { key: 'combos', label: 'Enchaînements', short: 'Séries' },
 ]
 
 export const NOTIONS: Notion[] = [
@@ -36,6 +36,8 @@ export const NOTIONS: Notion[] = [
 
   // Coups
   { key: 'jab', cat: 'coups', num: '1', name: 'Le jab', brief: 'Direct du bras avant : rapide, précis, le plus utilisé.', keys: ['Part tout droit, sans armer', 'L’épaule monte protéger le menton', 'Retour aussi vite, la droite reste à la joue'], when: 'Pour mesurer, gêner, ouvrir la garde et préparer tout le reste.', anim: 'jab', geste: 'jab' },
+  { key: 'jabav', cat: 'coups', num: '1', name: 'Le jab en avançant', brief: 'Le jab qui t’amène à portée.', keys: ['Le poing part en premier', 'Le pied avant se pose à l’impact', 'Le pied arrière suit : même écart qu’au départ'], when: 'Quand il est juste hors de portée.', anim: 'jabav', geste: 'jabav' },
+  { key: 'jabrec', cat: 'coups', num: '1', name: 'Le jab en reculant', brief: 'Reculer en le freinant avec un jab.', keys: ['Le pied droit recule et le jab part en même temps', 'Le pied gauche revient avec le poing', 'Tu finis en garde, même écart de pieds'], when: 'Quand il avance : il ne peut pas te suivre sans prendre un coup.', anim: 'jabrec', geste: 'jabrec' },
   { key: 'direct', cat: 'coups', num: '2', name: 'Le direct', brief: 'Direct du bras arrière : ton coup le plus puissant à distance.', keys: ['Le talon arrière tourne vers l’extérieur', 'La hanche pivote, le bras part en dernier', 'La gauche reste collée à la joue'], when: 'Après un jab, ou en contre quand son bras revient.', anim: 'direct', geste: 'direct' },
   { key: 'hook3', cat: 'coups', num: '3', name: 'Le crochet avant', brief: 'Coup circulaire du bras gauche, bras plié à 90°.', keys: ['Le coude monte à hauteur du poing', 'C’est la rotation du buste et du pied avant qui frappe', 'Trajectoire courte, pas large'], when: 'À mi-distance ou au contact, souvent après un direct.', anim: 'hook3' },
   { key: 'hook4', cat: 'coups', num: '4', name: 'Le crochet arrière', brief: 'Même mécanique que le 3, avec le bras droit.', keys: ['Rotation du pied arrière et du buste', 'Court : à garder pour le contact', 'La gauche protège le menton'], when: 'Au contact, après un 3 qui a ouvert sa garde.', anim: 'hook4' },
@@ -54,6 +56,7 @@ export const NOTIONS: Notion[] = [
 
   // Enchaînements
   { key: 'djab', cat: 'combos', num: '1-1', name: 'Le double jab', brief: 'Un jab court qui mesure, un jab complet qui touche.', keys: ['Retour à mi-chemin entre les deux', 'Change le rythme : « ta-TAM »', 'Toujours en mouvement'], when: 'Pour entrer sur un adversaire qui recule.', anim: 'djab', geste: 'djab' },
+  { key: 'jabpivot', cat: 'combos', num: '1 + pivot', name: 'Jab + pivot', brief: 'Tu frappes, puis tu n’es plus en face.', keys: ['Le poing revient d’abord', 'Puis pivot sur le pied avant', 'Garde complète avant de recommencer'], when: 'Après ton jab, pour ne pas rester dans son axe.', anim: 'jabpivot', geste: 'jabpivot' },
   { key: 'c12', cat: 'combos', num: '1-2', name: 'Le 1-2', brief: 'Jab puis direct : l’enchaînement de base.', keys: ['Le 2 part pendant que le 1 revient', 'Le talon arrière tourne sur le 2', 'Les deux mains reviennent'], when: 'Ton attaque principale, à préparer au jab.', anim: 'c12', geste: 'undeux' },
   { key: 'c12piv', cat: 'combos', num: '1-2 + pivot', name: '1-2 et sortie en pivot', brief: 'Tu frappes, puis tu n’es plus dans son axe.', keys: ['Les poings reviennent d’abord', 'Pivot sur le pied gauche', 'Garde complète avant de repartir'], when: 'Après chaque attaque : ne jamais rester devant.', anim: 'c12piv' },
   { key: 'c123', cat: 'combos', num: '1-2-3', name: 'Le 1-2-3', brief: 'Le direct charge le crochet.', keys: ['Le direct avance la hanche droite, le crochet la ramène', 'Du long (1, 2) vers le court (3)', 'Finir par une sortie'], when: 'Quand il reste à portée après ton 1-2.', anim: 'c123' },

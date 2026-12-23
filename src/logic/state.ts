@@ -17,6 +17,14 @@ export interface GesteProgress {
   nextReview?: string
 }
 
+/** Note donnée après une série : nombre de répétitions propres sur 10 */
+export interface Mark {
+  g: string
+  /** palier travaillé (ralentir, repeter, bouger…) */
+  pk: string
+  n: number
+}
+
 export interface SessionLog {
   id: string
   date: string
@@ -30,6 +38,9 @@ export interface SessionLog {
   criterionMet?: boolean
   /** répétitions propres par geste : [propres, total] */
   reps: Record<string, [number, number]>
+  marks?: Mark[]
+  /** entraînement de 5 minutes sur ce geste ou cette notion : ne compte pas dans l'objectif de la semaine */
+  mini?: string
 }
 
 export interface ClubLog {
@@ -84,4 +95,11 @@ export interface Draft {
   checks: boolean[]
   /** secondes de travail effectuées */
   worked: number
+  marks?: Mark[]
+  /** séries ajoutées après une note trop basse */
+  extra?: number
+  /** entraînement de 5 minutes : clé du geste ou de la notion */
+  mini?: string
+  /** séance mise de côté pendant les 5 minutes, rendue à la fin */
+  after?: Draft
 }

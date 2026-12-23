@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { GESTES } from '../data/gestes'
+import { GESTES, GRADED } from '../data/gestes'
 import { isDue, repsHistory, reviewFromReps, reviewGeste, reviewsToJudge, validateGeste, weekStreak } from '../logic/coach'
 import { fmtDate, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
-import { uid, type AppState, type Feel } from '../logic/state'
+import { notionOf } from '../logic/pratique'
+import { uid, type AppState, type Draft, type Feel } from '../logic/state'
 import { go, useStore } from '../store'
 
 export default function Fin() {
@@ -15,6 +16,7 @@ export default function Fin() {
   if (!pos) {
     return <div className="wrap full"><h1>Pas de séance en cours</h1><a className="btn" href="#/today">Retour à l'accueil</a></div>
   }
+  if (pos.mini) return <FinMini pos={pos} />
   const plan = sessionFor(state, pos.date, pos.minutes, pos.seanceId)
   const q = plan.seance
   const score = pos.checks.filter(Boolean).length
@@ -48,7 +50,7 @@ export default function Fin() {
         ...s,
         gestes,
         seances: { ...s.seances, [q.id]: finalMet ? 'ok' : (s.seances[q.id] === 'ok' ? 'ok' : 'redo') },
-        sessions: [...s.sessions, { id: uid(), date: day, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: finalMet, reps: pos.reps }],
+        sessions: [...s.sessions, { id: uid(), date: day, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: finalMet, reps: pos.reps, marks: pos.marks }],
         pos: undefined,
       }
     })
@@ -124,6 +126,38 @@ export default function Fin() {
       </div>
 
       <button className="btn" onClick={finish}>Enregistrer et terminer</button>
+    </div>
+  )
+}
+
+/** Fin des 5 minutes : rien à remplir, juste à enregistrer */
+function FinMini({ pos }: { pos: Draft }) {
+  const { update } = useStore()
+  const n = notionOf(pos.mini!)
+  const g = n?.geste && GRADED.includes(n.geste) ? n.geste : null
+  const [ok, total] = (g && pos.reps[g]) || [0, 0]
+  const day = today()
+  const finish = () => {
+    update((s): AppState => {
+      const gestes = { ...s.gestes }
+      const kept = g ? reviewFromReps(pos.reps[g]) : null
+      if (g && isDue(gestes[g], day) && kept !== null) gestes[g] = reviewGeste(gestes[g], kept, day)
+      else if (g && !gestes[g]) gestes[g] = { status: 'learning' }
+      return {
+        ...s, gestes, pos: pos.after,
+        sessions: [...s.sessions, { id: uid(), date: day, seanceId: 0, mini: pos.mini, minutes: Math.max(1, Math.round(pos.worked / 60)), completed: true, reps: pos.reps, marks: pos.marks }],
+      }
+    })
+    go('today')
+  }
+  return (
+    <div className="sess">
+      <div className="s-mid">
+        <h1 style={{ fontSize: 60, lineHeight: 1 }}>{n?.name}</h1>
+        <p className="ink2" style={{ fontSize: 18 }}>{total > 0 ? `${ok} répétitions propres sur ${total}.` : 'Tes 5 minutes sont faites.'} C'est noté dans ton carnet.</p>
+        {pos.after && <p className="ink2">Ta séance en cours t'attend sur l'accueil.</p>}
+      </div>
+      <button className="btn big" onClick={finish}>Enregistrer et terminer</button>
     </div>
   )
 }

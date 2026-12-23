@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
-import { LEVELS } from '../data/seances'
-import { feelAdvice, levelDone, levelProgress, totalSeconds, weekCount } from '../logic/coach'
-import { diffDays, fmtLong, today } from '../logic/dates'
+import { allClub, feelAdvice, levelDone } from '../logic/coach'
+import { addDays, diffDays, fmtLong, parse, today, weekStart } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
+import { miniDraft, miniGeste, notionOf } from '../logic/pratique'
 import { go, useStore } from '../store'
-import { Icon, TabBar } from '../ui/common'
+import { dayKind, Icon, TabBar } from '../ui/common'
+import { Picture } from './Biblio'
 
 export default function Today() {
   const { state, update } = useStore()
@@ -13,92 +14,83 @@ export default function Today() {
   const advice = feelAdvice(state)
   const [minutes, setMinutes] = useState<20 | 30 | 45>(advice ?? state.settings.minutes)
   const plan = sessionFor(state, t, minutes)
-  const done = weekCount(state, t)
-  const per = state.settings.homePerWeek
-  const doneToday = state.sessions.some(s => s.date === t && s.completed)
-  const lvl = LEVELS[0]
-  const acquired = levelProgress(state, lvl.gestes)
+  const s = plan.seance
+  const club = allClub(state)
+  const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(t), i))
   // une séance interrompue reste à reprendre pendant une semaine
   const draft = state.pos && diffDays(t, state.pos.date) <= 7 ? state.pos : null
   const sp = state.sparring.date && diffDays(state.sparring.date, t) >= 0 ? state.sparring : null
+  const mini = miniGeste(state, t)
+  const prio = plan.priority
+  const tip = prio?.geste ? GESTES[prio.geste]?.drill?.cue : undefined
+  const pic = s.focus.map(notionOf).find(Boolean)
 
   const start = () => {
-    update(s => ({ ...s, pos: { seanceId: plan.seance.id, step: 0, minutes, date: t, reps: {}, checks: [], worked: 0 } }))
+    update(x => ({ ...x, pos: { seanceId: s.id, step: 0, minutes, date: t, reps: {}, checks: [], worked: 0 } }))
+    go('play')
+  }
+  const startMini = () => {
+    update(x => ({ ...x, pos: miniDraft(x, mini, t) }))
     go('play')
   }
 
   return (
     <div className="wrap">
-      <div className="row between" style={{ alignItems: 'flex-start' }}>
-        <div>
-          <div className="eyebrow">{fmtLong(t)}</div>
-          <h1>Aujourd'hui</h1>
-        </div>
-        <a href="#/reglages" className="back" aria-label="Réglages"><span style={{ width: 24, height: 24, display: 'inline-flex' }}>{Icon.gear}</span></a>
+      <div className="row between">
+        <h1 className="h-big">Aujourd'hui</h1>
+        <a href="#/reglages" className="s-icon gear" aria-label="Réglages">{Icon.gear}</a>
       </div>
-      <div className="row" aria-label={`${done} séance(s) maison sur ${per} cette semaine`} style={{ marginTop: -6 }}>
-        <div className="weekbar">{Array.from({ length: per }, (_, i) => <span key={i} className={i < done ? 'on' : ''} />)}</div>
-        <span className="small mute">{done} / {per} séances maison cette semaine</span>
+
+      <div className="week" role="group" aria-label="Ta semaine">
+        {week.map((d, i) => {
+          const [cls, desc] = dayKind(d, state.sessions, club)
+          return (
+            <div key={d}>
+              <span className="calhead" aria-hidden="true">{'LMMJVSD'[i]}</span>
+              <span className={'calday ' + cls + (d === t ? ' today' : cls ? '' : ' later')}><span aria-hidden="true">{parse(d).getDate()}</span><span className="sr">{fmtLong(d)}{desc && ` : ${desc}`}</span></span>
+            </div>
+          )
+        })}
       </div>
 
       {draft && (
         <a href="#/play" className="card hl row" style={{ textDecoration: 'none' }}>
-          <div className="grow"><b>Reprendre la séance</b><div className="small mute">{draft.date === t ? 'Tu' : `${fmtLong(draft.date)} : tu`} t'es arrêté à l'étape {draft.step + 1}</div></div>
+          <div className="grow">
+            <b>{draft.mini ? 'Reprendre tes 5 minutes' : 'Reprendre la séance'}</b>
+            <div className="small mute">{draft.date === t ? '' : `${fmtLong(draft.date)}, `}{draft.date === t ? 'Étape' : 'étape'} {draft.step + 1}</div>
+          </div>
           {Icon.chev}
         </a>
       )}
 
-      {plan.priority ? (
-        <div className="card">
-          <div className="label" style={{ color: 'var(--amber)' }}>Priorité de la semaine</div>
-          <div style={{ fontSize: 18, fontWeight: 600, marginTop: 4, lineHeight: 1.3 }}>{plan.priority.text}</div>
-          <div className="small mute" style={{ marginTop: 2 }}>
-            Coach, {fmtLong(plan.priority.date).toLowerCase()}{plan.priority.geste && GESTES[plan.priority.geste] ? ` · ${GESTES[plan.priority.geste].n.toLowerCase()}` : ''} · intégré à ta séance
+      <section className="hero">
+        {pic && <Picture n={pic} cls="" />}
+        <div className="hero-txt">
+          <a href={`#/apercu/${minutes}`} className="hero-title">
+            <span style={{ fontWeight: 600 }}>{levelDone(state) ? 'Entretien, ' : ''}{levelDone(state) ? s.name.toLowerCase() : s.name} sur 8</span>
+            <h2>{s.sub}</h2>
+            <span className="hero-link">Voir les {plan.steps.length} étapes{Icon.chev}</span>
+          </a>
+          {prio && <div className="hero-coach"><b>Ton coach :</b> « {prio.text} »{tip ? ` ${tip}.` : ''}</div>}
+          {advice && <div className="small">{advice === 20 ? 'Tes 2 dernières séances étaient dures : version courte proposée.' : 'Tes 2 dernières séances étaient faciles : version longue proposée.'}</div>}
+          <div className="row">
+            <button className="btn white big" onClick={start}>{Icon.play}Démarrer</button>
+            <select className="hero-min" aria-label="Durée de la séance" value={minutes} onChange={e => setMinutes(+e.target.value as 20 | 30 | 45)}>
+              {[20, 30, 45].map(m => <option key={m} value={m}>{m} min</option>)}
+            </select>
           </div>
         </div>
-      ) : (
-        <a href="#/journal/new" className="card dash" style={{ textDecoration: 'none' }}>
-          <div className="label">Priorité de la semaine</div>
-          <div className="small ink2" style={{ marginTop: 4 }}>Aucune correction récente. Après ton prochain cours, raconte-le à Claude dans la conversation : la correction du coach deviendra ta priorité.</div>
-        </a>
-      )}
+      </section>
 
-      <div className="card red col" style={{ gap: 12 }}>
-        <div className="eyebrow">
-          {doneToday ? 'Séance faite aujourd\'hui · une autre est possible' : levelDone(state) ? 'Niveau 1 validé, entretien' : 'Ta prochaine séance'} · {plan.seance.name}
-        </div>
-        <h2 style={{ fontSize: 32 }}>{plan.seance.sub}</h2>
-        <div className="row" role="group" aria-label="Durée">
-          {([20, 30, 45] as const).map(m => (
-            <button key={m} className="btn sm" aria-pressed={minutes === m} onClick={() => setMinutes(m)}
-              style={{ flex: 1, background: minutes === m ? '#fff' : 'rgba(255,255,255,.18)', color: minutes === m ? '#b3141f' : '#fff' }}>{m} min</button>
-          ))}
-        </div>
-        {advice && <div className="small" style={{ color: '#ffe2e4' }}>{advice === 20 ? 'Tes 2 dernières séances étaient dures : version courte proposée.' : 'Tes 2 dernières séances étaient faciles : version longue proposée.'}</div>}
-        <a href={`#/apercu/${minutes}`} className="link" style={{ color: '#ffe2e4' }}>{plan.steps.length} étapes · ≈ {Math.round(totalSeconds(plan.steps) / 60)} min · voir le détail ›</a>
-        <button className="btn white" onClick={start}>{Icon.play}Démarrer</button>
-      </div>
+      <button className="mini5" onClick={startMini}>
+        <span className="num" aria-hidden="true">5</span>
+        <span className="grow"><b>Pas le temps ? 5 minutes</b><span className="ink2">{notionOf(mini)?.name}, sans matériel</span></span>
+        {Icon.right}
+      </button>
 
-      <div className="grid2">
-        <a href="#/sparring" className="card col" style={{ textDecoration: 'none', gap: 4 }}>
-          <span className="xs mute">Sparring</span>
-          {sp ? <>
-            <span className="num" style={{ fontSize: 30 }}>{diffDays(sp.date!, t) === 0 ? 'Jour J' : 'J-' + diffDays(sp.date!, t)}</span>
-            <span className="small ink2" style={{ lineHeight: 1.3 }}>{sp.objectif ?? 'Choisis un objectif'}</span>
-          </> : <>
-            <span className="num" style={{ fontSize: 24 }}>À planifier</span>
-            <span className="small ink2">Date et objectif</span>
-          </>}
-        </a>
-        <a href="#/parcours" className="card col" style={{ textDecoration: 'none', gap: 4 }}>
-          <span className="xs mute">Niveau 1 · {lvl.name}</span>
-          <span className="num" style={{ fontSize: 30 }}>{acquired} / {lvl.gestes.length}</span>
-          <span className="bar" style={{ height: 6, marginTop: 4 }}><i style={{ width: `${(100 * acquired) / lvl.gestes.length}%` }} /></span>
-        </a>
-      </div>
-
-      <div className="card dash small ink2">
-        <b style={{ color: 'var(--ink)' }}>Après le club</b> : raconte ton cours à Claude dans la conversation, il remplit ton journal et ajuste tes séances. <a className="link" href="#/journal/new" style={{ minHeight: 0 }}>Ou note-le ici</a>
+      <div className="links">
+        <a href="#/journal/new"><span className="grow">Raconter mon cours</span>{Icon.right}</a>
+        <a href="#/sparring"><span className="grow">{sp ? `Sparring ${diffDays(sp.date!, t) === 0 ? "aujourd'hui" : `dans ${diffDays(sp.date!, t)} jour${diffDays(sp.date!, t) > 1 ? 's' : ''}`}` : 'Préparer un sparring'}{sp?.objectif && <span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{sp.objectif}</span>}</span>{Icon.right}</a>
       </div>
       <TabBar cur="today" />
     </div>

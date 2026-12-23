@@ -28,6 +28,8 @@ export interface Step {
   tag?: 'priorite' | 'rappel'
   /** le dernier round se filme : il est gardé quand la séance est raccourcie */
   film?: boolean
+  /** tous les rounds se filment */
+  filmAll?: boolean
   /** renfo qui sollicite les jambes */
   legs?: boolean
 }
@@ -36,6 +38,8 @@ export interface Seance {
   id: number
   name: string
   sub: string
+  /** nom court, pour le parcours */
+  short: string
   /** gestes validés quand le critère est atteint */
   focus: string[]
   mat: string[]

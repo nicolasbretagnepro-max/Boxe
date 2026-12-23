@@ -5,7 +5,7 @@ import { videosOf } from '../data/videos'
  * Démonstration d'un geste : la vidéo si elle existe, en boucle et sans le son, sinon l'animation.
  * Sans réseau, on retombe sur l'animation.
  */
-export default function Demo({ g, children }: { g?: string | null; children?: ReactNode }) {
+export default function Demo({ g, children, note }: { g?: string | null; children?: ReactNode; /** affiche ce que montre la vidéo */ note?: boolean }) {
   const list = videosOf(g)
   const [i, setI] = useState(0)
   const [ko, setKo] = useState(false)
@@ -23,22 +23,22 @@ export default function Demo({ g, children }: { g?: string | null; children?: Re
     if (el.paused) el.play().catch(() => {}); else el.pause()
   }
   return (
-    <div className="gvid">
+    <div className="demo">
+      <div className="demo-stage">
+        <button className="demo-vid" onClick={toggle} aria-label={play ? 'Mettre la vidéo en pause' : 'Lire la vidéo'}>
+          <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline preload="auto"
+            onLoadedMetadata={e => { e.currentTarget.playbackRate = slow ? 0.5 : 1 }}
+            onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
+          {!play && <span className="anim-play" aria-hidden="true">▶</span>}
+        </button>
+        <button className="demo-slow" aria-pressed={slow} onClick={() => setSlow(!slow)}>Ralenti</button>
+      </div>
       {list.length > 1 && (
-        <div className="row" style={{ gap: 6, padding: '10px 12px 0' }} role="group" aria-label="Choix de la vidéo">
+        <div className="row demo-pick" role="group" aria-label="Choix de la vidéo">
           {list.map((x, k) => <button key={x.src} className="pick" aria-pressed={k === i} onClick={() => setI(k)}>{x.nom}</button>)}
         </div>
       )}
-      <button className="gvid-stage" onClick={toggle} aria-label={play ? 'Mettre la vidéo en pause' : 'Lire la vidéo'}>
-        <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline preload="auto"
-          onLoadedMetadata={e => { e.currentTarget.playbackRate = slow ? 0.5 : 1 }}
-          onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
-        {!play && <span className="anim-play" aria-hidden="true">▶</span>}
-      </button>
-      <div className="anim-bar">
-        <span className="small mute grow">{v.t}</span>
-        <button className="anim-speed" aria-pressed={slow} onClick={() => setSlow(!slow)}>{slow ? 'Ralenti' : '×1'}</button>
-      </div>
+      {note && <div className="small mute demo-note">{v.t}</div>}
     </div>
   )
 }

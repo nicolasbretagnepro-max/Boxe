@@ -1,0 +1,102 @@
+import { GESTES, GRADED } from '../data/gestes'
+import { NOTIONS } from '../data/notions'
+import type { Step } from '../data/types'
+import { allClub, currentPriority, dueReviews } from './coach'
+import type { AppState, Draft, GesteProgress, Mark, SessionLog } from './state'
+
+/* ---------- La note sur 10, après une série ---------- */
+
+/** Objectif des paliers : 8 répétitions propres sur 10 */
+export const GOAL = 8
+
+/** Ce que l'on compte, et ce que « propre » veut dire */
+export const UNITS: Record<string, [string, string]> = {
+  garde: ['retours en garde', 'poings aux pommettes, pieds sur deux rails.'],
+  pas: ['pas', "l'écart de tes pieds n'a pas changé."],
+  lateral: ['pas', 'face au même mur, les pieds ne se croisent pas.'],
+  carre: ['pas', 'garde haute, les pieds ne se croisent pas.'],
+  pivot: ['pivots', 'sur la plante du pied, et tu finis en garde.'],
+  jab: ['jabs', "la main droite n'a pas quitté la joue."],
+  jabav: ['jabs', "même écart de pieds qu'au départ."],
+  jabrec: ['jabs', "même écart de pieds qu'au départ."],
+  djab: ['doubles jabs', 'un court, un complet.'],
+  jabpivot: ['jabs + pivot', 'poing revenu, pivot, garde complète.'],
+  direct: ['directs', 'le talon arrière tourne, la main gauche reste à la joue.'],
+  undeux: ['1-2', 'les deux mains reviennent, et tu sors.'],
+  esq4: ['enchaînements', 'sans temps mort, épaules relâchées.'],
+}
+
+export interface NoteResult {
+  /** refaire une série du même exercice, ou passer à la suite */
+  to: 'round' | 'next'
+  /** la série suivante se fait au ralenti */
+  slow: boolean
+  /** cette série n'était pas prévue */
+  added: boolean
+}
+
+/**
+ * Ce que l'app fait de la note : 8 et plus, on passe à la suite ; en dessous, encore une série ;
+ * en dessous de 5, elle se fait au ralenti.
+ */
+export function afterNote(p: Step, note: number, round: number, rounds: number, canAdd: boolean): NoteResult {
+  const left = round < rounds
+  if (note >= GOAL) {
+    // des consignes différentes à chaque round : on les fait toutes
+    const same = ['ralentir', 'repeter'].includes(p.pk) && !p.rt
+    return { to: left && !same ? 'round' : 'next', slow: false, added: false }
+  }
+  if (left) return { to: 'round', slow: note < 5, added: false }
+  if (canAdd && p.w > 0 && p.pk !== 'test') return { to: 'round', slow: note < 5, added: true }
+  return { to: 'next', slow: false, added: false }
+}
+
+/* ---------- Où tu en es sur un geste ---------- */
+
+export const ETAPES = ['Découvert', 'Propre au ralenti', 'Propre à vitesse normale', 'Confirmé en vidéo ou par le coach']
+
+const hasReps = (s: SessionLog, g: string) => (s.reps[g]?.[1] ?? 0) > 0
+
+/** 0 = jamais travaillé, 4 = confirmé */
+export function gesteLevel(gestes: Record<string, GesteProgress>, sessions: SessionLog[], g: string): number {
+  if (gestes[g]?.status === 'acquired') return 4
+  const good = sessions.flatMap(s => s.marks ?? []).filter((m: Mark) => m.g === g && m.n >= GOAL)
+  if (good.some(m => m.pk !== 'ralentir')) return 3
+  if (good.length) return 2
+  return gestes[g] || sessions.some(s => hasReps(s, g)) ? 1 : 0
+}
+
+/* ---------- 5 minutes sur un geste ---------- */
+
+/** Le geste à proposer : un rappel en retard, sinon la correction du coach, sinon un geste en cours */
+export function miniGeste(state: AppState, today: string): string {
+  const ok = (g?: string | null): g is string => !!g && NOTIONS.some(n => n.key === g)
+  const learning = Object.keys(state.gestes).filter(g => state.gestes[g].status === 'learning')
+  return [dueReviews(state.gestes, today, 1)[0], currentPriority(allClub(state), today)?.geste, ...learning].find(ok) ?? 'pas'
+}
+
+/** La notion de la bibliothèque qui correspond à un geste (certaines n'ont pas la même clé) */
+export const notionOf = (k: string) => NOTIONS.find(n => n.key === k) ?? NOTIONS.find(n => n.geste === k)
+export const canPractice = (k: string) => !!notionOf(k)
+
+/** Quatre exercices courts, sans matériel. Le premier, très lent, sert d'échauffement. */
+export function miniSteps(k: string): Step[] {
+  const n = notionOf(k)
+  if (!n) return []
+  const g = n.geste && GRADED.includes(n.geste) ? n.geste : null
+  const base = { b: '5 minutes', n: 1, r: 15, g: g ?? n.key }
+  const drill = g ? GESTES[g].drill : undefined
+  const list = drill?.list ?? n.keys
+  return [
+    { ...base, t: 'Au ralenti', w: 60, pk: 'ralentir', cue: n.keys[0], list },
+    { ...base, t: 'À vitesse normale', w: 60, pk: 'repeter', cue: drill?.cue ?? n.keys[1] ?? n.keys[0], list: ['Séries de 10, 5 s de pause en garde', ...n.keys.slice(0, 2)] },
+    { ...base, t: 'En te déplaçant', w: 60, pk: 'bouger', cue: 'Un déplacement entre chaque répétition', list: ['Pas avant, arrière ou sur le côté', 'Reviens en garde avant de recommencer', n.keys[2] ?? n.keys[0]] },
+    { ...base, r: 0, t: 'Shadow libre', w: 60, pk: 'situation', cue: 'Place le geste au bon moment', list: [n.when, 'Relâché : souffle sur chaque coup'] },
+  ]
+}
+
+/** Lance 5 minutes sur un geste ; la séance en cours est mise de côté et rendue à la fin */
+export const miniDraft = (state: AppState, k: string, today: string): Draft => ({
+  seanceId: 0, step: 0, minutes: 20, date: today, reps: {}, checks: [], worked: 0,
+  mini: k, after: state.pos?.mini ? state.pos.after : state.pos,
+})

@@ -2,11 +2,11 @@ import { useEffect } from 'react'
 import { askPersist } from './logic/storage'
 import Apercu from './screens/Apercu'
 import Fin from './screens/Fin'
-import Geste from './screens/Geste'
-import Journal, { JournalForm } from './screens/Journal'
+import Fiche from './screens/Fiche'
+import JournalForm from './screens/Journal'
 import Parcours from './screens/Parcours'
-import Suivi from './screens/Suivi'
-import Biblio, { Notion } from './screens/Biblio'
+import Biblio from './screens/Biblio'
+import Carnet from './screens/Carnet'
 import Player from './screens/Player'
 import Reglages from './screens/Reglages'
 import Sparring from './screens/Sparring'
@@ -22,11 +22,12 @@ function Screen() {
     case 'apercu': return <Apercu params={p} />
     case 'play': return <Player />
     case 'fin': return <Fin />
-    case 'journal': return p[0] === 'new' ? <JournalForm params={p.slice(1)} /> : <Journal />
-    case 'suivi': case 'planning': return <Suivi />
+    case 'journal': return p[0] === 'new' ? <JournalForm params={p.slice(1)} /> : <Carnet />
+    // « suivi » et « planning » : anciennes adresses
+    case 'carnet': case 'suivi': case 'planning': return <Carnet />
     case 'parcours': return <Parcours />
-    case 'biblio': return p[0] ? <Notion k={p[0]} /> : <Biblio />
-    case 'geste': return <Geste k={p[0]} />
+    case 'biblio': return p[0] ? <Fiche k={p[0]} from="biblio" /> : <Biblio />
+    case 'geste': return <Fiche k={p[0]} from="geste" />
     case 'sparring': return <Sparring />
     case 'reglages': return <Reglages />
     case 'lab': return <Lab g={p[0]} />

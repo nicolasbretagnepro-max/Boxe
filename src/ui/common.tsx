@@ -2,11 +2,14 @@ import type { ReactNode } from 'react'
 import { GESTES, PALIERS } from '../data/gestes'
 import { schemaSvg } from '../data/schemas'
 import type { Step } from '../data/types'
+import type { ClubLog, SessionLog } from '../logic/state'
 
 export const fmt = (s: number) => {
   s = Math.max(0, Math.ceil(s))
   return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
 }
+/** « 2 minutes », « 1 min 30 », « 45 secondes » */
+export const durText = (s: number) => (s < 60 ? `${s} secondes` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60}` : s === 60 ? '1 minute' : `${s / 60} minutes`)
 export const stepDur = (p: Step) => (p.w ? (p.n > 1 ? p.n + ' × ' : '') + fmt(p.w) : p.n > 1 ? p.n + ' tours' : 'à ton rythme')
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
@@ -23,11 +26,18 @@ export const Icon = {
   next: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>,
   plus: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><path d="M12 5v14M5 12h14" /></svg>,
   chev: <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
+  left: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M15 5l-7 7 7 7" /></svg>,
+  right: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
+  close: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>,
+  check: <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" {...P} strokeWidth={3}><path d="M5 12l5 5 9-10" /></svg>,
+  search: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>,
+  voice: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" /></svg>,
+  mute: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" /></svg>,
   lock: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" {...P}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
 }
 
 export function TabBar({ cur }: { cur: string }) {
-  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['suivi', 'Suivi', Icon.cal], ['parcours', 'Parcours', Icon.path], ['biblio', 'Biblio', Icon.book], ['journal', 'Journal', Icon.note]]
+  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['parcours', 'Parcours', Icon.path], ['biblio', 'Gestes', Icon.book], ['carnet', 'Carnet', Icon.note]]
   return (
     <nav className="tabs" aria-label="Navigation">
       {tabs.map(([k, l, i]) => (
@@ -95,4 +105,14 @@ export function Header({ eyebrow, title, backTo, right }: { eyebrow?: string; ti
       </div>
     </>
   )
+}
+
+/** Ce qui a été fait un jour donné : classe du calendrier et description lue à voix haute */
+export function dayKind(d: string, sessions: SessionLog[], club: ClubLog[]): [string, string] {
+  const done = sessions.filter(s => s.completed && s.date === d)
+  const home = done.some(s => !s.mini), mini = !home && done.length > 0, c = club.some(x => x.date === d)
+  return [
+    [c && home ? 'both' : c ? 'club' : home ? 'home' : '', mini ? 'mini' : ''].filter(Boolean).join(' '),
+    [c && 'club', home && 'séance maison', mini && '5 minutes'].filter(Boolean).join(' et '),
+  ]
 }

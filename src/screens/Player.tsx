@@ -1,16 +1,29 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
-import { GESTES } from '../data/gestes'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
+import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
+import { GESTES, PALIERS } from '../data/gestes'
+import type { Step } from '../data/types'
 import { counts, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
-import type { Draft } from '../logic/state'
+import { afterNote, GOAL, notionOf, UNITS } from '../logic/pratique'
+import { uid, type Draft } from '../logic/state'
+import { saveTake } from '../logic/videos'
 import { go, useStore } from '../store'
-import { Icon, Schema, fmt, stepDur } from '../ui/common'
-import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
-import { PALIERS } from '../data/gestes'
-import VideoPanel from '../ui/VideoPanel'
+import { durText, fmt, Icon, Schema } from '../ui/common'
 import Demo from '../ui/Demo'
+import { canRecord, useCamera } from '../ui/useCamera'
+import VideoPanel from '../ui/VideoPanel'
 
-type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'manual' | 'done'
+type Phase = 'idle' | 'prep' | 'work' | 'note' | 'rest' | 'manual' | 'done'
+
+/** Séries ajoutées au maximum dans une séance : elle garde à peu près sa durée */
+const MAX_EXTRA = 2
+const SLOW = "Au ralenti, jusqu'à 3 propres de suite"
+
+const filmable = (p: Step, round: number, rounds: number) =>
+  !!p.w && (p.filmAll || (p.film && round === rounds) || (p.pk === 'test' && p.g === 'test'))
+
+/** Une consigne courte s'affiche en très grand, une longue un peu moins */
+const cueSize = (t: string) => (t.length <= 32 ? 44 : t.length <= 60 ? 34 : 27)
 
 /* ---------- Sons et voix ---------- */
 let ac: AudioContext | null = null
@@ -41,6 +54,7 @@ function say(on: boolean, t: string) {
     speechSynthesis.speak(u)
   } catch { /* ignore */ }
 }
+const hush = () => { try { speechSynthesis.cancel() } catch { /* pas de voix */ } }
 let lock: WakeLockSentinel | null = null
 async function wake(on: boolean) {
   try {
@@ -54,66 +68,146 @@ async function wake(on: boolean) {
   } catch { /* pas de verrou d'écran */ }
 }
 
+/** Aperçu de la caméra, en miroir */
+function Preview({ stream }: { stream: MediaStream }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  useEffect(() => { if (ref.current) ref.current.srcObject = stream }, [stream])
+  return <video ref={ref} autoPlay muted playsInline aria-label="Aperçu de la caméra" />
+}
+
+/** Note sur 10 après une série */
+function NoteScreen({ g, left, hint, onDone }: { g: string; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void }) {
+  const [n, setN] = useState<number | null>(null)
+  const [unit, clean] = UNITS[g]
+  const h = n === null ? null : hint(n)
+  return (
+    <>
+      <div className="row between" style={{ minHeight: 44 }}>
+        <b>Repos</b>
+        <span className="num s-clock" role="timer" style={{ fontSize: 34 }}>{left}</span>
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <h1 className="s-q">Combien {/^[aeiouéè]/.test(unit) ? "d'" : 'de '}{unit} propres sur 10 ?</h1>
+        <p className="ink2" style={{ margin: '10px 0 0', fontSize: 17 }}>Propre : {clean}</p>
+      </div>
+      <div className="s-notes" role="group" aria-label="Répétitions propres sur 10">
+        {Array.from({ length: 10 }, (_, k) => k + 1).map(k => (
+          <button key={k} className="num" aria-pressed={n === k} onClick={() => setN(k)}>{k}</button>
+        ))}
+      </div>
+      <button className="s-zero" aria-pressed={n === 0} onClick={() => setN(0)}>Aucune de propre</button>
+      <div className="s-hint" aria-live="polite">
+        {h ? <><div className="num" style={{ fontSize: 28 }}>{h[0]}</div><div className="ink2">{h[1]}</div></> : <div className="ink2">Pense à ta dernière série de 10. L'objectif est de {GOAL}.</div>}
+      </div>
+      <div className="grow" />
+      <div className="s-go"><button className="btn big" disabled={n === null} onClick={() => n !== null && onDone(n)}>{n === null ? 'Choisis une note' : `Valider ${n} sur 10`}</button></div>
+    </>
+  )
+}
+
 export default function Player() {
   const { state, update } = useStore()
   const pos = state.pos
-  const plan = useMemo(() => (pos ? sessionFor(state, pos.date, pos.minutes, pos.seanceId) : null),
+  const plan = useMemo(() => (pos ? sessionFor(state, pos.date, pos.minutes, pos.seanceId, pos.mini) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pos?.seanceId, pos?.minutes, pos?.date])
+    [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini])
   const [, force] = useReducer((x: number) => x + 1, 0)
-  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1 })
+  // extra : séries ajoutées à cet exercice ; slow : la série se fait au ralenti
+  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, extra: 0, slow: false })
   const opt = state.settings
 
   const steps = plan?.steps ?? []
   const i = Math.min(pos?.step ?? 0, Math.max(steps.length - 1, 0))
   const p = steps[i]
   const setPos = useCallback((fn: (d: Draft) => Draft) => update(s => (s.pos ? { ...s, pos: fn(s.pos) } : s)), [update])
-  const posRef = useRef(pos); posRef.current = pos
   const iRef = useRef(i); iRef.current = i
+  const lastTest = steps.map(s => s.pk).lastIndexOf('test')
 
-  const roundText = (st = steps[iRef.current], r = T.current.r) => st?.rt?.[r - 1] ?? ''
+  /* ---------- Caméra ---------- */
+  const [videoMsg, setVideoMsg] = useState('')
+  const takeDepart = useRef(false)
+  const cam = useCamera(blob => {
+    if (!pos) return
+    saveTake({ id: uid(), date: pos.date, seanceId: pos.seanceId, blob, depart: takeDepart.current })
+      .then(() => setVideoMsg('Vidéo enregistrée. Tu la retrouves au bilan.'))
+      .catch(() => setVideoMsg("La vidéo n'a pas pu être enregistrée : vérifie la place libre sur ton téléphone."))
+  })
+  const camRef = useRef(cam); camRef.current = cam
 
-  const setPhase = useCallback((ph: Phase, dur: number) => {
+  /* ---------- Déroulé ---------- */
+  const rounds = (st: Step) => st.n + T.current.extra
+  const roundText = (st: Step | undefined, r: number) => st?.rt?.[r - 1] ?? ''
+
+  const setPhase = useCallback((ph: Phase, dur: number, talk?: string) => {
     const t = T.current, st = steps[iRef.current]
     Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1 })
-    if (ph === 'work') { beep(opt.snd, 880, 0.5); say(opt.voice, (st.n > 1 ? 'Round ' + t.r + '. ' : '') + (roundText(st, t.r) || st.t)) }
-    if (ph === 'rest') { beep(opt.snd, 520, 0.15, 2); say(opt.voice, 'Repos') }
-    if (ph === 'prep') { beep(opt.snd, 660, 0.15); say(opt.voice, (dur > 10 ? 'Repos. ' : '') + 'Prochain : ' + st.t + '. ' + st.cue) }
-    if (ph === 'manual') { beep(opt.snd, 880, 0.3); say(opt.voice, st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
-    if (ph === 'done') { beep(opt.snd, 880, 0.2, 3); say(opt.voice, 'Séance terminée. Bravo.') }
+    const voice = (d: string) => say(opt.voice, talk ?? d)
+    if (ph === 'work') {
+      beep(opt.snd, 880, 0.5)
+      voice((rounds(st) > 1 ? 'Round ' + t.r + '. ' : '') + (t.slow ? SLOW : roundText(st, t.r) || st.t))
+      if (camRef.current.stream && filmable(st, t.r, rounds(st))) {
+        takeDepart.current = st.pk === 'test' && iRef.current !== lastTest
+        camRef.current.start()
+      }
+    }
+    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Combien de propres sur dix ?') }
+    if (ph === 'rest') { if (!talk) beep(opt.snd, 520, 0.15, 2); voice('Repos') }
+    if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice((dur > 10 ? 'Repos. ' : '') + 'Prochain : ' + st.t + '. ' + st.cue) }
+    if (ph === 'manual') { beep(opt.snd, 880, 0.3); voice(st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
+    if (ph === 'done') { beep(opt.snd, 880, 0.2, 3); voice('Terminé. Bravo.') }
+    window.scrollTo(0, 0)
     force()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps, opt.snd, opt.voice])
 
-  const startStep = useCallback((prep: number) => {
+  const begin = useCallback(() => {
     const st = steps[iRef.current]
-    T.current.r = 1
-    if (prep) setPhase('prep', prep)
-    else if (st.w) setPhase('work', st.w)
+    if (st.w) setPhase('work', st.w)
     else setPhase('manual', 0)
   }, [steps, setPhase])
 
-  const advance = useCallback(() => {
-    const t = T.current, st = steps[iRef.current]
-    if (t.ph === 'work') setPos(d => ({ ...d, worked: d.worked + st.w }))
-    if (t.ph === 'prep') { st.w ? setPhase('work', st.w) : setPhase('manual', 0); return }
-    if ((t.ph === 'work' || t.ph === 'manual') && t.r < st.n) {
-      if (st.r) setPhase('rest', st.r)
-      else { t.r++; st.w ? setPhase('work', st.w) : setPhase('manual', 0) }
+  /** Après une série : le même exercice, ou le suivant */
+  const proceed = useCallback((to: 'round' | 'next', rest: number, talk?: string) => {
+    const t = T.current
+    if (to === 'round') {
+      if (rest > 0) setPhase('rest', rest, talk)
+      else { t.r++; begin() }
       return
     }
-    if (t.ph === 'rest') { t.r++; st.w ? setPhase('work', st.w) : setPhase('manual', 0); return }
     if (iRef.current < steps.length - 1) {
       iRef.current++
+      Object.assign(t, { r: 1, extra: 0, slow: false })
       setPos(d => ({ ...d, step: iRef.current }))
-      window.scrollTo(0, 0)
-      startStep(Math.max(10, restAfter(st)))
+      setPhase('prep', Math.max(10, rest))
     } else {
       t.run = false
       setPhase('done', 0)
       wake(false)
     }
-  }, [steps, setPhase, setPos, startStep])
+  }, [steps, setPhase, setPos, begin])
+
+  const advance = useCallback(() => {
+    const t = T.current, st = steps[iRef.current]
+    if (t.ph === 'prep') { begin(); return }
+    if (t.ph === 'rest') { t.r++; begin(); return }
+    const to = t.r < rounds(st) ? 'round' as const : 'next' as const
+    if (t.ph === 'work' || t.ph === 'manual') {
+      const done = Math.max(0, Math.round(st.w - Math.max(0, t.left)))
+      if (t.ph === 'work') setPos(d => ({ ...d, worked: d.worked + done }))
+      if (camRef.current.recording) {
+        camRef.current.stop(true)
+        // la caméra ne reste allumée que si le round suivant se filme aussi
+        if (!(to === 'round' && filmable(st, t.r + 1, rounds(st)))) setTimeout(() => camRef.current.close(), 0)
+      }
+      const rest = to === 'round' ? st.r : restAfter(st)
+      if (counts(st)) setPhase('note', Math.max(20, rest))
+      else proceed(to, rest)
+      return
+    }
+    // pas de note donnée à temps : la séance continue comme prévu
+    if (t.ph === 'note') { t.slow = false; proceed(to, 0) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [steps, setPhase, setPos, begin, proceed])
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -131,7 +225,13 @@ export default function Player() {
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible' && T.current.run) wake(true) }
     document.addEventListener('visibilitychange', on)
-    return () => { document.removeEventListener('visibilitychange', on); wake(false); try { speechSynthesis.cancel() } catch { /* */ } }
+    // la séance reste sombre, même si le téléphone est en thème clair
+    document.documentElement.classList.add('night')
+    return () => {
+      document.removeEventListener('visibilitychange', on)
+      document.documentElement.classList.remove('night')
+      wake(false); hush()
+    }
   }, [])
 
   if (!pos || !plan || !p) {
@@ -145,110 +245,201 @@ export default function Player() {
 
   const t = T.current
   const ph = t.ph
-  const resetStep = () => { t.run = false; t.r = 1; t.ph = 'idle'; t.left = p.w; try { speechSynthesis.cancel() } catch { /* */ } }
-  const onGo = () => {
+  const n = rounds(p)
+  const q = plan.seance
+  const next = steps[i + 1]
+  const paused = !t.run && !['idle', 'manual', 'done'].includes(ph)
+
+  const resetStep = () => { Object.assign(t, { run: false, r: 1, ph: 'idle', left: p.w, extra: 0, slow: false }); cam.close(); hush() }
+  const start = () => {
     audio()
-    if (ph === 'done') { go('fin'); return }
-    if (ph === 'manual') { t.run = true; advance(); return }
-    if (ph === 'idle') { t.run = true; wake(true); startStep(0); return }
-    t.run = !t.run
-    if (t.run) { t.end = performance.now() + t.left * 1000; wake(true) } else { try { speechSynthesis.cancel() } catch { /* */ } }
-    force()
+    t.run = true
+    wake(true)
+    if (p.w) begin()
+    else { t.ph = 'manual'; advance() }
+  }
+  // 10 secondes pour poser le téléphone et reculer
+  const startFilm = () => { audio(); t.run = true; wake(true); setPhase('prep', 10, 'Place-toi. Ça démarre dans dix secondes.') }
+  const skipRest = () => { audio(); advance() }
+  const pause = () => { t.run = false; hush(); force() }
+  const resume = () => { audio(); t.run = true; t.end = performance.now() + t.left * 1000; wake(true); force() }
+  const more15 = () => { t.end += 15000; t.left += 15; t.dur += 15; force() }
+  const filmThis = () => {
+    setVideoMsg('')
+    // le temps de poser le téléphone et de se placer
+    if (t.run && t.left < 20) { t.left = 20; t.dur = 20; t.end = performance.now() + 20000 }
+    cam.open()
   }
   const jump = (k: number) => {
     if (k < 0 || k >= steps.length) return
     resetStep(); iRef.current = k
     setPos(d => ({ ...d, step: k })); window.scrollTo(0, 0); force()
   }
-  const rep = (ok: boolean) => {
-    const g = p.g!
-    setPos(d => {
-      const [a, b] = d.reps[g] ?? [0, 0]
-      return { ...d, reps: { ...d.reps, [g]: [a + (ok ? 1 : 0), b + 1] } }
-    })
-    beep(opt.snd, ok ? 990 : 330, 0.06)
+  const quit = () => {
+    resetStep(); wake(false)
+    // les 5 minutes ne se reprennent pas : on rend la séance mise de côté
+    if (pos.mini) update(s => ({ ...s, pos: s.pos?.after }))
+    go('today')
   }
-  const toggleOpt = (k: 'snd' | 'voice') => update(s => ({ ...s, settings: { ...s.settings, [k]: !s.settings[k] } }))
+  const toggleOpt = (k: 'snd' | 'voice') => {
+    if (k === 'voice') hush()
+    update(s => ({ ...s, settings: { ...s.settings, [k]: !s.settings[k] } }))
+  }
 
-  const label: Record<Phase, string> = { idle: 'Prêt', prep: 'Prépare-toi', work: 'Travail', rest: 'Repos', manual: 'À ton rythme', done: 'Terminé' }
-  const phaseCls = ph === 'work' ? 'chip red' : ph === 'rest' ? 'chip teal' : ph === 'prep' ? 'chip prep' : 'chip'
-  const clock = ph === 'manual' ? 'À toi' : ph === 'done' ? 'Fini' : ph === 'idle' ? (p.w ? fmt(p.w) : '—') : fmt(t.left)
-  const frac = ph === 'done' ? 1 : t.dur && !['manual', 'idle'].includes(ph) ? 1 - t.left / t.dur : 0
-  const r = roundText(p)
+  /* ---------- Note ---------- */
+  const canAdd = !pos.mini && t.extra === 0 && (pos.extra ?? 0) < MAX_EXTRA
+  const hint = (k: number): [string, string] => {
+    const a = afterNote(p, k, t.r, n, canAdd)
+    const then = next ? `Ensuite : ${next.t.replace(/^./, c => c.toLowerCase())}.` : 'La séance est finie.'
+    if (k >= GOAL) return ['Objectif atteint', a.to === 'next' ? then : 'On garde cette qualité au round suivant.']
+    if (k >= 5) return ['Presque', a.to === 'round' ? 'Encore une série, en gardant la même vitesse.' : `Tu y reviendras. ${then}`]
+    return ['On ralentit', a.to === 'round' ? SLOW + '.' : `Tu y reviendras au ralenti. ${then}`]
+  }
+  const giveNote = (k: number) => {
+    const g = p.g!
+    const a = afterNote(p, k, t.r, n, canAdd)
+    setPos(d => {
+      const [x, y] = d.reps[g] ?? [0, 0]
+      return { ...d, reps: { ...d.reps, [g]: [x + k, y + 10] }, marks: [...(d.marks ?? []), { g, pk: p.pk, n: k }], extra: (d.extra ?? 0) + (a.added ? 1 : 0) }
+    })
+    if (a.added) t.extra++
+    t.slow = a.slow
+    t.run = true
+    const [h1, h2] = hint(k)
+    proceed(a.to, Math.max(a.to === 'round' ? 5 : 10, Math.ceil(t.left)), a.to !== 'round' ? undefined : a.slow ? SLOW : `${h1}. ${h2}`)
+  }
+
+  /* ---------- Affichage ---------- */
+  const upcoming = ph === 'rest' ? t.r + 1 : t.r
+  const consigne = t.slow ? SLOW : roundText(p, upcoming) || p.cue
   const G = p.g ? GESTES[p.g] : null
-  const lastTest = steps.map(s => s.pk).lastIndexOf('test')
-  const repG = counts(p) ? pos.reps[p.g!] ?? [0, 0] : null
-  const next = steps[i + 1]
-  const q = plan.seance
-  const checks = q.criteria.map((_, k) => !!pos.checks[k])
   const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
-  const all = r ? [p.cue, ...p.list] : p.list
-  const keys = all.slice(0, 3)
-  const more = all.slice(3)
+  const demo = <Demo g={p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  // pour l'échauffement et la découverte d'un geste, il faut garder toute la liste sous les yeux
+  const showList = !t.slow && !p.rt && ['echauf', 'comprendre'].includes(p.pk)
+  const canFilm = canRecord() && filmable(p, upcoming, n)
+  const filming = !!cam.stream && canFilm
+  const checks = q.criteria.map((_, k) => !!pos.checks[k])
+  const roundLabel = upcoming > p.n ? 'Série en plus' : n > 1 ? `${p.w ? 'Round' : 'Tour'} ${upcoming} sur ${n}` : ''
 
-  return (
-    <div className="wrap full" style={{ gap: 12 }}>
-      <div className="row between">
-        <button className="back" onClick={() => { resetStep(); wake(false); go('today') }}>✕ Quitter</button>
-        <span className="small mute">Étape {i + 1} / {steps.length}</span>
+  const top = (color: 'red' | 'teal') => (
+    <>
+      <div className="row between s-top">
+        <button className="s-quit" onClick={quit}>{Icon.close}Quitter</button>
+        <span style={{ fontWeight: 600 }}>Étape {i + 1} sur {steps.length}</span>
+        <button className="s-round" aria-label={opt.voice ? 'Couper la voix' : 'Remettre la voix'} aria-pressed={opt.voice} onClick={() => toggleOpt('voice')}>{opt.voice ? Icon.voice : Icon.mute}</button>
       </div>
-      <div className="segs" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k < i ? 'd' : k === i ? 'c' : ''} />)}</div>
-      <div className="row wrapf" style={{ gap: 6 }}>
-        <span className={phaseCls}>{label[ph]}</span>
-        <span className="chip">{p.b}</span>
-        {p.tag === 'priorite' && <span className="chip amber">Priorité coach</span>}
-        {p.tag === 'rappel' && <span className="chip amber">Rappel</span>}
-      </div>
-      <div>
-        <h1 style={{ fontSize: 36 }}>{p.t}</h1>
-        {G && !p.t.toLowerCase().includes(G.n.toLowerCase().replace(/^(le|la) /, '')) && !['mobil', 'test', 'renfo', 'shadow'].includes(p.g!) && <div className="small mute" style={{ marginTop: 2 }}>{G.n}</div>}
-      </div>
-
-      <Demo g={p.g}>{animKey ? <Anim g={animKey} /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
-
-      <div className="card tight row" style={{ gap: 14 }}>
-        <div className="ringw sm">
-          <svg viewBox="0 0 240 240" aria-hidden="true">
-            <circle cx="120" cy="120" r="104" fill="none" strokeWidth="18" className="trk" />
-            <circle cx="120" cy="120" r="104" fill="none" strokeWidth="18" strokeLinecap="round" className={'pr ' + (ph === 'rest' ? 'rest' : ph === 'prep' ? 'prep' : '')}
-              strokeDasharray="654" strokeDashoffset={654 * (1 - frac)} style={ph === 'done' || ph === 'idle' ? { transition: 'none' } : undefined} />
-          </svg>
-          <div className="ringc">
-            <span className="num" role="timer" aria-live="off">{clock}</span>
-          </div>
-        </div>
-        <div className="col grow" style={{ gap: 8, alignItems: 'stretch' }}>
-          <span className="small mute">{ph === 'done' ? 'Séance terminée' : p.n > 1 ? (p.w ? 'Round ' : 'Tour ') + t.r + ' / ' + p.n : ph === 'prep' ? 'Prépare-toi' : ph === 'idle' ? 'Appuie pour lancer' : '\u00a0'}</span>
-          <div className="ctl" style={{ justifyContent: 'flex-start', gap: 10 }}>
-            <button className="sm" aria-label="Étape précédente" onClick={() => jump(i - 1)}>{Icon.prev}</button>
-            <button className={'big' + (ph === 'manual' || ph === 'done' ? ' txt' : '')} aria-label={t.run ? 'Pause' : 'Démarrer'} onClick={onGo}>
-              {ph === 'manual' ? (p.n > 1 && t.r < p.n ? 'Tour fait ✓' : 'Fait ✓') : ph === 'done' ? 'Terminer ›' : t.run ? Icon.pause : Icon.play}
-            </button>
-            <button className="sm" aria-label="Étape suivante" onClick={() => jump(i + 1)}>{Icon.next}</button>
-          </div>
+      <div className={'s-segs ' + color} aria-hidden="true">{steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+    </>
+  )
+  const tag = p.tag && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{p.tag === 'priorite' ? 'Priorité coach' : 'Rappel'}</span>
+  const details = (rest: string[]) => (
+    <details>
+      <summary>Détails de l'exercice</summary>
+      <div className="dbody col" style={{ gap: 10 }}>
+        {rest.length > 0 && <ul className="clean ink2" style={{ marginTop: 0 }}>{rest.map(x => <li key={x}>{x}</li>)}</ul>}
+        {G && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--redtxt)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
+        {G && <div className="small"><b style={{ color: 'var(--greentxt)' }}>C'est bon si :</b> {G.ok}</div>}
+        {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
+        {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
+        <div className="row wrapf" style={{ gap: 8 }}>
+          <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
+          {i > 0 && <button className="pick" onClick={() => jump(i - 1)}>Exercice précédent</button>}
+          {next && <button className="pick" onClick={() => jump(i + 1)}>Passer cet exercice</button>}
         </div>
       </div>
+    </details>
+  )
+  const msg = (cam.error || videoMsg) && <div className="small ink2" role="status">{cam.error || videoMsg}</div>
+  const screen = (cls: string, content: ReactNode) => <div className={'sess ' + cls}>{content}</div>
 
-      <div className="card">
-        <div style={{ fontSize: 20, fontWeight: 700, lineHeight: 1.3 }}>{r || p.cue}</div>
-        {keys.length > 0 && (
-          <ol className="keys">{keys.map(x => <li key={x}>{x}</li>)}</ol>
-        )}
+  if (ph === 'done') {
+    return screen('', <>
+      {top('teal')}
+      <div className="s-mid">
+        <h1 style={{ fontSize: 64, lineHeight: 1 }}>{pos.mini ? '5 minutes faites' : 'Séance terminée'}</h1>
+        {!pos.mini && <p className="ink2" style={{ fontSize: 17 }}>Critère pour passer à la suite : {q.goal}</p>}
       </div>
+      <button className="btn big" onClick={() => go('fin')}>Voir le bilan</button>
+    </>)
+  }
 
-      {repG && (
-        <div className="card tight counter">
-          <div className="grow">
-            <div className="small mute">Répétitions propres</div>
-            <div className="num" style={{ fontSize: 30 }}>{repG[0]} <span className="mute" style={{ fontSize: 22 }}>/ {repG[1]}</span></div>
-          </div>
-          <button aria-label="Une répétition ratée" onClick={() => rep(false)}>✕</button>
-          <button className="yes" aria-label="Une répétition propre" onClick={() => rep(true)}>✓</button>
+  if (ph === 'note' && !paused) {
+    return screen('', <>
+      <div className="s-segs teal" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+      <NoteScreen key={`${i}-${t.r}`} g={p.g!} left={fmt(t.left)} hint={hint} onDone={giveNote} />
+    </>)
+  }
+
+  // tu te filmes : l'image, le chrono et la consigne sur le même écran
+  if (filming && !paused) {
+    const work = ph === 'work'
+    return (
+      <div className="sess film">
+        <Preview stream={cam.stream!} />
+        <div className="row between s-top" style={{ position: 'relative' }}>
+          <span className={'s-rec' + (cam.recording ? ' on' : '')} role="status">{cam.recording ? 'Enregistrement' : 'Place-toi'}</span>
+          <button className="s-round" aria-label="Fermer la caméra" onClick={() => { cam.close(); if (ph === 'idle') force() }}>{Icon.close}</button>
         </div>
-      )}
+        <div className="grow s-feet" aria-hidden="true"><i /></div>
+        <div className="s-panel">
+          <div className="row between" style={{ alignItems: 'flex-end' }}>
+            <span className={'num s-filmclock' + (work ? '' : ' s-clock')} role="timer">{ph === 'idle' ? fmt(p.w) : fmt(t.left)}</span>
+            <b style={{ textAlign: 'right', fontSize: 18, lineHeight: 1.25 }}>{work ? roundLabel || p.t : ph === 'idle' ? 'Prêt' : 'Ça démarre après'}</b>
+          </div>
+          <div className="num" style={{ fontSize: consigne.length > 40 ? 26 : 34 }}>{consigne}</div>
+          <div className="ink2">Garde les pieds au-dessus du repère</div>
+          <div className="row">
+            {work ? <>
+              <button className="btn ghost big" onClick={() => { cam.stop(false); setPhase('prep', 8, 'On recommence. Place-toi.') }}>Recommencer</button>
+              <button className="btn white big" onClick={() => { cam.stop(true); setTimeout(cam.close, 0) }}>Arrêter</button>
+            </> : <>
+              {ph !== 'idle' && <button className="btn ghost big fit" onClick={more15}>+ 15 s</button>}
+              <button className="btn teal big" onClick={ph === 'idle' ? startFilm : skipRest}>Commencer</button>
+            </>}
+          </div>
+        </div>
+      </div>
+    )
+  }
 
+  if (ph === 'work' && !paused) {
+    return screen('effort', <>
+      {top('red')}
+      <div className="s-mid">
+        <h1 style={{ fontSize: p.t.length > 22 ? 32 : 40, lineHeight: 1 }}>{p.t}</h1>
+        <div className={'num s-time' + (showList ? ' small' : '')} role="timer">{fmt(t.left)}</div>
+        {roundLabel && <div style={{ fontSize: 20, fontWeight: 600, color: 'var(--redtxt)' }}>{roundLabel}</div>}
+      </div>
+      <div className="s-cue">
+        {showList
+          ? <ul className="clean">{p.list.map(x => <li key={x}>{x}</li>)}</ul>
+          : <div className="num" style={{ fontSize: cueSize(consigne) }}>{consigne}</div>}
+      </div>
+      <div className="s-ctl">
+        <button className="s-side" aria-label="Exercice précédent" disabled={i === 0} onClick={() => jump(i - 1)}>{Icon.left}</button>
+        <button className="s-pause" aria-label="Mettre en pause" onClick={pause}>{Icon.pause}</button>
+        <button className="s-side" aria-label="Finir la série" onClick={() => { audio(); advance() }}>{Icon.right}</button>
+      </div>
+    </>)
+  }
+
+  // à ton rythme : installation, renfo, bilan
+  if (!p.w && !paused && ph !== 'prep' && ph !== 'rest') {
+    const last = n === 1 || t.r >= n
+    return screen('', <>
+      {top('teal')}
+      <div className="col" style={{ gap: 6 }}>
+        {tag}
+        <div className="ink2" style={{ fontWeight: 600 }}>{roundLabel || 'À ton rythme'}</div>
+        <h1 style={{ fontSize: 44, lineHeight: 1 }}>{p.t}</h1>
+        <div style={{ fontSize: 18, fontWeight: 600 }}>{consigne}</div>
+      </div>
+      <ol className="s-keys">{p.list.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+      {(animKey || G) && !['test', 'renfo', 'mobil'].includes(p.g ?? '') && demo}
+      {msg}
       {p.pk === 'test' && p.g === 'test' && <VideoPanel date={pos.date} seanceId={q.id} depart={i !== lastTest} />}
-      {i === lastTest && (
+      {i === lastTest && q.criteria.length > 0 && (
         <div className="card tight">
           <div className="label" style={{ padding: '6px 0' }}>Critères · {checks.filter(Boolean).length} / {q.criteria.length}</div>
           {q.criteria.map((c, k) => (
@@ -258,29 +449,48 @@ export default function Player() {
           ))}
         </div>
       )}
+      {details([])}
+      <div className="grow" />
+      <div className="s-go"><button className="btn big" onClick={ph === 'idle' ? start : skipRest}>{last ? "C'est fait" : 'Tour fait'}</button></div>
+    </>)
+  }
 
-      <details>
-        <summary>Détails de l'exercice</summary>
-        <div className="dbody col" style={{ gap: 10 }}>
-          {more.length > 0 && <ul className="clean ink2" style={{ marginTop: 0 }}>{more.map(x => <li key={x}>{x}</li>)}</ul>}
-          {G && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--redtxt)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
-          {G && <div className="small"><b style={{ color: 'var(--greentxt)' }}>C'est bon si :</b> {G.ok}</div>}
-          {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
-          {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
-          <div className="row" style={{ gap: 8 }}>
-            <button className="chip" aria-pressed={opt.snd} style={{ minHeight: 40, opacity: opt.snd ? 1 : 0.55 }} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
-            <button className="chip" aria-pressed={opt.voice} style={{ minHeight: 40, opacity: opt.voice ? 1 : 0.55 }} onClick={() => toggleOpt('voice')}>Voix {opt.voice ? 'oui' : 'non'}</button>
-          </div>
-        </div>
-      </details>
-
-      {next ? (
-        <div className="card tight row small" style={{ background: 'var(--card2)', border: 0 }}>
-          <span className="mute">Ensuite</span><b>{next.t}</b><span className="mute" style={{ marginLeft: 'auto' }}>{stepDur(next)}</span>
-        </div>
-      ) : (
-        <div className="card ok tight small"><b>Critère pour passer à la suite</b><br />{q.goal}</div>
-      )}
+  // repos, préparation, pause : la vidéo du geste et ce qui vient
+  // au ralenti, les repères du geste remplacent les consignes de vitesse
+  const list = (t.slow && notionOf(p.g!)?.keys) || p.list
+  const keys = [consigne, ...list.filter(x => x !== consigne)].slice(0, showList ? 7 : 4)
+  const rest = p.list.filter(x => !keys.includes(x))
+  const label = paused ? 'En pause' : ph === 'idle' ? 'Prêt ?' : 'Repos'
+  return screen('', <>
+    {top('teal')}
+    <div className="row" style={{ gap: 14, alignItems: 'center' }}>
+      {ph !== 'idle' && <span className="num s-clock s-rest" role="timer">{fmt(t.left)}</span>}
+      <b className="s-clock" style={{ fontSize: 20 }}>{label}</b>
     </div>
-  )
+    {demo}
+    <div className="col" style={{ gap: 6 }}>
+      {tag}
+      <div className="ink2" style={{ fontWeight: 600 }}>
+        {[paused ? '' : ph === 'idle' ? '' : 'Ensuite', roundLabel, p.w ? durText(p.w) : 'à ton rythme'].filter(Boolean).join(', ').toLowerCase().replace(/^./, c => c.toUpperCase())}
+      </div>
+      <h1 style={{ fontSize: 46, lineHeight: 1 }}>{p.t}</h1>
+    </div>
+    <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+    {msg}
+    {canFilm && !paused && (
+      <button className="btn ghost big" onClick={filmThis}>
+        {p.pk === 'test' ? 'Me filmer' : 'Filmer ce round'}
+      </button>
+    )}
+    {p.pk === 'test' && p.g === 'test' && <VideoPanel date={pos.date} seanceId={q.id} depart={i !== lastTest} />}
+    {details(rest)}
+    <div className="grow" />
+    <div className="s-go row">
+      {ph !== 'idle' && !paused && <>
+        <button className="btn ghost big fit" onClick={more15}>+ 15 s</button>
+        <button className="btn ghost big fit" aria-label="Mettre en pause" onClick={pause}>{Icon.pause}</button>
+      </>}
+      <button className="btn teal big" onClick={paused ? resume : ph === 'idle' ? start : skipRest}>{paused ? 'Reprendre' : 'Commencer'}</button>
+    </div>
+  </>)
 }

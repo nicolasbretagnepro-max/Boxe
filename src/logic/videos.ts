@@ -41,6 +41,14 @@ async function tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBReq
 }
 
 export const saveVideo = (v: VideoRec) => tx('readwrite', s => s.put(v))
+/** Enregistre une vidéo du jour. Celle de départ sert de référence ; la refaire le même jour la remplace. */
+export async function saveTake(v: VideoRec): Promise<void> {
+  const { ref } = comparePair(await listVideos(), v.date, v.seanceId)
+  const redo = v.depart && ref?.depart && ref.date === v.date ? ref : undefined
+  const { depart, ...rec } = v
+  await saveVideo(depart && (!ref || redo) ? { ...rec, depart: true } : rec)
+  if (redo) await deleteVideo(redo.id)
+}
 export const deleteVideo = (id: string) => tx('readwrite', s => s.delete(id))
 export const listVideos = async (): Promise<VideoRec[]> => {
   try {

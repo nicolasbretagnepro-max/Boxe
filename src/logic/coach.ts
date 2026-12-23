@@ -210,7 +210,7 @@ export function weekStreak(state: AppState, today: string): number {
   const per = state.settings.homePerWeek
   const byWeek = new Map<string, number>()
   for (const x of state.sessions) {
-    if (!x.completed) continue
+    if (!x.completed || x.mini) continue
     const w = weekStart(x.date)
     byWeek.set(w, (byWeek.get(w) ?? 0) + 1)
   }
@@ -223,7 +223,7 @@ export function weekStreak(state: AppState, today: string): number {
 
 export function weekCount(state: AppState, today: string): number {
   const w = weekStart(today)
-  return state.sessions.filter(x => x.completed && weekStart(x.date) === w).length
+  return state.sessions.filter(x => x.completed && !x.mini && weekStart(x.date) === w).length
 }
 
 /** Pourcentage de répétitions propres sur un geste, séance par séance */
