@@ -20,7 +20,7 @@ import { DA2 } from './da2.js'
 const xmodel = await loadXbot()
 S.setMe(new XBoxer(S.scene, xmodel, DA2.nuit.me()))
 import * as P2 from './prod.js'
-Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux })
+Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive })
 const { applyDA2: _a } = await import('./da2.js'); _a('nuit')
 window.dbg = (name, t) => {
   window.test(name, t, [0, 3, 5], [0, 1, 0])
@@ -80,7 +80,8 @@ window.audit = (name) => {
       const lat = (J.LB.x - J.RB.x) // écart latéral (deux rails)
       const len = (J.LB.z - J.RB.z)
       const lgHead = J.LG.distanceTo(J.H), rgHead = J.RG.distanceTo(J.H)
-      rows.push([i, +(k / 30).toFixed(2), +a.toFixed(2), +p.rf[3].toFixed(2), +p.lf[3].toFixed(2), +lat.toFixed(2), +len.toFixed(2), +lgHead.toFixed(2), +rgHead.toFixed(2), +(J.H.z - J.LK.z).toFixed(2), +p.pyaw.toFixed(2), +hipY.toFixed(2)])
+      const ang = (A, B, Cc) => { const u = A.clone().sub(B).normalize(), v = Cc.clone().sub(B).normalize(); return Math.round(Math.acos(Math.max(-1, Math.min(1, u.dot(v)))) * 180 / Math.PI) }
+      rows.push([i, +(k / 30).toFixed(2), +a.toFixed(2), +p.rf[3].toFixed(2), +p.lf[3].toFixed(2), +lat.toFixed(2), +len.toFixed(2), +lgHead.toFixed(2), +rgHead.toFixed(2), +(J.H.z - J.LK.z).toFixed(2), +p.pyaw.toFixed(2), +hipY.toFixed(2), ang(J.LS, J.LE, J.LG), +(J.LE.y - J.LG.y).toFixed(2), +J.H.x.toFixed(2), +J.LK.x.toFixed(2), +J.H.y.toFixed(2), ang(J.RS, J.RE, J.RG)])
     }
   })
   return 'data:,' + btoa(JSON.stringify(rows))

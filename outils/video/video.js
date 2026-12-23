@@ -119,6 +119,11 @@ export function renderShot(video, i, u) {
   S.me.setOpacity(sh.ghost ?? 1); S.opp.setOpacity(sh.ghost ?? 1)
   S.clearHelpers()
   sh.helpers?.(S, a, u)
+  if (video.ghost) {
+    const g = video.ghost
+    const s = a < g.t0 ? 0 : a < g.t1 ? (a - g.t0) / (g.t1 - g.t0) : a < g.back ? 1 : Math.max(0, 1 - (a - g.back) / 0.15)
+    if (a > g.t0 - 0.02 && s > 0.001) S.ghostGlove(g.from.map((v, k) => v + (g.to[k] - v) * (1 - (1 - Math.min(1, s)) ** 3)), a < g.back ? 0.55 : 0.55 * s)
+  }
   // trajectoires
   for (const tr of sh.trails ?? []) {
     const [actor, tracks] = tr.opp ? [S.opp, video.opp] : [S.me, video.me]

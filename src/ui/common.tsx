@@ -43,6 +43,9 @@ export const OWN_VIDEOS: Record<string, { src: string; t: string }> = {
   jab: { src: 'jab', t: 'Le jab avec petit pas avant : ralentis, puis vitesse réelle' },
   esq4: { src: 'esq4', t: 'Ton exercice du 21/12 : esquive, pas, pivot, crochet au corps' },
   direct: { src: 'direct', t: 'Le direct : talon, hanche, puis bras' },
+  hook3: { src: 'crochet', t: 'Le crochet avant : de face, de dos, puis vitesse réelle' },
+  slipout: { src: 'esquive', t: 'L’esquive à gauche : le gant blanc montre le coup évité' },
+  slipin: { src: 'esquive', t: 'L’esquive à gauche : le gant blanc montre le coup évité' },
   undeux: { src: 'undeux', t: 'Le 1-2 + pas arrière : ralenti, puis vitesse réelle' },
   c12: { src: 'undeux', t: 'Le 1-2 + pas arrière : ralenti, puis vitesse réelle' },
 }

@@ -1,5 +1,5 @@
 // Production v2 : mannequin articulé, DA Nuit, titre seul
-import { JAB, JABS, JABS2, C12B2, repeat } from './clips.js'
+import { JAB, JABS, JABS2, C12B2, repeat, concat, shift } from './clips.js'
 import { DA2, frameOverlay } from './da2.js'
 import { tmap } from './video.js'
 
@@ -33,5 +33,33 @@ export const undeux = {
     { dur: 3.5, bob: false, anim: tmap([[0, 0.05], [3.5, 1.08]]), cam: [[0, orbit(-40, 5.6, 1.35, [0, 1.0, 0.1]), [0.1, 1.0, 0.1], 27], [1.6, orbit(-40, 5.6, 1.35, [0, 1.0, 0.1]), [0.1, 1.0, 0.1], 27], [3.0, orbit(-95, 5.8, 1.3, [0, 1.0, -0.05]), [0, 1.0, -0.05], 27], [3.5, orbit(-95, 5.8, 1.3, [0, 1.0, -0.05]), [0, 1.0, -0.05], 27]],
       overlay: T('Le 1-2 + pas arrière', 'ENCHAÎNEMENT') },
     { dur: 1.1, anim: u => 0.05 + u, cam: [[0, orbit(-95, 5.8, 1.3, [0, 1.0, -0.05]), [0, 1.0, -0.05], 27]], overlay: T('Le 1-2 + pas arrière', 'ENCHAÎNEMENT') },
+  ],
+}
+
+import { DIRECT2, HOOK3, SLIPL } from './clips.js'
+export const direct = {
+  name: 'direct', me: DIRECT2,
+  shots: [
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.58]]), cam: [[0, orbit(-40), TG, 26], [2.4, orbit(-30), TG, 26]], overlay: T('Le direct', 'COUP N° 2') },
+    { dur: 2.2, bob: false, anim: tmap([[0, 0.02], [2.2, 0.58]]), cam: [[0, orbit(-95, 5.6, 1.3, [0, 1.0, 0.2]), [0, 1.02, 0.22], 26]], overlay: T('Le direct', 'COUP N° 2') },
+    { dur: 1.2, me: concat(DIRECT2, shift(DIRECT2, 0.58, 0)), anim: u => 0.03 + u, cam: [[0, orbit(-40), TG, 26]], overlay: T('Le direct', 'COUP N° 2') },
+  ],
+}
+export const crochet = {
+  name: 'crochet', me: HOOK3,
+  shots: [
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.04], [2.4, 0.58]]), cam: [[0, orbit(-10), TG, 26], [2.4, orbit(0), TG, 26]], overlay: T('Le crochet avant', 'COUP N° 3') },
+    { dur: 2.2, bob: false, anim: tmap([[0, 0.04], [2.2, 0.58]]), cam: [[0, orbit(150, 5.6, 2.2, [0, 1.0, 0.1]), [0, 1.1, 0.15], 26]], overlay: T('Le crochet avant', 'COUP N° 3') },
+    { dur: 1.2, me: concat(HOOK3, shift(HOOK3, 0.56, 0)), anim: u => 0.05 + u, cam: [[0, orbit(-10), TG, 26]], overlay: T('Le crochet avant', 'COUP N° 3') },
+  ],
+}
+// gant adverse translucide : arrive sur la position initiale de la tête
+export const GHOST = { from: [0.12, 1.56, 0.95], to: [-0.03, 1.6, 0.12], t0: 0.14, t1: 0.34, back: 0.55 }
+export const esquive = {
+  name: 'esquive', me: SLIPL, ghost: GHOST,
+  shots: [
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.04], [2.6, 0.7]]), cam: [[0, orbit(10, 5.6, 1.5), [0, 1.15, 0.1], 26], [2.6, orbit(0, 5.6, 1.5), [0, 1.15, 0.1], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+    { dur: 2.2, bob: false, anim: tmap([[0, 0.04], [2.2, 0.7]]), cam: [[0, orbit(180, 5.4, 1.9, [0, 1.0, 0.1]), [0, 1.2, 0.2], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+    { dur: 0.9, anim: u => 0.04 + u, cam: [[0, orbit(10, 5.6, 1.5), [0, 1.15, 0.1], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
   ],
 }

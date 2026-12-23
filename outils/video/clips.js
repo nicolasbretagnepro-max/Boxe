@@ -152,3 +152,42 @@ export function concat(a, b) {
   return out
 }
 export const JABS2 = concat(JABS, shift(JABS, 0.58, STEPJ))
+
+// ---------- Lot 2 ----------
+// Direct sur place : talon, hanche, puis bras
+const LGD = [-0.03, 0.25, 0.22]
+export const DIRECT2 = {
+  rf: [[0.06, G.rf], [0.2, RFP, 'o'], [0.36, RFP], [0.56, G.rf]],
+  pyaw: [[0.08, G.pyaw], [0.24, -0.05, 'o'], [0.36, -0.05], [0.58, G.pyaw]],
+  cyaw: [[0.1, G.cyaw], [0.28, 0.22, 'o'], [0.36, 0.22], [0.58, G.cyaw]],
+  hx: [[0.08, G.hx], [0.24, 0.02], [0.36, 0.02], [0.58, G.hx]],
+  hz: [[0.08, 0], [0.24, 0.07], [0.36, 0.07], [0.58, 0]],
+  hy: [[0.08, G.hy], [0.24, 0.86], [0.36, 0.86], [0.58, G.hy]],
+  lean: [[0.08, G.lean], [0.28, 0.2], [0.36, 0.2], [0.58, G.lean]],
+  rg: [[0.16, G.rg], [0.31, RD, 'o'], [0.37, RD], [0.56, G.rg]],
+  re: [[0.16, G.re], [0.26, [-0.05, -1, 0.1]], [0.38, [-0.05, -1, 0.1]], [0.56, G.re]],
+  rroll: [[0.16, 0], [0.31, 1, 'o'], [0.37, 1], [0.54, 0]],
+  rsh: [[0.16, 0], [0.31, 1, 'o'], [0.37, 1], [0.56, 0]],
+  lg: [[0.1, G.lg], [0.28, LGD], [0.38, LGD], [0.56, G.lg]],
+  lf: [[0.08, G.lf], [0.24, LFT], [0.36, LFT], [0.58, G.lf]],
+}
+// Crochet avant à la tête : pied avant qui pivote, hanche à droite, coude à hauteur du poing
+const HK = [-0.01, 0.2, 0.53], HKC = [0.34, 0.22, 0.3]
+const LFH = [G.lf[0], G.lf[1], G.lf[2] - 0.6, 0.55]
+export const HOOK3 = {
+  lf: [[0.08, G.lf], [0.24, LFH, 'o'], [0.34, LFH], [0.56, G.lf]],
+  pyaw: [[0.08, G.pyaw], [0.24, -1.0, 'o'], [0.34, -1.0], [0.56, G.pyaw]],
+  cyaw: [[0.1, G.cyaw], [0.27, -0.45, 'o'], [0.34, -0.45], [0.56, G.cyaw]],
+  hx: [[0.08, G.hx], [0.24, -0.04], [0.34, -0.04], [0.56, G.hx]],
+  lg: [[0.12, G.lg], [0.28, HK, 'o', HKC], [0.34, HK], [0.56, G.lg, 'io', HKC]],
+  le: [[0.12, G.le], [0.22, [1, 0.25, -0.3]], [0.36, [1, 0.25, -0.3]], [0.56, G.le]],
+  lsh: [[0.12, 0], [0.28, 0.8], [0.34, 0.8], [0.56, 0]],
+  hpitch: [[0.1, G.hpitch], [0.27, 0.26], [0.34, 0.26], [0.56, G.hpitch]],
+}
+// Esquive à gauche : genoux fléchis, poids sur la jambe avant, tête au-dessus du genou gauche
+export const SLIPL = {
+  hy: [[0.1, G.hy], [0.3, 0.8], [0.45, 0.8], [0.68, G.hy]],
+  hx: [[0.1, G.hx], [0.3, 0.05], [0.45, 0.05], [0.68, G.hx]],
+  roll: [[0.1, 0], [0.3, 0.3], [0.45, 0.3], [0.68, 0]],
+  lean: [[0.1, G.lean], [0.3, 0.2], [0.45, 0.2], [0.68, G.lean]],
+}
