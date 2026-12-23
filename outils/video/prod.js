@@ -63,3 +63,14 @@ export const esquive = {
     { dur: 0.9, anim: u => 0.04 + u, cam: [[0, orbit(10, 5.6, 1.5), [0, 1.15, 0.1], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
   ],
 }
+
+import { SLIPL2 } from './clips.js'
+export const GHOST2 = { from: [0.14, 1.6, 1.0], to: [-0.03, 1.62, 0.08], t0: 0.12, t1: 0.3, back: 0.5, head: [-0.03, 1.618, 0.051] }
+export const esquive2 = {
+  name: 'esquive2', me: SLIPL2, ghost: GHOST2,
+  shots: [
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(8, 5.4, 1.65, [0.05, 1.0, 0.1]), [0.05, 1.25, 0.15], 24]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.66]]), cam: [[0, [0.08, 6.4, -0.6], [0.08, 1.0, 0.18], 19]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+    { dur: 0.9, anim: u => 0.02 + u, cam: [[0, orbit(-30), [0.1, 1.02, 0.3], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+  ],
+}

@@ -191,3 +191,15 @@ export const SLIPL = {
   roll: [[0.1, 0], [0.3, 0.3], [0.45, 0.3], [0.68, 0]],
   lean: [[0.1, G.lean], [0.3, 0.2], [0.45, 0.2], [0.68, G.lean]],
 }
+// Esquive à gauche v2 : épaules qui tournent un peu à droite (charge le contre du droit),
+// genoux fléchis, poids sur la jambe avant, tête au-dessus du genou gauche
+export const SLIPL2 = {
+  hy: [[0.08, G.hy], [0.26, 0.81], [0.44, 0.81], [0.66, G.hy]],
+  hx: [[0.08, G.hx], [0.26, 0.1], [0.44, 0.1], [0.66, G.hx]],
+  hz: [[0.08, 0], [0.26, 0.05], [0.44, 0.05], [0.66, 0]],
+  roll: [[0.08, 0], [0.26, 0.4], [0.44, 0.4], [0.66, 0]],
+  lean: [[0.08, G.lean], [0.26, 0.26], [0.44, 0.26], [0.66, G.lean]],
+  cyaw: [[0.08, G.cyaw], [0.26, -0.38], [0.44, -0.38], [0.66, G.cyaw]],
+  pyaw: [[0.08, G.pyaw], [0.26, -0.68], [0.44, -0.68], [0.66, G.pyaw]],
+  rf: [[0.08, G.rf], [0.26, [G.rf[0], G.rf[1], G.rf[2], 0.7]], [0.44, [G.rf[0], G.rf[1], G.rf[2], 0.7]], [0.66, G.rf]],
+}

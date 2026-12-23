@@ -141,3 +141,8 @@ export function ghostGlove(pos, op = 0.5) {
   m.scale.set(0.068, 0.074, 0.09); m.position.set(...pos); helpers.add(m)
   const c = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.054, 0.08, 16), m.material); c.rotation.x = Math.PI / 2; c.position.set(pos[0], pos[1], pos[2] + 0.08); helpers.add(c)
 }
+
+export function ghostHead(pos, op = 0.3) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 18), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: op, roughness: 0.5, depthWrite: false }))
+  m.scale.set(0.09, 0.115, 0.1); m.position.set(...pos); helpers.add(m)
+}

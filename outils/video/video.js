@@ -122,6 +122,7 @@ export function renderShot(video, i, u) {
   if (video.ghost) {
     const g = video.ghost
     const s = a < g.t0 ? 0 : a < g.t1 ? (a - g.t0) / (g.t1 - g.t0) : a < g.back ? 1 : Math.max(0, 1 - (a - g.back) / 0.15)
+    if (g.head && a > g.t0 - 0.06 && a < g.back + 0.1) S.ghostHead(g.head, 0.28 * Math.min(1, (a - g.t0 + 0.06) / 0.06) * Math.min(1, (g.back + 0.1 - a) / 0.08))
     if (a > g.t0 - 0.02 && s > 0.001) S.ghostGlove(g.from.map((v, k) => v + (g.to[k] - v) * (1 - (1 - Math.min(1, s)) ** 3)), a < g.back ? 0.55 : 0.55 * s)
   }
   // trajectoires
