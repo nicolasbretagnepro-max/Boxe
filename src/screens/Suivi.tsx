@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SEANCES } from '../data/seances'
+import { ALL_SEANCES } from '../data/seances'
 import { allClub, weekCount, weekStreak } from '../logic/coach'
 import { addDays, fmtLong, iso, parse, today, weekStart } from '../logic/dates'
 import { useStore } from '../store'
@@ -28,7 +28,7 @@ export default function Suivi() {
   const shift = (n: number) => setYm(([y, m]) => { const d = new Date(y, m + n, 1); return [d.getFullYear(), d.getMonth()] })
 
   const recent = [
-    ...state.sessions.filter(s => s.completed).map(s => ({ date: s.date, kind: 'home' as const, label: SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance', ok: s.criterionMet })),
+    ...state.sessions.filter(s => s.completed).map(s => ({ date: s.date, kind: 'home' as const, label: ALL_SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance', ok: s.criterionMet })),
     ...club.map(c => ({ date: c.date, kind: 'club' as const, label: c.title ?? (c.kind === 'sparring' ? 'Sparring' : 'Cours'), ok: undefined })),
   ].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 8)
 

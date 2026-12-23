@@ -279,7 +279,7 @@ export default function Player() {
           <span className="mute">Ensuite</span><b>{next.t}</b><span className="mute" style={{ marginLeft: 'auto' }}>{stepDur(next)}</span>
         </div>
       ) : (
-        <div className="card ok tight small"><b>Critère pour passer à la suite</b><br />{q.goal}</div>
+        <div className="card ok tight small"><b>{q.bonus ? 'Objectif de la séance' : 'Critère pour passer à la suite'}</b><br />{q.goal}</div>
       )}
     </div>
   )

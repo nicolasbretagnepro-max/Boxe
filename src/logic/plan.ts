@@ -1,4 +1,4 @@
-import { SEANCES } from '../data/seances'
+import { ALL_SEANCES } from '../data/seances'
 import type { Seance, Step } from '../data/types'
 import { allClub, buildSession, currentPriority, dueReviews, nextSeance, type Priority } from './coach'
 import { addDays, dow } from './dates'
@@ -15,7 +15,7 @@ export interface TodayPlan {
 
 /** La séance telle qu'elle sera jouée ce jour-là */
 export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45, seanceId?: number): TodayPlan {
-  const seance = (seanceId && SEANCES.find(s => s.id === seanceId)) || nextSeance(state)
+  const seance = (seanceId && ALL_SEANCES.find(s => s.id === seanceId)) || nextSeance(state)
   const m = minutes ?? state.settings.minutes
   const priority = currentPriority(allClub(state), date)
   // les gestes déjà au programme sont jugés en fin de séance : on rappelle les autres

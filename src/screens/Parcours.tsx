@@ -1,5 +1,5 @@
 import { GESTES } from '../data/gestes'
-import { LEVELS, SEANCES } from '../data/seances'
+import { BONUS, LEVELS, SEANCES } from '../data/seances'
 import { isDue, levelProgress, nextSeance } from '../logic/coach'
 import { today } from '../logic/dates'
 import { useStore } from '../store'
@@ -47,6 +47,23 @@ export default function Parcours() {
               <span className="grow">
                 <span style={{ display: 'block', fontWeight: 600 }}>{s.sub}</span>
                 <span className="small mute">{isNext && st === 'ok' ? 'Prochaine séance d\'entretien' : st === 'ok' ? 'Critère atteint · refaire quand tu veux' : st === 'redo' ? 'À refaire' : isNext ? 'Prochaine séance' : s.name}</span>
+              </span>
+              {Icon.chev}
+            </a>
+          )
+        })}
+      </div>
+
+      <h2 style={{ marginTop: 6 }}>À la carte</h2>
+      <div className="col" style={{ gap: 6 }}>
+        {BONUS.map(s => {
+          const n = state.sessions.filter(x => x.completed && x.seanceId === s.id).length
+          return (
+            <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`} className="day home">
+              <span className="num" style={{ fontSize: 22, width: 26, color: 'var(--redink)' }}>+</span>
+              <span className="grow">
+                <span style={{ display: 'block', fontWeight: 600 }}>{s.sub}</span>
+                <span className="small mute">{n ? `Faite ${n} fois · refaire quand tu veux` : 'Quand tu veux, sans changer ta progression'}</span>
               </span>
               {Icon.chev}
             </a>

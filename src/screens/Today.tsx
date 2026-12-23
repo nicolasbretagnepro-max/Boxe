@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
-import { LEVELS } from '../data/seances'
+import { BONUS, LEVELS } from '../data/seances'
 import { feelAdvice, levelDone, levelProgress, totalSeconds, weekCount } from '../logic/coach'
 import { diffDays, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
@@ -78,6 +78,13 @@ export default function Today() {
         <a href={`#/apercu/${minutes}`} className="link" style={{ color: '#ffe2e4' }}>{plan.steps.length} étapes · ≈ {Math.round(totalSeconds(plan.steps) / 60)} min · voir le détail ›</a>
         <button className="btn white" onClick={start}>{Icon.play}Démarrer</button>
       </div>
+
+      {BONUS.map(b => (
+        <a key={b.id} href={`#/apercu/${minutes}/${t}/${b.id}`} className="card row" style={{ textDecoration: 'none' }}>
+          <div className="grow"><div className="label">Séance à la carte</div><b>{b.sub}</b><div className="small mute">3 défenses, 3 ripostes. Ta prochaine séance ne change pas.</div></div>
+          {Icon.chev}
+        </a>
+      ))}
 
       <div className="grid2">
         <a href="#/sparring" className="card col" style={{ textDecoration: 'none', gap: 4 }}>
