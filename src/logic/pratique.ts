@@ -1,7 +1,7 @@
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
 import type { Step } from '../data/types'
-import { allClub, currentPriority, dueReviews } from './coach'
+import { allClub, currentPriority, drillOf, dueReviews, palierOf } from './coach'
 import type { AppState, Draft, GesteProgress, Mark, SessionLog } from './state'
 
 /* ---------- La note sur 10, après une série ---------- */
@@ -64,13 +64,13 @@ export function afterNote(p: Step, note: number, round: number, rounds: number, 
 
 /* ---------- Où tu en es sur un geste ---------- */
 
-export const ETAPES = ['Découvert', 'Réussi au ralenti', 'Réussi à vitesse normale', 'Confirmé en vidéo ou par le coach']
+export const ETAPES = ['Découvert', 'Réussi au ralenti', 'Réussi à vitesse normale', 'Confirmé quelques jours plus tard']
 
 const hasReps = (s: SessionLog, g: string) => (s.reps[g]?.[1] ?? 0) > 0
 
-/** 0 = jamais travaillé, 4 = confirmé */
+/** 0 = jamais travaillé, 3 = séance validée, 4 = encore réussi au premier rappel */
 export function gesteLevel(gestes: Record<string, GesteProgress>, sessions: SessionLog[], g: string): number {
-  if (gestes[g]?.status === 'acquired') return 4
+  if (gestes[g]?.status === 'acquired') return (gestes[g].interval ?? 0) > 3 ? 4 : 3
   const good = sessions.flatMap(s => s.marks ?? []).filter((m: Mark) => m.g === g && m.n >= GOAL)
   if (good.some(m => m.pk !== 'ralentir')) return 3
   if (good.length) return 2
@@ -100,12 +100,22 @@ const MOVE: Record<string, [string, string, string[]]> = {
 }
 
 /** Quatre exercices courts, sans matériel. Le premier, très lent, sert d'échauffement. */
-export function miniSteps(k: string): Step[] {
+export function miniSteps(k: string, sessions: SessionLog[] = []): Step[] {
   const n = notionOf(k)
   if (!n) return []
   const g = n.geste && GRADED.includes(n.geste) ? n.geste : null
   const base = { b: '5 minutes', n: 1, r: 15, g: g ?? n.key }
-  const drill = g ? GESTES[g].drill : undefined
+  const drill = g ? drillOf(g, palierOf(sessions, g)) : undefined
+  if (drill?.pk === 'ralentir') {
+    // geste complexe : quatre fois la même étape, de plus en plus libre
+    const e = { b: '5 minutes', n: 1, r: 10, g: g!, w: 50, t: drill.t, et: drill.et, demo: drill.demo, ok: drill.ok, pk: 'ralentir' as const, list: drill.list }
+    return [
+      { ...e, cue: drill.cue },
+      { ...e, t: 'La même étape, plus fluide', cue: drill.cue },
+      { ...e, t: 'Avec un déplacement', cue: 'Deux pas, puis la même étape', list: ['Pas avant, arrière ou sur le côté', ...drill.list.slice(0, 2)] },
+      { ...e, r: 0, t: 'Shadow libre', pk: 'situation', cue: 'Place cette étape au bon moment', list: [n.when, 'Relâché : souffle sur chaque coup'] },
+    ]
+  }
   const list = drill?.list ?? n.keys
   const move = MOVE[n.key] ?? MOVE.coup
   return [

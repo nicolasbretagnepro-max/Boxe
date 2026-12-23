@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type Rea
 import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
 import { GESTES, PALIERS } from '../data/gestes'
 import type { Step } from '../data/types'
-import { counts, restAfter } from '../logic/coach'
+import { counts, prepOf, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import { afterNote, GOAL, notionOf, reussis, UNITS } from '../logic/pratique'
 import { uid, type Draft } from '../logic/state'
@@ -24,6 +24,11 @@ const filmable = (p: Step, round: number, rounds: number) =>
 
 /** La vidéo de départ ne démarre jamais toute seule : il faut d'abord poser le téléphone */
 const waits = (p: Step) => p.pk === 'test' && p.g === 'test' && p.w > 0
+
+/** Un geste nouveau : la voix lit aussi les repères avant de commencer */
+const NOUVEAU = ['comprendre', 'ralentir']
+/** Exercices où l'on garde la consigne du coach en tête */
+const TECHNIQUE = ['comprendre', 'ralentir', 'repeter', 'bouger', 'varier', 'rappel', 'situation']
 
 /** Une consigne courte s'affiche en très grand, une longue un peu moins */
 const cueSize = (t: string) => (t.length <= 32 ? 44 : t.length <= 60 ? 34 : 27)
@@ -79,7 +84,7 @@ function Preview({ stream }: { stream: MediaStream }) {
 }
 
 /** Note sur 10 après une série */
-function NoteScreen({ g, left, hint, onDone, onSkip }: { g: string; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void; onSkip: () => void }) {
+function NoteScreen({ g, ok, left, hint, onDone, onSkip }: { g: string; ok?: string; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void; onSkip: () => void }) {
   const [n, setN] = useState<number | null>(null)
   const [unit, clean] = UNITS[g]
   const h = n === null ? null : hint(n)
@@ -91,7 +96,7 @@ function NoteScreen({ g, left, hint, onDone, onSkip }: { g: string; left: string
       </div>
       <div style={{ marginTop: 12 }}>
         <h1 className="s-q">Sur 10 {unit}, tu en as réussi combien ?</h1>
-        <p className="ink2" style={{ margin: '10px 0 0', fontSize: 17 }}><b style={{ color: 'var(--ink)' }}>C'est réussi si :</b> {clean}</p>
+        <p className="ink2" style={{ margin: '10px 0 0', fontSize: 17 }}><b style={{ color: 'var(--ink)' }}>C'est réussi si :</b> {ok ?? clean}</p>
       </div>
       <div className="s-notes" role="group" aria-label="Répétitions réussies sur 10">
         {Array.from({ length: 10 }, (_, k) => k + 1).map(k => (
@@ -119,7 +124,7 @@ export default function Player() {
     [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini])
   const [, force] = useReducer((x: number) => x + 1, 0)
   // extra : séries ajoutées à cet exercice ; slow : la série se fait au ralenti
-  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, extra: 0, slow: false })
+  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, extra: 0, slow: false })
   const opt = state.settings
 
   const steps = plan?.steps ?? []
@@ -127,10 +132,15 @@ export default function Player() {
   const p = steps[i]
   const setPos = useCallback((fn: (d: Draft) => Draft) => update(s => (s.pos ? { ...s, pos: fn(s.pos) } : s)), [update])
   const iRef = useRef(i); iRef.current = i
+  const prio = plan?.priority
+  const filRef = useRef<string | undefined>(undefined); filRef.current = prio?.fil
   const lastTest = steps.map(s => s.pk).lastIndexOf('test')
 
   /* ---------- Caméra ---------- */
-  const [videoMsg, setVideoMsg] = useState('')
+  // le message reste jusqu'à l'exercice suivant, puis s'efface
+  const [saved, setSaved] = useState<[string, number]>(['', 0])
+  const videoMsg = i <= saved[1] + 1 ? saved[0] : ''
+  const setVideoMsg = (m: string) => setSaved([m, iRef.current])
   const takeDepart = useRef(false)
   const cam = useCamera(blob => {
     if (!pos) return
@@ -146,7 +156,7 @@ export default function Player() {
 
   const setPhase = useCallback((ph: Phase, dur: number, talk?: string) => {
     const t = T.current, st = steps[iRef.current]
-    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1 })
+    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: false })
     const voice = (d: string) => say(opt.voice, talk ?? d)
     if (ph === 'work') {
       beep(opt.snd, 880, 0.5)
@@ -158,7 +168,7 @@ export default function Player() {
     }
     if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Tu en as réussi combien sur dix ?') }
     if (ph === 'rest') { if (!talk) beep(opt.snd, 520, 0.15, 2); voice('Repos') }
-    if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice((dur > 10 ? 'Repos. ' : '') + 'Prochain : ' + st.t + '. ' + st.cue) }
+    if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice('Ensuite : ' + st.t + '. ' + [st.cue, ...(NOUVEAU.includes(st.pk) ? st.list.slice(0, 3) : [])].join('. ')) }
     if (ph === 'manual') { beep(opt.snd, 880, 0.3); voice(st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
     if (ph === 'done') { beep(opt.snd, 880, 0.2, 3); voice('Terminé. Bravo.') }
     window.scrollTo(0, 0)
@@ -192,7 +202,7 @@ export default function Player() {
         force()
         return
       }
-      setPhase('prep', Math.max(10, rest))
+      setPhase('prep', Math.max(prepOf(steps[iRef.current]), rest))
     } else {
       t.run = false
       setPhase('done', 0)
@@ -230,12 +240,18 @@ export default function Player() {
       if (!t.run || ['manual', 'done', 'idle'].includes(t.ph)) return
       t.left = (t.end - performance.now()) / 1000
       const s = Math.ceil(t.left)
+      // un rappel à mi-temps : l'écran est loin, la voix prend le relais
+      if (t.ph === 'work' && !t.mid && t.dur >= 60 && t.left <= t.dur / 2) {
+        t.mid = true
+        const st = steps[iRef.current]
+        say(opt.voice, 'Mi-temps. ' + (t.slow ? SLOW : (TECHNIQUE.includes(st.pk) && filRef.current) || st.cue))
+      }
       if (s <= 3 && s > 0 && s !== t.lb) { t.lb = s; beep(opt.snd, 1000, 0.08) }
       if (t.left <= 0) advance()
       else force()
     }, 200)
     return () => clearInterval(id)
-  }, [advance, opt.snd])
+  }, [advance, opt.snd, opt.voice, steps])
 
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible' && T.current.run) wake(true) }
@@ -338,8 +354,11 @@ export default function Player() {
   const upcoming = ph === 'rest' ? t.r + 1 : t.r
   const consigne = t.slow ? SLOW : roundText(p, upcoming) || p.cue
   const G = p.g ? GESTES[p.g] : null
+  const titre = t.slow && G ? `${G.n}, au ralenti` : p.t
+  const coach = prio && (p.tag === 'priorite' || prio.geste === p.g) ? `Coach : « ${prio.text} »` : ''
+  const rappel = TECHNIQUE.includes(p.pk) ? [coach, prio?.fil].filter(Boolean).join(' ') : ''
   const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
-  const demo = <Demo g={p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  const demo = <Demo g={p.demo ?? p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   // pour l'échauffement et la découverte d'un geste, il faut garder toute la liste sous les yeux
   const showList = !t.slow && !p.rt && ['echauf', 'comprendre'].includes(p.pk)
   const canFilm = canRecord() && filmable(p, upcoming, n)
@@ -357,7 +376,7 @@ export default function Player() {
       <div className={'s-segs ' + color} aria-hidden="true">{steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
     </>
   )
-  const tag = p.tag && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{p.tag === 'priorite' ? 'Priorité coach' : 'Rappel'}</span>
+  const tag = (p.tag || p.et) && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{[p.tag === 'priorite' ? 'Priorité coach' : p.tag ? 'Rappel' : '', p.et].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</span>
   const details = (rest: string[]) => (
     <details>
       <summary>Détails de l'exercice</summary>
@@ -397,7 +416,7 @@ export default function Player() {
     return screen('', <>
       {top('teal')}
       {nav}
-      <NoteScreen key={`${i}-${t.r}`} g={p.g!} left={fmt(t.left)} hint={hint} onDone={giveNote} onSkip={() => { t.slow = false; proceed(t.r < n ? 'round' : 'next', Math.max(5, Math.ceil(t.left))) }} />
+      <NoteScreen key={`${i}-${t.r}`} g={p.g!} ok={p.ok} left={fmt(t.left)} hint={hint} onDone={giveNote} onSkip={() => { t.slow = false; proceed(t.r < n ? 'round' : 'next', Math.max(5, Math.ceil(t.left))) }} />
     </>)
   }
 
@@ -437,10 +456,11 @@ export default function Player() {
     return screen('effort', <>
       {top('red')}
       <div className="s-mid">
-        <h1 style={{ fontSize: p.t.length > 22 ? 32 : 40, lineHeight: 1 }}>{p.t}</h1>
+        <h1 style={{ fontSize: p.t.length > 22 ? 32 : 40, lineHeight: 1 }}>{titre}</h1>
         <div className={'num s-time' + (showList ? ' small' : '')} role="timer">{fmt(t.left)}</div>
         {roundLabel && <div style={{ fontSize: 20, fontWeight: 600, color: 'var(--redtxt)' }}>{roundLabel}</div>}
         {counts(p) && <div className="ink2">Compte tes {reussis(p.g!)}, par séries de 10</div>}
+        {rappel && <div className="s-fil">{rappel}</div>}
       </div>
       <div className="s-cue">
         {showList
@@ -500,7 +520,7 @@ export default function Player() {
           <div className="label" style={{ padding: '6px 0' }}>Critères · {checks.filter(Boolean).length} / {q.criteria.length}</div>
           {q.criteria.map((c, k) => (
             <button key={c} className="check" aria-pressed={checks[k]} onClick={() => setPos(d => { const ch = q.criteria.map((_, j) => !!d.checks[j]); ch[k] = !ch[k]; return { ...d, checks: ch } })}>
-              <span className="box">{checks[k] ? '✓' : ''}</span>{c}
+              <span className="box">{checks[k] ? '✓' : ''}</span><span>{c}{q.must?.includes(k) && <span className="mute"> (obligatoire)</span>}</span>
             </button>
           ))}
         </div>
@@ -514,9 +534,9 @@ export default function Player() {
   // repos, préparation, pause : la vidéo du geste et ce qui vient
   // au ralenti, les repères du geste remplacent les consignes de vitesse
   const list = (t.slow && notionOf(p.g!)?.keys) || p.list
-  const keys = [consigne, ...list.filter(x => x !== consigne)].slice(0, showList ? 7 : 4)
+  const keys = [consigne, ...list.filter(x => x !== consigne)].slice(0, showList || p.tag === 'priorite' || ['renfo', 'ralentir'].includes(p.pk) ? 7 : 4)
   const rest = p.list.filter(x => !keys.includes(x))
-  const label = paused ? 'En pause' : ph === 'idle' ? 'Prêt ?' : 'Repos'
+  const label = paused ? 'En pause' : ph === 'idle' ? 'Prêt ?' : ph === 'prep' ? 'Prépare-toi' : 'Repos'
   return screen('', <>
     {top('teal')}
     {nav}
@@ -530,10 +550,10 @@ export default function Player() {
       <div className="ink2" style={{ fontWeight: 600 }}>
         {[paused ? '' : ph === 'idle' ? '' : 'Ensuite', roundLabel, p.w ? durText(p.w) : 'à ton rythme'].filter(Boolean).join(', ').toLowerCase().replace(/^./, c => c.toUpperCase())}
       </div>
-      <h1 style={{ fontSize: 46, lineHeight: 1 }}>{p.t}</h1>
+      <h1 style={{ fontSize: titre.length > 26 ? 36 : 46, lineHeight: 1 }}>{titre}</h1>
     </div>
     <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
-    {counts(p) && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {UNITS[p.g!][1]}</div>}
+    {counts(p) && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {p.ok ?? UNITS[p.g!][1]}</div>}
     {msg}
     {canFilm && !paused && <button className="btn ghost big" disabled={cam.opening} onClick={filmThis}>{cam.opening ? 'Ouverture…' : 'Filmer ce round'}</button>}
     {details(rest)}

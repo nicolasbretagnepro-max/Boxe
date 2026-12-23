@@ -145,6 +145,23 @@ const essais = {
       await p.click('text=Voir le bilan'); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(100)
     }
   },
+  /* Une correction saisie dans l'app : rappelée pendant l'exercice, jamais affichée comme un ordre */
+  async correction(b) {
+    const p = await page(b), faute = 'Je baisse la main droite'
+    await va(p, 'journal/new'); await p.fill('#corr', faute); await p.click('.pick:text-is("Jab")'); await p.click('text=Enregistrer'); await p.waitForTimeout(150)
+    await va(p, `apercu/30/${jour}/1`); await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
+    let vu = false
+    for (let i = 0; i < 60 && !await y(p, 'text=Voir le bilan'); i++) {
+      if (await y(p, '.effort') && (await p.locator('.s-cue').innerText()).includes(faute)) ko('correction', "l'erreur est affichée comme consigne")
+      if (await y(p, '.effort .s-fil') && (await p.locator('.s-fil').innerText()).includes(faute)) {
+        if (!vu) { await p.evaluate(() => { __avance += 65000 }); await p.waitForTimeout(500); if (!(await p.evaluate(() => __dit)).some(x => /^Mi-temps/.test(x))) ko('correction', 'pas de rappel vocal à mi-temps') }
+        vu = true
+      }
+      for (const c of ["text=Je n'ai pas compté", '[aria-label="Finir la série"]', 'button:text-is("Commencer")', 'text=Continuer sans la caméra', "text=/^(C'est fait|Tour fait)$/"]) if (await y(p, c)) { await p.click(c); break }
+      await p.waitForTimeout(70)
+    }
+    if (!vu) ko('correction', 'la correction du coach ne se voit pas pendant l’exercice')
+  },
   /* Se filmer, revenir, quitter, reprendre */
   async retours(b) {
     const p = await page(b)

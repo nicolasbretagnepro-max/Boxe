@@ -22,10 +22,11 @@ export default function Fin() {
   const q = plan.seance
   const score = pos.checks.filter(Boolean).length
   const need = q.id === 8 ? 4 : 3
-  const suggested = score >= need
+  const missing = (q.must ?? []).filter(k => !pos.checks[k])
+  const suggested = score >= need && !missing.length
   const allReps = Object.values(pos.reps).reduce((a, [o, n]) => [a[0] + o, a[1] + n], [0, 0])
   const pct = allReps[1] ? Math.round((100 * allReps[0]) / allReps[1]) : null
-  const chartG = (plan.priority?.geste && pos.reps[plan.priority.geste] ? plan.priority.geste : Object.keys(pos.reps)[0]) ?? null
+  const chartG = q.focus.find(g => pos.reps[g]?.[1]) ?? Object.keys(pos.reps)[0] ?? null
   const hist = chartG ? [...repsHistory(state, chartG, 5), ...(pos.reps[chartG]?.[1] ? [{ date: pos.date, pct: Math.round((100 * pos.reps[chartG][0]) / pos.reps[chartG][1]) }] : [])] : []
   const minutes = Math.max(1, Math.round(pos.worked / 60))
   const finalMet = met ?? suggested
@@ -74,13 +75,13 @@ export default function Fin() {
         <div className="card tight"><div className="num" style={{ fontSize: 30 }}>{pct === null ? '—' : pct + ' %'}</div><div className="xs mute">de réussite</div></div>
       </div>
 
-      {chartG && hist.length > 0 && (
+      {chartG && hist.length > 1 && (
         <div className="card">
           <b>{GESTES[chartG].n} : ta progression</b>
           <div className="small mute">Répétitions réussies, séance par séance</div>
           <div className="chart" style={{ marginTop: 10 }} role="img" aria-label={hist.map(h => `${fmtDate(h.date)} : ${h.pct} %`).join(', ')}>
             {hist.map((h, k) => (
-              <div key={k}><span className="xs mute">{h.pct}</span><span className="v" style={{ height: `${(80 * h.pct) / maxPct}%` }} /><span className="xs mute">{fmtDate(h.date)}</span></div>
+              <div key={k}><span className="xs mute">{h.pct} %</span><span className="v" style={{ height: `${(80 * h.pct) / maxPct}%` }} /><span className="xs mute">{fmtDate(h.date)}</span></div>
             ))}
           </div>
         </div>
@@ -89,11 +90,12 @@ export default function Fin() {
       <div className="card col">
         <b>Critère atteint ?</b>
         <div className="small ink2">{q.goal}</div>
+        {score >= need && missing.length > 0 && <div className="small"><b>Il manque un critère obligatoire :</b> {missing.map(k => q.criteria[k].toLowerCase()).join(', ')}.</div>}
         <div className="grid2">
           <button className="seg" aria-pressed={finalMet} onClick={() => setMet(true)}>Oui, validé</button>
           <button className="seg" aria-pressed={!finalMet} onClick={() => setMet(false)}>Pas encore</button>
         </div>
-        <div className="xs mute">{finalMet ? `Les gestes de la séance passent en acquis. Ils reviendront en rappel dans 3 jours.` : q.bonus ? 'Normal et prévu : refais-la quand tu veux. Ta prochaine séance ne change pas.' : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
+        <div className="xs mute">{finalMet ? `Les gestes de la séance sont réussis. Ils reviennent en rappel dans 3 jours : s'ils tiennent encore, ils seront confirmés.` : q.bonus ? 'Normal et prévu : refais-la quand tu veux. Ta prochaine séance ne change pas.' : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
       </div>
 
       {reviews.length > 0 && (
@@ -122,10 +124,10 @@ export default function Fin() {
         <span className="xs mute">Après deux séances trop dures ou trop faciles, l'app te propose une autre durée.</span>
       </div>
 
-      <div className="card row">
+      {streakAfter > 0 && <div className="card row">
         <div className="num" style={{ fontSize: 40, color: 'var(--green)' }}>{streakAfter}</div>
         <div><b>semaine{streakAfter > 1 ? 's' : ''} complète{streakAfter > 1 ? 's' : ''} d'affilée</b><div className="small mute">{state.settings.homePerWeek} séances maison par semaine</div></div>
-      </div>
+      </div>}
 
       <button className="btn" onClick={finish}>Enregistrer et terminer</button>
       <button className="btn ghost" onClick={() => go('today')}>Finir plus tard</button>

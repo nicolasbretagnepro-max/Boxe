@@ -42,7 +42,8 @@ describe("niveau d'un geste", () => {
     expect(gesteLevel({ jab: { status: 'learning' } }, m('ralentir', 9), 'jab')).toBe(2)
     expect(gesteLevel({ jab: { status: 'learning' } }, m('repeter', 7), 'jab')).toBe(1)
     expect(gesteLevel({ jab: { status: 'learning' } }, m('repeter', 8), 'jab')).toBe(3)
-    expect(gesteLevel({ jab: { status: 'acquired' } }, [], 'jab')).toBe(4)
+    expect(gesteLevel({ jab: { status: 'acquired', interval: 3 } }, [], 'jab')).toBe(3)
+    expect(gesteLevel({ jab: { status: 'acquired', interval: 7 } }, [], 'jab')).toBe(4)
   })
 })
 

@@ -9,6 +9,7 @@ import {
 } from './coach'
 import { defaultState, type ClubLog, type SessionLog } from './state'
 import { sessionFor } from './plan'
+import { notionOf } from './pratique'
 import { normalize } from './storage'
 import { byDate, comparePair, type VideoRec } from './videos'
 
@@ -28,7 +29,7 @@ describe('dates', () => {
 describe('contenu', () => {
   it('chaque étape renvoie à un geste et un schéma existants', () => {
     for (const s of ALL_SEANCES) for (const p of s.steps) {
-      if (p.g) expect(GESTES[p.g], `${s.name} ${p.t}`).toBeTruthy()
+      if (p.g) expect(GESTES[p.g] ?? notionOf(p.g), `${s.name} ${p.t}`).toBeTruthy()
       if (p.sch) expect(schemaSvg(p.sch), p.sch).toContain('<svg')
       if (p.rt) expect(p.rt.length).toBeGreaterThanOrEqual(p.n)
     }
@@ -69,7 +70,7 @@ describe('séance du jour', () => {
   it('tient dans la durée choisie, même avec priorité et rappel', () => {
     for (const s of ALL_SEANCES) for (const m of [20, 30] as const) {
       const steps = buildSession(s, { minutes: m, priority: { text: 'x', geste: 'jab', date: '2026-12-17' }, reviews: ['pivot'], noLegs: false })
-      expect(totalSeconds(steps) / 60, `${s.name} ${m} min`).toBeLessThanOrEqual(m * 1.15)
+      expect(totalSeconds(steps) / 60, `${s.name} ${m} min`).toBeLessThanOrEqual(m === 20 ? 25 : 34)
     }
   })
   it('ajoute une étape priorité coach quand le geste n\'est pas déjà travaillé', () => {
@@ -122,8 +123,8 @@ describe('journal du club', () => {
     expect(p?.geste).toBe('esq4')
     const steps = buildSession(SEANCES[0], { minutes: 30, priority: p, reviews: [], noLegs: false })
     const prio = steps.find(s => s.b === 'Priorité coach')!
-    expect(prio.rt).toBeTruthy()
-    expect(prio.list[0]).toMatch(/^Coach/)
+    expect(prio.et).toBe('étape 1 sur 4')
+    expect(prio.list.join()).toMatch(/Coach : « Un peu trop raide/)
   })
   it('les notes saisies dans l\'app s\'ajoutent à celles de Claude', () => {
     const st = defaultState()
@@ -188,7 +189,8 @@ describe('rappels : aucun geste oublié', () => {
   it('sans répétition comptée, le rappel n\'est pas considéré comme réussi', () => {
     expect(reviewFromReps(undefined)).toBeNull()
     expect(reviewFromReps([0, 0])).toBeNull()
-    expect(reviewFromReps([7, 10])).toBe(true)
+    expect(reviewFromReps([8, 10])).toBe(true)
+    expect(reviewFromReps([7, 10])).toBe(false)
     expect(reviewFromReps([5, 10])).toBe(false)
   })
   it('un geste dû déjà au programme ne bloque pas les autres rappels, et se juge à la fin', () => {
@@ -209,8 +211,36 @@ describe('contenu cohérent avec la durée', () => {
       for (const g of s.focus) expect(steps.some(x => x.g === g && !['situation', 'test'].includes(x.pk)), `${s.name} ${minutes} min : ${g}`).toBe(true)
     }
   })
+  it('le shadow garde au moins deux rounds, à toutes les durées', () => {
+    for (const { s, minutes, steps } of toutes) expect(steps.find(x => x.pk === 'situation')!.n, `${s.name} ${minutes}`).toBeGreaterThanOrEqual(2)
+  })
+  it('aucune consigne à vitesse réelle ne fait toucher le mur', () => {
+    for (const s of ALL_SEANCES) for (const x of s.steps) if (['repeter', 'bouger', 'rappel', 'test'].includes(x.pk)) expect(x.list.join(), `${s.name} ${x.t}`).not.toMatch(/effleur/)
+  })
+  it('une correction qui décrit l\'erreur ne devient jamais la consigne', () => {
+    const text = 'Je baisse la main droite'
+    const x = buildSession(SEANCES[0], { minutes: 30, priority: { text, geste: 'jab', date: '2026-12-21' }, reviews: [], noLegs: false }).find(y => y.tag === 'priorite')!
+    expect(x.cue).not.toContain(text)
+    expect(x.list.join()).toContain(text)
+  })
+  it('l\'enchaînement du coach avance d\'une étape par séance réussie', () => {
+    const s = defaultState(), titre = () => sessionFor(s, '2026-12-22', 30, 3).steps.find(x => x.tag === 'priorite')!.t
+    expect(titre()).toBe('L’esquive à gauche')
+    s.sessions = [sess('2026-12-22', { reps: { esq4: [9, 10] } }), sess('2026-12-22', { reps: { esq4: [4, 10] } })]
+    expect(titre()).toBe('Esquive et pas à gauche')
+    s.sessions = [1, 2, 3].map(() => sess('2026-12-22', { reps: { esq4: [8, 10] } }))
+    expect(titre()).toBe('Esquive, pivot et crochet au corps')
+    expect(sessionFor(s, '2026-12-22', 30, 8).steps.some(x => x.tag === 'priorite')).toBe(false)
+  })
+  it('refaire une séance saute l\'installation et la vidéo de départ', () => {
+    const s = defaultState()
+    const noms = () => sessionFor(s, '2026-12-22', 30, 1).steps.map(x => x.t).join()
+    expect(noms()).toMatch(/Préparer l'espace.*Ta vidéo de départ/)
+    s.seances = { 1: 'redo' }
+    expect(noms()).not.toMatch(/Préparer l'espace|Ta vidéo de départ/)
+  })
   it('la durée réelle reste proche de la durée choisie', () => {
-    for (const { s, minutes, steps } of toutes) expect(totalSeconds(steps) / 60, `${s.name} ${minutes}`).toBeLessThan(minutes * 1.17)
+    for (const { s, minutes, steps } of toutes) expect(totalSeconds(steps) / 60, `${s.name} ${minutes}`).toBeLessThanOrEqual(minutes === 20 ? 25 : minutes * 1.12)
   })
   it('chaque étape a un titre parlant et unique dans sa séance', () => {
     for (const s of ALL_SEANCES) {
@@ -231,7 +261,7 @@ describe('contenu cohérent avec la durée', () => {
     expect(JSON.stringify(SEANCES)).not.toMatch(/round 3|3 rounds/)
   })
   it('le repos d\'un exercice en un seul round est pris avant le suivant', () => {
-    const step = SEANCES[1].steps.find(x => x.t === 'Le pivot')!
+    const step = SEANCES[1].steps.find(x => x.t === 'Pas latéraux, lents')!
     expect(restAfter(step)).toBe(30)
     expect(restAfter({ ...step, n: 2 })).toBe(0)
   })

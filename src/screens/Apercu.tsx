@@ -51,7 +51,7 @@ export default function Apercu({ params }: { params: string[] }) {
                 <summary style={{ fontWeight: 500 }}>
                   <span className="steprow grow" style={{ minHeight: 0 }}>
                     <span className="k">{i + 1}</span>
-                    <span>{p.t}{p.tag === 'priorite' && <span className="chip amber" style={{ marginLeft: 6, padding: '2px 8px' }}>coach</span>}{p.tag === 'rappel' && <span className="chip" style={{ marginLeft: 6, padding: '2px 8px' }}>rappel</span>}</span>
+                    <span>{p.t}{p.tag === 'priorite' && <span className="chip amber" style={{ marginLeft: 6, padding: '2px 8px' }}>coach{p.et && `, ${p.et}`}</span>}{p.tag === 'rappel' && <span className="chip" style={{ marginLeft: 6, padding: '2px 8px' }}>rappel</span>}</span>
                     <span className="d">{stepDur(p)}</span>
                   </span>
                 </summary>

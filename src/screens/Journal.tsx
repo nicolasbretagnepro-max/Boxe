@@ -40,8 +40,8 @@ export default function JournalForm({ params }: { params: string[] }) {
 
       <div className="field">
         <label htmlFor="corr">{kind === 'cours' ? "Qu'a corrigé le coach ?" : 'Ce que tu dois corriger'}</label>
-        <textarea id="corr" value={correction} onChange={e => setCorrection(e.target.value)} placeholder="Ex. : ta main droite descend quand tu lances le jab." />
-        <span className="xs mute">Note-le avec ses mots. Sur le clavier, le micro permet de dicter.</span>
+        <textarea id="corr" value={correction} onChange={e => setCorrection(e.target.value)} placeholder="Ex. : garde la main droite à la joue pendant le jab." />
+        <span className="xs mute">Avec ses mots, et si possible comme une consigne : ce que tu dois faire. Le micro du clavier permet de dicter.</span>
       </div>
 
       {kind === 'sparring' && (

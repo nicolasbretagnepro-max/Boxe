@@ -23,6 +23,7 @@ export const CLUB_NOTES: ClubLog[] = [
       "Utiliser l'esquive et le pivot pour donner de la puissance au crochet",
     ],
     correction: 'Un peu trop raide.',
+    fil: 'Épaules basses, bras relâchés, souffle.',
     geste: 'esq4',
     worked: '',
   },

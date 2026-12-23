@@ -24,6 +24,12 @@ export interface Step {
   sch?: string
   /** consigne spécifique à chaque round */
   rt?: string[]
+  /** à quoi on reconnaît une répétition réussie, si ce n'est pas le critère habituel du geste */
+  ok?: string
+  /** étape en cours d'un geste complexe : « étape 1 sur 4 » */
+  et?: string
+  /** vidéo à montrer, si ce n'est pas celle du geste */
+  demo?: string
   /** étape ajoutée par l'app */
   tag?: 'priorite' | 'rappel'
   /** le dernier round se filme : il est gardé quand la séance est raccourcie */
@@ -49,6 +55,8 @@ export interface Seance {
   steps: Step[]
   /** séance à la carte, hors progression du niveau */
   bonus?: boolean
+  /** critères sans lesquels la séance n'est pas validée (numéros dans criteria) */
+  must?: number[]
   /** à savoir avant de commencer, et la fiche à revoir */
   before?: [string, string]
 }
@@ -66,6 +74,8 @@ export interface Geste {
   v: string[]
   /** exercice maison utilisé quand ce geste devient la priorité du coach */
   drill?: { cue: string; list: string[]; rt?: string[] }
+  /** geste complexe : étapes à franchir une par une, avant l'exercice complet (drill) */
+  paliers?: { t: string; cue: string; list: string[]; ok: string; demo?: string }[]
 }
 
 export interface Level {

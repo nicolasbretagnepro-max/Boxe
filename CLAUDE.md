@@ -10,7 +10,8 @@ Quand Nico raconte un cours ou un sparring, ajoute une entrée en tête de `CLUB
 - `title` : l'exercice principal, avec les bons termes de boxe (1 = jab, 2 = direct, 3 = crochet avant, 4 = crochet arrière…)
 - `contenu`, `difficultes` : ce qu'il a dit, reformulé clairement
 - `correction` : les mots du coach, sans les inventer ni les embellir
-- `geste` : une clé de `GESTES` (`src/data/gestes.ts`) ; si le geste n'existe pas, crée-le avec un `drill` faisable seul (haltères et corde à sauter, pas de sac, pas de partenaire)
+- `fil` : si la correction touche toute la façon de boxer (raideur, respiration, regard), une consigne courte à garder pendant toute la séance. Elle s'affiche sans guillemets : ce ne sont pas les mots du coach
+- `geste` : une clé de `GESTES` (`src/data/gestes.ts`) ; si le geste n'existe pas, crée-le avec un `drill` faisable seul (haltères et corde à sauter, pas de sac, pas de partenaire). Un enchaînement long se découpe en `paliers`, une étape à réussir par séance
 
 La correction la plus récente (moins de 14 jours) devient la priorité des séances maison.
 Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'écrire.

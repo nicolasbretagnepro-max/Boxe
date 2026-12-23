@@ -1,6 +1,6 @@
 import { GESTES } from '../data/gestes'
 import { BONUS, LEVELS, SEANCES } from '../data/seances'
-import { isDue, levelProgress, nextSeance } from '../logic/coach'
+import { isDue, nextSeance } from '../logic/coach'
 import { today } from '../logic/dates'
 import { ETAPES, gesteLevel, notionOf } from '../logic/pratique'
 import { useStore } from '../store'
@@ -12,13 +12,13 @@ export default function Parcours() {
   const t = today()
   const l1 = LEVELS[0]
   const next = nextSeance(state)
-  const done = levelProgress(state, l1.gestes)
+  const done = l1.gestes.filter(g => gesteLevel(state.gestes, state.sessions, g) === 4).length
 
   return (
     <div className="wrap">
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h1 className="h-big">Parcours</h1>
-        <span className="ink2" style={{ fontWeight: 600 }}>{done} geste{done > 1 ? 's' : ''} sur {l1.gestes.length}</span>
+        <span className="ink2" style={{ fontWeight: 600 }}>{done} geste{done > 1 ? 's' : ''} confirmé{done > 1 ? 's' : ''} sur {l1.gestes.length}</span>
       </div>
 
       <div className="path">

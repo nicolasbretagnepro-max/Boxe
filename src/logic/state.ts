@@ -58,6 +58,8 @@ export interface ClubLog {
   title?: string
   /** ce qui a été travaillé, en clair */
   contenu?: string[]
+  /** consigne à garder pendant toute la séance, déduite de la correction (ce ne sont pas les mots du coach) */
+  fil?: string
   difficultes?: string[]
 }
 

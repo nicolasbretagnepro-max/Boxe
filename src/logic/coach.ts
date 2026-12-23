@@ -3,7 +3,7 @@ import { SEANCES } from '../data/seances'
 import type { Seance, Step } from '../data/types'
 import { addDays, diffDays, weekStart } from './dates'
 import { CLUB_NOTES } from '../data/journal'
-import type { AppState, ClubLog, GesteProgress } from './state'
+import type { AppState, ClubLog, GesteProgress, SessionLog } from './state'
 
 /* ---------- Journal du club ---------- */
 
@@ -19,6 +19,8 @@ export interface Priority {
   text: string
   geste: string | null
   date: string
+  /** consigne à garder pendant toute la séance */
+  fil?: string
 }
 
 /** La dernière correction du coach (moins de 14 jours) devient la priorité */
@@ -27,7 +29,7 @@ export function currentPriority(club: ClubLog[], today: string): Priority | null
     .filter(c => c.correction.trim() && diffDays(today, c.date) >= 0 && diffDays(today, c.date) <= 14)
     .sort((a, b) => (a.date < b.date ? 1 : -1))
   const c = recent[0]
-  return c ? { text: c.correction.trim(), geste: c.geste, date: c.date } : null
+  return c ? { text: c.correction.trim(), geste: c.geste, date: c.date, ...(c.fil ? { fil: c.fil } : {}) } : null
 }
 
 /* ---------- Programme ---------- */
@@ -83,7 +85,7 @@ export const reviewsToJudge = (gestes: Record<string, GesteProgress>, steps: Ste
   [...new Set(steps.map(s => s.g))].filter((g): g is string => !!g && !focus.includes(g) && isDue(gestes[g], today))
 
 /** Avis tiré des répétitions comptées ; null si rien n'a été compté */
-export const reviewFromReps = (r: [number, number] | undefined): boolean | null => (r && r[1] ? r[0] / r[1] >= 0.7 : null)
+export const reviewFromReps = (r: [number, number] | undefined): boolean | null => (r && r[1] ? r[0] / r[1] >= 0.8 : null)
 
 /* ---------- Construction de la séance du jour ---------- */
 
@@ -94,17 +96,30 @@ export interface BuildOptions {
   reviews: string[]
   /** pas de renfo jambes (veille du club) */
   noLegs: boolean
+  /** geste complexe : étapes déjà franchies */
+  palier?: number
 }
 
 /** Change le nombre de rounds en gardant le dernier quand c'est lui qu'on filme */
 function cutRounds(s: Step, n: number): Step {
   if (n >= s.n) return s
-  const rt = s.rt && (s.film ? [...s.rt.slice(0, n - 1), s.rt[s.n - 1]] : s.rt.slice(0, n))
+  const rt = s.rt && (s.film || s.filmAll ? [...s.rt.slice(0, n - 1), s.rt[s.n - 1]] : s.rt.slice(0, n))
   return { ...s, n, rt }
 }
 const FREE = 'Libre : reprends ce qui a été le plus dur.'
 
-const UPPER = ['Rowing × 10 par bras', 'Pompes × 10', 'Woodchop × 8 par côté', 'Planche 35 s']
+const UPPER = ['Rowing × 10 par bras : un genou sur une chaise, tire l’haltère vers la hanche', 'Pompes × 10 : genoux au sol si besoin', 'Woodchop × 8 par côté : haltère à deux mains, de l’épaule à la hanche opposée', 'Planche 35 s : sur les avant-bras, corps droit']
+
+/** Étapes franchies sur un geste complexe : une par séance où la moyenne atteint 8 sur 10 */
+export const palierOf = (sessions: SessionLog[], g: string): number =>
+  sessions.filter(s => reviewFromReps(s.reps[g]) === true).length
+
+/** L'exercice du moment sur un geste : l'étape à franchir, ou l'exercice complet */
+export function drillOf(g: string, palier = 0) {
+  const G = GESTES[g], e = G?.paliers?.[palier]
+  if (e) return { ...e, rt: undefined, pk: 'ralentir' as const, et: `étape ${palier + 1} sur ${G.paliers!.length + 1}` }
+  return G?.drill ? { ...G.drill, t: G.n, ok: undefined, demo: undefined, et: undefined, pk: 'repeter' as const } : undefined
+}
 
 export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   let steps = seance.steps.map(s => ({ ...s, list: [...s.list] }))
@@ -131,18 +146,20 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   }
 
   const p = o.priority
-  if (p?.geste && GRADED.includes(p.geste) && GESTES[p.geste]) {
+  // la séance 8 est un bilan : on n'y ajoute pas d'exercice
+  if (p?.geste && seance.id !== 8 && GRADED.includes(p.geste) && GESTES[p.geste]) {
     const coach = `Coach : « ${p.text} »`
     const existing = steps.filter(s => s.g === p.geste && ['ralentir', 'repeter', 'bouger'].includes(s.pk))
     if (existing.length) {
       steps = steps.map(s => (existing.includes(s) ? { ...s, tag: 'priorite' as const, list: [coach, ...s.list] } : s))
     } else {
-      const G = GESTES[p.geste]
+      const G = GESTES[p.geste], d = drillOf(p.geste, o.palier)
       const prio: Step = {
-        b: 'Priorité coach', t: G.n, w: 120, n: o.minutes === 20 ? 1 : 2, r: 30, pk: 'repeter', g: p.geste,
-        cue: G.drill?.cue ?? p.text,
-        list: [coach, ...(G.drill?.list ?? ['Séries de 10 à 75 %, pause de contrôle après chacune', 'Compte les répétitions réussies'])],
-        rt: G.drill?.rt, sch: G.sch ?? undefined, v: G.v, tag: 'priorite',
+        b: 'Priorité coach', t: d?.t ?? G.n, w: 120, n: o.minutes === 20 || d?.pk === 'ralentir' ? 1 : 2, r: 30, pk: d?.pk ?? 'repeter', g: p.geste,
+        // la correction peut décrire l'erreur (« ta main descend ») : elle s'affiche comme un rappel, jamais comme un ordre
+        cue: d?.cue ?? 'Un seul point : la correction de ton coach',
+        list: d ? [...d.list, coach] : [coach, 'Séries de 10 à 75 %, pause de contrôle après chacune', `Réussi si : ${G.ok.replace(/^./, c => c.toLowerCase())}`],
+        ok: d?.ok, et: d?.et, demo: d?.demo, rt: d?.rt, sch: G.sch ?? undefined, v: G.v, tag: 'priorite',
       }
       const at = steps.findIndex(s => s.pk === 'situation')
       steps.splice(at < 0 ? steps.length : at, 0, prio)
@@ -174,10 +191,13 @@ function fitDuration(steps: Step[], minutes: number, focus: string[]): Step[] {
     s => s.map(x => (x.pk === 'rappel' && x.n > 1 ? cutRounds(x, 1) : x)),
     s => s.map(x => (x.b === 'Priorité coach' && x.n > 1 ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.g === 'mobil' ? { ...x, w: 120 } : x)),
-    s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 1) : x)),
-    s => s.filter(x => x.pk !== 'renfo'),
     s => s.map(x => (x.g === 'corde' ? { ...x, n: 1 } : x)),
+    s => s.filter(x => x.pk !== 'renfo'),
     s => s.filter((x, i) => x.pk !== 'rappel' || x.tag || s[i - 1]?.pk !== 'rappel'),
+    s => s.filter(x => x.pk !== 'rappel' || x.tag),
+    // le shadow garde toujours deux rounds : c'est lui qui prépare au sparring
+    s => s.filter(x => x.b !== 'Défense'),
+    s => s.map(x => (x.pk === 'situation' ? { ...x, w: Math.min(x.w, 90) } : x)),
   ]
   for (const cut of cuts) {
     if (totalSeconds(steps) <= target) break
@@ -204,9 +224,16 @@ function addReview(steps: Step[], o: BuildOptions): Step[] {
 /** Repos avant l'étape suivante : un exercice en un seul round se repose après, pas entre les rounds */
 export const restAfter = (p: Step) => (p.w && p.n === 1 ? Math.min(p.r, 30) : 0)
 
-/** Durée estimée d'une étape (les étapes « à ton rythme » comptent 90 s par tour) */
-export const stepSeconds = (p: Step) => (p.w ? p.w * p.n + p.r * (p.n - 1) + restAfter(p) : p.r * (p.n - 1) + 90 * p.n)
-export const totalSeconds = (steps: Step[]) => steps.reduce((a, p) => a + stepSeconds(p), 0)
+/** Durée estimée d'une étape (lecture et repos compris ; « à ton rythme » : 90 s, un tour de renfo : 2 min 30) */
+export const stepSeconds = (p: Step) => {
+  const gap = counts(p) ? Math.max(20, p.r) : p.r
+  const tour = p.w || (p.pk === 'renfo' ? 150 : 90)
+  return (p.w ? prepOf(p) : 0) + tour * p.n + gap * (p.n - 1)
+}
+/** Temps pour lire avant de commencer : plus long quand le geste est nouveau */
+export const prepOf = (p: Step) => Math.max(['comprendre', 'ralentir'].includes(p.pk) ? 30 : 15, restAfter(p))
+/** La première étape démarre quand on appuie : pas de temps de préparation */
+export const totalSeconds = (steps: Step[]) => steps.reduce((a, p) => a + stepSeconds(p), 0) - (steps[0]?.w ? prepOf(steps[0]) : 0)
 
 /** Étapes où l'on compte les répétitions propres */
 export const counts = (s: Step) => !!s.g && GRADED.includes(s.g) && (['ralentir', 'repeter', 'bouger', 'varier', 'rappel'].includes(s.pk) || (s.pk === 'test' && !s.w))
@@ -249,6 +276,3 @@ export function feelAdvice(state: AppState): 20 | 45 | null {
   if (f.length === 2 && f.every(x => x === 'facile')) return 45
   return null
 }
-
-export const levelProgress = (state: AppState, gestes: string[]) =>
-  gestes.filter(g => state.gestes[g]?.status === 'acquired').length

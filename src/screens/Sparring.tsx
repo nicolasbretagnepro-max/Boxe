@@ -48,6 +48,15 @@ export default function Sparring() {
         </>
       )}
 
+      <div className="card small">
+        <b>Ta sécurité d'abord</b>
+        <ul className="clean">
+          <li>Protège-dents, casque, coquille ou protection, gants de sparring : jamais sans.</li>
+          <li>Un coup te sonne, tu vois flou ou tu as mal à la tête : tu arrêtes pour la journée et tu le dis au coach.</li>
+          <li>Douleur au poignet, au coude ou au genou : tu arrêtes aussi.</li>
+        </ul>
+      </div>
+
       {last && (
         <div className="card small">
           <div className="label">Dernier sparring · {fmtLong(last.date)}</div>
