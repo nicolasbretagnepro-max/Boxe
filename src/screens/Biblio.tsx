@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import Anim, { Thumb } from '../anim/Anim'
-import { LEXIQUE, PALIERS } from '../data/gestes'
+import { GESTES, LEXIQUE, PALIERS } from '../data/gestes'
+import { FR_FOR, VIDEOS } from '../data/videos'
 import { CATS, NOTIONS, type Cat } from '../data/notions'
 import { back } from '../store'
-import { TabBar } from '../ui/common'
+import { Demo, TabBar } from '../ui/common'
 
 export function Notion({ k }: { k: string }) {
   const n = NOTIONS.find(x => x.key === k)
@@ -25,6 +26,7 @@ export function Notion({ k }: { k: string }) {
         <b>Les 3 repères</b>
         <ol className="keys">{n.keys.map(x => <li key={x}>{x}</li>)}</ol>
       </div>
+      <Demo g={n.key} keys={n.geste ? [...(FR_FOR[n.geste] ?? []), ...GESTES[n.geste].v] : []} />
       <div className="card small"><b>Quand l’utiliser</b><p className="ink2" style={{ margin: '4px 0 0' }}>{n.when}</p></div>
       {n.geste && <a className="btn ghost" href={`#/geste/${n.geste}`}>Fiche complète et ta progression</a>}
       {next && (
@@ -66,6 +68,11 @@ export default function Biblio() {
           ))}
         </div>
       ))}
+      <div className="card col" style={{ gap: 8 }}>
+        <b>Rounds à suivre en vidéo</b>
+        <span className="small mute">Le coach annonce les numéros, tu enchaînes. Idéal en fin de séance.</span>
+        <Demo keys={['six', 'echelle', 'roundmix', 'annonces4', 'annonces5', 'roundpiege', 'avance'].filter(k => VIDEOS[k])} max={7} />
+      </div>
       <details>
         <summary>Lexique : les mots du coach</summary>
         <div className="dbody"><dl className="glos">{LEXIQUE.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>

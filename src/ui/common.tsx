@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
-import { GESTES, PALIERS, VIDEOS } from '../data/gestes'
+import { useState, type ReactNode } from 'react'
+import { GESTES, PALIERS } from '../data/gestes'
+import { FR_FOR, videosFor } from '../data/videos'
 import { schemaSvg } from '../data/schemas'
 import type { Step } from '../data/types'
 
@@ -37,13 +38,31 @@ export function TabBar({ cur }: { cur: string }) {
   )
 }
 
-export function Demo({ keys }: { keys?: string[] }) {
-  const v = (keys ?? []).map(k => VIDEOS[k]).filter(Boolean)
+export function Demo({ keys, g, max }: { keys?: string[]; g?: string | null; max?: number }) {
+  const v = videosFor([...(g ? FR_FOR[g] ?? [] : []), ...(keys ?? [])], max)
+  const [open, setOpen] = useState<string | null>(null)
   if (!v.length) return null
+  const cur = v.find(x => x.url === open)
   return (
     <div className="col">
-      <div className="demo">{v.map(([t, u]) => <a key={u} href={u} target="_blank" rel="noopener"><b>▶</b>{t}</a>)}</div>
-      <p className="xs mute" style={{ margin: 0 }}>Vidéos en anglais : active les sous-titres traduits en français.</p>
+      <div className="demo">
+        {v.map(x => x.yt ? (
+          <button key={x.url} aria-pressed={open === x.url} onClick={() => setOpen(open === x.url ? null : x.url)}>
+            <b>{open === x.url ? '■' : '▶'}</b>{x.t}
+          </button>
+        ) : (
+          <a key={x.url} href={x.url} target="_blank" rel="noopener"><b>↗</b>{x.t}</a>
+        ))}
+      </div>
+      {cur?.yt && (
+        <div className={'vplayer' + (cur.short ? ' short' : '')}>
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${cur.yt}${cur.yt.includes('?') ? '&' : '?'}autoplay=1&playsinline=1&rel=0`}
+            title={cur.t} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
+          <a className="xs mute" href={cur.url} target="_blank" rel="noopener">Ouvrir dans YouTube ↗</a>
+        </div>
+      )}
+      {v.some(x => x.lang === 'en') && <p className="xs mute" style={{ margin: 0 }}>Pour les vidéos en anglais, active les sous-titres traduits en français.</p>}
     </div>
   )
 }

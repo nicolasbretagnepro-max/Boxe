@@ -230,6 +230,8 @@ export default function Player() {
         )}
       </div>
 
+      <Demo keys={[...(p.v ?? []), ...(G?.v ?? [])]} g={p.g} />
+
       {repG && (
         <div className="card tight counter">
           <div className="grow">
@@ -260,7 +262,6 @@ export default function Player() {
           {G && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--redtxt)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
           {G && <div className="small"><b style={{ color: 'var(--greentxt)' }}>C'est bon si :</b> {G.ok}</div>}
           {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
-          <Demo keys={p.v} />
           {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
           <div className="row" style={{ gap: 8 }}>
             <button className="chip" aria-pressed={opt.snd} style={{ minHeight: 40, opacity: opt.snd ? 1 : 0.55 }} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>

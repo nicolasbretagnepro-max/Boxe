@@ -111,8 +111,13 @@ ul.clean, ol.clean { margin: 6px 0 0; padding-left: 20px } ul.clean li, ol.clean
 .schema { background: var(--card2); border-radius: 14px; padding: 8px }
 .schema svg { display: block; width: 100%; max-width: 220px; margin: 0 auto; height: auto }
 .demo { display: flex; flex-wrap: wrap; gap: 8px }
-.demo a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none }
-.demo a b { color: var(--red) }
+.demo a, .demo button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: 14px; text-decoration: none }
+.demo a b, .demo button b { color: var(--red) }
+.demo button[aria-pressed='true'] { background: var(--red); color: #fff }
+.demo button[aria-pressed='true'] b { color: #fff }
+.vplayer { display: flex; flex-direction: column; gap: 6px; align-items: center }
+.vplayer iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000 }
+.vplayer.short iframe { width: min(100%, 260px); aspect-ratio: 9 / 16 }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); width: 100%; text-align: left }
 .check:last-child { border-bottom: 0 }
 .check .box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--mute); display: grid; place-items: center; flex: none; font-size: 14px; color: #fff }

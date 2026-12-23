@@ -1,24 +1,6 @@
 import type { Geste } from './types'
 
-const TJ = 'https://youtu.be/kKDHdsVN0b8'
-const FW = 'https://youtu.be/zhWfajP4EVU'
-const FE = 'https://youtu.be/jXfyJP2oGMc'
-const JB = 'https://youtu.be/iWZcpUbIf5U'
-
-export const VIDEOS: Record<string, [string, string]> = {
-  g: ['La garde (1:02)', TJ + '?t=62'],
-  pa: ['Pas avant et arrière (2:15)', TJ + '?t=135'],
-  la: ['Pas latéraux (2:39)', TJ + '?t=159'],
-  er: ["4 erreurs d'appuis", FE],
-  bx: ['Appuis avec repères au sol', FW + '?t=48'],
-  pv: ['Le pivot pas à pas', 'https://www.myboxingcoach.com/footwork-the-pivot/'],
-  pp: ['Pas, coup, pivot (1:45)', FW + '?t=105'],
-  jb: ['Le jab, Tony Jeffries', JB],
-  j30: ['Le jab en 30 s (3:03)', TJ + '?t=183'],
-  jx: ['Guide du jab, photos', 'https://expertboxing.com/how-to-throw-a-jab'],
-  dj: ['Le double jab', 'https://myboxingcoach.com/boxing-combinations-double-jab'],
-  rp: ['Corde comme un boxeur', 'https://blog.joinfightcamp.com/training/how-to-jump-rope-like-a-boxer-for-beginners'],
-}
+export { VIDEOS } from './videos'
 
 export const SAFE = 'Tu effleures le post-it, tu ne frappes jamais le mur.'
 
