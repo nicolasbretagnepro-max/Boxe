@@ -22,7 +22,8 @@ export default function Today() {
   const sp = state.sparring.date && diffDays(state.sparring.date, t) >= 0 ? state.sparring : null
   const mini = miniGeste(state, t)
   const prio = plan.priority
-  const tip = prio?.geste ? drillOf(prio.geste, palierOf(state.sessions, prio.geste))?.cue : undefined
+  const etape = (g: string) => drillOf(g, palierOf(state.sessions, g))
+  const tip = prio?.fil ?? (prio?.geste ? etape(prio.geste)?.cue : undefined)
   const pic = s.focus.map(notionOf).find(Boolean)
 
   const start = () => {
@@ -72,7 +73,7 @@ export default function Today() {
             <h2>{s.sub}</h2>
             <span className="hero-link">Voir les {plan.steps.length} étapes{Icon.chev}</span>
           </a>
-          {prio && <div className="hero-coach"><b>Ton coach :</b> « {prio.text} »{tip ? ` ${tip}.` : ''}</div>}
+          {prio && <div className="hero-coach"><b>Ton coach :</b> « {prio.text} »{tip ? ` ${tip.replace(/\.$/, '')}.` : ''}</div>}
           {advice && <div className="small">{advice === 20 ? 'Tes 2 dernières séances étaient dures : version courte proposée.' : 'Tes 2 dernières séances étaient faciles : version longue proposée.'}</div>}
           <div className="row">
             <button className="btn white big" onClick={start}>{Icon.play}Démarrer</button>
@@ -85,7 +86,7 @@ export default function Today() {
 
       <button className="mini5" onClick={startMini}>
         <span className="num" aria-hidden="true">5</span>
-        <span className="grow"><b>Pas le temps ? 5 minutes</b><span className="ink2">{notionOf(mini)?.name}, sans matériel</span></span>
+        <span className="grow"><b>Pas le temps ? 5 minutes</b><span className="ink2">{etape(mini)?.t ?? notionOf(mini)?.name}, sans matériel</span></span>
         {Icon.right}
       </button>
 

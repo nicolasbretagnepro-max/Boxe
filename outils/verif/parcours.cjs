@@ -148,6 +148,11 @@ const essais = {
   /* Une correction saisie dans l'app : rappelée pendant l'exercice, jamais affichée comme un ordre */
   async correction(b) {
     const p = await page(b), faute = 'Je baisse la main droite'
+    // les 5 minutes annoncées sur l'accueil sont celles qui se lancent
+    await va(p, ''); const annonce = await p.locator('.mini5 .ink2').innerText(); await p.click('.mini5'); await p.waitForTimeout(200)
+    const titre = await p.locator('h1').first().innerText()
+    if (!annonce.startsWith(titre)) ko('correction', `l'accueil annonce « ${annonce} », la séance ouvre « ${titre} »`)
+    await p.evaluate(() => localStorage.clear()); await p.reload()
     await va(p, 'journal/new'); await p.fill('#corr', faute); await p.click('.pick:text-is("Jab")'); await p.click('text=Enregistrer'); await p.waitForTimeout(150)
     await va(p, `apercu/30/${jour}/1`); await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
     let vu = false
