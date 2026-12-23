@@ -202,3 +202,29 @@ export const retrait = {
     { dur: 0.8, bob: false, anim: u => 0.02 + u, cam: [[0, [-5.6, 1.5, 0.2], [-0.05, 1.03, 0.4], 32]], overlay: T('Le retrait', 'DÉFENSE') },
   ],
 }
+
+import { ROLL, ROLL_OPP, ROLL_D, BODY3, BODY3_OPP, BODY_D, C123 } from './clips.js'
+export const rouler = {
+  name: 'rouler', me: ROLL, opp: ROLL_OPP, oppAt: [0, 0, ROLL_D],
+  shots: [
+    { dur: 3.6, bob: false, anim: slow(3.6, 0.76), cam: [[0, [-1.6, 1.75, -5.2], [-0.02, 1.0, 0.3], 28]], overlay: T('Rouler', 'DÉFENSE') },
+    { dur: 3.0, bob: false, anim: slow(3.0, 0.76), cam: [[0, [-5.2, 1.5, -0.3], [-0.05, 1.0, 0.34], 30]], overlay: T('Rouler', 'DÉFENSE') },
+    { dur: 0.95, bob: false, anim: u => 0.0 + u, cam: [[0, [-1.6, 1.75, -5.2], [-0.02, 1.0, 0.3], 28]], overlay: T('Rouler', 'DÉFENSE') },
+  ],
+}
+export const corps3 = {
+  name: 'corps3', me: BODY3, opp: BODY3_OPP, oppAt: [0, 0, BODY_D],
+  shots: [
+    { dur: 3.4, bob: false, anim: slow(3.4, 0.7), cam: [[0, [5.0, 1.45, 0.0], [0.05, 1.0, 0.36], 31]], overlay: T('Crochet au corps', 'COUP N° 3') },
+    { dur: 2.8, bob: false, anim: slow(2.8, 0.7), cam: [[0, [2.9, 1.8, -4.2], [0.05, 1.0, 0.3], 29]], overlay: T('Crochet au corps', 'COUP N° 3') },
+    { dur: 0.9, bob: false, anim: u => 0.0 + u, cam: [[0, [5.0, 1.45, 0.0], [0.05, 1.0, 0.36], 31]], overlay: T('Crochet au corps', 'COUP N° 3') },
+  ],
+}
+export const c123 = {
+  name: 'c123', me: C123,
+  shots: [
+    { dur: 3.8, bob: false, anim: tmap([[0, 0.05], [3.8, 1.1]]), cam: [[0, orbit(-40, 5.6, 1.35, [0, 1.0, 0.1]), [0.05, 1.0, 0.1], 28], [2.0, orbit(-35, 5.6, 1.35, [0, 1.0, 0.1]), [0.05, 1.0, 0.1], 28], [2.7, orbit(0, 5.6, 1.35, [0, 1.0, 0.1]), [0.0, 1.0, 0.1], 28], [3.8, orbit(0, 5.6, 1.35, [0, 1.0, 0.1]), [0.0, 1.0, 0.1], 28]], overlay: T('Le 1-2-3', 'ENCHAÎNEMENT') },
+    { dur: 3.2, bob: false, anim: tmap([[0, 0.05], [3.2, 1.1]]), cam: [[0, orbit(150, 5.6, 2.1, [0, 1.0, 0.1]), [0, 1.0, 0.12], 28]], overlay: T('Le 1-2-3', 'ENCHAÎNEMENT') },
+    { dur: 1.3, anim: u => 0.02 + u, cam: [[0, orbit(-20, 6.2, 1.35, [0, 1.0, 0.1]), [0.05, 1.0, 0.1], 28]], overlay: T('Le 1-2-3', 'ENCHAÎNEMENT') },
+  ],
+}
