@@ -1,5 +1,5 @@
 // Production v2 : mannequin articulé, DA Nuit, titre seul
-import { JAB, JABS, C12B2, repeat } from './clips.js'
+import { JAB, JABS, JABS2, C12B2, repeat } from './clips.js'
 import { DA2, frameOverlay } from './da2.js'
 import { tmap } from './video.js'
 
@@ -23,7 +23,7 @@ export const jab = {
   shots: [
     { dur: 2.4, bob: false, anim: tmap([[0, 0.05], [2.4, 0.62]]), cam: [[0, orbit(-40), TG, 26], [2.4, orbit(-25), TG, 26]], overlay: T('Le jab', 'COUP N° 1') },
     { dur: 2.0, bob: false, anim: tmap([[0, 0.05], [2.0, 0.6]]), cam: [[0, orbit(-95, 5.6, 1.3, [0, 1.0, 0.2]), [0, 1.02, 0.22], 26]], overlay: T('Le jab', 'COUP N° 1') },
-    { dur: 1.2, me: repeat(JAB, [0, 0.58]), anim: u => 0.05 + u, cam: [[0, C34, TG, 26]], overlay: T('Le jab', 'COUP N° 1') },
+    { dur: 1.2, me: JABS2, anim: u => 0.05 + u, cam: [[0, C34, TG, 26]], overlay: T('Le jab', 'COUP N° 1') },
   ],
 }
 

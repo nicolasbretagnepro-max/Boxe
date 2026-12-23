@@ -31,9 +31,9 @@ export function sample(track, t) {
 export const GUARD = {
   hx: -0.02, hy: 0.875, hz: 0.0, pyaw: -0.6, cyaw: -0.1, lean: 0.14, roll: 0,
   ayaw: 0, hdx: 0, hpitch: 0.18,
-  lf: [0.11, 0.2, -0.15, 0], rf: [-0.17, -0.24, -0.75, 0.3],
+  lf: [0.11, 0.2, -0.15, 0], rf: [-0.17, -0.24, -0.75, 0.55],
   // gants dans le repère « visée » (gauche, haut, avant) depuis le centre de la poitrine
-  lg: [0.08, 0.13, 0.3], rg: [-0.13, 0.12, 0.17],
+  lg: [0.088, 0.235, 0.216], rg: [-0.072, 0.215, 0.106],
   le: [0.2, -1, 0], re: [-0.2, -1, 0],
   lroll: 0, rroll: 0, lsh: 0, rsh: 0, kneeOut: 0.8,
   lw: 0, rw: 0, lgw: [0, 1.4, 0.5], rgw: [0, 1.4, 0.5],

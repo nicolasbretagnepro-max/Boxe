@@ -22,7 +22,6 @@ S.setMe(new XBoxer(S.scene, xmodel, DA2.nuit.me()))
 import * as P2 from './prod.js'
 Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux })
 const { applyDA2: _a } = await import('./da2.js'); _a('nuit')
-window.ready = true
 window.dbg = (name, t) => {
   window.test(name, t, [0, 3, 5], [0, 1, 0])
   const r = {}
@@ -69,3 +68,27 @@ window.nuit = (clip, t, pos, tgt, fov = 26, ttl = 'Le direct', num = 'COUP N° 2
   S.setCamera(pos, tgt, fov)
   return S.draw(c => ttl && frameOverlay(c, d, ttl, num))
 }
+// Contrôle chiffré avant livraison : mesure les points du récap sur toute la durée
+window.audit = (name) => {
+  const v = VIDEOS[name], rows = []
+  v.shots.forEach((sh, i) => {
+    const tracks = sh.me ?? v.me
+    for (let k = 0; k <= Math.round(sh.dur * 30); k += 3) {
+      const a = sh.anim(k / 30), p = poseAt(tracks, a)
+      S.me.update(p)
+      const J = S.me.J, hipY = J.P.y
+      const lat = (J.LB.x - J.RB.x) // écart latéral (deux rails)
+      const len = (J.LB.z - J.RB.z)
+      const lgHead = J.LG.distanceTo(J.H), rgHead = J.RG.distanceTo(J.H)
+      rows.push([i, +(k / 30).toFixed(2), +a.toFixed(2), +p.rf[3].toFixed(2), +p.lf[3].toFixed(2), +lat.toFixed(2), +len.toFixed(2), +lgHead.toFixed(2), +rgHead.toFixed(2), +(J.H.z - J.LK.z).toFixed(2), +p.pyaw.toFixed(2), +hipY.toFixed(2)])
+    }
+  })
+  return 'data:,' + btoa(JSON.stringify(rows))
+}
+window.gtest = (lg, rg) => {
+  const p = poseAt({}, 0); if (lg) p.lg = lg; if (rg) p.rg = rg
+  S.me.update(p); const J = S.me.J
+  const f = v => [v.x, v.y, v.z].map(x => +x.toFixed(3))
+  return 'data:,' + btoa(JSON.stringify({ H: f(J.H), LG: f(J.LG), RG: f(J.RG), C: f(J.C), dL: +J.LG.distanceTo(J.H).toFixed(3), dR: +J.RG.distanceTo(J.H).toFixed(3) }))
+}
+window.ready = true

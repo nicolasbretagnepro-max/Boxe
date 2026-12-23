@@ -1,7 +1,7 @@
 import { GUARD as G } from './rig.js'
 // Jab (vitesse réelle, en secondes)
 export const JAB = {
-  lg: [[0, G.lg], [0.1, G.lg], [0.27, [0.0, 0.11, 0.78], 'o'], [0.34, [0.0, 0.11, 0.78]], [0.58, G.lg]],
+  lg: [[0, G.lg], [0.1, G.lg], [0.27, [0.0, 0.2, 0.8], 'o'], [0.34, [0.0, 0.2, 0.8]], [0.58, G.lg]],
   lroll: [[0.1, 0], [0.27, 1, 'o'], [0.34, 1], [0.54, 0]],
   lsh: [[0.1, 0], [0.27, 1, 'o'], [0.34, 1], [0.56, 0]],
   le: [[0.1, G.le], [0.22, [0.05, -1, 0.1]], [0.4, [0.05, -1, 0.1]], [0.58, G.le]],
@@ -10,7 +10,7 @@ export const JAB = {
   hdx: [[0.1, 0], [0.27, -0.025], [0.34, -0.025], [0.58, 0]],
   hpitch: [[0.1, G.hpitch], [0.27, 0.26], [0.34, 0.26], [0.58, G.hpitch]],
   hz: [[0.1, 0], [0.27, 0.03], [0.34, 0.03], [0.58, 0]],
-  rg: [[0, G.rg], [0.27, [-0.07, 0.15, 0.2]], [0.5, [-0.07, 0.15, 0.2]], [0.6, G.rg]],
+  rg: [[0, G.rg], [0.6, G.rg]],
 }
 /** répète un enchaînement à plusieurs instants (les pistes reviennent toutes en garde) */
 export function repeat(clip, offs) {
@@ -83,7 +83,7 @@ export const DIRECT = {
 }
 
 // 1-2 puis pas arrière (le 2 part pendant que le 1 revient)
-const LJ = [0.0, 0.11, 0.78], RD = [0.02, 0.12, 0.8]
+const LJ = [0.0, 0.2, 0.8], RD = [0.02, 0.19, 0.82]
 const RFB = [G.rf[0], G.rf[1] - 0.25, G.rf[2], G.rf[3]], LFB = [G.lf[0], G.lf[1] - 0.25, G.lf[2], 0]
 const LFT = [G.lf[0], G.lf[1], G.lf[2] - 0.05, 0]
 export const C12B = {
@@ -117,9 +117,38 @@ export const JABS = {
 // 1-2 puis sortie en pas arrière, enchaînée dès que le 2 revient
 const STEPB = 0.3
 const RFB2 = [G.rf[0], G.rf[1] - STEPB, G.rf[2], G.rf[3]], LFB2 = [G.lf[0], G.lf[1] - STEPB, G.lf[2], 0]
+const LGC = [-0.03, 0.25, 0.22]
 export const C12B2 = {
   ...C12B,
-  hz: [[0.1, 0], [0.27, 0.03], [0.32, 0.03], [0.47, 0.07], [0.58, 0.07], [0.7, 0.02], [0.98, -STEPB]],
-  rf: [[0.3, G.rf], [0.44, RFP, 'o'], [0.58, RFP], [0.68, G.rf], [0.84, RFB2]],
-  lf: [[0.32, G.lf], [0.47, LFT], [0.58, LFT], [0.68, G.lf], [0.8, G.lf], [0.98, LFB2]],
+  lg: [[0.1, G.lg], [0.27, LJ, 'o'], [0.32, LJ], [0.5, LGC], [0.64, LGC], [0.82, G.lg]],
+  rg: [[0.42, G.rg], [0.57, RD, 'o'], [0.63, RD], [0.82, G.rg]],
+  rroll: [[0.42, 0], [0.57, 1, 'o'], [0.63, 1], [0.8, 0]],
+  rsh: [[0.42, 0], [0.57, 1, 'o'], [0.63, 1], [0.82, 0]],
+  re: [[0.42, G.re], [0.52, [-0.05, -1, 0.1]], [0.64, [-0.05, -1, 0.1]], [0.82, G.re]],
+  pyaw: [[0.1, G.pyaw], [0.27, -0.66, 'o'], [0.34, -0.66], [0.5, -0.05, 'o'], [0.63, -0.05], [0.84, G.pyaw]],
+  cyaw: [[0.1, G.cyaw], [0.27, -0.32, 'o'], [0.34, -0.3], [0.54, 0.22, 'o'], [0.63, 0.22], [0.84, G.cyaw]],
+  hx: [[0.34, G.hx], [0.5, 0.02], [0.63, 0.02], [0.84, G.hx]],
+  hy: [[0.34, G.hy], [0.5, 0.86], [0.63, 0.86], [0.84, G.hy]],
+  lean: [[0.34, G.lean], [0.54, 0.2], [0.63, 0.2], [0.84, G.lean]],
+  hz: [[0.1, 0], [0.27, 0.03], [0.34, 0.03], [0.5, 0.07], [0.63, 0.07], [0.74, 0.02], [1.02, -STEPB]],
+  rf: [[0.32, G.rf], [0.46, RFP, 'o'], [0.63, RFP], [0.72, G.rf], [0.88, RFB2]],
+  lf: [[0.34, G.lf], [0.5, LFT], [0.63, LFT], [0.72, G.lf], [0.84, G.lf], [1.02, LFB2]],
 }
+
+/** décale un enchaînement dans le temps et vers l'avant (pieds + bassin) */
+export function shift(clip, dt, dz) {
+  const out = {}
+  for (const k in clip) out[k] = clip[k].map(([t, v, ...r]) => {
+    let nv = v
+    if ((k === 'lf' || k === 'rf') && dz) nv = [v[0], v[1] + dz, v[2], v[3]]
+    if (k === 'hz' && dz) nv = v + dz
+    return [t + dt, nv, ...r]
+  })
+  return out
+}
+export function concat(a, b) {
+  const out = { ...a }
+  for (const k in b) out[k] = [...(a[k] ?? []), ...b[k]]
+  return out
+}
+export const JABS2 = concat(JABS, shift(JABS, 0.58, STEPJ))
