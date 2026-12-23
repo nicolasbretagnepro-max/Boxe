@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { GESTES } from '../data/gestes'
 import { BONUS } from '../data/seances'
-import { allClub, feelAdvice, levelDone } from '../logic/coach'
+import { allClub, drillOf, feelAdvice, levelDone, palierOf } from '../logic/coach'
 import { addDays, diffDays, fmtLong, parse, today, weekStart } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { canReplace, miniDraft, miniGeste, notionOf } from '../logic/pratique'
@@ -23,7 +22,7 @@ export default function Today() {
   const sp = state.sparring.date && diffDays(state.sparring.date, t) >= 0 ? state.sparring : null
   const mini = miniGeste(state, t)
   const prio = plan.priority
-  const tip = prio?.geste ? GESTES[prio.geste]?.drill?.cue : undefined
+  const tip = prio?.geste ? drillOf(prio.geste, palierOf(state.sessions, prio.geste))?.cue : undefined
   const pic = s.focus.map(notionOf).find(Boolean)
 
   const start = () => {
