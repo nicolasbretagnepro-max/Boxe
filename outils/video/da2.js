@@ -80,3 +80,9 @@ export function frameOverlay(c, d, title, num) {
   c.fillStyle = d.accent; c.fillRect(56, 196, 64, 5)
   c.restore()
 }
+
+/** adversaire : même mannequin, brun sombre et gants gris, pour ne pas confondre les gants */
+export const OPPM = () => ({
+  skin: phys(0x6b4a3c, { roughness: 0.5 }), joint: phys(0x2a1d18, { roughness: 0.4 }),
+  glove: phys(0xc9ccd1, { roughness: 0.4 }), gloveR: phys(0xc9ccd1, { roughness: 0.4 }), cuff: phys(0x8a8d92),
+})

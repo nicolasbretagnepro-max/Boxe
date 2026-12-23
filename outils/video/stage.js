@@ -47,7 +47,8 @@ export const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 50)
 // acteurs
 export let me = new Boxer(scene, 'me')
 export function setMe(actor) { me.g.visible = false; me = actor }
-export const opp = new Boxer(scene, 'opp')
+export let opp = new Boxer(scene, 'opp')
+export function setOpp(actor) { opp.g.visible = false; opp = actor }
 opp.g.visible = false
 
 // aides visuelles 3D (trajectoire du gant, empreintes, flèches)

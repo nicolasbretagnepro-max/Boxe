@@ -113,7 +113,7 @@ export function renderShot(video, i, u) {
   const actors = [[S.me, video.me]]
   S.opp.g.visible = !!video.opp
   if (video.opp) {
-    S.opp.g.position.set(...(video.oppAt ?? [0, 0, 1.25])); S.opp.g.rotation.y = Math.PI
+    S.opp.g.position.set(...(video.oppAt ?? [0, 0, 1.25])); S.opp.g.rotation.set(0, Math.PI, 0)
     actors.push([S.opp, video.opp])
   }
   S.me.setOpacity(sh.ghost ?? 1); S.opp.setOpacity(sh.ghost ?? 1)
