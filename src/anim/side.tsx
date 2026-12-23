@@ -58,7 +58,7 @@ export function SideFigure({ p, focus, trail, from }: { p: SidePose; focus?: str
       {p.tgt > 0.01 && (
         <g opacity={p.tgt}>
           <rect x={p.tx - 2} y={g.head[1] - 14} width="6" height="28" rx="2" className="a-target" />
-          <text x={p.tx + 10} y={g.head[1] + 4} className="a-lbl">cible</text>
+          <text x={p.tx + 1} y={g.head[1] + 28} className="a-lbl" style={{ textAnchor: 'middle' }}>cible</text>
         </g>
       )}
       {trail?.map((q, i) => {

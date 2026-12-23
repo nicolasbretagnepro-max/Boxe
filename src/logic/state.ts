@@ -1,5 +1,8 @@
 export type Feel = 'facile' | 'juste' | 'dur'
 
+/** rythme des annonces en shadow */
+export type Rythme = 'lent' | 'moyen' | 'vif' | 'non'
+
 export interface Settings {
   /** jour(s) de club habituels, JS (0 = dimanche) : sert seulement à éviter le renfo jambes la veille */
   clubDays: number[]
@@ -7,6 +10,7 @@ export interface Settings {
   minutes: 20 | 30 | 45
   snd: boolean
   voice: boolean
+  calls: Rythme
 }
 
 export interface GesteProgress {
@@ -71,13 +75,15 @@ export interface AppState {
   sessions: SessionLog[]
   club: ClubLog[]
   sparring: { date?: string; objectif?: string }
+  /** prochaine séance prévue */
+  rdv?: { date: string; time?: string }
   /** séance en cours, pour reprendre après une interruption */
   pos?: Draft
 }
 
 export const defaultState = (): AppState => ({
   v: 1,
-  settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true },
+  settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true, calls: 'lent' },
   seances: {},
   gestes: {},
   sessions: [],

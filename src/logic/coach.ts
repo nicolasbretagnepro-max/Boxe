@@ -240,8 +240,11 @@ export const counts = (s: Step) => !!s.g && GRADED.includes(s.g) && (['ralentir'
 
 /* ---------- Régularité et progression ---------- */
 
-/** Nombre de semaines complètes d'affilée (la semaine en cours compte si elle est déjà complète) */
-export function weekStreak(state: AppState, today: string): number {
+/**
+ * Semaines de suite avec l'objectif atteint (la semaine en cours compte dès qu'elle est complète).
+ * Un joker par mois : une semaine manquée entre deux semaines réussies ne casse pas la série, sans s'y ajouter.
+ */
+export function serie(state: AppState, today: string): { semaines: number; joker: boolean } {
   const per = state.settings.homePerWeek
   const byWeek = new Map<string, number>()
   for (const x of state.sessions) {
@@ -249,12 +252,21 @@ export function weekStreak(state: AppState, today: string): number {
     const w = weekStart(x.date)
     byWeek.set(w, (byWeek.get(w) ?? 0) + 1)
   }
-  let w = weekStart(today)
-  if ((byWeek.get(w) ?? 0) < per) w = addDays(w, -7)
-  let n = 0
-  while ((byWeek.get(w) ?? 0) >= per) { n++; w = addDays(w, -7) }
-  return n
+  const ok = (w: string) => (byWeek.get(w) ?? 0) >= per
+  const mois = (w: string) => w.slice(0, 7)
+  const pris = new Set<string>()
+  const ici = weekStart(today)
+  let w = ok(ici) ? ici : addDays(ici, -7), semaines = 0
+  for (;;) {
+    if (ok(w)) semaines++
+    else if (!pris.has(mois(w)) && ok(addDays(w, -7))) pris.add(mois(w))
+    else break
+    w = addDays(w, -7)
+  }
+  return { semaines, joker: !pris.has(mois(ici)) }
 }
+
+export const weekStreak = (state: AppState, today: string): number => serie(state, today).semaines
 
 export function weekCount(state: AppState, today: string): number {
   const w = weekStart(today)

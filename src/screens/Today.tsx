@@ -6,7 +6,9 @@ import { sessionFor } from '../logic/plan'
 import { canReplace, miniDraft, miniGeste, notionOf } from '../logic/pratique'
 import { go, useStore } from '../store'
 import { dayKind, Icon, TabBar } from '../ui/common'
+import { faiteLe, rdvActif, rdvTexte } from '../logic/rdv'
 import { Picture } from './Biblio'
+import Faite from './Faite'
 
 export default function Today() {
   const { state, update } = useStore()
@@ -24,6 +26,12 @@ export default function Today() {
   const prio = plan.priority
   const etape = (g: string) => drillOf(g, palierOf(state.sessions, g))
   const tip = prio?.fil ?? (prio?.geste ? etape(prio.geste)?.cue : undefined)
+  const faite = faiteLe(state, t)
+  const rdv = rdvActif(state, t)
+  const jours = week.map(d => dayKind(d, state.sessions, club)[0])
+  // la légende n'explique que ce qui est affiché
+  const legende = ([['club', 'Club', /club|both/], ['home', 'Maison', /home|both/], ['mini', '5 minutes', /mini/]] as const).filter(([, , r]) => jours.some(j => r.test(j)))
+  const info = faite ? '' : rdvTexte(state, t)
   const pic = s.focus.map(notionOf).find(Boolean)
 
   const start = () => {
@@ -49,11 +57,19 @@ export default function Today() {
           return (
             <div key={d}>
               <span className="calhead" aria-hidden="true">{'LMMJVSD'[i]}</span>
-              <span className={'calday ' + cls + (d === t ? ' today' : cls ? '' : ' later')}><span aria-hidden="true">{parse(d).getDate()}</span><span className="sr">{fmtLong(d)}{desc && ` : ${desc}`}</span></span>
+              <span className={'calday ' + cls + (d === t ? ' today' : cls ? '' : ' later') + (rdv?.date === d ? ' plan' : '')}><span aria-hidden="true">{parse(d).getDate()}</span><span className="sr">{fmtLong(d)}{desc && ` : ${desc}`}{rdv?.date === d && ' : séance prévue'}</span></span>
             </div>
           )
         })}
       </div>
+
+      {(legende.length > 0 || rdv) && (
+        <div className="legende" aria-hidden="true">
+          {legende.map(([k, l]) => <span key={k}><i className={'calday ' + k} />{l}</span>)}
+          {rdv && week.includes(rdv.date) && <span><i className="calday plan" />Prévu</span>}
+        </div>
+      )}
+      {info && <div role="status" style={{ fontWeight: 600 }}>{info}</div>}
 
       {draft && (
         <a href="#/play" className="card hl row" style={{ textDecoration: 'none' }}>
@@ -65,7 +81,7 @@ export default function Today() {
         </a>
       )}
 
-      <section className="hero">
+      {faite ? <Faite key={faite.id} log={faite} t={t} minutes={minutes} /> : <section className="hero">
         {pic && <Picture n={pic} cls="" />}
         <div className="hero-txt">
           <a href={`#/apercu/${minutes}`} className="hero-title">
@@ -82,11 +98,11 @@ export default function Today() {
             </select>
           </div>
         </div>
-      </section>
+      </section>}
 
       <button className="mini5" onClick={startMini}>
         <span className="num" aria-hidden="true">5</span>
-        <span className="grow"><b>Pas le temps ? 5 minutes</b><span className="ink2">{etape(mini)?.t ?? notionOf(mini)?.name}, sans matériel</span></span>
+        <span className="grow"><b>{faite ? 'Encore envie ? 5 minutes' : 'Pas le temps ? 5 minutes'}</b><span className="ink2">{etape(mini)?.t ?? notionOf(mini)?.name}, sans matériel</span></span>
         {Icon.right}
       </button>
 

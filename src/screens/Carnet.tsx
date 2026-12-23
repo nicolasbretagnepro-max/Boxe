@@ -56,7 +56,7 @@ export default function Carnet() {
         </div>
       </div>
       <div className="ink2">
-        <b>{week} sur {state.settings.homePerWeek}</b> séances maison cette semaine{streak > 0 && <>, <b>{streak}</b> semaine{streak > 1 ? 's' : ''} complète{streak > 1 ? 's' : ''} d'affilée</>}
+        <b>{week} sur {state.settings.homePerWeek}</b> séances maison cette semaine{streak > 0 && <>, <b>{streak}</b> semaine{streak > 1 ? 's' : ''} de suite</>}
       </div>
 
       <div className="row filters" role="group" aria-label="Filtrer">

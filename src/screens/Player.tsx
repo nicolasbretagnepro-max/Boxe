@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
+import { aDesAnnonces, ANNONCES, annoncesDe, RYTHMES, tire } from '../data/annonces'
 import { GESTES, PALIERS } from '../data/gestes'
 import type { Step } from '../data/types'
 import { counts, prepOf, restAfter } from '../logic/coach'
@@ -10,6 +11,7 @@ import { saveTake } from '../logic/videos'
 import { go, useStore } from '../store'
 import { durText, fmt, Icon, Schema } from '../ui/common'
 import Demo from '../ui/Demo'
+import Rythme from '../ui/Rythme'
 import { canRecord, useCamera } from '../ui/useCamera'
 import VideoPanel from '../ui/VideoPanel'
 
@@ -124,7 +126,7 @@ export default function Player() {
     [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini])
   const [, force] = useReducer((x: number) => x + 1, 0)
   // extra : séries ajoutées à cet exercice ; slow : la série se fait au ralenti
-  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, extra: 0, slow: false })
+  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, extra: 0, slow: false, call: null as string | null, callAt: 0 })
   const opt = state.settings
 
   const steps = plan?.steps ?? []
@@ -156,7 +158,7 @@ export default function Player() {
 
   const setPhase = useCallback((ph: Phase, dur: number, talk?: string) => {
     const t = T.current, st = steps[iRef.current]
-    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: false })
+    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: false, call: null, callAt: dur - 8 })
     const voice = (d: string) => say(opt.voice, talk ?? d)
     if (ph === 'work') {
       beep(opt.snd, 880, 0.5)
@@ -168,13 +170,13 @@ export default function Player() {
     }
     if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Tu en as réussi combien sur dix ?') }
     if (ph === 'rest') { if (!talk) beep(opt.snd, 520, 0.15, 2); voice('Repos') }
-    if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice('Ensuite : ' + st.t + '. ' + [st.cue, ...(NOUVEAU.includes(st.pk) ? st.list.slice(0, 3) : [])].join('. ')) }
+    if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice('Ensuite : ' + st.t + '. ' + [st.cue, ...(NOUVEAU.includes(st.pk) ? st.list.slice(0, 3) : []), ...(aDesAnnonces(st) && opt.calls !== 'non' ? ['Réagis à mes annonces'] : [])].join('. ')) }
     if (ph === 'manual') { beep(opt.snd, 880, 0.3); voice(st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
     if (ph === 'done') { beep(opt.snd, 880, 0.2, 3); voice('Terminé. Bravo.') }
     window.scrollTo(0, 0)
     force()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [steps, opt.snd, opt.voice])
+  }, [steps, opt.snd, opt.voice, opt.calls])
 
   const begin = useCallback(() => {
     const st = steps[iRef.current]
@@ -245,13 +247,27 @@ export default function Player() {
         t.mid = true
         const st = steps[iRef.current]
         say(opt.voice, 'Mi-temps. ' + (t.slow ? SLOW : (TECHNIQUE.includes(st.pk) && filRef.current) || st.cue))
+        t.callAt = Math.min(t.callAt, t.left - 6)
+      }
+      // annonces du shadow : la première laisse le temps d'entendre la consigne, aucune dans les 5 dernières secondes
+      const st = steps[iRef.current], gap = RYTHMES[opt.calls].s
+      if (t.ph === 'work' && gap && t.left <= t.callAt && t.left > 5) {
+        const l = annoncesDe(st, t.r)
+        if (l.length) {
+          t.call = tire(l, t.call)
+          const a = ANNONCES[t.call]
+          // voix coupée : un bip prévient qu'il faut regarder l'écran
+          if (opt.voice) say(true, a.dit ?? a.mot); else beep(opt.snd, 740, 0.12)
+        }
+        // un peu d'irrégularité, pour ne pas anticiper
+        t.callAt = t.left - gap * (0.8 + Math.random() * 0.4)
       }
       if (s <= 3 && s > 0 && s !== t.lb) { t.lb = s; beep(opt.snd, 1000, 0.08) }
       if (t.left <= 0) advance()
       else force()
     }, 200)
     return () => clearInterval(id)
-  }, [advance, opt.snd, opt.voice, steps])
+  }, [advance, opt.snd, opt.voice, opt.calls, steps])
 
   useEffect(() => {
     const on = () => { if (document.visibilityState === 'visible' && T.current.run) wake(true) }
@@ -359,6 +375,10 @@ export default function Player() {
   const rappel = TECHNIQUE.includes(p.pk) ? [coach, prio?.fil].filter(Boolean).join(' ') : ''
   const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
   const demo = <Demo g={p.demo ?? p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  // en shadow, les consignes et les annonces passent avant la démonstration
+  const shadow = aDesAnnonces(p)
+  const annonces = annoncesDe(p, upcoming).length > 0
+  const call = annonces && opt.calls !== 'non' && t.call ? ANNONCES[t.call] : null
   // pour l'échauffement et la découverte d'un geste, il faut garder toute la liste sous les yeux
   const showList = !t.slow && !p.rt && ['echauf', 'comprendre'].includes(p.pk)
   const canFilm = canRecord() && filmable(p, upcoming, n)
@@ -462,10 +482,12 @@ export default function Player() {
         {counts(p) && <div className="ink2">Compte tes {reussis(p.g!)}, par séries de 10</div>}
         {rappel && <div className="s-fil">{rappel}</div>}
       </div>
-      <div className="s-cue">
+      <div className={'s-cue' + (annonces ? ' avec-annonces' : '')}>
         {showList
           ? <ul className="clean">{p.list.map(x => <li key={x}>{x}</li>)}</ul>
-          : <div className="num" style={{ fontSize: cueSize(consigne) }}>{consigne}</div>}
+          : call ? <><div className="num s-call">{call.mot}</div><div className="ink2">{call.aide}</div></>
+          : <div className="num" style={{ fontSize: annonces ? Math.min(30, cueSize(consigne)) : cueSize(consigne) }}>{consigne}</div>}
+        {annonces && <Rythme />}
       </div>
       <div className="s-ctl">
         <button className="s-side" aria-label="Exercice précédent" disabled={i === 0} onClick={() => jump(i - 1)}>{Icon.left}</button>
@@ -544,7 +566,7 @@ export default function Player() {
       {ph !== 'idle' && <span className="num s-clock s-rest" role="timer">{fmt(t.left)}</span>}
       <b className="s-clock" style={{ fontSize: 20 }}>{label}</b>
     </div>
-    {demo}
+    {!shadow && demo}
     <div className="col" style={{ gap: 6 }}>
       {tag}
       <div className="ink2" style={{ fontWeight: 600 }}>
@@ -554,6 +576,13 @@ export default function Player() {
     </div>
     <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
     {counts(p) && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {p.ok ?? UNITS[p.g!][1]}</div>}
+    {shadow && (
+      <div className="s-count col" style={{ gap: 12 }}>
+        <div><b>Annonces :</b> pendant le round, l'app dit ce que fait ton adversaire ou le coup à lancer. Réagis tout de suite, puis reviens en garde.{p.rt?.some(x => /^Libre/.test(x)) && ' Au round libre, elle se tait : à toi de choisir.'}</div>
+        <Rythme />
+      </div>
+    )}
+    {shadow && demo}
     {msg}
     {canFilm && !paused && <button className="btn ghost big" disabled={cam.opening} onClick={filmThis}>{cam.opening ? 'Ouverture…' : 'Filmer ce round'}</button>}
     {details(rest)}

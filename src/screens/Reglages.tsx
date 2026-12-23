@@ -3,6 +3,7 @@ import { WEEKDAYS, WEEKDAY_LABEL } from '../logic/dates'
 import { defaultState, type Settings } from '../logic/state'
 import { askPersist, exportFile, importFile } from '../logic/storage'
 import { back, useStore } from '../store'
+import Rythme from '../ui/Rythme'
 import { applyUpdate, checkUpdate } from '../ui/Update'
 
 function Days({ label, value, onChange }: { label: string; value: number[]; onChange: (v: number[]) => void }) {
@@ -56,6 +57,12 @@ export default function Reglages() {
       <div className="grid2">
         <button className="seg" aria-pressed={s.voice} onClick={() => set({ voice: !s.voice })}>Voix {s.voice ? 'activée' : 'coupée'}</button>
         <button className="seg" aria-pressed={s.snd} onClick={() => set({ snd: !s.snd })}>Bips {s.snd ? 'activés' : 'coupés'}</button>
+      </div>
+
+      <div className="col">
+        <span style={{ fontWeight: 600 }}>Annonces pendant le shadow</span>
+        <Rythme />
+        <span className="xs mute">L'app annonce ce que fait ton adversaire ou le coup à lancer. Tu réagis.</span>
       </div>
 
       <h2>Tes données</h2>

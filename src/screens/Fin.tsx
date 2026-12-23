@@ -126,7 +126,7 @@ export default function Fin() {
 
       {streakAfter > 0 && <div className="card row">
         <div className="num" style={{ fontSize: 40, color: 'var(--green)' }}>{streakAfter}</div>
-        <div><b>semaine{streakAfter > 1 ? 's' : ''} complète{streakAfter > 1 ? 's' : ''} d'affilée</b><div className="small mute">{state.settings.homePerWeek} séances maison par semaine</div></div>
+        <div><b>semaine{streakAfter > 1 ? 's' : ''} de suite</b><div className="small mute">{state.settings.homePerWeek} séances maison par semaine</div></div>
       </div>}
 
       <button className="btn" onClick={finish}>Enregistrer et terminer</button>

@@ -3,9 +3,11 @@ import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
 import { ALL_SEANCES } from '../data/seances'
 import type { Step } from '../data/types'
-import { counts, totalSeconds, weekCount, weekStreak } from './coach'
+import { counts, serie, totalSeconds, weekCount, weekStreak } from './coach'
 import { afterNote, canPractice, gesteLevel, miniGeste, miniSteps, UNITS } from './pratique'
+import { ANNONCES, annoncesDe, aDesAnnonces, PAR_ROUND, tire } from '../data/annonces'
 import { sessionFor } from './plan'
+import { heure, propose, rdvActif, rdvTexte } from './rdv'
 import { defaultState, type SessionLog } from './state'
 
 const step = (o: Partial<Step> = {}): Step => ({ b: '', t: '', w: 120, n: 2, r: 30, pk: 'repeter', g: 'jab', cue: '', list: [], ...o })
@@ -76,5 +78,68 @@ describe('5 minutes', () => {
     const plan = sessionFor(defaultState(), '2026-12-23', 20, 0, 'hook3')
     expect(plan.steps).toHaveLength(4)
     expect(plan.seance.sub).toBe('Le crochet avant')
+  })
+})
+
+describe('annonces du shadow', () => {
+  const rounds = ALL_SEANCES.flatMap(s => ([20, 30, 45] as const).flatMap(m => sessionFor(defaultState(), '2026-12-23', m, s.id).steps.filter(p => p.pk === 'situation').flatMap(p => Array.from({ length: p.n }, (_, k) => ({ s, p, r: k + 1, txt: p.rt![k] })))))
+  it('chaque round guidé a ses annonces, un round libre jamais', () => {
+    for (const { s, p, r, txt } of rounds) {
+      const attendu = !p.filmAll && !/^Libre/.test(txt)
+      expect(annoncesDe(p, r).length > 0, `${s.name} : ${txt}`).toBe(attendu)
+      expect(aDesAnnonces(p), s.name).toBe(!p.filmAll)
+    }
+  })
+  it('chaque annonce existe, et aucune consigne orpheline ne reste', () => {
+    for (const k of Object.values(PAR_ROUND).flat()) expect(ANNONCES[k], k).toBeTruthy()
+    const textes = ALL_SEANCES.flatMap(s => s.steps.flatMap(p => p.rt ?? []))
+    for (const t of Object.keys(PAR_ROUND)) expect(textes, t).toContain(t)
+  })
+  it('dans un même round, deux annonces ne se confondent pas à l\'oreille', () => {
+    for (const l of Object.values(PAR_ROUND)) { const m = l.map(k => ANNONCES[k].mot); expect(new Set(m).size).toBe(m.length) }
+  })
+  it('la première séance n\'annonce aucun coup, la troisième seulement le jab', () => {
+    const mots = (id: number) => rounds.filter(x => x.s.id === id).flatMap(x => annoncesDe(x.p, x.r)).map(k => ANNONCES[k].mot + ANNONCES[k].aide).join()
+    expect(mots(1)).not.toMatch(/jab|direct|crochet/i)
+    expect(mots(3)).not.toMatch(/ton direct|1-2|crochet/i)
+  })
+  it('ne répète jamais la même annonce de suite', () => {
+    for (const h of [0, 0.5, 0.999]) expect(tire(['jab', 'pare'], 'jab', h)).toBe('pare')
+    expect(tire(['jab'], 'jab', 0.5)).toBe('jab')
+  })
+})
+
+describe('série et joker', () => {
+  const avec = (...dates: string[]) => ({ ...defaultState(), settings: { ...defaultState().settings, homePerWeek: 1 }, sessions: dates.map(date => sess({ date })) })
+  it('une semaine manquée ne casse pas la série, sans s\'y ajouter', () => {
+    // semaines du 30/11, (7/12 manquée), 14/12
+    expect(serie(avec('2026-12-01', '2026-12-15'), '2026-12-23')).toEqual({ semaines: 2, joker: false })
+    expect(serie(avec('2026-12-08', '2026-12-15'), '2026-12-23')).toEqual({ semaines: 2, joker: true })
+  })
+  it('deux semaines manquées de suite cassent la série', () => {
+    expect(serie(avec('2026-11-24', '2026-12-15'), '2026-12-23').semaines).toBe(1)
+    expect(serie(avec('2026-12-01'), '2026-12-23').semaines).toBe(0)
+  })
+  it('un seul joker par mois', () => {
+    // manquées : 7/12 et 21/12
+    expect(serie(avec('2026-12-01', '2026-12-15', '2026-12-29'), '2026-12-30')).toEqual({ semaines: 2, joker: false })
+  })
+})
+
+describe('prochain rendez-vous', () => {
+  it('propose dans 2 jours, ou 3 si c\'est un jour de club', () => {
+    const s = defaultState() // club le jeudi
+    expect(propose(s, '2026-12-23')).toBe('2026-12-25')
+    expect(propose(s, '2026-12-22')).toBe('2026-12-25')
+  })
+  it('s\'affiche la veille, le jour même, puis rassure', () => {
+    const s = { ...defaultState(), rdv: { date: '2026-12-26', time: '10:30' } }
+    expect(rdvTexte(s, '2026-12-23')).toBe('Prochaine séance prévue samedi, 10 h 30.')
+    expect(rdvTexte(s, '2026-12-25')).toBe('Prochaine séance prévue demain, 10 h 30.')
+    expect(rdvTexte(s, '2026-12-26')).toBe("C'est ton jour de séance, 10 h 30.")
+    expect(rdvTexte(s, '2026-12-27')).toMatch(/^La séance prévue samedi t'attend/)
+    expect(rdvTexte({ ...s, sessions: [sess({ date: '2026-12-26' })] }, '2026-12-27')).toBe('')
+    expect(rdvActif({ ...s, sessions: [sess({ date: '2026-12-26' })] }, '2026-12-26')).toBeUndefined()
+    expect(heure('09:00')).toBe('9 h')
   })
 })
