@@ -20,7 +20,7 @@ import { DA2 } from './da2.js'
 const xmodel = await loadXbot()
 S.setMe(new XBoxer(S.scene, xmodel, DA2.nuit.me()))
 import * as P2 from './prod.js'
-Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2 })
+Object.assign(VIDEOS, { garde: P2.garde, jab2: P2.jab, undeux: P2.undeux, direct: P2.direct, crochet: P2.crochet, esquive: P2.esquive, esquive2: P2.esquive2, uppercut: P2.uppercut, pas: P2.pas, esquiveD: P2.esquiveD })
 const { applyDA2: _a } = await import('./da2.js'); _a('nuit')
 window.dbg = (name, t) => {
   window.test(name, t, [0, 3, 5], [0, 1, 0])
@@ -94,9 +94,10 @@ window.gtest = (lg, rg) => {
 }
 window.ready = true
 window.slipCheck = (clip, ts) => {
+  const ang = (A, B, Cc) => { const u = A.clone().sub(B).normalize(), v = Cc.clone().sub(B).normalize(); return Math.round(Math.acos(Math.max(-1, Math.min(1, u.dot(v)))) * 180 / Math.PI) }
   const out = []
   for (const t of ts) { S.me.update(poseAt(C[clip], t)); const J = S.me.J
-    out.push([t, +J.H.x.toFixed(3), +J.H.y.toFixed(3), +J.H.z.toFixed(3), +J.LK.x.toFixed(3), +J.LK.z.toFixed(3), +J.LG.distanceTo(J.H).toFixed(2), +J.RG.distanceTo(J.H).toFixed(2)]) }
+    out.push([t, +J.H.x.toFixed(3), +J.H.y.toFixed(3), +J.H.z.toFixed(3), +J.LK.x.toFixed(3), +J.LK.z.toFixed(3), +J.LG.distanceTo(J.H).toFixed(2), +J.RG.distanceTo(J.H).toFixed(2), +J.RK.x.toFixed(3), +J.RK.z.toFixed(3), ang(J.RS, J.RE, J.RG), +J.RG.x.toFixed(2), +J.RG.y.toFixed(2), +J.RG.z.toFixed(2), +J.RE.y.toFixed(2)]) }
   return 'data:,' + btoa(JSON.stringify(out))
 }
 window.ready = true

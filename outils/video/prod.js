@@ -1,6 +1,7 @@
 // Production v2 : mannequin articulé, DA Nuit, titre seul
 import { JAB, JABS, JABS2, C12B2, repeat, concat, shift } from './clips.js'
 import { DA2, frameOverlay } from './da2.js'
+import { GUARD } from './rig.js'
 import { tmap } from './video.js'
 
 const D = DA2.nuit
@@ -72,5 +73,33 @@ export const esquive2 = {
     { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(8, 5.4, 1.65, [0.05, 1.0, 0.1]), [0.05, 1.25, 0.15], 24]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
     { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.66]]), cam: [[0, [0.08, 6.4, -0.6], [0.08, 1.0, 0.18], 19]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
     { dur: 0.9, anim: u => 0.02 + u, cam: [[0, orbit(-30), [0.1, 1.02, 0.3], 26]], overlay: T('L’esquive à gauche', 'DÉFENSE') },
+  ],
+}
+
+import { UPPER6, PASG, SLIPR } from './clips.js'
+export const uppercut = {
+  name: 'uppercut', me: UPPER6,
+  shots: [
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.03], [2.4, 0.58]]), cam: [[0, orbit(-40), TG, 26], [2.4, orbit(-55), TG, 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
+    { dur: 2.2, bob: false, anim: tmap([[0, 0.03], [2.2, 0.58]]), cam: [[0, orbit(-95, 5.6, 1.3, [0, 1.0, 0.2]), [0, 1.05, 0.22], 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
+    { dur: 1.2, me: concat(UPPER6, shift(UPPER6, 0.58, 0)), anim: u => 0.03 + u, cam: [[0, orbit(-40), TG, 26]], overlay: T('L’uppercut arrière', 'COUP N° 6') },
+  ],
+}
+const FEET0 = S => { S.footprint([GUARD.lf[0], GUARD.lf[1], GUARD.lf[2]], 0xffffff, 0.28); S.footprint([GUARD.rf[0], GUARD.rf[1], GUARD.rf[2]], 0xffffff, 0.28) }
+export const pas = {
+  name: 'pas', me: PASG,
+  shots: [
+    { dur: 3.0, bob: false, anim: tmap([[0, 0.05], [3.0, 0.85]]), cam: [[0, orbit(-95, 6.0, 1.3, [0, 1.0, 0.1]), [0, 0.95, 0.12], 27]], helpers: FEET0, overlay: T('Le pas glissé', 'DÉPLACEMENT') },
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.05], [2.6, 0.85]]), cam: [[0, [0.0, 6.6, -0.9], [0.0, 0.4, 0.12], 20]], helpers: FEET0, overlay: T('Le pas glissé', 'DÉPLACEMENT') },
+    { dur: 0.9, anim: u => 0.05 + u, cam: [[0, orbit(-40), TG, 26]], overlay: T('Le pas glissé', 'DÉPLACEMENT') },
+  ],
+}
+export const GHOSTR = { from: [-0.16, 1.6, 1.0], to: [-0.03, 1.62, 0.08], t0: 0.12, t1: 0.3, back: 0.5, head: [-0.03, 1.618, 0.051] }
+export const esquiveD = {
+  name: 'esquiveD', me: SLIPR, ghost: GHOSTR,
+  shots: [
+    { dur: 2.6, bob: false, anim: tmap([[0, 0.02], [2.6, 0.66]]), cam: [[0, orbit(-8, 5.4, 1.65, [-0.05, 1.0, 0.0]), [-0.05, 1.25, 0.05], 24]], overlay: T('L’esquive à droite', 'DÉFENSE') },
+    { dur: 2.4, bob: false, anim: tmap([[0, 0.02], [2.4, 0.66]]), cam: [[0, [-0.08, 6.4, -0.75], [-0.08, 1.0, 0.1], 19]], overlay: T('L’esquive à droite', 'DÉFENSE') },
+    { dur: 0.9, anim: u => 0.02 + u, cam: [[0, orbit(-30), [0.05, 1.02, 0.25], 26]], overlay: T('L’esquive à droite', 'DÉFENSE') },
   ],
 }
