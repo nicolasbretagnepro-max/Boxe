@@ -26,6 +26,8 @@ export interface Step {
   rt?: string[]
   /** étape ajoutée par l'app */
   tag?: 'priorite' | 'rappel'
+  /** le dernier round se filme : il est gardé quand la séance est raccourcie */
+  film?: boolean
   /** renfo qui sollicite les jambes */
   legs?: boolean
 }

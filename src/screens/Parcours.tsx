@@ -1,6 +1,6 @@
 import { GESTES } from '../data/gestes'
 import { LEVELS, SEANCES } from '../data/seances'
-import { levelProgress, nextSeance } from '../logic/coach'
+import { isDue, levelProgress, nextSeance } from '../logic/coach'
 import { today } from '../logic/dates'
 import { useStore } from '../store'
 import { Icon, TabBar } from '../ui/common'
@@ -14,7 +14,7 @@ export default function Parcours() {
 
   const chip = (g: string) => {
     const p = state.gestes[g]
-    const due = p?.status === 'acquired' && p.nextReview && p.nextReview <= t
+    const due = isDue(p, t)
     const [cls, sym] = due ? ['chip amber', '↻ '] : p?.status === 'acquired' ? ['chip green', '✓ '] : p?.status === 'learning' ? ['chip redsoft', '● '] : ['chip', '']
     return <a key={g} href={`#/geste/${g}`} className={cls} style={{ textDecoration: 'none' }}>{sym}{GESTES[g].n.replace(/^(Le|La) /, '').replace(/^./, c => c.toUpperCase())}</a>
   }
@@ -40,13 +40,13 @@ export default function Parcours() {
       <div className="col" style={{ gap: 6 }}>
         {SEANCES.map(s => {
           const st = state.seances[s.id]
-          const isNext = s.id === next.id && st !== 'ok'
+          const isNext = s.id === next.id
           return (
             <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`} className={'day' + (isNext ? ' today' : ' home')}>
               <span className="num" style={{ fontSize: 22, width: 26, color: st === 'ok' ? 'var(--green)' : 'var(--mute)' }}>{st === 'ok' ? '✓' : st === 'redo' ? '↻' : s.id}</span>
               <span className="grow">
                 <span style={{ display: 'block', fontWeight: 600 }}>{s.sub}</span>
-                <span className="small mute">{st === 'ok' ? 'Critère atteint · refaire quand tu veux' : st === 'redo' ? 'À refaire' : isNext ? 'Prochaine séance' : s.name}</span>
+                <span className="small mute">{isNext && st === 'ok' ? 'Prochaine séance d\'entretien' : st === 'ok' ? 'Critère atteint · refaire quand tu veux' : st === 'redo' ? 'À refaire' : isNext ? 'Prochaine séance' : s.name}</span>
               </span>
               {Icon.chev}
             </a>
@@ -64,7 +64,7 @@ export default function Parcours() {
               <span className="mute">{Icon.lock}</span>
             </summary>
             <div className="dbody small ink2">
-              <p>Débloqué après le test de sortie du niveau {l.id - 1}. Au programme :</p>
+              <p>Contenu pas encore disponible. Une fois le niveau 1 validé, l'app te fait entretenir ses gestes. Au programme ici :</p>
               <div className="row wrapf" style={{ gap: 6, marginTop: 6 }}>{l.upcoming.map(u => <span key={u} className="chip">{u}</span>)}</div>
             </div>
           </details>

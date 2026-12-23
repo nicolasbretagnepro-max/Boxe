@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
 import { LEVELS } from '../data/seances'
-import { feelAdvice, levelProgress, totalSeconds, weekCount } from '../logic/coach'
+import { feelAdvice, levelDone, levelProgress, totalSeconds, weekCount } from '../logic/coach'
 import { diffDays, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { go, useStore } from '../store'
@@ -18,7 +18,8 @@ export default function Today() {
   const doneToday = state.sessions.some(s => s.date === t && s.completed)
   const lvl = LEVELS[0]
   const acquired = levelProgress(state, lvl.gestes)
-  const draft = state.pos && state.pos.date === t ? state.pos : null
+  // une séance interrompue reste à reprendre pendant une semaine
+  const draft = state.pos && diffDays(t, state.pos.date) <= 7 ? state.pos : null
   const sp = state.sparring.date && diffDays(state.sparring.date, t) >= 0 ? state.sparring : null
 
   const start = () => {
@@ -42,7 +43,7 @@ export default function Today() {
 
       {draft && (
         <a href="#/play" className="card hl row" style={{ textDecoration: 'none' }}>
-          <div className="grow"><b>Reprendre la séance</b><div className="small mute">Tu t'es arrêté à l'étape {draft.step + 1}</div></div>
+          <div className="grow"><b>Reprendre la séance</b><div className="small mute">{draft.date === t ? 'Tu' : `${fmtLong(draft.date)} : tu`} t'es arrêté à l'étape {draft.step + 1}</div></div>
           {Icon.chev}
         </a>
       )}
@@ -64,7 +65,7 @@ export default function Today() {
 
       <div className="card red col" style={{ gap: 12 }}>
         <div className="eyebrow">
-          {doneToday ? 'Séance faite aujourd\'hui · une autre est possible' : 'Ta prochaine séance'} · {plan.seance.name}
+          {doneToday ? 'Séance faite aujourd\'hui · une autre est possible' : levelDone(state) ? 'Niveau 1 validé, entretien' : 'Ta prochaine séance'} · {plan.seance.name}
         </div>
         <h2 style={{ fontSize: 32 }}>{plan.seance.sub}</h2>
         <div className="row" role="group" aria-label="Durée">

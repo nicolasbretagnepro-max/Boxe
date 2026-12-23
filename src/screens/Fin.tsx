@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
-import { repsHistory, reviewGeste, validateGeste, weekStreak } from '../logic/coach'
-import { fmtDate, fmtLong } from '../logic/dates'
+import { isDue, repsHistory, reviewFromReps, reviewGeste, reviewsToJudge, validateGeste, weekStreak } from '../logic/coach'
+import { fmtDate, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { uid, type AppState, type Feel } from '../logic/state'
 import { go, useStore } from '../store'
@@ -10,6 +10,7 @@ export default function Fin() {
   const { state, update } = useStore()
   const pos = state.pos
   const [met, setMet] = useState<boolean | null>(null)
+  const [kept, setKept] = useState<Record<string, boolean>>({})
   const [feel, setFeel] = useState<Feel | null>(null)
   if (!pos) {
     return <div className="wrap full"><h1>Pas de séance en cours</h1><a className="btn" href="#/today">Retour à l'accueil</a></div>
@@ -25,29 +26,36 @@ export default function Fin() {
   const hist = chartG ? [...repsHistory(state, chartG, 5), ...(pos.reps[chartG]?.[1] ? [{ date: pos.date, pct: Math.round((100 * pos.reps[chartG][0]) / pos.reps[chartG][1]) }] : [])] : []
   const minutes = Math.max(1, Math.round(pos.worked / 60))
   const finalMet = met ?? suggested
+  // une séance reprise plus tard compte le jour où elle est finie
+  const day = today()
+  const reviews = reviewsToJudge(state.gestes, plan.steps, q.focus, pos.date)
+  const verdict = (g: string) => kept[g] ?? reviewFromReps(pos.reps[g])
 
   const finish = () => {
     update((s): AppState => {
       const gestes = { ...s.gestes }
-      if (finalMet) for (const g of q.focus) if (gestes[g]?.status !== 'acquired') gestes[g] = validateGeste(gestes[g], pos.date)
+      if (finalMet) for (const g of q.focus) {
+        if (gestes[g]?.status !== 'acquired') gestes[g] = validateGeste(gestes[g], day)
+        else if (isDue(gestes[g], day)) gestes[g] = reviewGeste(gestes[g], true, day)
+      }
       if (!finalMet) for (const g of q.focus) if (!gestes[g]) gestes[g] = { status: 'learning' }
-      for (const st of plan.steps.filter(x => x.tag === 'rappel' && x.g)) {
-        const r = pos.reps[st.g!]
-        const ok = !r || !r[1] || r[0] / r[1] >= 0.7
-        gestes[st.g!] = reviewGeste(gestes[st.g!], ok, pos.date)
+      // sans réponse ni répétition comptée, le rappel reste dû
+      for (const g of reviews) {
+        const ok = verdict(g)
+        if (ok !== null) gestes[g] = reviewGeste(gestes[g], ok, day)
       }
       return {
         ...s,
         gestes,
         seances: { ...s.seances, [q.id]: finalMet ? 'ok' : (s.seances[q.id] === 'ok' ? 'ok' : 'redo') },
-        sessions: [...s.sessions, { id: uid(), date: pos.date, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: finalMet, reps: pos.reps }],
+        sessions: [...s.sessions, { id: uid(), date: day, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: finalMet, reps: pos.reps }],
         pos: undefined,
       }
     })
     go('today')
   }
 
-  const streakAfter = weekStreak({ ...state, sessions: [...state.sessions, { id: 'x', date: pos.date, seanceId: q.id, minutes, completed: true, reps: {} }] }, pos.date)
+  const streakAfter = weekStreak({ ...state, sessions: [...state.sessions, { id: 'x', date: day, seanceId: q.id, minutes, completed: true, reps: {} }] }, day)
   const maxPct = Math.max(100, ...hist.map(h => h.pct))
 
   return (
@@ -83,6 +91,22 @@ export default function Fin() {
         </div>
         <div className="xs mute">{finalMet ? `Les gestes de la séance passent en acquis. Ils reviendront en rappel dans 3 jours.` : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
       </div>
+
+      {reviews.length > 0 && (
+        <div className="card col">
+          <b>Tes rappels tiennent toujours ?</b>
+          {reviews.map(g => (
+            <div key={g} className="col" style={{ gap: 6 }} role="group" aria-label={GESTES[g].n}>
+              <div className="small"><b>{GESTES[g].n}</b> <span className="ink2">: {GESTES[g].ok}</span></div>
+              <div className="grid2">
+                <button className="seg" aria-pressed={verdict(g) === true} onClick={() => setKept(k => ({ ...k, [g]: true }))}>Oui, tenu</button>
+                <button className="seg" aria-pressed={verdict(g) === false} onClick={() => setKept(k => ({ ...k, [g]: false }))}>À reprendre</button>
+              </div>
+            </div>
+          ))}
+          <div className="xs mute">Sans réponse, le rappel revient à la prochaine séance.</div>
+        </div>
+      )}
 
       <div className="col">
         <b>C'était comment ?</b>

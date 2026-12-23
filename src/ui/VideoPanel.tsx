@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fmtDate } from '../logic/dates'
 import { uid } from '../logic/state'
-import { deleteVideo, listVideos, saveVideo, type VideoRec } from '../logic/videos'
+import { comparePair, deleteVideo, listVideos, saveVideo, type VideoRec } from '../logic/videos'
 
 /** Filmer un round et le comparer à une vidéo plus ancienne */
-export default function VideoPanel({ date, seanceId }: { date: string; seanceId: number }) {
+export default function VideoPanel({ date, seanceId, depart = false }: { date: string; seanceId: number; depart?: boolean }) {
   const [all, setAll] = useState<VideoRec[]>([])
   const [busy, setBusy] = useState(false)
   const reload = () => listVideos().then(setAll)
   useEffect(() => { reload() }, [])
 
-  const mine = all.filter(v => v.date === date && v.seanceId === seanceId)
-  const current = mine[mine.length - 1]
-  const before = all.filter(v => v.date < date)
-  // référence : la toute première vidéo (ton point de départ), sinon la plus récente
-  const ref = before[0]
+  // référence : la vidéo de départ, sinon la toute première
+  const { ref, current } = comparePair(all, date, seanceId)
+  // vidéo de départ filmée à l'instant : on peut encore la refaire
+  const redo = depart && ref?.depart && ref.date === date ? ref : undefined
+  const asDepart = depart && (!ref || !!redo)
 
   const refUrl = useMemo(() => (ref ? URL.createObjectURL(ref.blob) : ''), [ref])
   const curUrl = useMemo(() => (current ? URL.createObjectURL(current.blob) : ''), [current])
@@ -24,7 +24,10 @@ export default function VideoPanel({ date, seanceId }: { date: string; seanceId:
   const onFile = async (f?: File) => {
     if (!f) return
     setBusy(true)
-    try { await saveVideo({ id: uid(), date, seanceId, blob: f }) } finally { setBusy(false); reload() }
+    try {
+      await saveVideo({ id: uid(), date, seanceId, blob: f, ...(asDepart ? { depart: true } : {}) })
+      if (redo) await deleteVideo(redo.id)
+    } finally { setBusy(false); reload() }
   }
 
   return (
@@ -43,7 +46,7 @@ export default function VideoPanel({ date, seanceId }: { date: string; seanceId:
         </div>
       </div>
       <label className="btn ghost" style={{ cursor: 'pointer' }}>
-        {busy ? 'Enregistrement…' : current ? 'Refilmer' : 'Filmer ou choisir une vidéo'}
+        {busy ? 'Enregistrement…' : current || redo ? 'Refilmer' : 'Filmer ou choisir une vidéo'}
         <input type="file" accept="video/*" hidden onChange={e => onFile(e.target.files?.[0])} />
       </label>
       <p className="xs mute" style={{ margin: 0 }}>Les vidéos restent sur ce téléphone, elles ne sont envoyées nulle part.</p>

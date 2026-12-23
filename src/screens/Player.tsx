@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react'
 import { GESTES } from '../data/gestes'
-import { counts } from '../logic/coach'
+import { counts, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import type { Draft } from '../logic/state'
 import { go, useStore } from '../store'
@@ -44,7 +44,12 @@ function say(on: boolean, t: string) {
 let lock: WakeLockSentinel | null = null
 async function wake(on: boolean) {
   try {
-    if (on && !lock) lock = await navigator.wakeLock.request('screen')
+    if (on && !lock) {
+      const l = await navigator.wakeLock.request('screen')
+      lock = l
+      // le navigateur relâche le verrou dès qu'on quitte l'app : il faudra le redemander au retour
+      l.addEventListener('release', () => { if (lock === l) lock = null })
+    }
     if (!on && lock) { await lock.release(); lock = null }
   } catch { /* pas de verrou d'écran */ }
 }
@@ -73,17 +78,17 @@ export default function Player() {
     Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1 })
     if (ph === 'work') { beep(opt.snd, 880, 0.5); say(opt.voice, (st.n > 1 ? 'Round ' + t.r + '. ' : '') + (roundText(st, t.r) || st.t)) }
     if (ph === 'rest') { beep(opt.snd, 520, 0.15, 2); say(opt.voice, 'Repos') }
-    if (ph === 'prep') { beep(opt.snd, 660, 0.15); say(opt.voice, 'Prochain : ' + st.t + '. ' + st.cue) }
+    if (ph === 'prep') { beep(opt.snd, 660, 0.15); say(opt.voice, (dur > 10 ? 'Repos. ' : '') + 'Prochain : ' + st.t + '. ' + st.cue) }
     if (ph === 'manual') { beep(opt.snd, 880, 0.3); say(opt.voice, st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
     if (ph === 'done') { beep(opt.snd, 880, 0.2, 3); say(opt.voice, 'Séance terminée. Bravo.') }
     force()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [steps, opt.snd, opt.voice])
 
-  const startStep = useCallback((prep: boolean) => {
+  const startStep = useCallback((prep: number) => {
     const st = steps[iRef.current]
     T.current.r = 1
-    if (prep) setPhase('prep', 10)
+    if (prep) setPhase('prep', prep)
     else if (st.w) setPhase('work', st.w)
     else setPhase('manual', 0)
   }, [steps, setPhase])
@@ -102,7 +107,7 @@ export default function Player() {
       iRef.current++
       setPos(d => ({ ...d, step: iRef.current }))
       window.scrollTo(0, 0)
-      startStep(true)
+      startStep(Math.max(10, restAfter(st)))
     } else {
       t.run = false
       setPhase('done', 0)
@@ -145,7 +150,7 @@ export default function Player() {
     audio()
     if (ph === 'done') { go('fin'); return }
     if (ph === 'manual') { t.run = true; advance(); return }
-    if (ph === 'idle') { t.run = true; wake(true); startStep(false); return }
+    if (ph === 'idle') { t.run = true; wake(true); startStep(0); return }
     t.run = !t.run
     if (t.run) { t.end = performance.now() + t.left * 1000; wake(true) } else { try { speechSynthesis.cancel() } catch { /* */ } }
     force()
@@ -242,7 +247,7 @@ export default function Player() {
         </div>
       )}
 
-      {p.pk === 'test' && p.g === 'test' && <VideoPanel date={pos.date} seanceId={q.id} />}
+      {p.pk === 'test' && p.g === 'test' && <VideoPanel date={pos.date} seanceId={q.id} depart={i !== lastTest} />}
       {i === lastTest && (
         <div className="card tight">
           <div className="label" style={{ padding: '6px 0' }}>Critères · {checks.filter(Boolean).length} / {q.criteria.length}</div>

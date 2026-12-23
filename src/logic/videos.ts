@@ -4,6 +4,19 @@ export interface VideoRec {
   date: string
   seanceId: number
   blob: Blob
+  /** vidéo de départ, filmée avant d'apprendre : sert de référence */
+  depart?: boolean
+}
+
+/** l'identifiant finit par l'heure d'enregistrement : il range les vidéos d'un même jour */
+const at = (v: VideoRec) => parseInt(v.id.slice(-8), 36) || 0
+export const byDate = (a: VideoRec, b: VideoRec) => (a.date < b.date ? -1 : a.date > b.date ? 1 : at(a) - at(b))
+
+/** La vidéo de référence et celle du jour (`all` rangé du plus ancien au plus récent) */
+export function comparePair(all: VideoRec[], date: string, seanceId: number): { ref?: VideoRec; current?: VideoRec } {
+  const mine = all.filter(v => v.date === date && v.seanceId === seanceId)
+  const ref = all.find(v => v.depart) ?? all.find(v => v.date < date) ?? (mine.length > 1 ? mine[0] : undefined)
+  return { ref, current: mine.filter(v => v !== ref).pop() }
 }
 
 const DB = 'boxe-videos'
@@ -32,7 +45,7 @@ export const deleteVideo = (id: string) => tx('readwrite', s => s.delete(id))
 export const listVideos = async (): Promise<VideoRec[]> => {
   try {
     const all = await tx<VideoRec[]>('readonly', s => s.getAll())
-    return all.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1))
+    return all.sort(byDate)
   } catch {
     return []
   }

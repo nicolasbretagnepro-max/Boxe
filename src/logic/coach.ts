@@ -32,8 +32,20 @@ export function currentPriority(club: ClubLog[], today: string): Priority | null
 
 /* ---------- Programme ---------- */
 
+/** Toutes les séances sont validées : l'app passe en entretien */
+export const levelDone = (state: AppState) => SEANCES.every(s => state.seances[s.id] === 'ok')
+
+/**
+ * La première séance non validée. Une fois le niveau fini, on entretient : d'abord la séance
+ * qui contient le plus de gestes à reprendre, puis celle qui n'a pas été faite depuis le plus longtemps.
+ */
 export function nextSeance(state: AppState): Seance {
-  return SEANCES.find(s => state.seances[s.id] !== 'ok') ?? SEANCES[SEANCES.length - 1]
+  const todo = SEANCES.find(s => state.seances[s.id] !== 'ok')
+  if (todo) return todo
+  const weak = (s: Seance) => s.focus.filter(g => state.gestes[g]?.status === 'learning').length
+  const last = (s: Seance) => state.sessions.reduce((a, x) => (x.seanceId === s.id && x.date > a ? x.date : a), '')
+  // la dernière séance est un bilan, pas un entraînement
+  return SEANCES.slice(0, -1).sort((a, b) => weak(b) - weak(a) || (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : a.id - b.id))[0]
 }
 
 /* ---------- Rappels espacés ---------- */
@@ -44,32 +56,53 @@ export function validateGeste(p: GesteProgress | undefined, today: string): Gest
   return { status: 'acquired', validatedAt: p?.validatedAt ?? today, interval: INTERVALS[0], nextReview: addDays(today, INTERVALS[0]) }
 }
 
-/** Résultat d'un rappel : réussi → intervalle suivant, raté → le geste repasse en cours */
+/** Résultat d'un rappel : réussi → intervalle suivant, raté → le geste repasse en cours et revient dès la séance suivante */
 export function reviewGeste(p: GesteProgress | undefined, success: boolean, today: string): GesteProgress {
-  if (!p || p.status !== 'acquired') return success ? validateGeste(p, today) : { status: 'learning' }
-  if (!success) return { ...p, status: 'learning', interval: undefined, nextReview: undefined }
+  if (!p || p.status !== 'acquired') return success ? validateGeste(p, today) : { ...p, status: 'learning', interval: undefined, nextReview: addDays(today, 1) }
+  if (!success) return { ...p, status: 'learning', interval: undefined, nextReview: addDays(today, 1) }
   const i = INTERVALS.indexOf(p.interval ?? INTERVALS[0])
   const next = INTERVALS[Math.min(i + 1, INTERVALS.length - 1)]
   return { ...p, interval: next, nextReview: addDays(today, next) }
 }
 
-/** Le geste acquis dont le rappel est le plus en retard */
-export function dueReview(gestes: Record<string, GesteProgress>, today: string, exclude: string[] = []): string | null {
-  const due = Object.entries(gestes)
-    .filter(([k, p]) => p.status === 'acquired' && p.nextReview && p.nextReview <= today && !exclude.includes(k))
+/** Rappel dû : la date est passée, ou le geste a déjà été validé puis raté (anciennes données sans date) */
+export const isDue = (p: GesteProgress | undefined, today: string): boolean =>
+  !!p && (p.nextReview ? p.nextReview <= today : p.status === 'learning' && !!p.validatedAt)
+
+/** Les gestes à rappeler, du plus en retard au moins en retard */
+export function dueReviews(gestes: Record<string, GesteProgress>, today: string, max: number, exclude: string[] = []): string[] {
+  return Object.entries(gestes)
+    .filter(([k, p]) => isDue(p, today) && !exclude.includes(k))
     .sort((a, b) => ((a[1].nextReview ?? '') < (b[1].nextReview ?? '') ? -1 : 1))
-  return due[0]?.[0] ?? null
+    .slice(0, max)
+    .map(([k]) => k)
 }
+
+/** Les rappels à juger en fin de séance : tout geste dû travaillé aujourd'hui, hors gestes du jour (jugés par le critère) */
+export const reviewsToJudge = (gestes: Record<string, GesteProgress>, steps: Step[], focus: string[], today: string): string[] =>
+  [...new Set(steps.map(s => s.g))].filter((g): g is string => !!g && !focus.includes(g) && isDue(gestes[g], today))
+
+/** Avis tiré des répétitions comptées ; null si rien n'a été compté */
+export const reviewFromReps = (r: [number, number] | undefined): boolean | null => (r && r[1] ? r[0] / r[1] >= 0.7 : null)
 
 /* ---------- Construction de la séance du jour ---------- */
 
 export interface BuildOptions {
   minutes: 20 | 30 | 45
   priority: Priority | null
-  review: string | null
+  /** gestes à rappeler après l'échauffement */
+  reviews: string[]
   /** pas de renfo jambes (veille du club) */
   noLegs: boolean
 }
+
+/** Change le nombre de rounds en gardant le dernier quand c'est lui qu'on filme */
+function cutRounds(s: Step, n: number): Step {
+  if (n >= s.n) return s
+  const rt = s.rt && (s.film ? [...s.rt.slice(0, n - 1), s.rt[s.n - 1]] : s.rt.slice(0, n))
+  return { ...s, n, rt }
+}
+const FREE = 'Libre : reprends ce qui a été le plus dur.'
 
 const UPPER = ['Rowing × 10 par bras', 'Pompes × 10', 'Woodchop × 8 par côté', 'Planche 35 s']
 
@@ -80,7 +113,7 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
     steps = steps
       .filter(s => s.pk !== 'varier' && s.pk !== 'renfo')
       .map(s => {
-        if (s.pk === 'situation') return { ...s, n: Math.min(s.n, 2), rt: s.rt?.slice(0, 2) }
+        if (s.pk === 'situation') return cutRounds(s, 2)
         if (s.g === 'corde') return { ...s, n: Math.min(s.n, 2) }
         if (s.g === 'mobil') return { ...s, w: 150 }
         return s
@@ -88,7 +121,7 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   } else if (o.minutes === 45) {
     steps = steps.map(s => {
       if (s.pk === 'repeter') return { ...s, n: s.n + 1 }
-      if (s.pk === 'situation') return { ...s, n: s.n + 1, rt: s.rt ? [...s.rt, 'Libre : reprends ce qui a été le plus dur.'] : s.rt }
+      if (s.pk === 'situation') return { ...s, n: s.n + 1, rt: s.rt && (s.film ? [...s.rt.slice(0, -1), FREE, ...s.rt.slice(-1)] : [...s.rt, FREE]) }
       return s
     })
   }
@@ -126,14 +159,15 @@ function fitDuration(steps: Step[], minutes: number): Step[] {
   const target = minutes * 60 * 1.1
   const cuts: ((s: Step[]) => Step[])[] = [
     s => s.filter(x => x.pk !== 'varier' || x.tag),
-    s => s.map(x => (x.pk === 'situation' && x.n > 2 ? { ...x, n: 2 } : x)),
+    s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 2) : x)),
     s => s.map(x => (x.pk === 'repeter' && x.n > 1 && !x.tag ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.pk === 'renfo' && x.n > 1 ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.g === 'corde' && x.n > 2 ? { ...x, n: 2 } : x)),
+    s => s.map(x => (x.w && x.n === 1 && x.r > 15 ? { ...x, r: 15 } : x)),
     s => s.filter(x => x.pk !== 'bouger' || x.tag),
     s => s.map(x => (x.b === 'Priorité coach' && x.n > 1 ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.g === 'mobil' ? { ...x, w: 120 } : x)),
-    s => s.map(x => (x.pk === 'situation' && x.n > 1 ? { ...x, n: 1 } : x)),
+    s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 1) : x)),
     s => s.filter(x => x.pk !== 'renfo'),
     s => s.map(x => (x.g === 'corde' ? { ...x, n: 1 } : x)),
   ]
@@ -145,26 +179,29 @@ function fitDuration(steps: Step[], minutes: number): Step[] {
 }
 
 function addReview(steps: Step[], o: BuildOptions): Step[] {
-  if (o.review && GESTES[o.review] && !steps.some(s => s.g === o.review)) {
-    const G = GESTES[o.review]
-    const rap: Step = {
-      b: 'Rappel', t: G.n, w: 120, n: 1, r: 0, pk: 'rappel', g: o.review,
+  const raps = o.reviews.filter(g => GESTES[g] && !steps.some(s => s.g === g)).map((g): Step => {
+    const G = GESTES[g]
+    return {
+      b: 'Rappel', t: G.n, w: o.reviews.length > 1 ? 90 : 120, n: 1, r: 0, pk: 'rappel', g,
       cue: G.ok, list: ['Vitesse normale, une seule consigne : le critère', 'Compte les répétitions propres'],
       sch: G.sch ?? undefined, v: G.v, tag: 'rappel',
     }
-    let at = 0
-    steps.forEach((s, i) => { if (s.pk === 'echauf' || s.pk === 'install') at = i + 1 })
-    steps.splice(at, 0, rap)
-  }
+  })
+  let at = 0
+  steps.forEach((s, i) => { if (s.pk === 'echauf' || s.pk === 'install') at = i + 1 })
+  steps.splice(at, 0, ...raps)
   return steps
 }
 
+/** Repos avant l'étape suivante : un exercice en un seul round se repose après, pas entre les rounds */
+export const restAfter = (p: Step) => (p.w && p.n === 1 ? Math.min(p.r, 30) : 0)
+
 /** Durée estimée d'une étape (les étapes « à ton rythme » comptent 90 s par tour) */
-export const stepSeconds = (p: Step) => (p.w ? p.w * p.n + p.r * (p.n - 1) : p.r * (p.n - 1) + 90 * p.n)
+export const stepSeconds = (p: Step) => (p.w ? p.w * p.n + p.r * (p.n - 1) + restAfter(p) : p.r * (p.n - 1) + 90 * p.n)
 export const totalSeconds = (steps: Step[]) => steps.reduce((a, p) => a + stepSeconds(p), 0)
 
 /** Étapes où l'on compte les répétitions propres */
-export const counts = (s: Step) => !!s.g && GRADED.includes(s.g) && ['ralentir', 'repeter', 'bouger', 'varier', 'rappel'].includes(s.pk)
+export const counts = (s: Step) => !!s.g && GRADED.includes(s.g) && (['ralentir', 'repeter', 'bouger', 'varier', 'rappel'].includes(s.pk) || (s.pk === 'test' && !s.w))
 
 /* ---------- Régularité et progression ---------- */
 

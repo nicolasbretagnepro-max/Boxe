@@ -4,11 +4,13 @@ import { GESTES } from '../data/gestes'
 import { schemaSvg } from '../data/schemas'
 import { addDays, weekStart } from './dates'
 import {
-  allClub, buildSession, currentPriority, dueReview, feelAdvice, nextSeance,
-  reviewGeste, totalSeconds, validateGeste, weekStreak,
+  allClub, buildSession, counts, currentPriority, dueReviews, feelAdvice, nextSeance,
+  restAfter, reviewFromReps, reviewGeste, reviewsToJudge, totalSeconds, validateGeste, weekStreak,
 } from './coach'
 import { defaultState, type ClubLog, type SessionLog } from './state'
+import { sessionFor } from './plan'
 import { normalize } from './storage'
+import { byDate, comparePair, type VideoRec } from './videos'
 
 const club = (date: string, correction: string, geste: string | null = 'jab'): ClubLog =>
   ({ id: date, date, kind: 'cours', correction, geste, worked: '' })
@@ -56,7 +58,7 @@ describe('séance du jour', () => {
     expect(nextSeance(s).id).toBe(2)
   })
   it('20 min est plus court que 30, et 30 que 45', () => {
-    const base = { priority: null, review: null, noLegs: false }
+    const base = { priority: null, reviews: [], noLegs: false }
     const s = SEANCES[2]
     const t20 = totalSeconds(buildSession(s, { ...base, minutes: 20 }))
     const t30 = totalSeconds(buildSession(s, { ...base, minutes: 30 }))
@@ -66,28 +68,28 @@ describe('séance du jour', () => {
   })
   it('tient dans la durée choisie, même avec priorité et rappel', () => {
     for (const s of SEANCES) for (const m of [20, 30] as const) {
-      const steps = buildSession(s, { minutes: m, priority: { text: 'x', geste: 'jab', date: '2026-12-17' }, review: 'pivot', noLegs: false })
+      const steps = buildSession(s, { minutes: m, priority: { text: 'x', geste: 'jab', date: '2026-12-17' }, reviews: ['pivot'], noLegs: false })
       expect(totalSeconds(steps) / 60, `${s.name} ${m} min`).toBeLessThanOrEqual(m * 1.15)
     }
   })
   it('ajoute une étape priorité coach quand le geste n\'est pas déjà travaillé', () => {
-    const steps = buildSession(SEANCES[0], { minutes: 30, priority: { text: 'Main droite', geste: 'jab', date: '2026-12-17' }, review: null, noLegs: false })
+    const steps = buildSession(SEANCES[0], { minutes: 30, priority: { text: 'Main droite', geste: 'jab', date: '2026-12-17' }, reviews: [], noLegs: false })
     const p = steps.find(s => s.tag === 'priorite')
     expect(p?.g).toBe('jab')
     expect(steps.indexOf(p!)).toBeLessThan(steps.findIndex(s => s.pk === 'situation'))
   })
   it('marque les étapes existantes quand le geste est déjà au programme', () => {
-    const steps = buildSession(SEANCES[2], { minutes: 30, priority: { text: 'Main droite', geste: 'jab', date: '2026-12-17' }, review: null, noLegs: false })
+    const steps = buildSession(SEANCES[2], { minutes: 30, priority: { text: 'Main droite', geste: 'jab', date: '2026-12-17' }, reviews: [], noLegs: false })
     expect(steps.filter(s => s.tag === 'priorite').length).toBeGreaterThan(1)
     expect(steps.filter(s => s.b === 'Priorité coach')).toHaveLength(0)
   })
   it('insère un rappel après l\'échauffement', () => {
-    const steps = buildSession(SEANCES[2], { minutes: 30, priority: null, review: 'pivot', noLegs: false })
+    const steps = buildSession(SEANCES[2], { minutes: 30, priority: null, reviews: ['pivot'], noLegs: false })
     const i = steps.findIndex(s => s.tag === 'rappel')
     expect(steps[i - 1].pk).toBe('echauf')
   })
   it('retire les jambes du renfo la veille du club', () => {
-    const steps = buildSession(SEANCES[0], { minutes: 30, priority: null, review: null, noLegs: true })
+    const steps = buildSession(SEANCES[0], { minutes: 30, priority: null, reviews: [], noLegs: true })
     const r = steps.find(s => s.pk === 'renfo')!
     expect(r.list.join(' ')).not.toMatch(/squat|Fente/i)
   })
@@ -107,8 +109,9 @@ describe('rappels espacés', () => {
   })
   it('trouve le rappel le plus en retard', () => {
     const g = { jab: validateGeste(undefined, '2026-12-01'), pivot: validateGeste(undefined, '2026-12-10') }
-    expect(dueReview(g, '2026-12-21')).toBe('jab')
-    expect(dueReview(g, '2026-12-02')).toBeNull()
+    expect(dueReviews(g, '2026-12-21', 1)).toEqual(['jab'])
+    expect(dueReviews(g, '2026-12-21', 2)).toEqual(['jab', 'pivot'])
+    expect(dueReviews(g, '2026-12-02', 2)).toEqual([])
   })
 })
 
@@ -117,7 +120,7 @@ describe('journal du club', () => {
     const st = defaultState()
     const p = currentPriority(allClub(st), '2026-12-22')
     expect(p?.geste).toBe('esq4')
-    const steps = buildSession(SEANCES[0], { minutes: 30, priority: p, review: null, noLegs: false })
+    const steps = buildSession(SEANCES[0], { minutes: 30, priority: p, reviews: [], noLegs: false })
     const prio = steps.find(s => s.b === 'Priorité coach')!
     expect(prio.rt).toBeTruthy()
     expect(prio.list[0]).toMatch(/^Coach/)
@@ -154,5 +157,84 @@ describe('sauvegarde', () => {
   })
   it('refuse un fichier d\'un autre format', () => {
     expect(() => normalize({ v: 9 })).toThrow()
+  })
+})
+
+describe('fin du niveau et entretien', () => {
+  const done = () => { const s = defaultState(); for (const q of SEANCES) s.seances[q.id] = 'ok'; return s }
+  it('ne repropose pas la séance bilan sans fin', () => {
+    const s = done()
+    const vues: number[] = []
+    let d = '2027-03-01'
+    for (let k = 0; k < 7; k++) { const q = nextSeance(s); vues.push(q.id); s.sessions.push(sess(d, { seanceId: q.id })); d = addDays(d, 3) }
+    expect(vues).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(nextSeance(s).id).toBe(1)
+  })
+  it('commence par la séance qui contient un geste à reprendre', () => {
+    const s = done()
+    s.gestes.direct = { status: 'learning', validatedAt: '2027-01-01' }
+    expect(nextSeance(s).id).toBe(5)
+  })
+})
+
+describe('rappels : aucun geste oublié', () => {
+  it('un rappel raté revient à la séance suivante, y compris dans les anciennes données', () => {
+    const p = reviewGeste(validateGeste(undefined, '2026-12-01'), false, '2026-12-04')
+    expect(dueReviews({ pivot: p }, '2026-12-07', 2)).toEqual(['pivot'])
+    expect(dueReviews({ pivot: { status: 'learning', validatedAt: '2026-12-01' } }, '2026-12-07', 2)).toEqual(['pivot'])
+    // un geste jamais validé se travaille dans sa séance, pas en rappel
+    expect(dueReviews({ pivot: { status: 'learning' } }, '2026-12-07', 2)).toEqual([])
+  })
+  it('sans répétition comptée, le rappel n\'est pas considéré comme réussi', () => {
+    expect(reviewFromReps(undefined)).toBeNull()
+    expect(reviewFromReps([0, 0])).toBeNull()
+    expect(reviewFromReps([7, 10])).toBe(true)
+    expect(reviewFromReps([5, 10])).toBe(false)
+  })
+  it('un geste dû déjà au programme ne bloque pas les autres rappels, et se juge à la fin', () => {
+    const s = defaultState()
+    s.gestes = { pas: validateGeste(undefined, '2026-11-01'), jab: validateGeste(undefined, '2026-11-20') }
+    const plan = sessionFor(s, '2026-12-22', 30, 2) // la séance 2 rappelle déjà le pas glissé
+    expect(plan.reviews).toEqual(['jab'])
+    expect(reviewsToJudge(s.gestes, plan.steps, plan.seance.focus, '2026-12-22').sort()).toEqual(['jab', 'pas'])
+  })
+})
+
+describe('contenu cohérent avec la durée', () => {
+  it('le round à filmer existe toujours, et c\'est le dernier', () => {
+    const p = { text: 'x', geste: 'esq4', date: '2026-12-21' }
+    for (const s of SEANCES) for (const minutes of [20, 30, 45] as const) for (const priority of [null, p]) {
+      const film = buildSession(s, { minutes, priority, reviews: [], noLegs: false }).find(x => x.film)
+      if (!film) continue
+      expect(film.rt, `${s.name} ${minutes}`).toHaveLength(film.n)
+      expect(film.rt![film.n - 1]).toMatch(/Lance la vidéo/)
+      expect(film.rt!.slice(0, -1).join()).not.toMatch(/Lance la vidéo/)
+    }
+    expect(JSON.stringify(SEANCES)).not.toMatch(/round 3|3 rounds/)
+  })
+  it('le repos d\'un exercice en un seul round est pris avant le suivant', () => {
+    const step = SEANCES[1].steps.find(x => x.t === 'Le pivot')!
+    expect(restAfter(step)).toBe(30)
+    expect(restAfter({ ...step, n: 2 })).toBe(0)
+  })
+  it('le bilan compte les répétitions quand il en demande', () => {
+    expect(SEANCES[7].steps.filter(counts).map(x => x.g)).toEqual(['jab', 'undeux'])
+  })
+})
+
+describe('vidéos de test', () => {
+  const v = (id: string, date: string, extra: Partial<VideoRec> = {}): VideoRec => ({ id, date, seanceId: 1, blob: new Blob(), ...extra })
+  const id = (r: string, t: number) => r + t.toString(36)
+  it('compare la vidéo du jour à la vidéo de départ, même filmée le même jour', () => {
+    const dep = v(id('zz', 1798000000000), '2026-12-23', { depart: true })
+    const fin = v(id('aa', 1798000900000), '2026-12-23')
+    const all = [fin, dep].sort(byDate)
+    expect(all.map(x => x.id)).toEqual([dep.id, fin.id])
+    expect(comparePair([dep], '2026-12-23', 1)).toEqual({ ref: dep, current: undefined })
+    expect(comparePair(all, '2026-12-23', 1)).toEqual({ ref: dep, current: fin })
+  })
+  it('retrouve aussi le départ des vidéos déjà enregistrées', () => {
+    const a = v(id('zz', 1798000000000), '2026-12-23'), b = v(id('aa', 1798000900000), '2026-12-23')
+    expect(comparePair([a, b], '2026-12-23', 1)).toEqual({ ref: a, current: b })
   })
 })
