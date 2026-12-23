@@ -41,6 +41,7 @@ export function TabBar({ cur }: { cur: string }) {
 export function Demo({ keys, g, max }: { keys?: string[]; g?: string | null; max?: number }) {
   const v = videosFor([...(g ? FR_FOR[g] ?? [] : []), ...(keys ?? [])], max)
   const [open, setOpen] = useState<string | null>(null)
+  const [sound, setSound] = useState(false)
   if (!v.length) return null
   const cur = v.find(x => x.url === open)
   return (
@@ -54,14 +55,20 @@ export function Demo({ keys, g, max }: { keys?: string[]; g?: string | null; max
           <a key={x.url} href={x.url} target="_blank" rel="noopener"><b>↗</b>{x.t}</a>
         ))}
       </div>
-      {cur?.yt && (
-        <div className={'vplayer' + (cur.short ? ' short' : '')}>
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${cur.yt}${cur.yt.includes('?') ? '&' : '?'}autoplay=1&playsinline=1&rel=0`}
-            title={cur.t} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen loading="lazy" />
-          <a className="xs mute" href={cur.url} target="_blank" rel="noopener">Ouvrir dans YouTube ↗</a>
-        </div>
-      )}
+      {cur?.yt && (() => {
+        const id = cur.yt!.split('?')[0], start = cur.yt!.includes('start=') ? '&' + cur.yt!.split('?')[1] : ''
+        // en boucle et sans le son, comme une animation ; « Avec le son » passe en lecture normale
+        const params = sound ? `autoplay=1&playsinline=1&rel=0${start}` : `autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&rel=0&modestbranding=1${start}`
+        return (
+          <div className={'vplayer' + (cur.short ? ' short' : '')}>
+            <iframe key={id + sound} src={`https://www.youtube-nocookie.com/embed/${id}?${params}`} title={cur.t} allow="autoplay; encrypted-media; picture-in-picture" loading="lazy" />
+            <div className="row" style={{ gap: 14 }}>
+              <button className="link" style={{ minHeight: 36 }} onClick={() => setSound(!sound)}>{sound ? 'Sans le son' : 'Avec le son'}</button>
+              <a className="xs mute" href={cur.url} target="_blank" rel="noopener">YouTube ↗</a>
+            </div>
+          </div>
+        )
+      })()}
       {v.some(x => x.lang === 'en') && <p className="xs mute" style={{ margin: 0 }}>Pour les vidéos en anglais, active les sous-titres traduits en français.</p>}
     </div>
   )

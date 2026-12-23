@@ -1,5 +1,5 @@
 // Cache simple : l'app marche sans réseau une fois ouverte une première fois.
-const CACHE = 'boxe-v1'
+const CACHE = 'boxe-v2'
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])))
@@ -18,6 +18,8 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === location.origin
   const fonts = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')
   if (!sameOrigin && !fonts) return
+  // le numéro de version doit toujours venir du réseau
+  if (url.pathname.endsWith('/version.json')) return
 
   // pages : réseau d'abord (mises à jour), cache si hors ligne
   if (req.mode === 'navigate') {

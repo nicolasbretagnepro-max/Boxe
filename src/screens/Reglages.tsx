@@ -3,6 +3,7 @@ import { WEEKDAYS, WEEKDAY_LABEL } from '../logic/dates'
 import { defaultState, type Settings } from '../logic/state'
 import { askPersist, exportFile, importFile } from '../logic/storage'
 import { back, useStore } from '../store'
+import { applyUpdate, checkUpdate } from '../ui/Update'
 
 function Days({ label, value, onChange }: { label: string; value: number[]; onChange: (v: number[]) => void }) {
   return (
@@ -70,6 +71,12 @@ export default function Reglages() {
       <p className="xs mute" style={{ margin: 0 }}>Les vidéos de test ne sont pas dans la sauvegarde : elles restent dans le téléphone.</p>
       {msg && <div className="card tight small">{msg}</div>}
       <button className="btn ghost" style={{ color: 'var(--redtxt)' }} onClick={() => { if (confirm('Tout effacer ? Ta progression, ton journal et tes réglages seront perdus.')) replace(defaultState()) }}>Tout réinitialiser</button>
+
+      <h2>Version</h2>
+      <div className="card tight row between small">
+        <span className="mute">Version du {__BUILD__}</span>
+        <button className="link" style={{ minHeight: 36 }} onClick={async () => { const v = await checkUpdate(); if (v) applyUpdate(); else setMsg('Tu as déjà la dernière version.') }}>Vérifier</button>
+      </div>
 
       <h2>Installer l'app</h2>
       <p className="small ink2" style={{ margin: 0 }}>Dans Chrome sur Android : menu ⋮ › <b>Ajouter à l'écran d'accueil</b> › Installer. L'app s'ouvre alors en plein écran et marche sans réseau.</p>

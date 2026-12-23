@@ -13,6 +13,7 @@ import Sparring from './screens/Sparring'
 import Today from './screens/Today'
 import { StoreProvider, useRoute } from './store'
 import { SvgDefs } from './ui/common'
+import UpdateBanner from './ui/Update'
 import Lab from './anim/Lab'
 
 function Screen() {
@@ -38,6 +39,7 @@ export default function App() {
   return (
     <StoreProvider>
       <SvgDefs />
+      <UpdateBanner />
       <main><Screen /></main>
     </StoreProvider>
   )

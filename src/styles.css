@@ -117,7 +117,8 @@ ul.clean, ol.clean { margin: 6px 0 0; padding-left: 20px } ul.clean li, ol.clean
 .demo button[aria-pressed='true'] b { color: #fff }
 .vplayer { display: flex; flex-direction: column; gap: 6px; align-items: center }
 .vplayer iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 14px; background: #000 }
-.vplayer.short iframe { width: min(100%, 260px); aspect-ratio: 9 / 16 }
+.vplayer { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px }
+.vplayer.short iframe { width: 180px; aspect-ratio: 9 / 16 }
 .check { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); width: 100%; text-align: left }
 .check:last-child { border-bottom: 0 }
 .check .box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--mute); display: grid; place-items: center; flex: none; font-size: 14px; color: #fff }
@@ -209,3 +210,4 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .a-oppsleeve { fill: var(--amber); opacity: .28 }
 .a-oppzone { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 3 4; opacity: .9 }
 .anim-view { position: absolute; right: 12px; top: 8px; font-size: 11px; font-weight: 600; color: var(--mute); letter-spacing: .02em; pointer-events: none }
+.update { position: fixed; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); z-index: 20; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 16px; background: var(--redbtn); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.35) }
