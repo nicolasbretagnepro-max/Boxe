@@ -1,7 +1,8 @@
 import { ALL_SEANCES } from '../data/seances'
 import type { Seance, Step } from '../data/types'
 import { allClub, buildSession, currentPriority, dueReviews, nextSeance, palierOf, type Priority } from './coach'
-import { addDays, dow } from './dates'
+import { CLUB_DEPLACE } from '../data/journal'
+import { addDays, dow, weekStart } from './dates'
 import { miniSteps, notionOf } from './pratique'
 import type { AppState } from './state'
 
@@ -13,6 +14,10 @@ export interface TodayPlan {
   noLegs: boolean
   minutes: 20 | 30 | 45
 }
+
+/** Cours au club ce jour-là : le jour habituel, sauf les semaines où il est déplacé */
+export const jourDeClub = (state: AppState, d: string): boolean =>
+  CLUB_DEPLACE[weekStart(d)]?.includes(d) ?? state.settings.clubDays.includes(dow(d))
 
 /** La séance telle qu'elle sera jouée ce jour-là */
 export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45, seanceId?: number, mini?: string): TodayPlan {
@@ -28,6 +33,6 @@ export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45
   // les gestes déjà au programme sont jugés en fin de séance : on rappelle les autres
   const inSeance = [...seance.focus, ...seance.steps.flatMap(s => s.g ?? [])]
   const reviews = dueReviews(state.gestes, date, m === 20 ? 1 : 2, inSeance)
-  const noLegs = state.settings.clubDays.includes(dow(addDays(date, 1)))
+  const noLegs = jourDeClub(state, addDays(date, 1))
   return { seance, steps: buildSession(seance, { minutes: m, priority, reviews, noLegs, palier: priority?.geste ? palierOf(state.sessions, priority.geste) : 0 }), priority, reviews, noLegs, minutes: m }
 }

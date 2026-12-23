@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ALL_SEANCES } from '../data/seances'
 import { levelDone, nextSeance, serie, weekCount } from '../logic/coach'
-import { addDays, dayName, dayNum, dayShort, diffDays, dow } from '../logic/dates'
+import { addDays, dayName, dayNum, dayShort, diffDays } from '../logic/dates'
+import { jourDeClub } from '../logic/plan'
 import { reussis, UNITS } from '../logic/pratique'
 import { bas, dansJours, heure, propose, rdvActif, titreJour } from '../logic/rdv'
 import type { SessionLog } from '../logic/state'
@@ -79,8 +80,8 @@ function Rdv({ t, minutes }: { t: string; minutes: number }) {
       </div>
       <div className="rdv-jours" role="group" aria-label="Jour de ta prochaine séance">
         {Array.from({ length: 6 }, (_, k) => addDays(t, k + 1)).map(d => (
-          <button key={d} aria-pressed={jour === d} aria-label={`${dayName(d)} ${dayNum(d)}${state.settings.clubDays.includes(dow(d)) ? ', jour de club' : ''}`} onClick={() => setJour(d)}>
-            <span>{dayShort(d)}</span><b>{dayNum(d)}</b><small>{state.settings.clubDays.includes(dow(d)) ? 'club' : ' '}</small>
+          <button key={d} aria-pressed={jour === d} aria-label={`${dayName(d)} ${dayNum(d)}${jourDeClub(state, d) ? ', jour de club' : ''}`} onClick={() => setJour(d)}>
+            <span>{dayShort(d)}</span><b>{dayNum(d)}</b><small>{jourDeClub(state, d) ? 'club' : ' '}</small>
           </button>
         ))}
       </div>

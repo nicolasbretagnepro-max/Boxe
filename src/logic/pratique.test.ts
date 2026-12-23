@@ -6,7 +6,8 @@ import type { Step } from '../data/types'
 import { counts, serie, totalSeconds, weekCount, weekStreak } from './coach'
 import { afterNote, canPractice, gesteLevel, miniGeste, miniSteps, UNITS } from './pratique'
 import { ANNONCES, annoncesDe, aDesAnnonces, PAR_ROUND, tire } from '../data/annonces'
-import { sessionFor } from './plan'
+import { addDays } from './dates'
+import { jourDeClub, sessionFor } from './plan'
 import { heure, propose, rdvActif, rdvTexte } from './rdv'
 import { defaultState, type SessionLog } from './state'
 
@@ -129,8 +130,8 @@ describe('série et joker', () => {
 describe('prochain rendez-vous', () => {
   it('propose dans 2 jours, ou 3 si c\'est un jour de club', () => {
     const s = defaultState() // club le jeudi
-    expect(propose(s, '2026-12-23')).toBe('2026-12-25')
-    expect(propose(s, '2026-12-22')).toBe('2026-12-25')
+    expect(propose(s, '2026-11-17')).toBe('2026-11-20')
+    expect(propose(s, '2026-11-18')).toBe('2026-11-20')
   })
   it('s\'affiche la veille, le jour même, puis rassure', () => {
     const s = { ...defaultState(), rdv: { date: '2026-12-26', time: '10:30' } }
@@ -141,5 +142,18 @@ describe('prochain rendez-vous', () => {
     expect(rdvTexte({ ...s, sessions: [sess({ date: '2026-12-26' })] }, '2026-12-27')).toBe('')
     expect(rdvActif({ ...s, sessions: [sess({ date: '2026-12-26' })] }, '2026-12-26')).toBeUndefined()
     expect(heure('09:00')).toBe('9 h')
+  })
+})
+
+describe('cours du club déplacé', () => {
+  it('suit le vrai jour de cours, puis revient au jour habituel', () => {
+    const s = defaultState() // club le jeudi
+    const club = Array.from({ length: 21 }, (_, k) => addDays('2026-12-21', k)).filter(d => jourDeClub(s, d))
+    expect(club).toEqual(['2026-12-21', '2026-12-30', '2027-01-07'])
+  })
+  it('pas de renfo des jambes la veille du vrai cours, ni à tort la veille du jeudi', () => {
+    const s = defaultState()
+    expect(['2026-12-23', '2026-12-29', '2026-12-30', '2027-01-06'].map(d => sessionFor(s, d).noLegs)).toEqual([false, true, false, true])
+    expect(propose(s, '2026-12-28')).toBe('2026-12-31')
   })
 })

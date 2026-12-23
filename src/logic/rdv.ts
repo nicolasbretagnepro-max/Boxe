@@ -1,4 +1,5 @@
-import { addDays, dayName, diffDays, dow } from './dates'
+import { addDays, dayName, diffDays } from './dates'
+import { jourDeClub } from './plan'
 import type { AppState } from './state'
 
 /** Première lettre en minuscule, pour placer un titre dans une phrase */
@@ -18,7 +19,7 @@ export const rdvActif = (s: AppState, t: string) =>
 /** Jour proposé : dans 2 jours, ou 3 si c'est un jour de club */
 export const propose = (s: AppState, t: string) => {
   const d = addDays(t, 2)
-  return s.settings.clubDays.includes(dow(d)) ? addDays(t, 3) : d
+  return jourDeClub(s, d) ? addDays(t, 3) : d
 }
 
 /** Rappel affiché sur l'accueil tant que la séance n'est pas faite */

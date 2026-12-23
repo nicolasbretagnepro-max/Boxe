@@ -28,3 +28,12 @@ export const CLUB_NOTES: ClubLog[] = [
     worked: '',
   },
 ]
+
+/**
+ * Semaines où le cours change de jour (fêtes, vacances). Clé : le lundi de la semaine ; valeur : les vrais jours de cours,
+ * à la place du jour habituel des réglages. Liste vide : pas de cours cette semaine-là.
+ */
+export const CLUB_DEPLACE: Record<string, string[]> = {
+  '2026-12-21': ['2026-12-21'], // Noël : lundi au lieu de jeudi
+  '2026-12-28': ['2026-12-30'], // Nouvel An : mercredi au lieu de jeudi
+}

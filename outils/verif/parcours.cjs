@@ -207,7 +207,12 @@ const essais = {
       if (!/10 h 30/.test(await p.locator('.wrap').innerText()) || !await y(p, 'text=Changer')) ko('retour', 'le rendez-vous est perdu')
       if (!/Séance 4/.test(await p.locator('.rdv-lien').innerText())) ko('retour', 'la prochaine séance n’est pas annoncée')
       await p.click('text=Changer'); await controle(p, 'changer le rendez-vous')
-      await p.evaluate(([h, j]) => { const e = JSON.parse(localStorage['boxe-app-v1']); e.sessions[0].date = h; e.rdv.date = j; localStorage['boxe-app-v1'] = JSON.stringify(e) }, [hier, jour]); await p.reload(); await p.waitForTimeout(200)
+      // semaine où le cours passe du jeudi au mercredi
+      await p.clock.setFixedTime(new Date(2026, 11, 28, 18)); await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1']); e.sessions[0].date = '2026-12-28'; delete e.rdv; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload(); await p.waitForTimeout(200)
+      const club = await p.locator('.rdv-jours button[aria-label*="jour de club"]').evaluateAll(l => l.map(x => x.getAttribute('aria-label')).join())
+      if (club !== 'mercredi 30, jour de club') ko('retour', `cours déplacé mal affiché : ${club}`)
+      await p.clock.setFixedTime(new Date())
+      await p.evaluate(([h, j]) => { const e = JSON.parse(localStorage['boxe-app-v1']); e.sessions[0].date = h; e.rdv = { date: j, time: '10:30' }; localStorage['boxe-app-v1'] = JSON.stringify(e) }, [hier, jour]); await p.reload(); await p.waitForTimeout(200)
       await controle(p, 'jour du rendez-vous')
       if (!await y(p, "text=C'est ton jour de séance, 10 h 30.") || !await y(p, 'text=Démarrer')) ko('retour', 'le rendez-vous n’est pas rappelé')
       await p.context().close()
