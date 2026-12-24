@@ -3,6 +3,7 @@ import sys,os,time,importlib,json
 which,sh,ns=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); step=int(sys.argv[4]) if len(sys.argv)>4 else 1
 from lookC import *
 from lookV import buildV,STY
+from lookW import buildW,DIV
 clipn=os.environ.get('CLIP','hook'); clip=importlib.import_module(clipn); FPS=24
 D=os.environ.get('OUT','out/')+which+'/'; os.makedirs(D,exist_ok=True)
 sm=lambda x:(lambda x:x*x*(3-2*x))(np.clip(x,0,1)); mixv=lambda a,b,s:tuple(np.asarray(a)*(1-s)+np.asarray(b)*s)
@@ -20,7 +21,7 @@ if which=='A':
         s=sm(i/(n-1)); dip=np.sin(np.pi*s)**2; S.append(dict(t=IMP,cam=(*orb(17+138*s,4.35-.35*dip,1.25-.62*dip,.92-.20*dip),72)))
     cb=orb(155,4.35,1.25)
     for t in seg(IMP,END,1.5)+[END]*5+seg(0,END,3.0)+[END]*5: S.append(dict(t=t,cam=(*cb,72)))
-elif which[0] in 'BV':
+elif which[0] in 'BVF':
     for t in [0]*4+seg(0,END,END)+[END]*5+seg(0,END,5.6)+[END]*6: S.append(dict(t=t))
 else:
     full=((.9,-5.,1.3),(0,-.02,.93),80); legs=((1.5,-4.75,1.1),(.0,-.02,.88),84); foot=((1.75,-2.35,1.45),(.09,-.07,.27),84); bust=((.75,-4.95,1.25),(-.05,-.02,.925),84)
@@ -40,8 +41,9 @@ if __name__=='__main__' and sh>=0:
     sc=reset(); cycles(sc,8,720,1280)
     if which=='A':
         F=build(sc,clipn); sc.view_settings.look='AgX - Medium High Contrast'; sc.camera=cam(sc,(0,0,0),(0,0,1),72); dof=sc.camera.data.dof; dof.use_dof=True; dof.aperture_fstop=3.5
-    elif which[0] in 'BV':
+    elif which[0] in 'BVF':
         if which=='B': F=buildB(sc,clipn,clip); sc.view_settings.view_transform='Standard'; sc.view_settings.exposure=-.5
+        elif which in DIV: F=buildW(sc,clipn,clip,which); sc.cycles.samples=10
         else: F=buildV(sc,clipn,clip,which)
         A=activation(clip,[d['t'] for d in S]); c1=cam(sc,(.95,-5.,1.3),(-.03,-.02,.915),84); c2=cam(sc,(1.75,-2.15,.62),(.06,-.12,.125),122); c3=cam(sc,(0,0,1),(0,0,0),80); c3.location=(.045,-.13,6); c3.rotation_euler=(0,0,np.pi); c3.data.lens=140
     else:
@@ -55,9 +57,9 @@ if __name__=='__main__' and sh>=0:
         if last!=t: o=clip.pose(t)[1]; F.set(o,t); last=t
         if which=='A':
             p,l,z=d['cam']; aim(sc.camera,p,l); sc.camera.data.lens=z; dof.focus_distance=(mathutils.Vector(p)-mathutils.Vector((0,-.1,p[2]))).length; sc.render.filepath=f; bpy.ops.render.render(write_still=True)
-        elif which[0] in 'BV':
+        elif which[0] in 'BVF':
             from PIL import Image
-            F.act(A[i]); im=Image.new('RGB',(720,1280),STY[which]['div'] if which in STY else (12,15,21))
+            F.act(A[i]); im=Image.new('RGB',(720,1280),STY[which]['div'] if which in STY else DIV.get(which,(12,15,21)))
             
             old='out/B_v1/%04d.png'%i; part=which=='B' and os.path.exists(old) and not(.56<=t<=.86)   # retouche : seule la vue de dessus change hors impact
             if part: im=Image.open(old).convert('RGB')

@@ -23,16 +23,13 @@ def buildW(sc,clipname,clip,k):
         g,es=L('#a4ff00'),.42; corps=(.46,.44,.60); nuit=(.018,.014,.050); gb=(.10,.07,.26); gm=nacre('gantG',gb,.25,.6)
         M=dict(body=allume(nacre('corps',corps,.34,.55),g,es),eye=nacre('oeil',corps),boots=allume(nacre('bottes',nuit,.25,.6),g,es),sole=allume(pbr('semelle',(.55,.5,.8),.4)[0],g,es),shorts=allume(nacre('short',nuit,.38,.55),g,es),gloveL=gm,gloveR=nacre('gantD',(.10,.07,.26),.25,.6),cuff=nacre('m',(.5,.48,.65),.3),strap=nacre('st',(.02,.015,.05),.3))
         bg=L('#0b0820'); m,nt,b=grille((.010,.008,.030),(.16,.09,.55),.30); b.inputs['Metallic'].default_value=0; b.inputs['Specular IOR Level'].default_value=.22; fondu(m,nt,b,bg,1.3,4.8); trace=emi('trace',L('#59e6ff'),1.2)
-        world(sc,bg,1.); area((-1.8,-3.2,3.2),(0,0,1),1.8,130,(.93,.92,1)); area((-2.6,2.0,2.9),(0,0,1.),1.,350,(.12,.65,1),2.4); area((2.8,2.1,2.),(0,0,1.05),1.,360,(.95,.14,.85),2.4); area((3.0,-2.4,1.2),(0,0,.8),1.5,45,(.45,.30,1))
+        world(sc,bg,1.); area((-1.8,-3.2,3.2),(0,0,1),1.8,130,(.93,.92,1)); cy=area((-2.6,2.0,2.9),(0,0,1.),1.,350,(.12,.65,1),2.4); area((-2.6,2.0,2.9),(0,0,1.),1.,38,(.12,.55,1),2.4); area((2.8,2.1,2.),(0,0,1.05),1.,360,(.95,.14,.85),2.4); area((3.0,-2.4,1.2),(0,0,.8),1.5,45,(.45,.30,1))
     elif k=='R':
         g,es=L('#e23c14'),.10; creme=L('#ecdcbc'); pet=L('#1d5c63'); brun=L('#5b2e1b'); gb=brun; gm=pbr('gantG',gb,.42)[0]
         M=dict(body=allume(pbr('corps',creme,.55)[0],g,es),eye=pbr('oeil',creme,.5)[0],boots=allume(pbr('bottes',brun,.5)[0],g,es),sole=allume(pbr('semelle',creme,.6)[0],g,es),shorts=allume(shortsmat(pet,creme),g,es),gloveL=gm,gloveR=pbr('gantD',pet,.42)[0],cuff=pbr('m',creme,.6)[0],strap=pbr('st',L('#d99a2b'),.6)[0])
         sol=L('#dcc190'); m,nt,b=grille(sol,L('#bf9f68'),.9); trace=emi('trace',L('#5b2e1b'),1.)
-        # mur : arcs concentriques années 70, dans des tons proches pour ne pas voler la vedette
-        w,wn,wb=pbr('mur',None,.95); ge=node(wn,'ShaderNodeNewGeometry'); vm=node(wn,'ShaderNodeVectorMath',operation='DISTANCE'); vm.inputs[1].default_value=(-.62,3.4,.35); wn.links.new(ge.outputs['Position'],vm.inputs[0]); mr=node(wn,'ShaderNodeMath',operation='DIVIDE'); mr.inputs[1].default_value=4.; wn.links.new(vm.outputs['Value'],mr.inputs[0]); cr=node(wn,'ShaderNodeValToRGB'); cr.color_ramp.interpolation='CONSTANT'
-        E=cr.color_ramp.elements; E[0].position=0; E[0].color=(*L('#f0deb8'),1); E[1].position=.26; E[1].color=(*L('#e2b04e'),1)
-        for p,c in((.33,'#c8743c'),(.40,'#3f7c7c'),(.47,'#ecd9b2')): e=E.new(p); e.color=(*L(c),1)
-        wn.links.new(mr.outputs[0],cr.inputs[0]); wn.links.new(cr.outputs[0],wb.inputs['Base Color']); mesh('mur',[(-12,3.4,-.1),(12,3.4,-.1),(12,3.4,9),(-12,3.4,9)],[(0,1,2,3)],w,smooth=False)
+        # mur uni, un ton plus soutenu que le mannequin pour qu'il se détache
+        w=pbr('mur',L(os.environ.get('MUR','#e2b878')),.95)[0]; mesh('mur',[(-12,3.4,-.1),(12,3.4,-.1),(12,3.4,9),(-12,3.4,9)],[(0,1,2,3)],w,smooth=False)
         world(sc,(1,.96,.90),.55); area((-2.4,-3.0,3.6),(0,0,.95),1.1,185,(1,.95,.87)); area((2.8,-1.2,2.2),(0,0,1),1.8,45,(1,.85,.68)); area((0,1.2,4.2),(0,3.4,1.6),2.5,60,(1,.92,.8))
     else:
         g,es=L('#3d5a1e'),.0; b1,b2=L('#b07c4a'),L('#cf9f69'); lin_=L('#efe7d6'); cuir=L('#7a4526'); gb=cuir; gm=leather('gantG',gb,.5)
@@ -56,6 +53,12 @@ def buildW(sc,clipname,clip,k):
     F=Var(M,clipname,gm); F.gb,F.gl,F.es=gb,g,es; gm.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(*g,1); mesh('sol',[(-30,-30,0),(30,-30,0),(30,30,0),(-30,30,0)],[(0,1,2,3)],m,smooth=False)
     for q in sc.objects:
         if q.type=='LIGHT': q.visible_camera=False
+    if k=='F':   # le contre-jour bleu n'éclaire que le mannequin : sinon il brûle le sol dans la vue des pieds
+        co=bpy.data.collections.new('mannequin')
+        for q in list(F.o.values())+[F.sh]+list(F.g.values()):
+            try: co.objects.link(q)
+            except (ReferenceError,RuntimeError): pass
+        cy.light_linking.receiver_collection=co
     for p in('body','boots','sole'): attr_rest(F.o[p],C['parts'][p]['v'])
     attr_rest(F.sh,subdiv_rest(C['parts']['shorts']['v'],C['parts']['shorts']['f'],0,0)); o0=clip.pose(0)[1]
     for S in 'LR': ribbon('empreinte'+S,sole_outline(S,o0),.009,trace)
