@@ -2,6 +2,7 @@
 import sys,time; from scene import *; import importlib
 cl=sys.argv[1]; clip=importlib.import_module(cl); FPS=150; WARM=.7; TAIL=.35
 n=int((WARM+clip.END+TAIL)*FPS); ts=[min(max(i/FPS-WARM,0),clip.END) for i in range(n)]
+if getattr(clip,'CYCLE',0): ts=[(i/FPS-WARM)%clip.CYCLE for i in range(n)]   # geste répété : le tissu arrive déjà en mouvement
 poses={}
 for t in ts:
     k=round(t,5)

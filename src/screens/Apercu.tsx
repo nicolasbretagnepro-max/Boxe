@@ -1,3 +1,4 @@
+import Exos from '../ui/Exos'
 import { totalSeconds } from '../logic/coach'
 import { fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
@@ -68,7 +69,7 @@ export default function Apercu({ params }: { params: string[] }) {
                 </summary>
                 <div className="dbody">
                   <p><b>{p.cue}</b></p>
-                  <ul className="clean">{p.list.map(x => <li key={x}>{x}</li>)}</ul>
+                  <Exos list={p.list} simple />
                   {p.g && <a className="link" href={`#/geste/${p.g}`}>Fiche du geste ›</a>}
                 </div>
               </details>
