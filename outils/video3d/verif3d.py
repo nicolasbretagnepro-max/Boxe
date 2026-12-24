@@ -49,7 +49,15 @@ for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
         r(tag+' : coude plié (°)',round(e_),(64 if ty=='U' else 70)<=e_<=112); f_=o['W'+S]-o['E'+S]; f_=f_/np.linalg.norm(f_); inc=np.degrees(np.arcsin(f_[2]))
         if ty=='C': r(tag+' : avant-bras à plat (°)',round(inc),abs(inc)<(28 if corps_ else 14)); r(tag+' : coude sous le poing (cm)',((z-o['E'+S][2])*100).round(1),-6<(z-o['E'+S][2])*100<(24 if corps_ else 11))
         else: r(tag+' : avant-bras vertical (°)',round(inc),inc>50); pass
-    if ty!='D': r(tag+' : poing face à la cible (cm)',(o['fist'+S][0]*100).round(1),abs(o['fist'+S][0])<(.14 if corps_ else .075)); lar=np.abs(np.array([q_['W'+S][0]-q_['head'][0] for q_ in O[at(t0):at(imp)+1]])).max(); r(tag+' : détour du poignet sur le côté (cm)',(lar*100).round(1),lar<.33)
+    AD=getattr(m,'adv',None)
+    if AD and m.COUPS:   # avec un adversaire : le poing touche sa cible (centre du gant au crâne 15 cm, au flanc 23,5 cm), sans traverser un gant
+        from duo import tete,degagement; a_=AD(imp); f_=O[at(imp)]['fist'+S]
+        if corps_: q_=np.linalg.norm((f_-a_['pos']['spine02'])[:2])*100; r(tag+' : du poing à son flanc (cm)',round(float(q_),1),20<q_<26.5)
+        else: q_=np.linalg.norm((f_-tete(a_))[:2])*100; r(tag+' : du poing à son visage (cm)',round(float(q_),1),11<q_<18)
+        g_=[degagement(AD(t_),m.pose(t_)[1]) for t_ in np.arange(imp-.12,imp+.061,.02)]; q_=min(min(v['gantG'],v['gantD']) for v in g_); r(tag+' : passe entre ses gants (cm, négatif = contact)',round(float(q_),1),q_>-1)
+    if ty!='D':
+        if not(AD and m.COUPS): r(tag+' : poing face à la cible (cm)',(o['fist'+S][0]*100).round(1),abs(o['fist'+S][0])<(.14 if corps_ else .075))
+        lar=np.abs(np.array([(Rz(-R[k_][0].get('A',0))@(O[k_]['W'+S]-O[k_]['head']))[0] for k_ in range(at(t0),at(imp)+1)])).max(); r(tag+' : détour du poignet sur le côté (cm)',(lar*100).round(1),lar<.33)
     if ty!='U': r(tag+' : hauteur du poing (m)',z.round(2),(1.00<z<1.26) if corps_ else 1.50<z<1.64)
     else: r(tag+' : hauteur du poing (m)',z.round(2),1.44<z<1.66)
     F=A('fist'+S); v=np.linalg.norm(np.gradient(F,.01,axis=0),axis=1)
@@ -62,4 +70,8 @@ for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
    
     pk=lambda k:ts[at(t0)+np.abs(np.gradient([p[k] for p,_ in R],.01))[at(t0):at(imp)+1].argmax()]; pp=ts[at(t0)+v[at(t0):at(imp)+1].argmax()]; r(tag+' : ordre talon, bassin, buste, poing (s)',(pk(PP),pk('pel'),pk('tho'),pp),pk(PP)<=pk('pel')+.03 and pk('pel')<=pk('tho')+.02 and pk('tho')<=pp+.05)
     print('       ',tag,'talon arrière',round(P['rfh']*100,1),'cm, poids avant',round(o['w']*100),'%, vitesse max',v[at(t0):at(imp)+1].max().round(1),'m/s')
+if getattr(m,'adv',None):
+    from duo import degagement
+    g_=[(degagement(m.adv(t_),o_) if 0 else degagement(o_,m.adv(t_)),t_) for t_,o_ in zip(ts[::2],O[::2])]; k_=min(g_,key=lambda q:q[0]['tete']); r('son coup passe à côté de la tête (cm, instant)',(round(float(k_[0]['tete']),1),float(k_[1])),k_[0]['tete']>1)
+    ct=getattr(m,'CONTACT',None); k_=min(g_,key=lambda q:min(q[0]['gantG'],q[0]['gantD'])); q_=float(min(k_[0]['gantG'],k_[0]['gantD'])); r('son bras contre mes gants (cm, négatif = contact'+(' voulu' if ct else '')+')',(round(q_,1),float(k_[1])),(-3<q_<2) if ct else q_>-1)
 print(c,'->',bad,'alerte(s)')

@@ -34,6 +34,8 @@ def activation2(clip,ts):
     for a,b,S in PO:      # déplacements : la jambe qui pousse, pendant qu'elle pousse
         if clip.COUPS and any(a<q_[1]+.05 and b>q_[0]-.05 for q_ in clip.COUPS): continue   # déjà montré par le coup
         x=r(tt-a-.02,.015)*r(b-tt,.020); met('pied'+S,x); met('cuisse'+S,x)
+    for a,b,Z in getattr(clip,'VERT',[]):   # défenses : zones données, avec leur moment
+        for c_ in Z: met(c_,r(tt-a-.02,.015)*r(b-tt,.020))
     return np.stack([np.interp(ts,tt,A[:,k]) for k in range(len(CAN))],1)
 def installe(F,gm2):
     F.gw={p:poids(p) for p in('body','boots','sole')}; from scipy.spatial import cKDTree
