@@ -197,6 +197,8 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .pic .a-lbl, .pic .a-view, .pic .a-focus { display: none }
 .pic.mini { width: 48px; height: 48px; border-radius: 12px; flex: none }
 .pic.mini img { width: 210%; left: -52%; transform: translateY(-18%) }
+.pic.vues img { transform: translateY(-1.5%) }
+.pic.vues.mini img { transform: translateY(-4%) }
 
 /* vidéo du geste */
 .demo { display: flex; flex-direction: column; gap: 8px }
@@ -205,6 +207,12 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .demo-vid video { display: block; width: 100%; height: min(42vh, 380px); object-fit: contain }
 .demo-slow { position: absolute; right: 10px; top: 10px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #24242b; color: #f3f3f6; font-weight: 600; font-size: 15px }
 .demo-slow[aria-pressed='true'] { background: #f3f3f6; color: #17171c }
+.demo-big { position: absolute; left: 10px; top: 10px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 22px; background: #24242b; color: #f3f3f6; font-weight: 600; font-size: 15px }
+/* tout l'écran : les boutons restent sous le pouce, hors de l'encoche */
+.demo-stage.grand { position: fixed; inset: 0; z-index: 30; border-radius: 0; display: grid; place-items: center; touch-action: none }
+.demo-stage.grand .demo-vid video, .sess .demo-stage.grand .demo-vid video { height: 100vh; height: 100dvh }
+.demo-stage.grand > .demo-big, .demo-stage.grand > .demo-slow { top: calc(10px + env(safe-area-inset-top)) }
+.demo-stage.grand > .demo-big { padding: 0 16px 0 10px }
 .demo-pick { gap: 6px }
 
 /* ---------- Séance ---------- */

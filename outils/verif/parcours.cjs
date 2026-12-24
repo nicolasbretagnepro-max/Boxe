@@ -160,6 +160,16 @@ const essais = {
       const v = await p.evaluate(async () => { const s = document.querySelector('.demo video')?.src; return s ? (await fetch(s, { method: 'HEAD' })).headers.get('content-type') : 'ok' })
       if (!/video|ok/.test(v || '')) ko(k, 'vidéo introuvable')
     }
+    // la vidéo s'agrandit à tout l'écran, se réduit par le bouton ou Échap, et rend la fiche telle quelle
+    await va(p, 'biblio/hook3'); const avant = await p.locator('.demo video').boundingBox()
+    for (const sortie of ['bouton', 'Échap']) {
+      await p.click('[aria-label="Agrandir la vidéo"]'); await controle(p, 'vidéo agrandie')
+      const g = await p.locator('.demo video').boundingBox()
+      if (g.x !== 0 || g.y !== 0 || g.width < 360 || g.height < 640) ko('vidéo agrandie', "n'occupe pas tout l'écran")
+      if (sortie === 'bouton') await p.click('[aria-label="Réduire la vidéo"]'); else await p.keyboard.press('Escape')
+      const r = await p.locator('.demo video').boundingBox()
+      if (r.height !== avant.height) ko('vidéo agrandie', `ne se réduit pas (${sortie})`)
+    }
     for (const k of l.filter((_, i) => i % 5 === 0)) {
       await va(p, k); await p.click("text=M'entraîner 5 min"); await p.waitForTimeout(150); await joue(p, `5 min ${k}`, false)
       await p.click('text=Voir le bilan'); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(100)

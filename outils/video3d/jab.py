@@ -1,10 +1,10 @@
-"""Jab (1), droitier, sur place. Temps en secondes à vitesse réelle, impact à 0.55 ; aller 0,25 s, retour 0,27 s (relevés filmés)."""
+"""Jab (1), droitier, avec un petit pas : le pied avant glisse, l'arrière suit, puis retour à la place de départ. Temps en secondes à vitesse réelle, impact à 0.55 ; aller 0,25 s, retour 0,27 s (relevés filmés)."""
 from motion import *
-IMP=.55; END=1.1
+IMP=.55; END=1.5; PAS=.14; MAIN='L'; COUPS=[(.28,.55,'L')]
 k=K
 G=(.157,.296,-.174)                       # garde : poignet avant (gauche, avant, haut) par rapport à la tête
 T=dict(
- lfx=k({0:.165}),lfy=k({0:-.25}),rfx=k({0:-.165}),rfy=k({0:.30}),
+ lfx=k({0:.165}),lfy=k({0:-.25,.30:-.25,.50:-.25-PAS,1.14:-.25-PAS,1.34:-.25,END:-.25}),lfz=k({0:0,.30:0,.40:.012,.50:0,1.14:0,1.24:.012,1.34:0,END:0}),rfx=k({0:-.165}),rfy=k({0:.30,.56:.30,.76:.30-PAS,1.00:.30-PAS,1.20:.30,END:.30}),rfz=k({0:0,.56:0,.66:.010,.76:0,1.00:0,1.10:.010,1.20:0,END:0}),
  lfa=k({0:15}),lfh=k({0:.004,.28:.012,.45:0,.7:0,.95:.004,END:.004}),
  # pied arrière : il pousse, le talon monte jusqu'à l'impact puis redescend avec le bras
  rfa=k({0:50,.27:50,.55:43,.64:43,.95:50,END:50}),

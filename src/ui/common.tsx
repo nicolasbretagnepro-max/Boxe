@@ -25,6 +25,7 @@ export const Icon = {
   prev: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>,
   next: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>,
   plus: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><path d="M12 5v14M5 12h14" /></svg>,
+  expand: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>,
   chev: <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
   left: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M15 5l-7 7 7 7" /></svg>,
   right: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,

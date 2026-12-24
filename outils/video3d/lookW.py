@@ -22,8 +22,8 @@ def buildW(sc,clipname,clip,k):
     if k=='F':
         g,es=L('#a4ff00'),.42; corps=(.46,.44,.60); nuit=(.018,.014,.050); gb=(.10,.07,.26); gm=nacre('gantG',gb,.25,.6)
         M=dict(body=allume(nacre('corps',corps,.34,.55),g,es),eye=nacre('oeil',corps),boots=allume(nacre('bottes',nuit,.25,.6),g,es),sole=allume(pbr('semelle',(.55,.5,.8),.4)[0],g,es),shorts=allume(nacre('short',nuit,.38,.55),g,es),gloveL=gm,gloveR=nacre('gantD',(.10,.07,.26),.25,.6),cuff=nacre('m',(.5,.48,.65),.3),strap=nacre('st',(.02,.015,.05),.3))
-        bg=L('#0b0820'); m,nt,b=grille((.010,.008,.030),(.16,.09,.55),.30); b.inputs['Metallic'].default_value=0; b.inputs['Specular IOR Level'].default_value=.22; fondu(m,nt,b,bg,1.3,4.8); trace=emi('trace',L('#59e6ff'),1.2)
-        world(sc,bg,1.); area((-1.8,-3.2,3.2),(0,0,1),1.8,130,(.93,.92,1)); cy=area((-2.6,2.0,2.9),(0,0,1.),1.,350,(.12,.65,1),2.4); area((-2.6,2.0,2.9),(0,0,1.),1.,38,(.12,.55,1),2.4); area((2.8,2.1,2.),(0,0,1.05),1.,360,(.95,.14,.85),2.4); area((3.0,-2.4,1.2),(0,0,.8),1.5,45,(.45,.30,1))
+        bg=L('#0b0820'); m,nt,b=grille((.010,.008,.030),(.24,.09,.58) if os.environ.get('LIEN') else (.16,.09,.55),.30); b.inputs['Metallic'].default_value=0; b.inputs['Specular IOR Level'].default_value=.22; fondu(m,nt,b,bg,1.3,4.8); trace=emi('trace',L('#59e6ff'),1.2)
+        world(sc,bg,1.); cle=area((-1.8,-3.2,3.2),(0,0,1),1.8,130,(.93,.92,1)); cy=area((-2.6,2.0,2.9),(0,0,1.),1.,350,(.12,.65,1),2.4); area((-2.6,2.0,2.9),(0,0,1.),1.,38,(.12,.55,1),2.4); mg=area((2.8,2.1,2.),(0,0,1.05),1.,360,(.95,.14,.85),2.4); area((3.0,-2.4,1.2),(0,0,.8),1.5,45,(.45,.30,1))
     elif k=='R':
         g,es=L('#e23c14'),.10; creme=L('#ecdcbc'); pet=L('#1d5c63'); brun=L('#5b2e1b'); gb=brun; gm=pbr('gantG',gb,.42)[0]
         M=dict(body=allume(pbr('corps',creme,.55)[0],g,es),eye=pbr('oeil',creme,.5)[0],boots=allume(pbr('bottes',brun,.5)[0],g,es),sole=allume(pbr('semelle',creme,.6)[0],g,es),shorts=allume(shortsmat(pet,creme),g,es),gloveL=gm,gloveR=pbr('gantD',pet,.42)[0],cuff=pbr('m',creme,.6)[0],strap=pbr('st',L('#d99a2b'),.6)[0])
@@ -59,6 +59,10 @@ def buildW(sc,clipname,clip,k):
             try: co.objects.link(q)
             except (ReferenceError,RuntimeError): pass
         cy.light_linking.receiver_collection=co
+        if os.environ.get('LIEN'):   # vues de la droite ou tournantes : aucune lampe ne se reflète dans le sol, le quadrillage garde sa teinte violette
+            mg.light_linking.receiver_collection=co; cle.light_linking.receiver_collection=co
+            cs=area((-1.8,-3.2,3.2),(0,0,1),1.8,130,(.93,.92,1)); cs.visible_camera=False; cs.visible_glossy=False; so=bpy.data.collections.new('sol'); so.objects.link(bpy.data.objects['sol']); cs.light_linking.receiver_collection=so
+            br=[n for n in nt.nodes if n.type=='TEX_BRICK'][0]; nt.links.new(br.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=float(os.environ.get('GRILLE',.30))
     for p in('body','boots','sole'): attr_rest(F.o[p],C['parts'][p]['v'])
     attr_rest(F.sh,subdiv_rest(C['parts']['shorts']['v'],C['parts']['shorts']['f'],0,0)); o0=clip.pose(0)[1]
     for S in 'LR': ribbon('empreinte'+S,sole_outline(S,o0),.009,trace)

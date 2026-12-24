@@ -16,11 +16,11 @@ bodyV={k:skin(o,'body') for k,o in poses.items()}; shV={k:skin(o,'shorts') for k
 # collisionneur : bassin et cuisses seulement
 zr=bp['v'][:,2]; keep=(zr>.45)&(zr<1.25)&(np.abs(bp['v'][:,0])<.36); m=-np.ones(len(zr),int); m[keep]=np.arange(keep.sum())
 bf=[[m[i] for i in f] for f in bp['f'] if all(keep[i] for i in f)]
-pc2('/tmp/b.pc2',[bodyV[round(t,5)][keep] for t in ts]); pc2('/tmp/s.pc2',[shV[round(t,5)] for t in ts])
+pc2(f'/tmp/b_{cl}.pc2',[bodyV[round(t,5)][keep] for t in ts]); pc2(f'/tmp/s_{cl}.pc2',[shV[round(t,5)] for t in ts])
 B=mesh('corps',bodyV[0.0][keep],bf); S=mesh('short',shV[0.0],sh['f'])
 def cache(o,p):
     c=o.modifiers.new('c','MESH_CACHE'); c.cache_format='PC2'; c.filepath=p; c.frame_start=1; c.play_mode='SCENE'; c.interpolation='NONE'; c.forward_axis='POS_Y'; c.up_axis='POS_Z'
-cache(B,'/tmp/b.pc2'); cache(S,'/tmp/s.pc2')
+cache(B,f'/tmp/b_{cl}.pc2'); cache(S,f'/tmp/s_{cl}.pc2')
 co=B.modifiers.new('col','COLLISION'); B.collision.thickness_outer=.006; B.collision.cloth_friction=4
 g=S.vertex_groups.new(name='pin'); h=sh['h']
 for i,x in enumerate(h): g.add([i],float(np.clip(1-(x-.10)/.10,0,1)),'REPLACE')

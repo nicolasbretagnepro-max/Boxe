@@ -1,6 +1,7 @@
 /** Vidéos créées pour l'app (mannequin 3D), hébergées avec elle dans public/videos */
-export type Video = { src: string; nom: string; t: string }
+export type Video = { src: string; nom: string; t: string; /** trois vues synchronisées dans l'image : corps entier, pieds, dessus */ vues?: boolean }
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t })
+const V3 = (src: string, nom: string, t: string): Video => ({ src, nom, t, vues: true })
 
 const GARDE = V('garde', 'Garde', 'La garde, vue sous tous les angles')
 const PAS = V('pas', 'Avant / arrière', 'De profil, de dessus, puis à vitesse réelle. En blanc : les pieds au départ')
@@ -13,7 +14,7 @@ const UNDEUX = V('undeux', '1-2 + pas arrière', 'Ralenti, puis vitesse réelle'
 const PIVOT = V('pivot', 'Pivot', 'De dessus, de trois-quarts, puis deux pivots à vitesse réelle. En blanc : les pieds au départ')
 const ESQG = V('esquive', 'À gauche', 'Épaules vers la gauche. Contre son direct (extérieure) ou son jab (intérieure)')
 const ESQD = V('esquive-droite', 'À droite', 'Épaules vers la droite. Contre son jab (extérieure) ou son direct (intérieure)')
-const HOOK3 = V('crochet', 'Crochet avant', 'De face, de dos, puis à vitesse réelle')
+const HOOK3 = V3('crochet', 'Crochet avant', 'Vitesse réelle, puis ralenti. En bas : les pieds, et la vue de dessus. En vert : ce qui travaille')
 
 /** clé = geste d'une séance ou notion de la bibliothèque */
 export const VIDEOS: Record<string, Video[]> = {

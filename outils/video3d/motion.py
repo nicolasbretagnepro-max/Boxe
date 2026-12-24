@@ -2,7 +2,7 @@
 import numpy as np, pickle
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as Rt
-import gzip; C=pickle.load(gzip.open('char.pkl.gz','rb'))
+C=pickle.load(open('char.pkl','rb'))
 ix,par,names=C['ix'],C['par'],C['names']; fl=C['floor']
 H0=C['head']-[0,0,fl]; T0=C['tail']-[0,0,fl]
 for p in C['parts'].values(): p['v']=p['v']-[0,0,fl]
@@ -43,7 +43,7 @@ def solve(P,com=None):
     out={}
     # jambes
     for s in 'LR':
-        k=s.lower(); th,hh=P[k+'fa'],P[k+'fh']; b=np.array([P[k+'fx'],P[k+'fy'],0.])
+        k=s.lower(); th,hh=P[k+'fa'],P[k+'fh']; b=np.array([P[k+'fx'],P[k+'fy'],P.get(k+'fz',0.)+np.interp(P[k+'fh'],[.09,.12,.17,.19],[0,.005,.0165,.022])])   # talon très haut : on roule vers les orteils, la semelle ne traverse pas le sol
         Ld=.215; pit=np.degrees(np.arcsin(np.clip(hh/Ld,0,.9))); Df=Rz(th)@Rx(pit)
         # pivot sur l'avant-pied : le point sous les métatarses reste au sol
         an=b+Df@(J('foot.'+s)-ball[s])

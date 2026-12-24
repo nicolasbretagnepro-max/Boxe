@@ -1,6 +1,16 @@
-# Atelier 3D (Blender) : crochet avant
+# Atelier 3D (Blender)
 
-Fabrique les nouvelles vidéos de geste. Un seul mouvement calculé (`hook.py`), trois habillages.
+Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchronisées (corps entier, pieds, dessus), 720 × 1280.
+
+## Un geste, du calcul à l'app
+
+    python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer
+    ./brouillon.sh jab           # brouillon gris, à montrer
+    python sim.py jab            # tissu du short, 1 à 2 min ; à refaire si le geste change
+    python filmF.py jab          # images finales, environ 8 s chacune, reprise possible
+    python final.py jab jab .55 ../../public/videos
+
+`garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. Le crochet (`hook.py`) garde son montage d'origine, décrit plus bas.
 
 ## Installation
 
