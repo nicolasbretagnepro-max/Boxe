@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { askPersist } from './logic/storage'
 import Apercu from './screens/Apercu'
+import Depart from './screens/Depart'
 import Fin from './screens/Fin'
 import Fiche from './screens/Fiche'
 import JournalForm from './screens/Journal'
@@ -11,13 +12,14 @@ import Player from './screens/Player'
 import Reglages from './screens/Reglages'
 import Sparring from './screens/Sparring'
 import Today from './screens/Today'
-import { StoreProvider, useRoute } from './store'
+import { StoreProvider, useRoute, useStore } from './store'
 import { SvgDefs } from './ui/common'
 import UpdateBanner from './ui/Update'
 import Lab from './anim/Lab'
 
 function Screen() {
   const [r, ...p] = useRoute()
+  const { state } = useStore()
   switch (r) {
     case 'apercu': return <Apercu params={p} />
     case 'play': return <Player />
@@ -31,7 +33,9 @@ function Screen() {
     case 'sparring': return <Sparring />
     case 'reglages': return <Reglages />
     case 'lab': return <Lab g={p[0]} />
-    default: return <Today />
+    case 'depart': return <Depart />
+    // première ouverture : les questions d'abord
+    default: return state.settings.depart ? <Today /> : <Depart />
   }
 }
 

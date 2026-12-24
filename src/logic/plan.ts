@@ -1,7 +1,8 @@
 import { ALL_SEANCES } from '../data/seances'
 import type { Seance, Step } from '../data/types'
-import { allClub, buildSession, currentPriority, dueReviews, nextSeance, palierOf, type Priority } from './coach'
+import { buildSession, dueReviews, nextSeance, palierOf, prioriteClub, type Priority } from './coach'
 import { CLUB_DEPLACE } from '../data/journal'
+import { physiqueDe } from '../data/physique'
 import { addDays, dow, weekStart } from './dates'
 import { miniSteps, notionOf } from './pratique'
 import type { AppState } from './state'
@@ -17,7 +18,7 @@ export interface TodayPlan {
 
 /** Cours au club ce jour-là : le jour habituel, sauf les semaines où il est déplacé */
 export const jourDeClub = (state: AppState, d: string): boolean =>
-  CLUB_DEPLACE[weekStart(d)]?.includes(d) ?? state.settings.clubDays.includes(dow(d))
+  state.settings.club && ((state.settings.carnet ? CLUB_DEPLACE[weekStart(d)]?.includes(d) : undefined) ?? state.settings.clubDays.includes(dow(d)))
 
 /** La séance telle qu'elle sera jouée ce jour-là */
 export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45, seanceId?: number, mini?: string): TodayPlan {
@@ -29,10 +30,10 @@ export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45
   // séance déjà faite : l'espace est prêt et la vidéo de départ existe
   const seance = state.seances[base.id] ? { ...base, steps: base.steps.filter(s => s.pk !== 'install' && !(s.pk === 'test' && s.g === 'test' && s.w > 0)) } : base
   const m = minutes ?? state.settings.minutes
-  const priority = currentPriority(allClub(state), date)
-  // les gestes déjà au programme sont jugés en fin de séance : on rappelle les autres
-  const inSeance = [...seance.focus, ...seance.steps.flatMap(s => s.g ?? [])]
+  const priority = prioriteClub(state, date)
+  // un geste retravaillé aujourd'hui ne peut pas être vérifié à froid : on rappelle les autres
+  const inSeance = [...seance.focus, ...seance.steps.flatMap(s => (s.pk !== 'rappel' && s.g) || [])]
   const reviews = dueReviews(state.gestes, date, m === 20 ? 1 : 2, inSeance)
   const noLegs = jourDeClub(state, addDays(date, 1))
-  return { seance, steps: buildSession(seance, { minutes: m, priority, reviews, noLegs, tour: state.sessions.filter(s => s.completed && !s.mini).length, corde: state.settings.corde, pompes: state.settings.pompes, palier: priority?.geste ? palierOf(state.sessions, priority.geste) : 0 }), priority, reviews, noLegs, minutes: m }
+  return { seance, steps: buildSession(seance, { minutes: m, priority, reviews, noLegs, tour: state.sessions.filter(s => s.completed && !s.mini).length, corde: state.settings.corde, pompes: state.settings.pompes, physique: physiqueDe(state.settings), palier: priority?.geste ? palierOf(state.sessions, priority.geste) : 0 }), priority, reviews, noLegs, minutes: m }
 }
