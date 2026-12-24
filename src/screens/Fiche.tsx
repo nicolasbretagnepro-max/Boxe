@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type TouchEvent } from 'react'
 import Anim, { hasAnim } from '../anim/Anim'
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
-import { ALL_SEANCES } from '../data/seances'
-import { allClub, FROID, repsHistory } from '../logic/coach'
+import { gestesDe, SEANCES } from '../data/seances'
+import { allClub, CONFIRME } from '../logic/coach'
 import { finDate, fmtDate, today } from '../logic/dates'
 import { attendMedecin } from '../logic/state'
 import { ETAPES, gesteLevel, miniDraft, notionOf } from '../logic/pratique'
@@ -55,9 +55,8 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
   const views: [View, string][] = [['rep', 'Repères'], ...(G ? [['err', 'Erreurs'] as [View, string]] : []), ...(graded ? [['niv', 'Mon niveau'] as [View, string]] : [])]
   const level = graded ? gesteLevel(state.gestes, state.sessions, gk!) : 0
   const p = gk ? state.gestes[gk] : undefined
-  const hist = gk ? repsHistory(state, gk, 6) : []
   const notes = gk ? allClub(state).filter(c => c.geste === gk && c.correction).slice(0, 3) : []
-  const used = gk ? ALL_SEANCES.filter(s => s.steps.some(st => st.g === gk)).map(s => (s.bonus ? s.sub : s.name)) : []
+  const used = gk ? SEANCES.filter(s => gestesDe(s).includes(gk)).map(s => s.name) : []
   const anim = n ? <Anim g={n.anim} /> : hasAnim(k) ? <Anim g={k} /> : G?.sch ? <Schema k={G.sch} /> : null
 
   return (
@@ -112,12 +111,8 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
         <ul className="etapes">
           {ETAPES.map((e, j) => <li key={e} className={j < level ? 'on' : ''}><i aria-hidden="true">{j < level ? '✓' : ''}</i><span>{e}<span className="sr">{j < level ? ', fait' : ', à venir'}</span></span></li>)}
         </ul>
-        <p className="small ink2" style={{ margin: 0 }}>En séance : 4 réussis sur 5. À froid : 4 sur 5 en début de séance, sans démonstration, à {FROID} dates différentes.</p>
-        <p className="ink2" style={{ margin: 0 }}>
-          {hist.length > 0 ? `Dernière note : ${Math.round(hist[hist.length - 1].pct / 10)} sur 10 en moyenne, le ${finDate(hist[hist.length - 1].date)}` : 'Pas encore de note sur ce geste.'}
-          {level === 2 && p?.froid?.length ? ` Réussi à froid ${p.froid.length} fois sur ${FROID}.` : ''}
-          {p?.nextReview ? ` Prochain rappel le ${finDate(p.nextReview)}` : ''}
-        </p>
+        <p className="small ink2" style={{ margin: 0 }}>C’est toi qui le dis, en fin de séance ou en révision. « Acquis » se confirme : {CONFIRME} fois, à des dates différentes.</p>
+        {p?.nextReview && <p className="ink2" style={{ margin: 0 }}>{level === 2 && p.froid?.length ? `Déjà acquis ${p.froid.length} fois sur ${CONFIRME}. ` : ''}Prochaine révision le {finDate(p.nextReview)}</p>}
         {notes.map(c => <p key={c.id} className="ink2" style={{ margin: 0 }}><b style={{ color: 'var(--ink)' }}>Ton coach, le {fmtDate(c.date)} :</b> « {c.correction} »</p>)}
       </>}
 

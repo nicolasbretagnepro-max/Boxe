@@ -1,4 +1,5 @@
-export type Feel = 'facile' | 'juste' | 'dur'
+/** Ton avis sur le geste du jour, donné une seule fois, en fin de séance ou de révision */
+export type Avis = 'revoir' | 'vient' | 'acquis'
 
 /** rythme des annonces en shadow */
 export type Rythme = 'lent' | 'moyen' | 'vif' | 'non'
@@ -37,27 +38,15 @@ export interface Settings {
   libre?: string[]
 }
 
-/**
- * learning = à travailler ; acquired = tient en séance, puis « tient à froid » après 2 réussites à froid.
- */
+/** learning = à revoir ; acquired = ça vient, puis acquis après 2 « Acquis » à des dates différentes. */
 export interface GesteProgress {
   status: 'learning' | 'acquired'
-  /** dates des réussites à froid (sans démonstration, avant tout travail du geste), 2 au plus */
+  /** dates des « Acquis », 2 au plus (avant la refonte : réussites à froid) */
   froid?: string[]
   validatedAt?: string
   /** intervalle actuel de rappel, en jours */
   interval?: number
   nextReview?: string
-}
-
-/** Note donnée après une série : nombre de répétitions propres sur 10 */
-export interface Mark {
-  g: string
-  /** palier travaillé (ralentir, repeter, bouger…) */
-  pk: string
-  n: number
-  /** noté à froid, sans démonstration */
-  froid?: boolean
 }
 
 export interface SessionLog {
@@ -66,17 +55,16 @@ export interface SessionLog {
   seanceId: number
   minutes: number
   completed: boolean
-  feel?: Feel
-  /** critères cochés au test vidéo */
-  score?: number
-  scoreMax?: number
+  /** avis donné sur le geste du jour, s'il y en a un */
+  avis?: Avis
+  /** geste complexe du coach dont une étape a été travaillée */
+  etape?: string
+  /** avant la refonte : critère de la séance atteint, et répétitions réussies par geste. Gardés pour le carnet. */
   criterionMet?: boolean
-  /** répétitions propres par geste : [propres, total] */
   reps: Record<string, [number, number]>
-  marks?: Mark[]
   /** entraînement court sur ce geste ou cette notion (« libre » : séance libre) : compte comme une pratique, pas comme une séance */
   mini?: string
-  /** révision à froid de 4 minutes */
+  /** révision de 4 minutes */
   revision?: true
   /** arrêtée à cause d'une douleur */
   arret?: true
@@ -104,10 +92,10 @@ export interface ClubLog {
 
 export interface AppState {
   v: 1
-  /** données converties au format du lot 1 (logic/storage.ts) */
-  conv: 1
+  /** format des données (logic/storage.ts) */
+  conv: 2
   settings: Settings
-  /** skip : séance déjà maîtrisée, passée sans la faire */
+  /** ok : faite ; redo : à refaire ; skip : déjà maîtrisée, passée sans la faire */
   seances: Record<number, 'ok' | 'redo' | 'skip'>
   gestes: Record<string, GesteProgress>
   sessions: SessionLog[]
@@ -121,7 +109,7 @@ export interface AppState {
 
 export const defaultState = (): AppState => ({
   v: 1,
-  conv: 1,
+  conv: 2,
   // sans réponse au questionnaire : rien de supposé, ni club, ni matériel, et un physique léger
   settings: { depart: false, club: false, clubDays: [], carnet: false, minutes: 30, snd: true, voice: true, calls: 'lent', corde: false, halteres: false, doux: true, genes: [], avisMedical: false, pompes: 0 },
   seances: {},
@@ -138,14 +126,8 @@ export interface Draft {
   step: number
   minutes: 20 | 30 | 45
   date: string
-  reps: Record<string, [number, number]>
-  /** critères cochés au test vidéo */
-  checks: boolean[]
   /** secondes de travail effectuées */
   worked: number
-  marks?: Mark[]
-  /** séries ajoutées après une note trop basse */
-  extra?: number
   /** entraînement court : clé du geste ou de la notion, ou « libre » */
   mini?: string
   /** séance libre : coups annoncés et nombre de rounds */

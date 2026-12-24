@@ -2,11 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Anim, { hasAnim } from '../anim/Anim'
 import { ANNONCES, RYTHMES, tire } from '../data/annonces'
 import { GESTES, GRADED } from '../data/gestes'
-import { etatGeste, FROID, noterGeste, REUSSI } from '../logic/coach'
+import { CONFIRME, donnerAvis, etatGeste } from '../logic/coach'
 import { addDays, finDate, today } from '../logic/dates'
-import { annoncesRevision, dejaTravaille, gesteLevel, notionOf, reussis, UNITS } from '../logic/pratique'
-import { attendMedecin, uid } from '../logic/state'
+import { annoncesRevision, dejaTravaille, gesteLevel, notionOf, REUSSI_SI } from '../logic/pratique'
+import { attendMedecin, uid, type Avis } from '../logic/state'
 import { back, go, useStore } from '../store'
+import Choix3 from '../ui/Choix3'
 import Demo from '../ui/Demo'
 import Douleur, { BoutonMal } from '../ui/Douleur'
 import Medecin from '../ui/Medecin'
@@ -24,16 +25,16 @@ const PANNES: Record<Panne, { nom: string; aide: string; mot: string; dit: strin
 }
 const DUREE = 60
 
-/** Réviser un geste en 4 minutes : à froid, revoir, réparer, mélanger, puis choisir la date suivante */
+/** Réviser un geste en 4 minutes : de mémoire, revoir, réparer, mélanger, puis choisir la date suivante */
 export default function Reviser({ k }: { k: string }) {
   const { state, update } = useStore()
   const day = today()
   const n = notionOf(k), g = GRADED.includes(k) ? k : n?.geste && GRADED.includes(n.geste) ? n.geste : null
-  // un geste jamais travaillé se découvre : rien à vérifier à froid
+  // un geste jamais travaillé se découvre : rien à vérifier
   const [nouveau] = useState(() => !!g && gesteLevel(state.gestes, state.sessions, g) === 0)
   const [chaud] = useState(() => !!g && dejaTravaille(state, g, day))
   const [ph, setPh] = useState<Phase>(nouveau ? 'revoir' : 'froid')
-  const [note, setNote] = useState<number | null>(null)
+  const [avis, setAvis] = useState<Avis | undefined>()
   const [panne, setPanne] = useState<Panne | null>(null)
   const [mal, setMal] = useState(false)
   const [debut] = useState(Date.now)
@@ -50,15 +51,15 @@ export default function Reviser({ k }: { k: string }) {
   const suite: Phase[] = nouveau ? ['revoir', 'reparer', 'melange', 'date'] : ['froid', 'revoir', 'casse', 'reparer', 'melange', 'date']
   const barre = suite.filter(x => x !== 'casse')
   const rang = barre.indexOf(ph === 'casse' ? 'reparer' : ph)
-  const apres = noterGeste(state.gestes[g], note ?? 0, !chaud, day)
-  const tient = note !== null && note >= REUSSI
+  const apres = avis && donnerAvis(state.gestes[g], avis, day)
+  const tient = avis === 'acquis'
   const quitter = () => { hush(); back('today') }
   const enregistre = (jours: number | null) => {
     const worked = Math.max(1, Math.min(10, Math.round((Date.now() - debut) / 60000)))
     update(s => ({
       ...s,
-      gestes: { ...s.gestes, [g]: note === null ? s.gestes[g] ?? { status: 'learning' } : { ...noterGeste(s.gestes[g], note, !chaud, day), nextReview: addDays(day, jours!) } },
-      sessions: [...s.sessions, { id: uid(), date: day, seanceId: 0, mini: g, revision: true, minutes: worked, completed: true, reps: note === null ? {} : { [g]: [note, 5] }, marks: note === null ? undefined : [{ g, pk: 'rappel', n: note * 2, ...(chaud ? {} : { froid: true }) }] }],
+      gestes: { ...s.gestes, [g]: avis ? { ...donnerAvis(s.gestes[g], avis, day), nextReview: addDays(day, jours!) } : s.gestes[g] ?? { status: 'learning' } },
+      sessions: [...s.sessions, { id: uid(), date: day, seanceId: 0, mini: g, revision: true, minutes: worked, completed: true, reps: {}, ...(avis ? { avis } : {}) }],
     }))
     go('today')
   }
@@ -84,16 +85,13 @@ export default function Reviser({ k }: { k: string }) {
     <div className="sess">
       {top}
       <div className="s-mid" style={{ gap: 14 }}>
-        <div className="ink2" style={{ fontWeight: 600 }}>{chaud ? 'Encore 5 essais' : 'À froid, sans démonstration'}</div>
+        <div className="ink2" style={{ fontWeight: 600 }}>{chaud ? 'Encore quelques essais' : 'De mémoire, sans démonstration'}</div>
         <h1 className="rev-geste">{nom}</h1>
-        <p className="ink2" style={{ margin: 0 }}>Fais <b style={{ color: 'var(--ink)' }}>5 essais</b>, sans forcer. C'est réussi si : {UNITS[g][1]}</p>
+        <p className="ink2" style={{ margin: 0 }}>Essaie <b style={{ color: 'var(--ink)' }}>cinq fois</b>, sans forcer. C'est bon si : {REUSSI_SI[g]}</p>
       </div>
       <div className="col" style={{ gap: 10 }}>
-        <b style={{ textAlign: 'center' }}>Combien de réussis sur 5 ?</b>
-        <div className="nt" role="group" aria-label="Essais réussis sur 5">
-          {[0, 1, 2, 3, 4, 5].map(x => <button key={x} className="num" aria-label={`${x} sur 5`} onClick={() => { audio(); setNote(x); setPh('revoir') }}>{x}</button>)}
-        </div>
-        {chaud && <div className="small ink2" style={{ textAlign: 'center' }}>Tu l'as déjà travaillé aujourd'hui : cette note ne compte pas comme un essai à froid.</div>}
+        <b>Tu en es où ?</b>
+        <Choix3 nom={nom} avis={avis} onChange={a => { if (a) { audio(); setAvis(a); setPh('revoir') } }} />
       </div>
     </div>
   )
@@ -102,7 +100,7 @@ export default function Reviser({ k }: { k: string }) {
       {top}
       <div className="s-demo"><Demo g={n?.geste === g ? n.key : g}>{anim}</Demo></div>
       <div className="col" style={{ gap: 6 }}>
-        <div className="ink2" style={{ fontWeight: 600 }}>{note === null ? 'Regarde le geste' : `${note} sur 5. ${tient ? 'Il tient. Regarde et compare' : 'Regarde et compare'}`}</div>
+        <div className="ink2" style={{ fontWeight: 600 }}>{avis ? 'Regarde et compare avec ce que tu as fait' : 'Regarde le geste'}</div>
         <h1 style={{ fontSize: 44, lineHeight: 1 }}>{nom}</h1>
       </div>
       <ol className="s-keys">{(n?.keys ?? GESTES[g].how).slice(0, 3).map(x => <li key={x}><span>{x}</span></li>)}</ol>
@@ -130,22 +128,22 @@ export default function Reviser({ k }: { k: string }) {
   if (ph === 'melange') return effort('melange', 'Mélanger', 'Réagis à la voix', 'Réagis à mes annonces, puis reviens en garde.', annoncesRevision(state, g), () => setPh('date'))
 
   // la date suivante
-  const calcule = apres.nextReview ? Math.max(1, Math.round((Date.parse(apres.nextReview) - Date.parse(day)) / 864e5)) : 3
+  const calcule = apres?.nextReview ? Math.max(1, Math.round((Date.parse(apres.nextReview) - Date.parse(day)) / 864e5)) : 3
   const dates = tient ? [...new Set([3, 7, 14, calcule])].sort((a, b) => a - b).slice(-3) : [1, 3, 7]
   return (
     <div className="sess">
       {top}
       <div className="s-mid" style={{ gap: 14 }}>
-        <h1 style={{ fontSize: 48, lineHeight: 1 }}>{note === null ? 'Geste découvert' : 'On le revoit quand ?'}</h1>
+        <h1 style={{ fontSize: 48, lineHeight: 1 }}>{!avis ? 'Geste découvert' : 'On le revoit quand ?'}</h1>
         <p className="ink2" style={{ margin: 0, fontSize: 17 }}>
-          {note === null ? 'Il apparaît maintenant dans tes gestes à travailler. Rien d’autre à faire.'
-            : <><b style={{ color: 'var(--ink)' }}>{note} {note > 1 ? reussis(g) : 'réussi'} sur 5. </b>{!tient ? 'Le revoir vite est le plus efficace.' : chaud ? 'Déjà travaillé aujourd’hui : on vérifiera à froid un autre jour.' : etatGeste(apres) === 3 ? 'Il tient à froid.' : `Réussi à froid ${apres.froid?.length ?? 0} fois sur ${FROID}. Encore une fois, un autre jour, et il tient à froid.`}</>}
+          {!apres ? 'Il apparaît maintenant dans tes gestes à travailler. Rien d’autre à faire.'
+            : avis === 'revoir' ? 'Le revoir vite est le plus efficace.' : avis === 'vient' ? 'Encore un peu de pratique, et il sortira tout seul.' : etatGeste(apres) === 3 ? 'Geste acquis.' : `Acquis ${apres.froid?.length ?? 0} fois sur ${CONFIRME}. Encore une fois, un autre jour, et c’est confirmé.`}
         </p>
-        {note === null ? null : <div className="col" style={{ gap: 10, width: '100%' }}>
+        {!avis ? null : <div className="col" style={{ gap: 10, width: '100%' }}>
           {dates.map(j => <button key={j} className="choix" onClick={() => enregistre(j)}><span className="grow">{j === 1 ? 'Demain' : `Dans ${j} jours`}<small>{finDate(addDays(day, j))}{j === calcule || (!dates.includes(calcule) && j === dates[0]) ? ', conseillé' : ''}</small></span>{Icon.right}</button>)}
         </div>}
       </div>
-      {note === null ? <button className="btn big" onClick={() => enregistre(null)}>Enregistrer et terminer</button> : <p className="small mute" style={{ margin: 0, textAlign: 'center' }}>Choisir une date enregistre ta révision. Tu peux le revoir plus tôt si tu veux.</p>}
+      {!avis ? <button className="btn big" onClick={() => enregistre(null)}>Enregistrer et terminer</button> : <p className="small mute" style={{ margin: 0, textAlign: 'center' }}>Choisir une date enregistre ta révision. Tu peux le revoir plus tôt si tu veux.</p>}
     </div>
   )
 }

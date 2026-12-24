@@ -1,5 +1,5 @@
 import { GESTES } from '../data/gestes'
-import { ALL_SEANCES, LEVELS, niveauDe } from '../data/seances'
+import { SEANCES, LEVELS, niveauDe } from '../data/seances'
 import type { Level } from '../data/types'
 import { isDue, levelDone, nextSeance, passee, pratiques } from '../logic/coach'
 import { today } from '../logic/dates'
@@ -19,8 +19,8 @@ export default function Parcours() {
 
   const resume = (l: Level) => {
     if (!l.gestes.length) return l.sub
-    const ok = l.gestes.filter(g => niv(g) >= 2).length
-    return ok ? `${ok} geste${ok > 1 ? 's' : ''} sur ${l.gestes.length} ${ok > 1 ? 'tiennent' : 'tient'}` : l.sub
+    const ok = l.gestes.filter(g => niv(g) === 3).length
+    return ok ? `${ok} geste${ok > 1 ? 's' : ''} sur ${l.gestes.length} acquis` : l.sub
   }
 
   return (
@@ -31,6 +31,7 @@ export default function Parcours() {
         <span className="grow"><b>pratique{n > 1 ? 's' : ''} ce mois-ci</b><span className="ink2">Ouvrir le carnet</span></span>
         {Icon.right}
       </a>
+      <div className="links"><a href="#/filmer"><span className="grow">Me filmer et comparer mes vidéos</span>{Icon.right}</a></div>
       <p className="ink2" style={{ margin: 0 }}>Tous les niveaux sont ouverts. Le niveau entouré est celui conseillé pour la suite.</p>
 
       {LEVELS.map(l => (
@@ -42,13 +43,12 @@ export default function Parcours() {
           <div className="dbody">
             {l.seances.length > 0 && <div className="path">
               {l.seances.map((id, k) => {
-                const s = ALL_SEANCES.find(x => x.id === id)!, st = state.seances[id], isNext = id === next.id && !levelDone(state)
-                const fait = s.bonus && state.sessions.some(x => x.completed && x.seanceId === id)
-                const what = [st === 'ok' ? 'critère atteint' : st === 'redo' ? 'à refaire' : st === 'skip' ? 'passée' : fait ? 'déjà faite' : '', isNext ? 'prochaine séance' : ''].filter(Boolean).join(', ')
+                const s = SEANCES.find(x => x.id === id)!, st = state.seances[id], isNext = id === next.id && !levelDone(state)
+                const what = [st === 'ok' ? 'faite' : st === 'redo' ? 'à refaire' : st === 'skip' ? 'passée' : '', isNext ? 'prochaine séance' : ''].filter(Boolean).join(', ')
                 return (
                   <a key={id} href={`#/apercu/${state.settings.minutes}/${t}/${id}`} aria-label={`Séance ${k + 1}, ${s.sub}${what ? ` : ${what}` : ''}`}
-                    className={[passee(state, id) || fait ? 'ok' : st === 'redo' ? 'redo' : '', isNext ? 'next' : ''].join(' ')}>
-                    <span className="num">{st === 'ok' || (fait && st !== 'redo') ? Icon.check : st === 'skip' ? Icon.right : k + 1}</span>{s.short}
+                    className={[passee(state, id) ? 'ok' : st === 'redo' ? 'redo' : '', isNext ? 'next' : ''].join(' ')}>
+                    <span className="num">{st === 'ok' ? Icon.check : st === 'skip' ? Icon.right : k + 1}</span>{s.short}
                   </a>
                 )
               })}
@@ -75,7 +75,7 @@ export default function Parcours() {
       ))}
       <details>
         <summary>Que veulent dire les états ?</summary>
-        <div className="dbody ink2"><p><b>À travailler</b> : le geste est vu, il n'est pas encore stable.</p><p><b>Tient en séance</b> : 4 essais réussis sur 5.</p><p><b>Tient à froid</b> : 4 sur 5 en début de séance ou en révision, sans démonstration, à 2 dates différentes.</p></div>
+        <div className="dbody ink2"><p><b>Commencé</b> : tu l'as travaillé, il te manque encore un détail.</p><p><b>Ça vient</b> : tu y arrives en te concentrant, ou tu l'as dit acquis une première fois.</p><p><b>Acquis</b> : il sort tout seul. Tu l'as dit à 2 dates différentes, en fin de séance ou en révision.</p></div>
       </details>
       <TabBar cur="parcours" />
     </div>

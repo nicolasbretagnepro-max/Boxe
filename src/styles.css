@@ -208,17 +208,9 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .s-side { width: 60px; height: 60px; border-radius: 50%; background: var(--card2); display: grid; place-items: center }
 .s-pause { width: 80px; height: 80px; border-radius: 50%; background: var(--lime); color: var(--noir); display: grid; place-items: center }
 .s-pause svg { width: 38px; height: 38px }
-.note5 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px }
-.note5 button { height: 52px; border-radius: 14px; background: var(--card2); font-size: 26px }
-.note5 button[aria-pressed='true'] { background: var(--ink); color: var(--bg) }
 .choix { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 10px 16px; border-radius: 16px; background: var(--card); text-align: left; font-weight: 600; font-size: 17px; border: 2px solid var(--line) }
 .choix small { display: block; font-weight: 400; font-size: 14px; color: var(--ink2, var(--mute)) }
 .choix[aria-pressed='true'] { border-color: var(--lime); background: var(--limesoft) }
-.s-notes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px }
-.s-notes button { height: 64px; border-radius: 16px; background: var(--card2); font-size: 32px }
-.s-notes button[aria-pressed='true'], .s-zero[aria-pressed='true'] { background: var(--ink); color: var(--bg) }
-.s-zero { min-height: 44px; align-self: flex-start; font-weight: 600; color: var(--ink2); border-radius: 22px; padding: 0 16px; background: var(--card2) }
-.s-hint { border-radius: 20px; padding: 16px 20px; background: var(--card2); min-height: 92px }
 
 /* se filmer */
 .sess.film { position: relative; padding-bottom: 0; overflow: hidden }
@@ -333,9 +325,7 @@ details.plain summary::after { margin-left: 4px }
   .hero-txt .btn, .hero-min { min-height: 52px }
   .sess { gap: 12px; padding-top: calc(10px + env(safe-area-inset-top)) }
   .s-q { font-size: 34px }
-  .s-notes button { height: 50px; font-size: 28px }
-  .s-hint { min-height: 0; padding: 10px 16px }
-  .s-time { font-size: min(40vw, 22vh) }
+      .s-time { font-size: min(40vw, 22vh) }
   .s-time.small { font-size: 90px }
   .effort { gap: 8px } .effort .s-mid { gap: 4px } .effort .s-mid h1 { font-size: 28px !important }
   .s-cue { padding: 14px 16px } .s-cue ul { font-size: 16px; line-height: 1.35 }
@@ -397,13 +387,10 @@ details.plain summary::after { margin-left: 4px }
 
 /* révision */
 .rev-geste { font-size: min(20vw, 84px); line-height: .95; text-align: center; text-wrap: balance }
-.nt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
-.nt button { height: 78px; border-radius: 20px; background: var(--card2); font-size: 40px }
 .li { display: flex; align-items: center; gap: 14px; min-height: 68px; border-radius: 18px; background: var(--card); padding: 10px 14px; text-decoration: none; text-align: left; width: 100% }
 .li .s-round { width: 48px; height: 48px }
 .li b, .li .ink2 { display: block } .li .ink2 { font-size: 15px }
-@media (max-height: 700px) { .nt button { height: 62px } .effort .demo { min-height: 110px } .s-geste .s-time { font-size: 62px } .s-mot { font-size: 36px } }
-.gestetxt .etat { margin-top: 2px }
+@media (max-height: 700px) { .gestetxt .etat { margin-top: 2px }
 .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--ink2) }
 .legende span { display: flex; align-items: center; gap: 7px } .legende i.calday { width: 14px; height: 14px; min-height: 0; aspect-ratio: auto; border-radius: 50%; flex: none }
 .libre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } .libre .choix { min-height: 62px; padding: 8px 14px; font-size: 16px }

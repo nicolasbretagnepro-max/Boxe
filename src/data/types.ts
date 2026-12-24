@@ -1,13 +1,23 @@
-export type PalKey =
-  | 'install' | 'echauf' | 'rappel' | 'comprendre' | 'ralentir'
-  | 'repeter' | 'bouger' | 'varier' | 'situation' | 'renfo' | 'bilan' | 'test'
+export type PalKey = 'echauf' | 'ralentir' | 'repeter' | 'bouger' | 'situation' | 'renfo' | 'calme'
+
+/** Une minute de travail : une situation, une consigne */
+export interface Round {
+  /** à lire en plein effort, 5 mots au plus */
+  mot: string
+  /** la consigne dite par la voix, 80 caractères au plus (deux lignes à l'écran) */
+  txt: string
+  /** démonstration, si ce n'est pas celle du geste */
+  demo?: string
+  /** annonces dites pendant le round (data/annonces.ts) */
+  ann?: string[]
+}
 
 export interface Step {
   /** bloc affiché (Échauffement, Le geste…) */
   b: string
   /** titre de l'étape */
   t: string
-  /** durée d'un round en secondes (0 = à ton rythme) */
+  /** durée d'un round en secondes */
   w: number
   /** nombre de rounds / tours */
   n: number
@@ -17,37 +27,27 @@ export interface Step {
   /** geste lié (clé de GESTES) */
   g: string | null
   cue: string
+  /** repères à lire avant de commencer ; mouvements montrés un par un pour l'échauffement, le physique et les étirements */
   list: string[]
-  /** vidéos de démo (clés de VIDEOS) */
-  v?: string[]
+  /** une situation différente à chaque round */
+  rounds?: Round[]
   /** schéma (clé de SCHEMAS) */
   sch?: string
-  /** consigne spécifique à chaque round */
-  rt?: string[]
-  /** à quoi on reconnaît une répétition réussie, si ce n'est pas le critère habituel du geste */
-  ok?: string
   /** étape en cours d'un geste complexe : « étape 1 sur 4 » */
   et?: string
   /** vidéo à montrer, si ce n'est pas celle du geste */
   demo?: string
-  /** démonstration propre à chaque round */
-  demos?: string[]
-  /** étape ajoutée par l'app */
-  tag?: 'priorite' | 'rappel'
-  /** le dernier round se filme : il est gardé quand la séance est raccourcie */
-  film?: boolean
-  /** tous les rounds se filment */
-  filmAll?: boolean
-  /** renfo qui sollicite les jambes */
-  legs?: boolean
-  /** relie un pas à un coup : jamais retiré, même en version courte */
-  lien?: boolean
+  /** étape ajoutée ou marquée parce que ton coach l'a demandée */
+  tag?: 'priorite'
   /** consigne affichée pendant l'effort, 5 mots au plus ; sinon celle du geste (MOTS) */
   mot?: string
   /** annonces choisies par l'utilisateur (séance libre) */
   annonces?: string[]
 }
 
+/**
+ * Une séance : une seule nouveauté. L'échauffement, le physique et le retour au calme sont ajoutés par buildSession.
+ */
 export interface Seance {
   id: number
   name: string
@@ -56,17 +56,20 @@ export interface Seance {
   short: string
   /** ce qu'elle t'apporte, en une phrase : la raison affichée sur l'accueil */
   pourquoi: string
-  /** gestes validés quand le critère est atteint */
+  /** gestes travaillés ; le premier est le geste du jour, celui de la question de fin */
   focus: string[]
-  mat: string[]
+  /** à quoi on reconnaît que le geste est acquis */
   goal: string
-  /** critères du test vidéo */
-  criteria: string[]
-  steps: Step[]
-  /** séance à la carte, hors progression du niveau */
-  bonus?: boolean
-  /** critères sans lesquels la séance n'est pas validée (numéros dans criteria) */
-  must?: number[]
+  /** les deux repères du geste, dits pendant la préparation */
+  points: [string, string]
+  /** fin de l'échauffement : deux rounds légers qui préparent le geste */
+  prepa: [Round, Round]
+  /** le geste du jour : 6 situations ; `coupe` est le round retiré en 20 minutes */
+  geste: { t: string; rounds: Round[]; coupe: number }
+  /** second travail, en 45 minutes seulement */
+  suite: { t: string; g: string; rounds: Round[] }
+  /** shadow à thème : 4 rounds, le dernier est libre */
+  shadow: { t: string; cue: string; rounds: Round[] }
   /** à savoir avant de commencer, et la fiche à revoir */
   before?: [string, string]
 }
@@ -83,7 +86,7 @@ export interface Geste {
   sch: string | null
   v: string[]
   /** exercice maison utilisé quand ce geste devient la priorité du coach */
-  drill?: { cue: string; list: string[]; rt?: string[] }
+  drill?: { cue: string; list: string[] }
   /** geste complexe : étapes à franchir une par une, avant l'exercice complet (drill) */
   paliers?: { t: string; cue: string; list: string[]; ok: string; demo?: string }[]
 }

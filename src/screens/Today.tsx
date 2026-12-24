@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
-import { drillOf, dueReviews, feelAdvice, levelDone, palierOf, raison } from '../logic/coach'
+import { drillOf, dueReviews, levelDone, palierOf, passages, raison } from '../logic/coach'
 import { diffDays, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { canReplace, miniDraft, miniGeste, notionOf } from '../logic/pratique'
@@ -15,8 +15,7 @@ import Faite from './Faite'
 export default function Today() {
   const { state, update } = useStore()
   const t = today()
-  const advice = feelAdvice(state)
-  const [minutes, setMinutes] = useState<20 | 30 | 45>(advice ?? state.settings.minutes)
+  const [minutes, setMinutes] = useState<20 | 30 | 45>(state.settings.minutes)
   const plan = sessionFor(state, t, minutes)
   const s = plan.seance
   // une séance interrompue reste à reprendre pendant une semaine
@@ -35,13 +34,16 @@ export default function Today() {
 
   const start = () => {
     if (!canReplace(draft)) return
-    update(x => ({ ...x, pos: { seanceId: s.id, step: 0, minutes, date: t, reps: {}, checks: [], worked: 0 } }))
+    update(x => ({ ...x, pos: { seanceId: s.id, step: 0, minutes, date: t, worked: 0 } }))
     go('play')
   }
   const startMini = () => {
     update(x => ({ ...x, pos: miniDraft(x, mini, t) }))
     go('play')
   }
+
+  /** Séance déjà faite au moins une fois : on peut avancer sans la refaire */
+  const suivante = () => update(x => ({ ...x, seances: { ...x.seances, [s.id]: 'ok' } }))
 
   return (
     <div className="wrap">
@@ -72,13 +74,13 @@ export default function Today() {
             <span className="hero-link">Voir les {plan.steps.length} étapes{Icon.chev}</span>
           </a>
           {prio && <div className="hero-coach"><b>Ton coach :</b> « {prio.text} »{tip ? ` ${tip.replace(/\.$/, '')}.` : ''}</div>}
-          {advice && <div className="small">{advice === 20 ? 'Tes 2 dernières séances étaient dures : version courte proposée.' : 'Tes 2 dernières séances étaient faciles : version longue proposée.'}</div>}
           <div className="row">
             <button className="btn big" onClick={start}>{Icon.play}Démarrer</button>
             <select className="hero-min" aria-label="Durée de la séance" value={minutes} onChange={e => setMinutes(+e.target.value as 20 | 30 | 45)}>
               {[20, 30, 45].map(m => <option key={m} value={m}>{m} min</option>)}
             </select>
           </div>
+          {!levelDone(state) && passages(state, s.id) > 0 && <button className="link hero-link" style={{ minHeight: 44 }} onClick={suivante}>Passer à la séance suivante{Icon.chev}</button>}
         </div>
       </section>}
 

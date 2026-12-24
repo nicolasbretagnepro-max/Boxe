@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
-import { ALL_SEANCES } from '../data/seances'
+import { RETIREES, SEANCES } from '../data/seances'
 import { allClub, pratiques } from '../logic/coach'
 import { addDays, fmtLong, iso, parse, today, weekStart } from '../logic/dates'
-import { notionOf } from '../logic/pratique'
+import { AVIS, notionOf } from '../logic/pratique'
 import type { ClubLog, SessionLog } from '../logic/state'
 import { useStore } from '../store'
 import { dayKind, Icon, TabBar } from '../ui/common'
@@ -87,8 +87,8 @@ export default function Carnet() {
 
 function Home({ s }: { s: SessionLog }) {
   const [ok, n] = Object.values(s.reps).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0])
-  const title = s.mini === 'libre' ? 'Séance libre' : s.mini ? `${s.revision ? 'Révision' : '5 minutes'} : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : ALL_SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance'
-  const parts = [`${s.minutes} min`, n > 0 && `${ok} sur ${n} réussis`, s.criterionMet === true && 'critère atteint', s.criterionMet === false && 'à refaire', s.arret && 'arrêtée']
+  const title = s.mini === 'libre' ? 'Séance libre' : s.mini ? `${s.revision ? 'Révision' : '5 minutes'} : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : SEANCES.find(q => q.id === s.seanceId)?.sub ?? RETIREES[s.seanceId] ?? 'Séance'
+  const parts = [`${s.minutes} min`, n > 0 && `${ok} sur ${n} réussis`, s.avis && AVIS.find(x => x[0] === s.avis)![1].toLowerCase(), s.criterionMet === true && 'critère atteint', s.arret && 'arrêtée']
   return <>
     <div className="small mute">{fmtLong(s.date)}</div>
     <b>{title}</b>

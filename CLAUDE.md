@@ -11,7 +11,7 @@ Quand Nico raconte un cours ou un sparring, ajoute une entrée en tête de `CLUB
 - `contenu`, `difficultes` : ce qu'il a dit, reformulé clairement
 - `correction` : les mots du coach, sans les inventer ni les embellir
 - `fil` : si la correction touche toute la façon de boxer (raideur, respiration, regard), une consigne courte à garder pendant toute la séance. Elle s'affiche sans guillemets : ce ne sont pas les mots du coach
-- `geste` : une clé de `GESTES` (`src/data/gestes.ts`) ; si le geste n'existe pas, crée-le avec un `drill` faisable seul (haltères et corde à sauter, pas de sac, pas de partenaire). Un enchaînement long se découpe en `paliers`, une étape à réussir par séance
+- `geste` : une clé de `GESTES` (`src/data/gestes.ts`) ; si le geste n'existe pas, crée-le avec un `drill` faisable seul (haltères et corde à sauter, pas de sac, pas de partenaire). Un enchaînement long se découpe en `paliers`, une étape par séance où il est travaillé, sauf réponse « À revoir »
 
 Ces notes ne s'affichent que si « C'est mon carnet » est activé dans les réglages (`settings.carnet`) : activé d'office sur le téléphone de Nico, jamais chez les autres. `CLUB_DEPLACE` suit la même règle.
 
@@ -20,7 +20,10 @@ Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'é
 
 ## Règles de l'app à garder
 
-- Un geste se valide par une note de 0 à 5 : 4 sur 5 en séance = « Tient en séance » ; 4 sur 5 à froid, à 2 dates différentes = « Tient à froid ». 2 gestes à noter au plus en fin de séance. Sans réponse, rien ne change.
+- Une séance se joue sans rien noter, compter ni filmer. À la fin, une seule question facultative sur le geste du jour : « À revoir », « Ça vient » ou « Acquis ». « Acquis » à 2 dates différentes = geste acquis. Sans réponse, rien n'est validé à sa place.
+- Pas d'exercice de garde fixe : la garde se travaille en bougeant. Une séance (`src/data/seances.ts`) = 2 rounds légers, 6 situations d'une minute sur un seul geste nouveau, 4 rounds de shadow dont le dernier libre et sans annonce. Un round = un mot de 5 mots au plus et une consigne de 80 caractères au plus.
+- Une séance se refait une fois, trois au plus, puis la suivante est proposée ; « Passer à la séance suivante » reste toujours possible.
+- Se filmer est une option (`#/filmer`), jamais une étape.
 - Rien n'est verrouillé, rien ne culpabilise : pas de série ni d'objectif à tenir, seulement les pratiques du mois.
 - Un exercice physique ajouté dans `src/data/physique.ts` a sa règle (gênes, matériel, intensité) dans `REGLES`.
 - Un champ ajouté à l'état a une valeur par défaut, et les anciennes données passent par `convertir` (`src/logic/storage.ts`).
