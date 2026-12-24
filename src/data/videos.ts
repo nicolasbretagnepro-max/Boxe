@@ -7,7 +7,7 @@ export type Video = {
   vues?: true | 'mains'
 }
 /** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
-const ANCIENNES = new Set('c12piv blocage parade'.split(' '))
+const ANCIENNES = new Set('blocage parade'.split(' '))
 const MAINS = new Set(['poignets'])
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: MAINS.has(src) ? 'mains' as const : true as const }) })
 
