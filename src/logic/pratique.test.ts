@@ -4,8 +4,8 @@ import { NOTIONS } from '../data/notions'
 import { ALL_SEANCES } from '../data/seances'
 import type { Step } from '../data/types'
 import { counts, noterGeste, totalSeconds } from './coach'
-import { afterNote, canPractice, gesteLevel, miniGeste, miniSteps, UNITS } from './pratique'
-import { ANNONCES, annoncesDe, aDesAnnonces, PAR_ROUND, tire } from '../data/annonces'
+import { afterNote, annoncesRevision, canPractice, dejaTravaille, gesteLevel, libreSteps, miniGeste, miniSteps, UNITS } from './pratique'
+import { ANNONCES, annoncesDe, aDesAnnonces, LIBRE, PAR_ROUND, tire } from '../data/annonces'
 import { addDays } from './dates'
 import { jourDeClub, sessionFor } from './plan'
 import { heure, propose, rdvActif, rdvTexte } from './rdv'
@@ -142,5 +142,27 @@ describe('cours du club déplacé', () => {
     const s = defaultState()
     expect(['2026-12-23', '2026-12-29', '2026-12-30', '2027-01-06'].map(d => sessionFor(s, d).noLegs)).toEqual([false, true, false, true])
     expect(propose(s, '2026-12-28')).toBe('2026-12-31')
+  })
+})
+
+describe('révision et séance libre', () => {
+  const avec = (gestes: AppState['gestes']): AppState => ({ ...defaultState(), gestes })
+  it('la révision mélange le geste avec ce que tu connais, jamais avec un coup inconnu', () => {
+    expect(annoncesRevision(avec({}), 'jab')).toEqual(['jab', 'avance', 'recule', 'stop'])
+    const l = annoncesRevision(avec({ jab: { status: 'learning' }, hook3: { status: 'acquired' } }), 'c123')
+    expect(l).toContain('c123'); expect(l).toContain('jab'); expect(l).toContain('crochet'); expect(l).not.toContain('direct')
+    for (const g of GRADED) for (const a of annoncesRevision(avec({}), g)) expect(ANNONCES[a], a).toBeTruthy()
+  })
+  it('un geste travaillé le jour même n\'est plus à froid', () => {
+    const s = { ...defaultState(), sessions: [{ id: 'a', date: '2026-12-22', seanceId: 3, minutes: 20, completed: true, reps: { jab: [8, 10] as [number, number] } }] }
+    expect(dejaTravaille(s, 'jab', '2026-12-22')).toBe(true)
+    expect(dejaTravaille(s, 'jab', '2026-12-23')).toBe(false)
+    expect(dejaTravaille(s, 'direct', '2026-12-22')).toBe(false)
+  })
+  it('la séance libre n\'annonce que les coups cochés, après deux minutes d\'échauffement', () => {
+    const l = libreSteps(['c123', 'parry'], 3)
+    expect(l.filter(x => x.pk === 'echauf').reduce((a, x) => a + x.w * x.n, 0)).toBe(120)
+    expect(annoncesDe(l[2], 1).sort()).toEqual(['c123', 'pare'])
+    for (const x of LIBRE) { expect(GRADED).toContain(x.g); for (const a of x.a) expect(ANNONCES[a], a).toBeTruthy() }
   })
 })

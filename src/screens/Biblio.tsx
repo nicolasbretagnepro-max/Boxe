@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Thumb } from '../anim/Anim'
-import { LEXIQUE, PALIERS } from '../data/gestes'
+import { GESTES, GRADED, LEXIQUE, PALIERS } from '../data/gestes'
 import { CATS, NOTIONS, type Cat, type Notion } from '../data/notions'
 import { videosOf } from '../data/videos'
+import { dueReviews } from '../logic/coach'
+import { today } from '../logic/dates'
+import { gesteLevel, notionOf } from '../logic/pratique'
+import { attendMedecin } from '../logic/state'
+import { useStore } from '../store'
+import Etat from '../ui/Etat'
 import { Icon, TabBar } from '../ui/common'
 
 /** Où tu en étais dans la liste, pour la retrouver en revenant d'une fiche */
@@ -18,6 +24,7 @@ export function Picture({ n, cls }: { n: Notion; cls: string }) {
 }
 
 export default function Biblio() {
+  const { state } = useStore()
   const [cat, setCatState] = useState<Cat | 'all'>(place.cat)
   const [q, setQState] = useState(place.q)
   const setCat = (c: Cat | 'all') => { place.cat = c; setCatState(c) }
@@ -30,9 +37,25 @@ export default function Biblio() {
   // une recherche porte sur toute la bibliothèque, quelle que soit la catégorie
   const list = words.length ? NOTIONS.filter(n => { const t = plain(`${n.name} ${n.num ?? ''} ${n.brief}`); return words.every(w => t.includes(w)) }) : inCat(cat)
   const cats: [Cat | 'all', string, string][] = [['all', 'Tout', 'Tout'], ...CATS.map(c => [c.key, c.short, c.label] as [Cat, string, string])]
+  const t = today(), dus = dueReviews(state.gestes, t, 3)
   return (
     <div className="wrap">
-      <h1 className="h-big">Gestes</h1>
+      <h1 className="h-big">Réviser</h1>
+      {!attendMedecin(state) && <div className="col" style={{ gap: 10 }}>
+        {dus.map(g => (
+          <a key={g} className="li" href={`#/reviser/${g}`}>
+            <Picture n={notionOf(g)!} cls="mini" />
+            <span className="grow"><b>{GESTES[g].n}</b><span className="ink2">À revoir maintenant, 4 minutes</span></span>
+            {Icon.right}
+          </a>
+        ))}
+        <a className="li" href="#/libre">
+          <span className="s-round" aria-hidden="true">{Icon.voice}</span>
+          <span className="grow"><b>Séance libre</b><span className="ink2">Choisis tes coups, la voix les annonce</span></span>
+          {Icon.right}
+        </a>
+      </div>}
+      <h2>Tous les gestes</h2>
       <label className="search">
         {Icon.search}
         <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Nom ou numéro du geste" aria-label="Chercher un geste ou un numéro" />
@@ -46,7 +69,7 @@ export default function Biblio() {
         {list.map(n => (
           <a key={n.key} href={`#/biblio/${n.key}`} className="gestecard" onClick={() => { place.y = window.scrollY; place.open = true }}>
             <span className="gestepic"><Picture n={n} cls="" />{n.num && <span className="num">{n.num}</span>}</span>
-            <span className="gestetxt"><b>{n.name}</b><span className="mute">{n.brief}</span></span>
+            <span className="gestetxt"><b>{n.name}</b><span className="mute">{n.brief}</span>{n.geste && GRADED.includes(n.geste) && gesteLevel(state.gestes, state.sessions, n.geste) > 0 && <Etat g={n.geste} />}</span>
           </a>
         ))}
       </div>

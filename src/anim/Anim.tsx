@@ -25,6 +25,7 @@ const MAP: Record<string, { view: View; id: string }> = {
   c12: { view: 'side', id: 'c12' },
   c123: { view: 'front', id: 'c123' },
   c1632: { view: 'front', id: 'c1632' },
+  c12pas: { view: 'side', id: 'c12' },
   c12piv: { view: 'top', id: 'c12piv' },
   roll32: { view: 'front', id: 'roll32' },
   hook3: { view: 'front', id: 'hook3' },

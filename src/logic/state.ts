@@ -33,6 +33,8 @@ export interface Settings {
   avisMedical: boolean
   /** niveau de pompes, de 0 (mains sur une table) à 3 (au sol) */
   pompes: number
+  /** derniers coups choisis en séance libre */
+  libre?: string[]
 }
 
 /**
@@ -72,8 +74,12 @@ export interface SessionLog {
   /** répétitions propres par geste : [propres, total] */
   reps: Record<string, [number, number]>
   marks?: Mark[]
-  /** entraînement de 5 minutes sur ce geste ou cette notion : compte comme une pratique, pas comme une séance */
+  /** entraînement court sur ce geste ou cette notion (« libre » : séance libre) : compte comme une pratique, pas comme une séance */
   mini?: string
+  /** révision à froid de 4 minutes */
+  revision?: true
+  /** arrêtée à cause d'une douleur */
+  arret?: true
 }
 
 export interface ClubLog {
@@ -140,8 +146,12 @@ export interface Draft {
   marks?: Mark[]
   /** séries ajoutées après une note trop basse */
   extra?: number
-  /** entraînement de 5 minutes : clé du geste ou de la notion */
+  /** entraînement court : clé du geste ou de la notion, ou « libre » */
   mini?: string
+  /** séance libre : coups annoncés et nombre de rounds */
+  libre?: { coups: string[]; rounds: number }
+  /** arrêtée à cause d'une douleur : le bilan ne demande aucun essai de plus */
+  arret?: boolean
   /** séance mise de côté pendant les 5 minutes, rendue à la fin */
   after?: Draft
 }

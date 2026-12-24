@@ -15,6 +15,8 @@ import Today from './screens/Today'
 import { StoreProvider, useRoute, useStore } from './store'
 import { SvgDefs } from './ui/common'
 import UpdateBanner from './ui/Update'
+import Libre from './screens/Libre'
+import Reviser from './screens/Reviser'
 import Lab from './anim/Lab'
 
 function Screen() {
@@ -30,6 +32,8 @@ function Screen() {
     case 'parcours': return <Parcours />
     case 'biblio': return p[0] ? <Fiche k={p[0]} from="biblio" /> : <Biblio />
     case 'geste': return <Fiche k={p[0]} from="geste" />
+    case 'reviser': return <Reviser key={p[0]} k={p[0]} />
+    case 'libre': return <Libre />
     case 'sparring': return <Sparring />
     case 'reglages': return <Reglages />
     case 'lab': return <Lab g={p[0]} />

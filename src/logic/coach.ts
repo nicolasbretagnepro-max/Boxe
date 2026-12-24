@@ -1,5 +1,5 @@
 import { GESTES, GRADED } from '../data/gestes'
-import { SEANCES } from '../data/seances'
+import { BILAN, SEANCES } from '../data/seances'
 import { adapte, adapteMobilite, avecPompes, CIRCUITS, HAUT, MOBILITES, REVEIL, REVEIL_HAUT, SANS_CORDE, SANS_SAUT, sansSaut, titreDe, type Physique } from '../data/physique'
 import type { Seance, Step } from '../data/types'
 import { addDays, diffDays } from './dates'
@@ -57,7 +57,13 @@ export function nextSeance(state: AppState): Seance {
   const weak = (s: Seance) => s.focus.filter(g => state.gestes[g]?.status === 'learning').length
   const last = (s: Seance) => state.sessions.reduce((a, x) => (x.seanceId === s.id && x.date > a ? x.date : a), '')
   // la dernière séance est un bilan, pas un entraînement
-  return SEANCES.slice(0, -1).sort((a, b) => weak(b) - weak(a) || (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : a.id - b.id))[0]
+  return SEANCES.filter(s => s.id !== BILAN).sort((a, b) => weak(b) - weak(a) || (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0))[0]
+}
+
+/** Pourquoi cette séance, en une phrase */
+export function raison(state: AppState, s: Seance): string {
+  if (levelDone(state)) return s.focus.some(g => state.gestes[g]?.status === 'learning') ? 'Un geste de cette séance est à retravailler.' : 'Pour entretenir : c’est celle que tu as faite il y a le plus longtemps.'
+  return `${state.seances[s.id] === 'redo' ? 'Tu n’as pas encore validé son critère. ' : ''}${s.pourquoi}`
 }
 
 /* ---------- Rappels espacés ---------- */
@@ -160,32 +166,38 @@ export function drillOf(g: string, palier = 0) {
   return G?.drill ? { ...G.drill, t: G.n, ok: undefined, demo: undefined, et: undefined, pk: 'repeter' as const } : undefined
 }
 
+/** Fin de l'échauffement : la garde, puis des pas lents */
+const GARDE_PAS: Step = {
+  b: 'Échauffement', t: 'Garde et pas lents', w: 60, n: 2, r: 0, pk: 'echauf', g: 'garde', cue: 'Petits pas, mains hautes', mot: 'Petits pas, mains hautes', demos: ['garde', 'pas'],
+  list: ['Épaules relâchées, souffle tranquille', 'Avant, arrière, puis sur les côtés'], rt: ['Monte la garde, puis relâche les épaules.', 'Petits pas lents dans tous les sens, mains hautes.'],
+}
+
+/**
+ * La séance du jour. L'échauffement dure 6 minutes et n'est jamais coupé : mobilité, mise en route, garde et pas lents.
+ */
 export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   const tour = o.tour ?? 0
-  // séance à la carte de 30 minutes : échauffement plus court et un seul tour de renfo, pour garder les deux rounds de chaque geste
   let steps = seance.steps.map((s): Step => {
-    if (s.g === 'mobil') return { ...s, ...MOBILITES[tour % MOBILITES.length], w: seance.bonus && o.minutes === 30 ? 180 : s.w }
-    if (s.pk === 'renfo') return { ...s, n: seance.bonus && o.minutes === 30 ? 1 : s.n, list: CIRCUITS[tour % CIRCUITS.length] }
-    if (s.g === 'corde' && seance.bonus && o.minutes === 30) return cutRounds(s, 1)
+    if (s.g === 'mobil') return { ...s, ...MOBILITES[tour % MOBILITES.length], w: 120 }
+    if (s.pk === 'renfo') return { ...s, list: CIRCUITS[tour % CIRCUITS.length] }
+    // la version longue a un round de plus pour monter en température
+    if (s.g === 'corde') return { ...s, w: 120, n: o.minutes === 45 ? 2 : 1, rt: s.rt && (o.minutes === 45 ? [s.rt[0], s.rt[s.rt.length - 1]] : s.rt.slice(-1)) }
     return { ...s, list: [...s.list] }
   })
+  steps.splice(finEchauf(steps), 0, GARDE_PAS)
 
   if (o.minutes === 20) {
     steps = steps
-      .filter(s => s.pk !== 'varier' && s.pk !== 'renfo')
+      .filter(s => s.pk !== 'varier' || s.lien)
       .map(s => {
         if (s.pk === 'situation') return cutRounds(s, 2)
-        // version courte : un bloc qui échauffe et renforce remplace la corde et le circuit (sauf au bilan)
-        if (s.g === 'corde') return seance.id === 8 ? { ...s, n: Math.min(s.n, 2) } : {
-          ...s, t: '', w: 120, n: 1, r: 15, g: 'renfo', rt: undefined, v: undefined,
-          cue: 'Sans te presser : il faut être chaud, pas fatigué', list: o.noLegs ? REVEIL_HAUT : REVEIL,
-        }
-        if (s.g === 'mobil') return { ...s, w: 150 }
+        // version courte : un petit bloc, gardé seulement s'il reste du temps
+        if (s.pk === 'renfo') return { ...s, t: '', w: 120, n: 1, r: 15, legs: false, cue: 'Sans te presser', list: o.noLegs ? REVEIL_HAUT : REVEIL }
         return s
       })
   } else if (o.minutes === 45) {
     steps = steps.map(s => {
-      if (s.pk === 'repeter') return { ...s, n: s.n + 1 }
+      if (s.pk === 'repeter') return { ...s, n: s.n + 1, rt: s.rt && [...s.rt, s.rt[s.rt.length - 1]] }
       if (s.pk === 'situation') return { ...s, n: s.n + 1, rt: s.rt && (s.film ? [...s.rt.slice(0, -1), FREE, ...s.rt.slice(-1)] : [...s.rt, FREE]) }
       return s
     })
@@ -209,11 +221,11 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
     })
   }
   // version courte : le titre dit ce qu'il y a vraiment dans le bloc
-  steps = steps.map(s => ({ ...s, t: s.t || titreDe(s.list), list: avecPompes(s.list, o.pompes) }))
+  steps = steps.map(s => (s.g === 'renfo' ? { ...s, t: s.t || titreDe(s.list), list: avecPompes(s.list, o.pompes) } : s))
 
   const p = o.priority
   // la séance 8 est un bilan : on n'y ajoute pas d'exercice
-  if (p?.geste && seance.id !== 8 && GRADED.includes(p.geste) && GESTES[p.geste]) {
+  if (p?.geste && seance.id !== BILAN && GRADED.includes(p.geste) && GESTES[p.geste]) {
     const coach = `Coach : « ${p.text} »`
     const existing = steps.filter(s => s.g === p.geste && ['ralentir', 'repeter', 'bouger'].includes(s.pk))
     if (existing.length) {
@@ -236,34 +248,40 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   return steps
 }
 
-/** Raccourcit la séance jusqu'à tenir dans la durée choisie (marge de 10 %) */
+/** Place après l'installation et l'échauffement */
+const finEchauf = (steps: Step[]) => steps.reduce((at, s, i) => (s.pk === 'echauf' || s.pk === 'install' ? i + 1 : at), 0)
+
+/**
+ * Raccourcit la séance jusqu'à tenir dans la durée choisie (marge de 10 %). Le renforcement part en premier.
+ * Jamais coupés : l'échauffement, l'exercice qui relie un pas à un coup, deux rounds de shadow.
+ */
 function fitDuration(steps: Step[], minutes: number, focus: string[]): Step[] {
   const target = minutes * 60 * 1.1
   // un geste jugé en fin de séance garde toujours au moins un exercice
   const only = (x: Step, all: Step[]) => !!x.g && focus.includes(x.g) && !all.some(y => y !== x && y.g === x.g && !['situation', 'test', 'rappel'].includes(y.pk))
+  const garde = (x: Step, all: Step[]) => !!x.tag || !!x.lien || only(x, all)
   const cuts: ((s: Step[]) => Step[])[] = [
     // la version longue perd d'abord ses rounds en plus
     ...(minutes === 45 ? [
       (s: Step[]) => s.map(x => (x.pk === 'situation' && x.n > 3 ? cutRounds(x, 3) : x)),
       (s: Step[]) => s.map(x => (x.pk === 'repeter' && x.n > 2 && !x.tag ? cutRounds(x, x.n - 1) : x)),
     ] : []),
-    s => s.filter(x => x.pk !== 'varier' || x.tag || only(x, s)),
-    s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 2) : x)),
-    s => s.map(x => (x.pk === 'repeter' && x.n > 1 && !x.tag ? { ...x, n: 1 } : x)),
     s => s.map(x => (x.pk === 'renfo' && x.n > 1 ? { ...x, n: 1 } : x)),
-    s => s.map(x => (isCorde(x) && x.n > 2 ? { ...x, n: 2 } : x)),
-    s => s.map(x => (x.w && x.n === 1 && x.r > 15 ? { ...x, r: 15 } : x)),
-    s => s.filter(x => x.pk !== 'bouger' || x.tag || only(x, s)),
+    ...(minutes === 20 ? [(s: Step[]) => s.filter(x => x.pk !== 'renfo')] : []),
+    s => s.filter(x => x.pk !== 'varier' || garde(x, s)),
     s => s.map(x => (x.pk === 'rappel' && x.n > 1 ? cutRounds(x, 1) : x)),
-    s => s.map(x => (x.b === 'Priorité coach' && x.n > 1 ? { ...x, n: 1 } : x)),
-    s => s.map(x => (x.g === 'mobil' ? { ...x, w: 120 } : x)),
-    s => s.map(x => (isCorde(x) ? { ...x, n: 1 } : x)),
     s => s.filter((x, i) => x.pk !== 'rappel' || x.tag || s[i - 1]?.pk !== 'rappel'),
+    s => s.map(x => (x.pk === 'situation' ? cutRounds(x, 2) : x)),
+    s => s.map(x => (x.w && x.n === 1 && x.r > 15 ? { ...x, r: 15 } : x)),
+    s => s.filter(x => x.pk !== 'renfo'),
+    s => s.map(x => (x.pk === 'repeter' && x.n > 1 && !x.tag ? cutRounds(x, 1) : x)),
     s => s.filter(x => x.pk !== 'rappel' || x.tag),
-    // le shadow garde toujours deux rounds : c'est lui qui prépare au sparring
+    s => s.map(x => (x.b === 'Priorité coach' && x.n > 1 ? { ...x, n: 1 } : x)),
+    s => s.filter(x => x.pk !== 'bouger' || garde(x, s)),
     s => s.filter(x => x.b !== 'Défense'),
     s => s.map(x => (x.pk === 'situation' ? { ...x, w: Math.min(x.w, 90) } : x)),
-    s => s.filter(x => x.pk !== 'renfo'),
+    s => s.map(x => (x.w > 90 && ['comprendre', 'ralentir', 'repeter', 'bouger', 'varier'].includes(x.pk) ? { ...x, w: 90 } : x)),
+    s => s.map(x => (x.w > 75 && ['comprendre', 'ralentir', 'repeter', 'bouger', 'varier'].includes(x.pk) ? { ...x, w: 75 } : x)),
   ]
   for (const cut of cuts) {
     if (totalSeconds(steps) <= target) break
@@ -284,9 +302,11 @@ function addReview(steps: Step[], o: BuildOptions): Step[] {
       sch: G.sch ?? undefined, v: G.v, tag: 'rappel',
     }
   })
-  let at = 0
-  steps.forEach((s, i) => { if (s.pk === 'echauf' || s.pk === 'install') at = i + 1 })
-  steps.splice(at, 0, ...raps)
+  // la garde et les pas se vérifient avant « Garde et pas lents », sinon ils ne seraient plus à froid
+  const base = raps.filter(s => ['garde', 'pas', 'lateral'].includes(s.g!))
+  steps.splice(finEchauf(steps), 0, ...raps.filter(s => !base.includes(s)))
+  const avant = steps.indexOf(GARDE_PAS)
+  steps.splice(avant < 0 ? finEchauf(steps) : avant, 0, ...base)
   return steps
 }
 

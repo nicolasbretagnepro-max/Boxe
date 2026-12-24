@@ -30,6 +30,8 @@ export interface Step {
   et?: string
   /** vidéo à montrer, si ce n'est pas celle du geste */
   demo?: string
+  /** démonstration propre à chaque round */
+  demos?: string[]
   /** étape ajoutée par l'app */
   tag?: 'priorite' | 'rappel'
   /** le dernier round se filme : il est gardé quand la séance est raccourcie */
@@ -38,6 +40,12 @@ export interface Step {
   filmAll?: boolean
   /** renfo qui sollicite les jambes */
   legs?: boolean
+  /** relie un pas à un coup : jamais retiré, même en version courte */
+  lien?: boolean
+  /** consigne affichée pendant l'effort, 5 mots au plus ; sinon celle du geste (MOTS) */
+  mot?: string
+  /** annonces choisies par l'utilisateur (séance libre) */
+  annonces?: string[]
 }
 
 export interface Seance {
@@ -46,6 +54,8 @@ export interface Seance {
   sub: string
   /** nom court, pour le parcours */
   short: string
+  /** ce qu'elle t'apporte, en une phrase : la raison affichée sur l'accueil */
+  pourquoi: string
   /** gestes validés quand le critère est atteint */
   focus: string[]
   mat: string[]
@@ -82,8 +92,9 @@ export interface Level {
   id: number
   name: string
   sub: string
-  /** gestes disponibles dans l'app */
   gestes: string[]
-  /** gestes prévus, contenu à venir */
-  upcoming: string[]
+  /** séances du niveau, dans l'ordre */
+  seances: number[]
+  /** ce qu'il faut réussir pour passer à la suite */
+  passage: string
 }

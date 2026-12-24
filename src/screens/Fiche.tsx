@@ -62,7 +62,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
 
   return (
     <div className="wrap full fiche">
-      <button className="s-quit" onClick={() => (from === 'geste' ? back('parcours') : place.open ? back('biblio') : go('biblio'))}>{Icon.left}{from === 'geste' ? 'Retour' : 'Gestes'}</button>
+      <button className="s-quit" onClick={() => (from === 'geste' ? back('parcours') : place.open ? back('biblio') : go('biblio'))}>{Icon.left}{from === 'geste' ? 'Retour' : 'Réviser'}</button>
       <div className="fiche-stage" onTouchStart={onStart} onTouchEnd={onEnd}>
         <Demo g={gk ?? k} note>{anim}</Demo>
         {i >= 0 && <>
@@ -78,7 +78,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h1>{n?.name ?? G!.n}</h1>
         {/* les numéros longs (« rouler-3-2 ») répètent le nom et ne tiennent pas à côté */}
-        {n?.num && n.num.length <= 7 && !n.num.includes('corps') && <span className="num" style={{ fontSize: 34, color: 'var(--redink)', whiteSpace: 'nowrap' }}>{n.num}</span>}
+        {n?.num && n.num.length <= 7 && !n.num.includes('corps') && <span className="num" style={{ fontSize: 34, color: 'var(--violet)', whiteSpace: 'nowrap' }}>{n.num}</span>}
       </div>
       {views.length > 1 && (
         <div className="segm" role="group" aria-label="Contenu de la fiche">
@@ -105,7 +105,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
 
       {v === 'err' && G && <>
         <ol className="s-keys err">{G.bad.map(x => <li key={x}><span>{x}</span></li>)}</ol>
-        <p style={{ margin: 0 }}><b style={{ color: 'var(--greentxt)' }}>C'est bon si :</b> <span className="ink2">{G.ok}</span></p>
+        <p style={{ margin: 0 }}><b style={{ color: 'var(--lime)' }}>C'est bon si :</b> <span className="ink2">{G.ok}</span></p>
       </>}
 
       {v === 'niv' && <>
@@ -122,6 +122,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
       </>}
 
       {n && !attendMedecin(state) && <>
+        {graded && <a className="btn ghost big" href={`#/reviser/${gk}`}>{level ? 'Le réviser, 4 min' : 'Le découvrir, 4 min'}</a>}
         <div className="grow" />
         <div className="s-go"><button className="btn big" onClick={practice}>{Icon.play}M'entraîner 5 min</button></div>
       </>}

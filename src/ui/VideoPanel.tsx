@@ -43,7 +43,7 @@ export default function VideoPanel({ date, seanceId, depart = false }: { date: s
           {ref ? <video src={refUrl} controls playsInline preload="metadata" onLoadedMetadata={fixLength} /> : <div className="ph">Ta première vidéo servira de point de départ</div>}
           <div className="cap">{ref ? `Départ · ${fmtDate(ref.date)}` : 'Départ'}</div>
         </div>
-        <div className="vid" style={current ? { borderColor: 'var(--red)', borderWidth: 2 } : undefined}>
+        <div className="vid" style={current ? { borderColor: 'var(--lime)', borderWidth: 2 } : undefined}>
           {current ? <video src={curUrl} controls playsInline preload="metadata" onLoadedMetadata={fixLength} /> : <div className="ph">Pas encore filmé aujourd'hui</div>}
           <div className="cap row between">
             <span>Aujourd'hui</span>
