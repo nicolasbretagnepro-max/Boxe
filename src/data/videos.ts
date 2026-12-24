@@ -7,7 +7,7 @@ export type Video = {
   vues?: true
 }
 /** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
-const ANCIENNES = new Set('c121 c12piv jabpivot blocage parade'.split(' '))
+const ANCIENNES = new Set('c12piv jabpivot blocage parade'.split(' '))
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: true as const }) })
 
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
