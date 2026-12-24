@@ -184,18 +184,19 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .demo-vid { display: block; width: 100%; position: relative }
 .demo-vid video { display: block; width: 100%; height: min(42vh, 380px); object-fit: contain }
 /* un bouton par angle : le poing à l'impact reste visible */
-.demo-bts { position: absolute; right: 10px; top: 10px; bottom: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none }
+.demo-bts { position: absolute; right: 3px; top: 1px; bottom: 1px; display: flex; flex-direction: column; align-items: flex-end; gap: 0; pointer-events: none }
 .demo-bts > * { pointer-events: auto } .demo-bts > :last-child { margin-top: auto }
-.demo-slow { min-height: 44px; padding: 0 16px; border-radius: 12px; background: #231f42e6; font-weight: 600; font-size: 14px }
-.demo-slow[aria-pressed='true'] { background: var(--ink); color: var(--bg) }
+/* bouton fin à l'écran, zone de toucher de 44 px : il ne cache ni une tête ni un pied */
+.demo-slow { min-height: 44px; padding: 0 12px; border: 7px solid transparent; background-clip: padding-box; border-radius: 17px; background-color: #231f42e6; font-weight: 600; font-size: 13px }
+.demo-slow[aria-pressed='true'] { background-color: var(--ink); color: var(--bg) }
 /* en bas à gauche : le nom du mouvement est écrit en haut à gauche de l'image */
-.demo-big { position: absolute; left: 10px; bottom: 10px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; background: #231f42e6; font-weight: 600; font-size: 14px }
+.demo-big { position: absolute; left: 3px; bottom: 1px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 7px solid transparent; background-clip: padding-box; border-radius: 17px; background-color: #231f42e6; font-weight: 600; font-size: 14px }
 /* tout l'écran : les boutons restent sous le pouce, hors de l'encoche */
 .demo-stage.grand { position: fixed; inset: 0; z-index: 30; border-radius: 0; display: grid; place-items: center; touch-action: none }
 .demo-stage.grand .demo-vid { position: static; height: auto }
 .demo-stage.grand .demo-vid video, .sess .demo-stage.grand .demo-vid video { height: 100vh; height: 100dvh }
-.demo-stage.grand > .demo-big { left: auto; bottom: auto; right: 10px; top: calc(10px + env(safe-area-inset-top)); padding: 0 16px 0 10px }
-.demo-stage.grand > .demo-bts { top: calc(62px + env(safe-area-inset-top)) } .demo-stage.grand > .demo-bts > :last-child { margin-top: 0 }
+.demo-stage.grand > .demo-big { left: auto; bottom: auto; right: 3px; top: calc(6px + env(safe-area-inset-top)); padding: 0 12px 0 6px; font-size: 13px }
+.demo-stage.grand > .demo-bts { top: calc(50px + env(safe-area-inset-top)) } .demo-stage.grand > .demo-bts > :last-child { margin-top: 0 }
 .demo-pick { gap: 6px; overflow-x: auto; margin: 0 -18px; padding: 4px 18px; scrollbar-width: none }
 .demo-pick .pick { flex: none; white-space: nowrap }
 .demo-titre { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 40px 20px calc(18px + env(safe-area-inset-bottom)); font-size: 17px; font-weight: 600; text-align: center; background: linear-gradient(transparent, #05070a 60%); pointer-events: none }

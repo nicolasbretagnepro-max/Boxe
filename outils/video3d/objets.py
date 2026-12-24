@@ -26,6 +26,10 @@ def objets(sc,clip):
         x,y,l,h=q['mur']; N=neon('mur',(.035,.030,.085),0); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.5; F=neon('lisereM',(.10,.95,.80),1.0)
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x-.03,y,h/2)); e=bpy.context.object; e.scale=(.06,l,h); e.data.materials.append(N)
         maj(tube(sc,'bordM',4,.005,F),np.array([[x+.002,y-l/2,0],[x+.002,y-l/2,h],[x+.002,y+l/2,h],[x+.002,y+l/2,0]]))
+    if 'murF' in q:   # le même panneau, en face du corps
+        x,y,l,h=q['murF']; N=neon('murF',(.035,.030,.085),0); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.5; F=neon('lisereF',(.10,.95,.80),1.0)
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y-.03,h/2)); e=bpy.context.object; e.scale=(l,.06,h); e.data.materials.append(N)
+        maj(tube(sc,'bordF',4,.005,F),np.array([[x-l/2,y+.002,0],[x-l/2,y+.002,h],[x+l/2,y+.002,h],[x+l/2,y+.002,0]]))
     def place(o,t):
         q=clip.objet(o,t)
         if 'corde' in H: maj(H['corde'],q['corde'])
