@@ -1,6 +1,6 @@
 """Tirage de serviette : tendue devant la poitrine, on tire vers l'extérieur cinq secondes, épaules basses, puis on relâche."""
 from gym import *; mains()
-T=7.0; END=T; CYCLE=T; TOURS=1; RALENTI=1; LENTS=0; COUPS=[]; MAIN='R'; IMP=2.4; AZ=-26; VERT=[(.45,5.55,('epauleL','epauleR','buste'))]; LG=.475
+T=7.0; END=T; CYCLE=T; TOURS=1; RALENTI=1; LENTS=0; COUPS=[]; MAIN='R'; IMP=2.4; AZ=-26; VERT=[(.45,5.55,('epauleL','epauleR','brasL','brasR','buste'))]; LG=.475
 U=KP({0:0.,.35:0.,.85:1.,3.0:1.04,5.2:1.,5.75:0.,6.8:0.},T)
 def raw(t):
     u=float(U(t)); P=dict(DEB,lfx=.135,rfx=-.135,lfa=-9.,rfa=9.,pz=Z0-.026,plf=2.,tlf=5.-4.5*u,hpitch=7.-3*u,cy=-.045,lcp=16.-12*u,rcp=16.-12*u,lce=2.,rce=2.)

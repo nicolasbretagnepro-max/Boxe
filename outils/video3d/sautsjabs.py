@@ -17,7 +17,7 @@ G=np.array((.128,.225,-.150)); g2=dict(le=(.35,.2,-1),lb=(.8,.6,.1))
 k=lambda a,m1,m2,v:K({0:a,**{i+d:x for i in IS for d,x in((-.22,a),(-.14,m1),(-.07,m2),(0,v),(.04,v),(.20,a))},END:a})
 LW=k(tuple(G),(.105,.375,-.135),(.062,.510,-.115),(.018,.640,-.100)); LE=k(g2['le'],(.26,.12,-1),(.42,.05,-.9),(.75,0,-.65)); LB=k(g2['lb'],(.75,.5,.35),(.45,.35,.75),(.08,.2,1))
 PEL=k(0.,3.,7.,9.); THO=k(0.,8.,17.,23.); CP=k(12.,14.,20.,24.); CE=k(6.,9.,16.,22.)
-VERT=[(T0+.02,T0+T*2-.02,('cuisseL','cuisseR','epauleL','epauleR')),(T0+2*T+.02,F1-.04,('cuisseL','cuisseR','epauleL','epauleR'))]+[(i-.20,i+.06,('epauleL','brasL')) for i in IS]
+VERT=[(T0+.02,T0+T*2-.02,('cuisseL','cuisseR','epauleL','epauleR','brasL','brasR')),(T0+2*T+.02,F1-.04,('cuisseL','cuisseR','epauleL','epauleR','brasL','brasR'))]+[(i-.20,i+.06,('epauleL','brasL')) for i in IS]
 def raw(t):
     o,z=ouv(t); q=GA(t); a=np.radians(14+157*AB(t)); up=AB(t); R=.565+.115*up**2
     w=np.array([.195-.055*up**2+R*np.sin(a)*.97,.045+.05*np.sin(a),-.275+R*-np.cos(a)*.98]); e=np.array([1.,-.35,-.25*(1-up)+.1]); b=np.array([.5*(1-up)+.2,.9,.25])
