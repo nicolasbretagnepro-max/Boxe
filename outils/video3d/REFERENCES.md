@@ -17,7 +17,7 @@ Lecture à l'œil sur des GIF à 8 images/s (0,12 s entre deux images) : durées
 ## Crochet avant (trois quarts, corps entier sauf pied avant)
 - Charge : épaule avant en arrière, poitrine ouverte. Départ du bras à l'impact : environ 0,24 s ; retour en garde environ 0,36 s.
 - Impact : coude proche de l'angle droit, à hauteur d'épaule ; le talon arrière redescend, le poids recule.
-- Paume tournée vers soi, pouce en haut. Notre version a la paume vers le sol : à trancher avec l'entraîneur.
+- Paume tournée vers soi, pouce en haut. Notre version garde la paume vers le sol, voir « Orientation du poing ».
 - Rotation du buste : environ 50° entre charge et fin de geste. Mesuré sur notre version (`comparer.py`) : 52°, aller 0,26 s, retour 0,37 s. Conforme.
 
 ## Deuxième série : jab doublé puis direct (trois quarts face, corps entier, caméra fixe)
@@ -36,3 +36,12 @@ Référence principale pour le lot 1.
 
 ## Déplacements (dos trois quarts, caméra mobile)
 - Garde conservée pendant tout le pas ; talon arrière décollé en permanence ; les pieds ne se croisent ni ne se touchent.
+
+## Orientation du poing dans le crochet au visage : paume vers le sol
+- Manuel des entraîneurs de club de Boxing Canada (2016), p. 42 : à l'impact, la paume fait face au sol. https://www.fqbo.qc.ca/modules/publications/Club%20Coach%20manual%20-%202016,%20June%2015.pdf
+- Boxing News, « Fight School: the hook » : paume vers le bas en amateur ; pouce en haut accepté chez les professionnels. https://boxingnewsonline.net/features/fight-school-the-hook/
+- SwissBoxing (Box-Technik, 4.3.2) : bras à 90°, poing, coude et épaule à la même hauteur ; ne parle pas de la paume.
+- Livret et fiches Gant jaune de la FFBoxe : rien sur ce point.
+
+## Jab selon Boxing Canada (p. 30)
+- Le pied avant glisse vers l'avant avant l'impact ; l'avant-bras tourne dans le dernier tiers du trajet ; retour par le même chemin. Notre brouillon est sur place : ajouter ce petit pas.
