@@ -104,4 +104,4 @@ if __name__=='__main__':
             if seule and q is not c1: break
             if G2: G2.cache(q is c2)   # vue des pieds : le boxeur seul
             sc.camera=q; sc.render.resolution_x=w; sc.render.resolution_y=h; g=f'/tmp/bF_{c}.png'; sc.render.filepath=g; bpy.ops.render.render(write_still=True); im.paste(Image.open(g).convert('RGB'),pos)
-        im.save(f+'.tmp.png'); os.rename(f+'.tmp.png',f); seule and open(f+'.corps','w').close(); os.environ.get('REFAIRE') and open(vu,'a').write(f'{i}\n'); print(i,t,round(time.time()-t0,1),flush=True)
+        im.save(f+'.tmp.png'); os.rename(f+'.tmp.png',f); seule and open(f+'.corps','w').close(); os.environ.get('REFAIRE','boucle')!='boucle' and open(vu,'a').write(f'{i}\n'); print(i,t,round(time.time()-t0,1),flush=True)
