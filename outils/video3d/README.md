@@ -29,6 +29,7 @@ Python 3.13 avec `bpy==5.3.1 numpy scipy scikit-image pillow`, plus `ffmpeg`. La
 
 ## Fichiers
 
+- `mains.py` → `mains.pkl.gz`, `mains_ouvertes.pkl.gz` : le même boxeur sans gants, poings nus ou mains à plat. Déjà générés, comme `char.pkl.gz`.
 - `char.py` → `char.pkl.gz` : le boxeur (corps MakeHuman/MPFB2, licence CC0), gants, bottes, short. Déjà généré ; pour le refaire, `MPFB2=<dossier mpfb2 du paquet PyPI anny>`.
 - `motion.py` : moteur (appuis fixes, équilibre, jambes, buste, bras). `hook.py` : le geste, en courbes de temps. `fit.py` : règle le bras pour que le poing suive l'arc voulu (réécrit `hook.py`).
 - `audit.py`, `vit.py`, `controle.py` : mesures (talon, pivot, bassin, buste, coude, vitesse du poing, contacts, pieds qui glissent).

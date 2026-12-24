@@ -73,5 +73,7 @@ for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
 if getattr(m,'adv',None):
     from duo import degagement
     g_=[(degagement(m.adv(t_),o_) if 0 else degagement(o_,m.adv(t_)),t_) for t_,o_ in zip(ts[::2],O[::2])]; k_=min(g_,key=lambda q:q[0]['tete']); r('son coup passe à côté de la tête (cm, instant)',(round(float(k_[0]['tete']),1),float(k_[1])),k_[0]['tete']>1)
+    if getattr(m,'EPAULE',0):   # touche épaule : son gant glisse sur l'épaule gauche, sans s'enfoncer
+        from motion import skin; g=[(np.linalg.norm(skin(o_,'body')-m.adv(t_)['fistR'],axis=1).min()*100-7.5,t_) for t_,o_ in zip(ts,O) if abs(t_-m.IMP)<.09]; e_=min(g); r('son gant touche mon épaule (cm)',(round(float(e_[0]),1),round(float(e_[1]),2)),-1.5<e_[0]<1); r('durée de la glissade sur mon épaule (s)',round(sum(x<1.8 for x,_ in g)*.01,2),sum(x<1.8 for x,_ in g)>=5)
     ct=getattr(m,'CONTACT',None); k_=min(g_,key=lambda q:min(q[0]['gantG'],q[0]['gantD'])); q_=float(min(k_[0]['gantG'],k_[0]['gantD'])); r('son bras contre mes gants (cm, négatif = contact'+(' voulu' if ct else '')+')',(round(q_,1),float(k_[1])),(-3<q_<2) if ct else q_>-1)
 print(c,'->',bad,'alerte(s)')
