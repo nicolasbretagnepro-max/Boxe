@@ -47,3 +47,7 @@ Compter 4 à 11 s par image sur 4 cœurs. Le rendu reprend là où il s'est arr�
 ## Limites
 
 Les angles viennent d'extraits d'études et de guides d'entraîneurs, pas d'une capture de mouvement. Paume vers le sol, pivot de 45° et poids à 50/50 à l'impact sont des choix à faire valider par un entraîneur. Le poing va à une vitesse de démonstration (environ 4 m/s), plus lente qu'un vrai coup.
+
+## Titres
+
+`titres.py` écrit le nom du mouvement et les chiffres des coups dans l’image, au montage (`final.py`) : changer un titre ne demande aucun nouveau calcul. Police : Barlow Condensed (`titre.ttf`, licence SIL OFL 1.1).

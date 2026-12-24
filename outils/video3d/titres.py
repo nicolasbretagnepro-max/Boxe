@@ -1,0 +1,42 @@
+"""Nom du mouvement dans l'image, et chiffres des coups qui s'allument quand le coup part. Ajouté au montage : rien à recalculer."""
+import os,importlib,numpy as np; from PIL import Image,ImageDraw,ImageFont,ImageFilter
+ICI=os.path.dirname(os.path.abspath(__file__)); VERT_=(186,234,45); BLANC=(240,242,250)
+TITRES={'garde':('Garde',''),'pas':('Pas avant, pas arrière',''),'lateral':('Pas latéral',''),'pivot':('Pivot',''),
+ 'jab':('Jab','1'),'direct':('Direct','2'),'hook':('Crochet avant','3'),'crochet4':('Crochet arrière','4'),'uppercut5':('Uppercut avant','5'),'uppercut':('Uppercut arrière','6'),
+ 'jabrec':('Jab en reculant','1'),'djab':('Double jab','11'),'jabcorps':('Jab au corps','1'),'corps3':('Crochet avant au corps','3'),
+ 'undeux':('Jab, direct','12'),'c112':('Jab, jab, direct','112'),'c121':('Jab, direct, jab','121'),'c123':('Jab, direct, crochet','123'),'c1632':('Jab, uppercut, crochet, direct','1632'),
+ 'jabpivot':('Jab, puis pivot','1'),'c12piv':('Jab, direct, puis pivot','12'),
+ 'esquive':('Esquive à gauche',''),'esquive_droite':('Esquive à droite',''),'retrait':('Retrait',''),'blocage':('Blocage',''),'parade':('Parade',''),'rouler':('Rouler',''),
+ 'parade2':('Parade, puis direct','2'),'feinte2':('Feinte, puis direct','2'),'rouler32':('Rouler, puis crochet, direct','32'),'esq21':('Esquive, pivot, crochet au corps','4'),
+ 'corde':('Corde : rebond simple',''),'skip':('Boxer skip',''),'genoux':('Montées de genoux',''),'talons':('Talons-fesses',''),'rebonds':('Rebonds en garde',''),
+ 'chevilles':('Chevilles',''),'hanches':('Cercles de hanches',''),'bras':('Cercles de bras',''),'buste':('Rotations du buste',''),'squat':('Squat',''),'chenille':('Chenille',''),'fenterot':('Fente et rotation',''),'dosrond':('Dos rond, dos creux',''),'balance':('Balancements de jambe',''),
+ 'burpee':('Burpee',''),'pompes':('Pompes',''),'pompeschaise':('Pompes sur chaise',''),'planche':('Planche',''),'haute':('Planche haute',''),'laterale':('Planche latérale',''),'rowing':('Rowing',''),'woodchop':('Woodchop',''),'fente':('Fente arrière',''),'goblet':('Goblet squat',''),'pont':('Pont','')}
+police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
+class Titre:
+    """images : quelques images du geste, pour poser le titre du côté où le corps ne passe pas"""
+    def __init__(s,c,images):
+        nom,s.ch=TITRES[c]; s.F=police(104); f=police(46); L=285; s.lignes=['']; s.coups=getattr(importlib.import_module(c),'COUPS',[]) if s.ch else []
+        assert len(s.coups)==len(s.ch),f'{c} : {len(s.coups)} coups pour « {s.ch} »'
+        for m in nom.split():
+            e=(s.lignes[-1]+' '+m).strip()
+            if s.lignes[-1] and f.getlength(e)>(L if len(s.lignes)==1 else 240): s.lignes.append(m)
+            else: s.lignes[-1]=e
+        s.f=f; s.hn=92 if s.ch else 0; s.pas=[s.F.getlength(k) for k in s.ch]; s.w=int(max([f.getlength(l) for l in s.lignes]+[sum(s.pas)+26*(len(s.ch)-1) if s.ch else 0])); s.h=s.hn+len(s.lignes)*48
+        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=26,28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
+        s.y=y0; s.gene=(z(M),z(720-M-s.w)); s.droite=s.gene[0]>.10 and s.gene[1]+.05<s.gene[0]; s.x=720-M-s.w if s.droite else M   # à gauche partout, sauf si le corps y passe vraiment
+    def feu(s,k,t):
+        a,b=s.coups[k][:2]; return float(np.clip((t-a+.04)/.05,0,1)*np.clip((b+.22-t)/.14,0,1))
+    def pose(s,im,t):
+        im=im.copy(); b=(0,0,720,s.y+s.h+60); im.paste(s.bande(im.crop(b),t),(0,0)); return im
+    def bande(s,im,t):
+        T=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(T); H=Image.new('RGBA',im.size,(0,0,0,0)); g=ImageDraw.Draw(H); lum=0
+        x=s.x+(s.w-(sum(s.pas)+26*(len(s.ch)-1)) if s.droite and s.ch else 0)
+        for k,c in enumerate(s.ch):
+            u=s.feu(k,t); lum=max(lum,u); fait=t>s.coups[k][1]; r=.85 if fait or len(s.ch)==1 else .40; col=tuple(int(BLANC[i]*(1-u)+VERT_[i]*u) for i in range(3)); al=int(255*(r+(1-r)*u))
+            d.text((x,s.y-22),c,font=s.F,fill=(*col,al))
+            if u>.02: g.text((x,s.y-22),c,font=s.F,fill=(*VERT_,int(170*u)))
+            x+=s.pas[k]+26
+        for i,l in enumerate(s.lignes): d.text((s.x+(s.w-s.f.getlength(l) if s.droite else 0),s.y+s.hn+i*48-6),l,font=s.f,fill=(*BLANC,235))
+        o=T.split()[3].filter(ImageFilter.GaussianBlur(7)).point(lambda v:min(255,int(v*1.1))); im.paste((3,3,12),(0,0),o.point(lambda v:int(v*.75)))   # ombre : reste lisible si le corps passe derrière
+        if lum>.02: im.paste(Image.new('RGB',im.size,VERT_),(0,0),H.split()[3].filter(ImageFilter.GaussianBlur(14)))
+        im.paste(T.convert('RGB'),(0,0),T.split()[3]); return im
