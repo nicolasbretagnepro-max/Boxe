@@ -44,6 +44,11 @@ async function controle(p, ou) {
       const b = v.getBoundingClientRect()
       if (getComputedStyle(v).objectFit === 'fill' && Math.abs(b.height / b.width - 16 / 9) > 0.03) pb.push(`vidéo déformée (${Math.round(b.width)} × ${Math.round(b.height)})`)
     }
+    // les boutons de la vidéo restent au bord : ils ne cachent ni une tête ni un pied
+    for (const e of document.querySelectorAll('.demo-stage:not(.grand) :is(.demo-slow, .demo-big)')) {
+      const b = e.getBoundingClientRect(), c = e.closest('.demo-stage').getBoundingClientRect()
+      if (b.bottom - c.top > 46 && c.bottom - b.top > 46) pb.push(`bouton « ${(e.getAttribute('aria-label') || e.innerText).slice(0, 20)} » posé sur le mouvement`)
+    }
     // pendant l'effort : consigne de 5 mots au plus, geste visible, « Ça fait mal » à portée, rien de coupé
     const f = document.querySelector('.sess.effort')
     if (f && !document.querySelector('.sheet')) {
