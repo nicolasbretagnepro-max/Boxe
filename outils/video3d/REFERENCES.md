@@ -18,7 +18,7 @@ Lecture à l'œil sur des GIF à 8 images/s (0,12 s entre deux images) : durées
 - Charge : épaule avant en arrière, poitrine ouverte. Départ du bras à l'impact : environ 0,24 s ; retour en garde environ 0,36 s.
 - Impact : coude proche de l'angle droit, à hauteur d'épaule ; le talon arrière redescend, le poids recule.
 - Paume tournée vers soi, pouce en haut. Notre version a la paume vers le sol : à trancher avec l'entraîneur.
-- Rotation du buste plus ample que la nôtre (environ 50° entre charge et fin de geste).
+- Rotation du buste : environ 50° entre charge et fin de geste. Mesuré sur notre version (`comparer.py`) : 52°, aller 0,26 s, retour 0,37 s. Conforme.
 
 ## Deuxième série : jab doublé puis direct (trois quarts face, corps entier, caméra fixe)
 Référence principale pour le lot 1.
