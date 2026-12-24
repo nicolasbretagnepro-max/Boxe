@@ -7,8 +7,14 @@ export type Video = {
   vues?: true
 }
 /** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
-const ANCIENNES = new Set('jabcorps c112 c121 c123 c1632 c12piv jabpivot esquive-droite retrait blocage parade parade2 feinte2 rouler32 esq21'.split(' '))
+const ANCIENNES = new Set('c112 c121 c1632 c12piv jabpivot retrait blocage parade parade2'.split(' '))
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: true as const }) })
+
+/** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
+const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont trot squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 contre3 esquive-interieure carre marche poignets respiration etirement-epaules etirement-hanches etirement-mollets'.split(' '))
+const pret = (v: Video) => !ATTENTE.has(v.src)
+/** La vidéo faite pour ce geste ; en attendant, celles qui s'en approchent */
+const ou = (v: Video, ...sinon: Video[]) => (pret(v) ? [v] : sinon)
 
 // Chaque vidéo : vitesse réelle, puis ralenti. Corps entier en haut, pieds et vue de dessus en bas, en vert ce qui travaille.
 const GARDE = V('garde', 'Garde', 'Vue sous tous les angles : talon arrière décollé, coudes près des côtes, menton rentré')
@@ -29,7 +35,7 @@ export const VIDEOS: Record<string, Video[]> = {
   garde: [GARDE],
   pas: [PAS],
   lateral: [LATERAL],
-  carre: [PAS, LATERAL],
+  carre: ou(V('carre', 'Le carré', 'Avant, gauche, arrière, droite : toujours face au même mur, l’écart des pieds reste le même'), PAS, LATERAL),
   jab: [JAB],
   jabav: [JAB],
   jabrec: [JABREC],
@@ -48,11 +54,11 @@ export const VIDEOS: Record<string, Video[]> = {
   c121: [V('c121', '1-2-1', 'Le dernier jab part en même temps que le pied arrière recule')],
   parade2: [V('parade2', 'Parade, direct', 'La même main dévie son jab, puis passe par-dessus son bras')],
   feinte2: [V('feinte2', 'Feinte, direct', 'Il avance la main pour parer : le direct passe dans l’ouverture')],
-  contre2: [ESQD, DIRECT],
-  contre3: [ESQG, HOOK3],
+  contre2: ou(V('contre2', 'Esquive, direct', 'Son jab passe à ta gauche : le pied arrière pousse et le direct part par-dessus son bras'), ESQD, DIRECT),
+  contre3: ou(V('contre3', 'Esquive, crochet', 'Son direct passe à ta droite : la hanche avant repart et emmène le crochet'), ESQG, HOOK3),
   upper6: [V('uppercut', 'Uppercut arrière', 'Les genoux fléchissent, la hanche arrière monte, le poing suit, paume vers toi')],
   slipout: [ESQG, ESQD],
-  slipin: [ESQG, ESQD],
+  slipin: ou(V('esquive-interieure', 'Esquive intérieure', 'Contre son jab : la tête passe à gauche, entre ses deux bras, la main droite reste à la joue'), ESQG, ESQD),
   block: [V('blocage', 'Blocage', 'Contre son crochet avant : le gant colle à la tempe, le buste absorbe')],
   parry: [V('parade', 'Parade', 'Contre son jab : une petite tape du gant droit, de droite à gauche')],
   roll: [V('rouler', 'Rouler', 'Sous son crochet avant : la tête dessine un U de gauche à droite')],
@@ -100,6 +106,12 @@ const SQUATJABS = V('squat-jabs', 'Squat, deux jabs', 'Talons au sol en descenda
 const SAUTSJABS = V('sauts-jabs', 'Jumping jacks, jabs', 'Quatre sauts : ouvert, serré, ouvert, serré. Puis deux jabs légers')
 const PASJABS = V('pas-jabs', 'Pas de côté, jabs', 'Deux pas à gauche, deux jabs, puis la même chose à droite')
 const ASSISJABS = V('assis-jabs', 'Assis, jabs', 'Buste penché en arrière, ventre serré, les poings partent l’un après l’autre')
+const MARCHE = V('marche', 'Marche active', 'Un pied toujours au sol, le genou monte à mi-hauteur, les mains restent hautes')
+const POIGNETS = V('poignets', 'Poignets', 'Les avant-bras ne bougent pas, les poings dessinent des cercles')
+const RESPIRE = V('respiration', 'Respiration', 'Les bras montent quand tu inspires, redescendent plus lentement quand tu souffles')
+const ETIR_EPAULES = V('etirement-epaules', 'Étirement des épaules', 'L’avant-bras ramène l’autre bras vers la poitrine, l’épaule reste basse')
+const ETIR_HANCHES = V('etirement-hanches', 'Étirement des hanches', 'Le bassin descend et avance, le buste reste droit : ça tire devant la cuisse arrière')
+const ETIR_MOLLETS = V('etirement-mollets', 'Étirement des mollets', 'Jambe arrière tendue, le talon descend au sol, puis le bassin avance vers le mur')
 const LENTES = V('pompes-lentes', 'Pompes lentes', 'Trois secondes pour descendre, genoux posés pour remonter')
 
 /** Début de la consigne → la vidéo qui la montre. Du plus précis au plus général. */
@@ -111,14 +123,12 @@ export const EXOS: [RegExp, Video][] = [
   [/^(10 squats|Squats lents)/, SQUAT], [/^Montées de genoux/, GENOUX], [/^Talons-fesses/, TALONS],
   [/^Chevilles/, CHEVILLES], [/^Hanches : 10/, HANCHES], [/^(Bras|Épaules) : 10/, BRAS], [/^Buste/, BUSTE],
   [/^Chenille/, CHENILLE], [/^Fente et rotation/, FENTEROT], [/^Dos rond/, DOSROND], [/^Balancements/, BALANCE],
+  [/^Marche active.*sur place/, MARCHE], [/^Poignets/, POIGNETS], [/^Respire/, RESPIRE], [/^Épaules : un bras/, ETIR_EPAULES], [/^Hanches : grand pas/, ETIR_HANCHES], [/^Mollets/, ETIR_MOLLETS],
   [/^Rebonds en garde/, REBONDS], [/^Rebonds simples/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté lents)/, LATERAL],
 ]
-/** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont trot squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes'.split(' '))
-const pret = (v: Video) => !ATTENTE.has(v.src)
 Object.assign(VIDEOS, {
   corde: [CORDE, SKIP], cardio: [TROT, GENOUX, TALONS, REBONDS, LATERAL],
-  mobil: [CHEVILLES, HANCHES, BRAS, BUSTE, SQUAT, CHENILLE, FENTEROT, DOSROND, BALANCE],
+  mobil: [CHEVILLES, HANCHES, POIGNETS, BRAS, BUSTE, SQUAT, CHENILLE, FENTEROT, DOSROND, BALANCE],
   renfo: [SQUATJABS, SAUTSJABS, PASJABS, ASSISJABS, BURPEE, POMPES_CHAISE, POMPES, PLANCHE, ROWING, FENTE, LATERALE, WOODCHOP, GOBLET, HAUTE, PONT],
 })
 for (const k in VIDEOS) VIDEOS[k] = VIDEOS[k].filter(pret)
