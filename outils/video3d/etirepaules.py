@@ -1,6 +1,6 @@
 """Étirement de l'épaule : un bras passe devant la poitrine, l'autre avant-bras le ramène contre soi. Épaule basse, buste de face. Puis l'autre bras."""
 from gym import *; mains()
-T=7.0; END=T; CYCLE=T; TOURS=1; RALENTI=1; LENTS=1; COUPS=[]; MAIN='R'; IMP=1.9; AZ=-20; CONTACT=1; VERT=[(.45,2.70,('epauleL',)),(3.95,6.20,('epauleR',))]
+T=7.0; END=T; CYCLE=T; TOURS=1; RALENTI=1; LENTS=1; COUPS=[]; MAIN='R'; IMP=1.9; AZ=-20; CONTACT=1; VERT=[(.45,2.70,('epauleL','brasL')),(3.95,6.20,('epauleR','brasR'))]
 A_=KP({0:0.,.25:0.,1.05:1.,2.72:1.,3.45:0.,3.5:0.},T); H_=KP({0:0.,.75:0.,1.45:1.,1.95:1.25,2.30:1.25,2.50:1.,3.05:0.},T)
 A=lambda t:float(A_(t)) if t%T<=3.5 else 0.; H=lambda t:float(H_(t)) if t%T<=3.5 else 0.
 REP=(16.,-74.,160.,10.)     # bras relâché : azimut, élévation, coude, roulis

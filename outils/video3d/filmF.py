@@ -96,14 +96,14 @@ if __name__=='__main__':
     c1=cam(sc,(0,-5,1),(0,0,1),80); c2=cam(sc,V['pieds'][0],V['pieds'][1],V['pieds'][2]); c3=cam(sc,(0,0,1),(0,0,0),80); c3.location=V['dessus'][0]; c3.rotation_euler=(0,0,np.pi); c3.data.lens=V['dessus'][1]; last=None
     for i in todo:
         f=f'{D}{i:04d}.png'
-        seule=os.environ.get('VUE') in('corps','pieds')   # VUE=corps ou pieds : recalcule cette vue sur les images déjà faites, garde les deux autres (reprise possible)
+        seule=os.environ.get('VUE') in('corps','pieds','dessus')   # VUE=corps, pieds ou dessus : recalcule cette vue sur les images déjà faites, garde les deux autres (reprise possible)
         if seule and (not os.path.exists(f) or os.path.exists(f+'.'+os.environ['VUE'])): continue
         if os.path.exists(f) and not sys.argv[2:] and not os.environ.get('REFAIRE') and not seule: continue
         t=TS[i]; t0=time.time()
         if t!=last: F.set(clip.pose(t)[1],t); G2 and G2(t); OB and OB(clip.pose(t)[1],t); last=t
         allumer(F,A[i]); p,l,z=V['corps'] or orbite(i); aim(c1,p,l); c1.data.lens=z; im=Image.open(f).convert('RGB') if seule else Image.new('RGB',(720,1280),DIV['F'])
         for q,(w,h),pos in((c1,(720,816),(0,0)),(c2,(357,458),(0,822)),(c3,(357,458),(363,822))):
-            if seule and q is not(c1 if os.environ['VUE']=='corps' else c2): continue
+            if seule and q is not dict(corps=c1,pieds=c2,dessus=c3)[os.environ['VUE']]: continue
             if G2: G2.cache(q is c2)   # vue des pieds : le boxeur seul
             sc.camera=q; sc.render.resolution_x=w; sc.render.resolution_y=h; g=f'/tmp/bF_{c}.png'; sc.render.filepath=g; bpy.ops.render.render(write_still=True); im.paste(Image.open(g).convert('RGB'),pos)
         im.save(f+'.tmp.png'); os.rename(f+'.tmp.png',f); seule and open(f+'.'+os.environ['VUE'],'w').close(); os.environ.get('REFAIRE','boucle')!='boucle' and open(vu,'a').write(f'{i}\n'); print(i,t,round(time.time()-t0,1),flush=True)

@@ -1,7 +1,7 @@
 """Grands cercles de bras vers l'avant, puis l'autre sens à faire pareil : bras tendus mais souples, épaules basses, buste immobile."""
 from gym import *; mains()
 T=1.5; END=T; CYCLE=T; TOURS=2; RALENTI=3; LENTS=1; COUPS=[]; MAIN='R'; IMP=.75; AZ=-50
-VERT=[(.02,T-.02,('epauleL','epauleR'))]
+VERT=[(.02,T-.02,('epauleL','epauleR','brasL','brasR'))]
 def raw(t):
     a=2*np.pi*t/T; c,s=np.cos(a),np.sin(a)      # 0 : bras en bas ; ils montent derrière, passent au-dessus, redescendent devant
     P=dict(DEB,lfx=.15,rfx=-.15,lfa=-9.,rfa=9.,pz=Z0-.024,plf=2.,tlf=3.+2.*s,hpitch=3.,cy=-.05,upmix=0.)
