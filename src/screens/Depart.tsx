@@ -9,7 +9,7 @@ import { avecGenes, bascule, GENES, Jours } from '../ui/Profil'
 import { Picture } from './Biblio'
 
 const NIVEAUX: [Niveau, string, string][] = [
-  ['jamais', 'Jamais', 'On part de la garde, avec un physique léger'],
+  ['jamais', 'Jamais', 'On part des pas et du jab, avec un physique léger'],
   ['mois', 'Quelques mois', 'On reprend tes bases'],
   ['an', '1 an ou plus', 'Tu passes les séances que tu maîtrises déjà'],
   ['reprise', 'Je reprends après une pause', 'On reprend tes bases, avec un physique léger'],
@@ -42,7 +42,7 @@ export default function Depart() {
   const enregistre = (vers: 'today' | 'play') => {
     update(x => ({
       ...x, settings: { ...x.settings, ...futur.settings, depart: true },
-      ...(vers === 'play' ? { pos: { seanceId: plan.seance.id, step: 0, minutes: plan.minutes, date: today(), reps: {}, checks: [], worked: 0 } } : {}),
+      ...(vers === 'play' ? { pos: { seanceId: plan.seance.id, step: 0, minutes: plan.minutes, date: today(), worked: 0 } } : {}),
     }))
     go(vers)
   }
@@ -96,7 +96,7 @@ export default function Depart() {
       {choix('Haltères', s.halteres, () => repond({ halteres: !s.halteres, corde: s.corde }))}
       {choix('Rien du tout', dit('corde') && !s.corde && !s.halteres, () => choisit({ corde: false, halteres: false }))}
     </>,
-    ([[20, "L'essentiel"], [30, 'Avec du renforcement'], [45, 'Plus de répétitions']] as const).map(([n, aide]) => choix(`${n} min`, dit('minutes') && s.minutes === n, () => choisit({ minutes: n }), aide)),
+    ([[20, 'La même, en plus court'], [30, 'La séance complète'], [45, 'Avec une révision et un second exercice']] as const).map(([n, aide]) => choix(`${n} min`, dit('minutes') && s.minutes === n, () => choisit({ minutes: n }), aide)),
     <>
       {GENES.map(([g, nom]) => choix(nom, s.genes.includes(g), () => repond(avecGenes(bascule(s.genes, g), s))))}
       {choix('Rien de tout ça', dit('genes') && !s.genes.length, () => choisit(avecGenes([], s)))}

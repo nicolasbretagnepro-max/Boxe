@@ -6,15 +6,16 @@ Web app perso (PWA) pour progresser en boxe anglaise : séances guidées à la m
 
 - **Aujourd'hui** : une séance conseillée (20, 30 ou 45 min) avec sa raison, la priorité donnée par le coach, le geste à revoir.
 - **Pendant l'effort** : la démonstration du geste, le chrono, une consigne de 5 mots au plus et le bouton « Ça fait mal ».
-- **Échauffement** : 6 minutes jamais coupées, dont 2 en garde et en pas lents.
-- **Séance guidée** : étape par étape, avec chrono, voix, bips, schémas, démos vidéo et note sur 10 après chaque série (8 et plus : tu passes à la suite). L'écran reste allumé, et une séance interrompue reprend à la bonne étape.
+- **Échauffement** : au moins 5 minutes, dont 2 rounds légers en mouvement qui préparent le geste du jour.
+- **Séance guidée** : échauffement, geste du jour (6 rounds d'une minute, une situation différente à chaque fois), shadow à thème, physique, retour au calme. Chrono, voix, bips, démos et annonces : rien à compter ni à noter pendant l'effort. L'écran reste allumé, et une séance interrompue reprend à la bonne étape.
+- **Fin de séance** : une seule question, facultative, sur le geste du jour (« À revoir », « Ça vient », « Acquis »).
 - **5 minutes** : quatre exercices courts sur un geste, sans matériel.
-- **Réviser** : un geste en 4 minutes (à froid, revoir, réparer, mélanger, choisir la date suivante).
+- **Réviser** : un geste en 4 minutes (de mémoire, revoir, réparer, mélanger, choisir la date suivante).
 - **Séance libre** : tu coches tes coups, la voix les annonce au hasard.
-- **Test vidéo** : tu te filmes, tu compares avec ta première vidéo et tu coches les critères. Les vidéos restent dans le téléphone.
+- **Me filmer** : en option, hors des séances ; une minute de shadow à comparer avec ta première vidéo. Les vidéos restent dans le téléphone.
 - **Retour du club** : la correction du coach devient la priorité des séances suivantes.
 - **Départ** : 5 questions facultatives (niveau, club, matériel, durée, gênes) ; les exercices physiques s'adaptent aux réponses.
-- **Progrès** : 6 niveaux, tous ouverts ; chaque geste se note sur 5, puis se vérifie à froid (3, 7, 14, 30, puis 60 jours).
+- **Progrès** : 6 niveaux, tous ouverts ; un geste dit « Acquis » à 2 dates différentes est acquis, puis revient en révision (3, 7, 14, 30, puis 60 jours).
 - **Prépa sparring** : un seul objectif et les séances jusqu'au jour J.
 
 Les données sont dans le navigateur du téléphone (localStorage + IndexedDB pour les vidéos). Réglages › Exporter crée une sauvegarde JSON.

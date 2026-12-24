@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { askPersist } from './logic/storage'
 import Apercu from './screens/Apercu'
 import Depart from './screens/Depart'
+import Filmer from './screens/Filmer'
 import Fin from './screens/Fin'
 import Fiche from './screens/Fiche'
 import JournalForm from './screens/Journal'
@@ -26,6 +27,7 @@ function Screen() {
     case 'apercu': return <Apercu params={p} />
     case 'play': return <Player />
     case 'fin': return <Fin />
+    case 'filmer': return <Filmer />
     case 'journal': return p[0] === 'new' ? <JournalForm params={p.slice(1)} /> : <Carnet />
     // « suivi » et « planning » : anciennes adresses
     case 'carnet': case 'suivi': case 'planning': return <Carnet />

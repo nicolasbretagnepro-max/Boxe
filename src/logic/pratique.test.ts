@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
-import { ALL_SEANCES } from '../data/seances'
-import type { Step } from '../data/types'
-import { counts, noterGeste, totalSeconds } from './coach'
-import { afterNote, annoncesRevision, canPractice, dejaTravaille, gesteLevel, libreSteps, miniGeste, miniSteps, UNITS } from './pratique'
-import { ANNONCES, annoncesDe, aDesAnnonces, LIBRE, PAR_ROUND, tire } from '../data/annonces'
+import { SEANCES } from '../data/seances'
+import { donnerAvis, totalSeconds } from './coach'
+import { annoncesRevision, canPractice, dejaTravaille, gesteLevel, libreSteps, miniGeste, miniSteps, REUSSI_SI } from './pratique'
+import { ANNONCES, annoncesDe, aDesAnnonces, LIBRE, tire } from '../data/annonces'
 import { addDays } from './dates'
 import { jourDeClub, sessionFor } from './plan'
 import { heure, propose, rdvActif, rdvTexte } from './rdv'
@@ -17,41 +16,21 @@ const defaultState = (): AppState => {
   return { ...s, settings: { ...s.settings, depart: true, club: true, clubDays: [4], carnet: true, corde: true, halteres: true, doux: false, pompes: 1 } }
 }
 
-const step = (o: Partial<Step> = {}): Step => ({ b: '', t: '', w: 120, n: 2, r: 30, pk: 'repeter', g: 'jab', cue: '', list: [], ...o })
 const sess = (o: Partial<SessionLog> = {}): SessionLog => ({ id: 'a', date: '2026-12-22', seanceId: 1, minutes: 30, completed: true, reps: {}, ...o })
 
-describe('note sur 10', () => {
-  it('8 et plus : on passe à la suite sans refaire la même série', () => {
-    expect(afterNote(step(), 8, 1, 2, true)).toEqual({ to: 'next', slow: false, added: false })
-  })
-  it('garde les rounds qui ont chacun leur consigne', () => {
-    expect(afterNote(step({ rt: ['a', 'b'] }), 10, 1, 2, true).to).toBe('round')
-    expect(afterNote(step({ pk: 'rappel' }), 10, 1, 2, true).to).toBe('round')
-  })
-  it('en dessous de 8 : encore une série, au ralenti en dessous de 5', () => {
-    expect(afterNote(step(), 6, 1, 2, true)).toEqual({ to: 'round', slow: false, added: false })
-    expect(afterNote(step(), 4, 2, 2, true)).toEqual({ to: 'round', slow: true, added: true })
-  })
-  it("n'ajoute rien quand le quota est atteint, ni pendant un test", () => {
-    expect(afterNote(step(), 2, 2, 2, false).to).toBe('next')
-    expect(afterNote(step({ pk: 'test', w: 0, n: 1 }), 2, 1, 1, true).to).toBe('next')
-  })
-  it('chaque geste compté a son unité et sa définition de « propre »', () => {
-    for (const g of GRADED) expect(UNITS[g], g).toBeTruthy()
-    for (const s of ALL_SEANCES) for (const p of s.steps) if (counts(p)) expect(UNITS[p.g!], p.t).toBeTruthy()
-  })
-})
-
 describe("niveau d'un geste", () => {
-  it('suit les états, sans se valider tout seul', () => {
+  it('suit ton avis, sans se valider tout seul', () => {
     expect(gesteLevel({}, [], 'jab')).toBe(0)
     expect(gesteLevel({ jab: { status: 'learning' } }, [], 'jab')).toBe(1)
-    // de bonnes séries pendant la séance ne suffisent pas : il faut la note sur 5
-    expect(gesteLevel({}, [sess({ reps: { jab: [10, 10] }, marks: [{ g: 'jab', pk: 'repeter', n: 10 }] })], 'jab')).toBe(1)
-    let p = noterGeste(undefined, 4, false, '2026-12-01')
+    // de bonnes séries notées avant la refonte ne suffisent pas
+    expect(gesteLevel({}, [sess({ reps: { jab: [10, 10] } })], 'jab')).toBe(1)
+    let p = donnerAvis(undefined, 'acquis', '2026-12-01')
     expect(gesteLevel({ jab: p }, [], 'jab')).toBe(2)
-    for (const d of ['2026-12-04', '2026-12-11']) p = noterGeste(p, 4, true, d)
+    p = donnerAvis(p, 'acquis', '2026-12-04')
     expect(gesteLevel({ jab: p }, [], 'jab')).toBe(3)
+  })
+  it('chaque geste suivi dit à quoi on reconnaît qu\'il est réussi', () => {
+    for (const g of GRADED) expect(REUSSI_SI[g], g).toBeTruthy()
   })
 })
 
@@ -86,27 +65,12 @@ describe('5 minutes', () => {
   })
 })
 
-describe('annonces du shadow', () => {
-  const rounds = ALL_SEANCES.flatMap(s => ([20, 30, 45] as const).flatMap(m => sessionFor(defaultState(), '2026-12-23', m, s.id).steps.filter(p => p.pk === 'situation').flatMap(p => Array.from({ length: p.n }, (_, k) => ({ s, p, r: k + 1, txt: p.rt![k] })))))
-  it('chaque round guidé a ses annonces, un round libre jamais', () => {
-    for (const { s, p, r, txt } of rounds) {
-      const attendu = !p.filmAll && !/^Libre/.test(txt)
-      expect(annoncesDe(p, r).length > 0, `${s.name} : ${txt}`).toBe(attendu)
-      expect(aDesAnnonces(p), s.name).toBe(!p.filmAll)
+describe('annonces', () => {
+  it('chaque round annonce ce qui est prévu, à toutes les durées', () => {
+    for (const s of SEANCES) for (const m of [20, 30, 45] as const) for (const p of sessionFor(defaultState(), '2026-12-23', m, s.id).steps) {
+      for (let r = 1; r <= p.n; r++) expect(annoncesDe(p, r)).toEqual(p.rounds?.[r - 1].ann ?? [])
+      if (p.pk === 'situation') { expect(aDesAnnonces(p)).toBe(true); expect(annoncesDe(p, p.n)).toEqual([]) }
     }
-  })
-  it('chaque annonce existe, et aucune consigne orpheline ne reste', () => {
-    for (const k of Object.values(PAR_ROUND).flat()) expect(ANNONCES[k], k).toBeTruthy()
-    const textes = ALL_SEANCES.flatMap(s => s.steps.flatMap(p => p.rt ?? []))
-    for (const t of Object.keys(PAR_ROUND)) expect(textes, t).toContain(t)
-  })
-  it('dans un même round, deux annonces ne se confondent pas à l\'oreille', () => {
-    for (const l of Object.values(PAR_ROUND)) { const m = l.map(k => ANNONCES[k].mot); expect(new Set(m).size).toBe(m.length) }
-  })
-  it('la première séance n\'annonce aucun coup, la troisième seulement le jab', () => {
-    const mots = (id: number) => rounds.filter(x => x.s.id === id).flatMap(x => annoncesDe(x.p, x.r)).map(k => ANNONCES[k].mot + ANNONCES[k].aide).join()
-    expect(mots(1)).not.toMatch(/jab|direct|crochet/i)
-    expect(mots(3)).not.toMatch(/ton direct|1-2|crochet/i)
   })
   it('ne répète jamais la même annonce de suite', () => {
     for (const h of [0, 0.5, 0.999]) expect(tire(['jab', 'pare'], 'jab', h)).toBe('pare')
@@ -158,6 +122,8 @@ describe('révision et séance libre', () => {
     expect(dejaTravaille(s, 'jab', '2026-12-22')).toBe(true)
     expect(dejaTravaille(s, 'jab', '2026-12-23')).toBe(false)
     expect(dejaTravaille(s, 'direct', '2026-12-22')).toBe(false)
+    // la séance 3 travaille le double jab
+    expect(dejaTravaille(s, 'djab', '2026-12-22')).toBe(true)
   })
   it('la séance libre n\'annonce que les coups cochés, après deux minutes d\'échauffement', () => {
     const l = libreSteps(['c123', 'parry'], 3)

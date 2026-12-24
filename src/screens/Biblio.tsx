@@ -79,8 +79,8 @@ export default function Biblio() {
         <div className="dbody"><dl className="glos">{LEXIQUE.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div>
       </details>
       <details>
-        <summary>Les 6 paliers pour apprendre un geste</summary>
-        <div className="dbody">{['comprendre', 'ralentir', 'repeter', 'bouger', 'varier', 'situation'].map(k => <p key={k}><b>{PALIERS[k][0]}.</b> {PALIERS[k][1]}</p>)}</div>
+        <summary>Comment une séance est construite</summary>
+        <div className="dbody">{(['echauf', 'repeter', 'situation', 'renfo', 'calme'] as const).map(k => <p key={k}><b>{PALIERS[k][0]}.</b> {PALIERS[k][1]}</p>)}</div>
       </details>
       <TabBar cur="biblio" />
     </div>

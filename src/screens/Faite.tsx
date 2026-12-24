@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ALL_SEANCES } from '../data/seances'
-import { levelDone, nextSeance, pratiques } from '../logic/coach'
+import { GESTES } from '../data/gestes'
+import { SEANCES } from '../data/seances'
+import { etatGeste, levelDone, nextSeance, pratiques } from '../logic/coach'
 import { addDays, dayName, dayNum, dayShort, diffDays } from '../logic/dates'
 import { jourDeClub } from '../logic/plan'
-import { reussi, UNITS } from '../logic/pratique'
+import { AVIS } from '../logic/pratique'
 import { bas, dansJours, heure, propose, rdvActif, titreJour } from '../logic/rdv'
 import type { SessionLog } from '../logic/state'
 import { useStore } from '../store'
@@ -12,14 +13,11 @@ import { Icon } from '../ui/common'
 /** Accueil une fois la séance du jour faite : ce qui est acquis, et quand on revient */
 export default function Faite({ log, t, minutes }: { log: SessionLog; t: string; minutes: number }) {
   const { state } = useStore()
-  const q = ALL_SEANCES.find(s => s.id === log.seanceId)
-  const g = q?.focus.find(k => log.reps[k]?.[1] && UNITS[k])
-  const [ok, total] = g ? log.reps[g] : [0, 0]
-  const revu = (q?.focus ?? []).map(k => state.gestes[k]?.nextReview).filter((d): d is string => !!d && d > t).sort()[0]
+  const q = SEANCES.find(s => s.id === log.seanceId)
+  const revu = q && state.gestes[q.focus[0]]?.nextReview
   const n = pratiques(state, t.slice(0, 7))
-  const suite = log.arret ? 'Tu as bien fait d’arrêter. La même séance reste proposée, quand la douleur est passée.' : log.criterionMet === undefined ? (q?.bonus ? '' : "Tu n'as pas dit si le critère était atteint : la même séance reste proposée.") : log.criterionMet
-    ? revu ? `On revérifie ${dansJours(diffDays(revu, t))} : c'est là qu'on sait si le geste tient.` : 'Critère atteint.'
-    : q?.bonus ? "L'objectif n'est pas encore atteint : tu peux la refaire quand tu veux." : "Le critère n'est pas encore atteint, c'est normal : tu refais cette séance la prochaine fois."
+  const suite = log.arret ? 'Tu as bien fait d’arrêter. La même séance reste proposée, quand la douleur est passée.'
+    : [log.avis && q && `${GESTES[q.focus[0]].n} : ${log.avis === 'acquis' && etatGeste(state.gestes[q.focus[0]]) < 3 ? 'une première fois acquis' : bas(AVIS.find(x => x[0] === log.avis)![1])}.`, log.avis && revu && revu > t && `On le revoit ${dansJours(diffDays(revu, t))}.`].filter(Boolean).join(' ')
 
   return (
     <>
@@ -28,10 +26,10 @@ export default function Faite({ log, t, minutes }: { log: SessionLog; t: string;
           <span className="fait-ok">{log.arret ? Icon.pause : Icon.check}</span>
           <div>
             <h2>{log.arret ? 'Séance arrêtée' : "C'est fait pour aujourd'hui"}</h2>
-            {q && <div>{q.bonus ? q.sub : `${q.name}, ${bas(q.sub)}`}, {log.minutes} min de travail</div>}
+            {q && <div>{q.name}, {bas(q.sub)}, {log.minutes} min de travail</div>}
           </div>
         </div>
-        <div className="fait-txt">{g && <b>{ok} {UNITS[g][0]} {reussi(g, ok)} sur {total}. </b>}{suite}</div>
+        {suite && <div className="fait-txt">{suite}</div>}
       </section>
 
       <Rdv t={t} minutes={minutes} />
@@ -55,7 +53,7 @@ function Rdv({ t, minutes }: { t: string; minutes: number }) {
   const [jour, setJour] = useState(actif?.date ?? propose(state, t))
   const [h, setH] = useState(state.rdv?.time ?? '')
   const next = nextSeance(state)
-  const lien = <a className="link rdv-lien" href={`#/apercu/${minutes}`}>{levelDone(state) ? 'Entretien' : next.name}, {bas(next.sub)} ›</a>
+  const lien = <a className="link rdv-lien" href={`#/apercu/${minutes}`}>{levelDone(state) ? 'Entretien' : next.name}, {bas(next.sub)} ›</a>
 
   if (actif && !edit) {
     return (
