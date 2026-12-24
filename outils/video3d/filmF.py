@@ -29,7 +29,7 @@ def cadre_dessus():
     """vue de dessus calée sur la course réelle du geste, sans jamais grossir plus que le crochet validé (140)"""
     B=[]
     for t in np.arange(0,END+.001,.03):
-        o=clip.pose(t)[1]; X=np.array(list(o['pos'].values())+[o['fistL'],o['fistR']]+([ADV(t)[k] for k in('fistL','fistR','ER','EL')]+[ADV(t)['pos']['head']] if ADV else [])); k=6/(6-X[:,2]); B+=[(X[:,0]*k).min(),(X[:,0]*k).max()],[(X[:,1]*k).min(),(X[:,1]*k).max()]
+        o=clip.pose(t)[1]; X=np.array(list(o['pos'].values())+[o['fistL'],o['fistR']]+([ADV(t)[k] for k in('fistL','fistR','ER','EL')]+[ADV(t)['pos']['head']] if ADV else [])); Q_=[] if ADV else [q for q in tenus(o,t) if len(q)<30]; X=np.concatenate([X]+Q_); k=6/(6-X[:,2]); B+=[(X[:,0]*k).min(),(X[:,0]*k).max()],[(X[:,1]*k).min(),(X[:,1]*k).max()]
     B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+(.48 if ADV or getattr(clip,'SOL',0) or getattr(clip,'LIBRE',0) else .36); m[1]+=.08 if ADV else .045   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations
     return (float(m[0]),float(m[1]),6),float(min(140,6*36/max(d[0]*458/357,d[1])))
 ADV=getattr(clip,'adv',None)
@@ -50,11 +50,17 @@ def ajuste(P,L,X,w,h,mx,my,maxi=95):
     for _ in range(4):
         d=(L-P)/np.linalg.norm(L-P); rx=np.cross(d,[0,0,1]); rx/=np.linalg.norm(rx); q=X-P; z=q@d; u,v=q@rx/z,q@np.cross(rx,d)/z; D_=np.linalg.norm(L-P); L=L+rx*(u.max()+u.min())/2*D_+np.cross(rx,d)*(v.max()+v.min())/2*D_
     return tuple(P),tuple(L),float(min(maxi,36/max((u.max()-u.min())/(1-2*mx)*h/w,(v.max()-v.min())/(1-2*my))))
+def tenus(o,t):
+    """points des objets à garder dans l'image : corde, haltères, chaise"""
+    q=clip.objet(o,t) if hasattr(clip,'objet') else {}; R=[q['corde']] if 'corde' in q else []
+    for m,a in q.get('halteres',[]): R.append(np.array([np.array(m)+np.array(a)*k for k in(-.12,.12)]))
+    if 'chaise' in q: x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; R.append(np.array([[x+i*l/2,y+j*l/2,z] for i in(-1,1) for j in(-1,1) for z in(0,h)]+([[x+i*l/2,y-l/2,h+.40] for i in(-1,1)] if av else [[x+l/2,y+j*l/2,h+.40] for j in(-1,1)])))
+    return R
 def cadre_libre(az):
     """échauffement et renfo : corps entier (et objet tenu) de trois quarts, pieds au ras du sol, du même côté"""
     X,Y=[],[]
     for t in np.arange(0,END+.001,.03):
-        o=clip.pose(t)[1]; B=np.array(list(o['pos'].values())+[o['fistL'],o['fistR'],o['pos']['head']+np.array([0,0,.20])]); X+=[B]+([clip.objet(o,t)['corde']] if hasattr(clip,'objet') and 'corde' in clip.objet(o,t) else []); Y.append(np.concatenate([np.array([o[k+S] for S in 'LR' for k in('ball','heel','an')]),[[o['ball'+S][0],o['ball'+S][1]-.09,0] for S in 'LR']]))
+        o=clip.pose(t)[1]; B=np.array(list(o['pos'].values())+[o['fistL'],o['fistR'],o['pos']['head']+np.array([0,0,.20])]); X+=[B]+[np.asarray(q) for q in tenus(o,t)]; Y.append(np.concatenate([np.array([o[k+S] for S in 'LR' for k in('ball','heel','an')]),[[o['ball'+S][0],o['ball'+S][1]-.09,0] for S in 'LR']]))
     X,Y=np.concatenate(X),np.concatenate(Y); Y=np.concatenate([Y,[[Y[:,0].mean(),Y[:,1].mean(),z] for z in(0,.42)]]); Y=Y[Y[:,2]<.45]; a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
     return dict(corps=ajuste(np.array([m[0],m[1],1.32])+s_*5.4,[m[0],m[1],.95],X,720,816,.07,.055),pieds=ajuste(np.array([n[0],n[1],.62])+s_*2.7,[n[0],n[1],.15],Y,357,458,.10,.10),dessus=None)
 V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))

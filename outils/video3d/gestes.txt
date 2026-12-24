@@ -53,3 +53,4 @@ fenterot fente-rotation 1.2
 dosrond dos-rond 1.0
 pont pont 1.3
 chenille chenille 2.0
+pompeschaise pompes-chaise 1.15
