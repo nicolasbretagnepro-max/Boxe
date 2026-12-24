@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.boxe.seances",
+      "sha256_cert_fingerprints": [
+        "E1:C0:21:C1:D4:A3:4E:31:29:3E:3B:F6:27:75:0E:42:C8:2C:1B:5F:23:D8:6C:1C:5B:B3:A1:B5:B9:29:0B:5F"
+      ]
+    }
+  }
+]

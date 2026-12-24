@@ -43,6 +43,19 @@ Structure :
 2. Vidéo à trois vues dans la même image (9:16 ; corps en haut, pieds en bas à gauche, dessus en bas à droite) : ajoute `vues: true` à son entrée. Le lecteur affiche alors le bouton « Vue ».
 3. Contrôle le recadrage sur `#/lab/vues` (change `src` dans `src/anim/Lab.tsx`), puis lance `npm test` et `npm run verif`.
 
+## App Android (APK)
+
+`android/` contient une petite app qui ouvre le site dans Chrome (Trusted Web Activity). Elle se met à jour toute seule avec le site : on ne la refabrique que pour changer son nom, son icône ou son adresse.
+
+```bash
+export ANDROID_HOME=…            # SDK Android, plateforme 36
+export BOXE_CLE=…/boxe.jks BOXE_CLE_MDP=…
+cd android && gradle :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
+
+- La clé de signature n'est jamais dans le dépôt. Sans elle, impossible de mettre à jour une APK déjà installée : il faut la désinstaller. Pour une nouvelle version, augmente `versionCode`.
+- Pour masquer la barre d'adresse, `android/assetlinks.json` doit être servi à `https://nicolasbretagnepro-max.github.io/.well-known/assetlinks.json`, donc depuis un dépôt `nicolasbretagnepro-max.github.io` (avec un fichier `.nojekyll`).
+
 ## Mise en ligne
 
 Chaque push sur `main` lance les tests, construit et publie sur GitHub Pages (`.github/workflows/deploy.yml`).
