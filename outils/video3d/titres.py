@@ -18,8 +18,8 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
 police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
 class Titre:
     """images : quelques images du geste, pour poser le titre du côté où le corps ne passe pas"""
-    def __init__(s,c,images,ligne=False):
-        nom,s.ch=TITRES[c]; clip=importlib.import_module(c); s.duo=ligne or hasattr(clip,'adv'); s.F=police(66 if s.duo else 104); s.ec=24 if s.duo else 44; f=police(46); L=285; s.lignes=['']; s.coups=getattr(clip,'COUPS',[]) if s.ch else []
+    def __init__(s,c,images,ligne=False,petit=False):
+        nom,s.ch=TITRES[c]; clip=importlib.import_module(c); s.duo=ligne or hasattr(clip,'adv'); s.F=police(66 if s.duo else 80 if petit else 104); s.ec=24 if s.duo else 26 if petit else 44; s.il=35 if petit else 48; f=police(33 if petit else 46); L=285; s.lignes=['']; s.coups=getattr(clip,'COUPS',[]) if s.ch else []
         if s.duo: nom=nom.replace('|',' '); L=999   # avec adversaire : tout sur une ligne, au-dessus des têtes
         assert len(s.coups)==len(s.ch),f'{c} : {len(s.coups)} coups pour « {s.ch} »'
         if '|' in nom: s.lignes=nom.split('|')
@@ -27,18 +27,20 @@ class Titre:
             e=(s.lignes[-1]+' '+m).strip()
             if s.lignes[-1] and f.getlength(e)>(L if len(s.lignes)==1 else 240): s.lignes.append(m)
             else: s.lignes[-1]=e
-        s.f=f; s.hn=92 if s.ch else 0; s.pas=[s.F.getlength(k) for k in s.ch]; s.w=int(max([f.getlength(l) for l in s.lignes]+[sum(s.pas)+s.ec*(len(s.ch)-1) if s.ch else 0])); s.h=s.hn+len(s.lignes)*48
+        s.f=f; s.hn=(68 if petit else 92) if s.ch else 0; s.pas=[s.F.getlength(k) for k in s.ch]; s.w=int(max([f.getlength(l) for l in s.lignes]+[sum(s.pas)+s.ec*(len(s.ch)-1) if s.ch else 0])); s.h=s.hn+len(s.lignes)*s.il
         s.dx=0
         if s.duo:   # le titre s'arrête avant le bouton « Vue » de l'app, posé en haut à droite de l'image
             s.dx=int(sum(s.pas)+s.ec*len(s.ch)+8) if s.ch else 0; s.taille=46
             while s.dx+f.getlength(s.lignes[0])>LARGE and s.taille>34: s.taille-=1; f=s.f=police(s.taille)
             s.w=s.dx+int(f.getlength(s.lignes[0])); s.hn=0; s.h=58; s.long=s.w>LARGE
-        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=(14 if s.duo else 26),28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
+        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=(14 if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
         s.y=y0; s.gene=(z(M),z(720-M-s.w)); s.droite=False; s.x=M   # toujours à gauche : à droite, le bouton « Vue » le cacherait
-        if not s.duo and s.gene[0]>.002:   # le corps frôle le titre : tout sur une ligne, au-dessus de la tête, si ça tient
-            t=Titre(c,images,True)
-            if not t.long: s.__dict__=t.__dict__
+        if ligne or petit: return
         assert not (s.duo and s.long),f'{c} : titre trop long'
+        if not s.duo and s.gene[0]>.002:   # le corps frôle le titre : tout sur une ligne au-dessus de la tête si ça tient, sinon en plus petit
+            for t in (Titre(c,images,ligne=True),Titre(c,images,petit=True)):
+                if (not t.long if t.duo else t.gene[0]<=.002): s.__dict__=t.__dict__; return
+            print(f'{c} : le corps frôle le titre ({s.gene[0]:.3f})')
     def feu(s,k,t):
         a,b=s.coups[k][:2]; return float(np.clip((t-a+.04)/.05,0,1)*np.clip((b+.22-t)/.14,0,1))
     def pose(s,im,t):
@@ -48,10 +50,10 @@ class Titre:
         x=s.x+(s.w-(sum(s.pas)+s.ec*(len(s.ch)-1)) if s.droite and s.ch else 0)
         for k,c in enumerate(s.ch):
             u=s.feu(k,t); lum=max(lum,u); fait=t>s.coups[k][1]; r=.85 if fait or len(s.ch)==1 else .40; col=tuple(int(BLANC[i]*(1-u)+VERT_[i]*u) for i in range(3)); al=int(255*(r+(1-r)*u))
-            d.text((x,s.y-(12 if s.duo else 22)),c,font=s.F,fill=(*col,al))
-            if u>.02: g.text((x,s.y-(12 if s.duo else 22)),c,font=s.F,fill=(*VERT_,int(170*u)))
+            d.text((x,s.y-(12 if s.duo else 22*s.hn/92)),c,font=s.F,fill=(*col,al))
+            if u>.02: g.text((x,s.y-(12 if s.duo else 22*s.hn/92)),c,font=s.F,fill=(*VERT_,int(170*u)))
             x+=s.pas[k]+s.ec
-        for i,l in enumerate(s.lignes): d.text((s.x+s.dx+(s.w-s.dx-s.f.getlength(l) if s.droite else 0),s.y+s.hn+i*48+((1+(46-s.taille)*.6) if s.duo else -6)),l,font=s.f,fill=(*BLANC,235))
+        for i,l in enumerate(s.lignes): d.text((s.x+s.dx+(s.w-s.dx-s.f.getlength(l) if s.droite else 0),s.y+s.hn+i*s.il+((1+(46-s.taille)*.6) if s.duo else -6)),l,font=s.f,fill=(*BLANC,235))
         o=T.split()[3].filter(ImageFilter.GaussianBlur(7)).point(lambda v:min(255,int(v*1.1))); im.paste((3,3,12),(0,0),o.point(lambda v:int(v*.75)))   # ombre : reste lisible si le corps passe derrière
         if lum>.02: im.paste(Image.new('RGB',im.size,VERT_),(0,0),H.split()[3].filter(ImageFilter.GaussianBlur(14)))
         im.paste(T.convert('RGB'),(0,0),T.split()[3]); return im
