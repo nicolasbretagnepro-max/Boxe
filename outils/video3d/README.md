@@ -10,7 +10,7 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
     python filmF.py jab          # images finales, environ 8 s chacune, reprise possible
     python final.py jab jab .55 ../../public/videos
 
-`garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. Le crochet (`hook.py`) garde son montage d'origine, décrit plus bas.
+`garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. `depl.py` et `pas.py`, `lateral.py`, `pivot.py`, `djab.py`, `jabrec.py` : les déplacements et les jabs en mouvement (`POUSSE` : quel pied pousse, et quand). Le crochet (`hook.py`) garde son montage d'origine, décrit plus bas.
 
 ## Installation
 
