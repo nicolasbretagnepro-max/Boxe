@@ -9,6 +9,7 @@ T=defense(END,rw=RW,re={0:(-.35,.25,-1),.52:(-.35,.25,-1),.74:(-.50,.10,-1),1.05
 VERT=[(.54,.84,('brasR','epauleR')),(.56,.82,('buste',))]
 DEVIE={0:(0,0,0),P0-D_:(0,0,0),P1-D_:(-.080,-.01,-.125),.66:(-.095,-.02,-.150),.72:(-.080,-.02,-.12),.98:(0,0,0),1.5:(0,0,0)}
 adv=adversaire('jab',D_,VISAGE,.55,'L',retouche=dict(lw=DEVIE))
+TOUCHE=('R','L',P0,P1)   # vérifié par verif3d.py
 suit(T,adv,'R',[P0,.727,P1],lambda o,A,t:A['fistL']+(2*RG-.006)*nz(np.array([-.72,.18,.66])))
 def raw(t): return {n:f(t) for n,f in T.items()}
 def pose(t): return resout(T,t)
