@@ -14,6 +14,8 @@ for n,mx in(('head',45),('fistL',130),('fistR',130)):
 B=C['parts']['body']; W=B['w']; ar=lambda S:sum(W[:,ix[n]] for n in names if n.endswith('.'+S) and n.startswith(('wrist','lowerarm','upperarm','finger','metacarpal'))); tr=np.where((ar('L')+ar('R'))<.02)[0]
 dw=[max(np.linalg.norm(o['W'+s]-P[s.lower()+'ww']) for s in 'LR' if s.lower()+'ww' in P) for P,o in R if 'lww' in P or 'rww' in P] if not hasattr(m,'bascule') else []
 if dw: r('main qui n’atteint pas son appui (cm)',round(max(dw)*100,1),max(dw)<.012)
+if hasattr(m,'TENDUS'):   # TENDUS=[(instant, 'L', 'R' ou 'LR')] : bras d'appui tendus à ces instants
+    q=[(round(float(m.pose(t)[1]['elb'+S])),t,S) for t,c_ in m.TENDUS for S in c_]; r('bras d’appui tendu (degrés, instant, côté), le plus plié',min(q),min(q)[0]>=160)
 mi=9
 for o in O[::3]:
     v=skin(o,'body'); tz=v[tr]; k=cKDTree(tz)
