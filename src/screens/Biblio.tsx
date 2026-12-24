@@ -14,7 +14,7 @@ export const inCat = (cat: Cat | 'all') => NOTIONS.filter(n => cat === 'all' || 
 /** Image d'un geste : l'affiche de sa vidéo recadrée, sinon le dessin de l'animation */
 export function Picture({ n, cls }: { n: Notion; cls: string }) {
   const v = videosOf(n.geste ?? n.key)[0]
-  return <span className={'pic ' + cls + (v?.vues ? ' vues' : '')} aria-hidden="true">{v ? <img src={`./videos/${v.src}.jpg`} alt="" loading="lazy" /> : <Thumb g={n.anim} />}</span>
+  return <span className={'pic ' + cls + (v ? ' vues' : '')} aria-hidden="true">{v ? <img src={`./videos/${v.src}.jpg`} alt="" loading="lazy" /> : <Thumb g={n.anim} />}</span>
 }
 
 export default function Biblio() {

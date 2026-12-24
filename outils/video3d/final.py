@@ -12,5 +12,6 @@ for i,k in enumerate(P):
     if i+1 in p.get('fondu',[]):   # retour au départ en fondu (0,3 s)
         s=TI.pose(ouvre(P[(i+1)%n]),TT[(i+1)%n]); [ajoute(Image.blend(im,s,q/8)) for q in range(1,8)]
 E.stdin.close(); assert E.wait()==0,'encodage'; os.replace(tmp,mp4)
-k=min(range(n//4 if c!='garde' else 0,n),key=lambda i:abs(TT[i]-ta)); TI.pose(ouvre(P[k]),TT[k]).resize((360,640),Image.LANCZOS).save(f'{dst}/{nom}.jpg',quality=84)
+k=min(range(n//4 if c!='garde' else 0,n),key=lambda i:abs(TT[i]-ta)); ouvre(P[k]).resize((360,640),Image.LANCZOS).save(f'{dst}/{nom}.jpg',quality=84)
+# l'affiche reste sans titre : l'app écrit déjà le nom à côté des vignettes
 print(nom,round(os.path.getsize(mp4)/1e6,2),'Mo',round(n_/24,1),'s, titre à','droite' if TI.droite else 'gauche',[round(g,2) for g in TI.gene])

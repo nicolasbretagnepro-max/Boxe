@@ -383,7 +383,9 @@ export default function Player() {
   const rappel = TECHNIQUE.includes(p.pk) ? [coach, prio?.fil].filter(Boolean).join(' ') : ''
   const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
   // corde et cardio : la vidéo suit la consigne du round
-  const demo = froid ? null : <Demo g={p.demo ?? p.g} video={exoDe(consigne)}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  // mobilité et circuit : chaque ligne de la liste ouvre sa vidéo, pas de vidéo au-dessus
+  const parLigne = p.list.filter(x => exoDe(x)).length > 1
+  const demo = froid || parLigne ? null : <Demo g={p.demo ?? p.g} video={exoDe(consigne)}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   // en shadow, les consignes et les annonces passent avant la démonstration
   const shadow = aDesAnnonces(p)
   const annonces = annoncesDe(p, upcoming).length > 0
@@ -568,7 +570,7 @@ export default function Player() {
   // repos, préparation, pause : la vidéo du geste et ce qui vient
   // au ralenti, les repères du geste remplacent les consignes de vitesse
   const list = (t.slow && notionOf(p.g!)?.keys) || p.list
-  const keys = [consigne, ...list.filter(x => x !== consigne)].slice(0, showList || p.tag === 'priorite' || ['renfo', 'ralentir'].includes(p.pk) ? 7 : 4)
+  const keys = parLigne ? list : [consigne, ...list.filter(x => x !== consigne)].slice(0, showList || p.tag === 'priorite' || ['renfo', 'ralentir'].includes(p.pk) ? 7 : 4)
   const rest = p.list.filter(x => !keys.includes(x))
   const label = paused ? 'En pause' : ph === 'idle' ? 'Prêt ?' : ph === 'prep' ? 'Prépare-toi' : 'Repos'
   return screen('', <>
@@ -585,6 +587,7 @@ export default function Player() {
         {[paused ? '' : ph === 'idle' ? '' : 'Ensuite', roundLabel, p.w ? durText(p.w) : 'à ton rythme'].filter(Boolean).join(', ').toLowerCase().replace(/^./, c => c.toUpperCase())}
       </div>
       <h1 style={{ fontSize: titre.length > 26 ? 36 : 46, lineHeight: 1 }}>{titre}</h1>
+      {parLigne && <div style={{ fontSize: 18, fontWeight: 600 }}>{consigne}</div>}
     </div>
     <Exos list={keys} />
     {physique}

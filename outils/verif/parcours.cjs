@@ -11,7 +11,7 @@ try { pw = require('playwright') } catch { pw = require(path.join(execSync('npm 
 const PORT = 4321, URL = `http://127.0.0.1:${PORT}/`
 /** problème → écrans touchés */
 const ERREURS = new Map()
-let ecrans = 0
+let ecrans = 0, exos = 0
 const ko = (ou, quoi) => ERREURS.set(quoi, [...(ERREURS.get(quoi) || []), ou])
 const hier = new Date(Date.now() - 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const jour = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -25,7 +25,7 @@ async function controle(p, ou) {
     const cible = [...document.querySelectorAll('button, a, summary, select')].filter(vu)
     if (document.documentElement.scrollWidth > innerWidth) pb.push('déborde en largeur')
     if (/\b(undefined|NaN|null)\b|\[object/.test(txt)) pb.push('texte technique visible')
-    if (!cible.some(e => /Quitter|Passer toutes les questions|Retour|Gestes|Aujourd|Fermer la caméra|Annuler/.test(e.innerText + (e.getAttribute('aria-label') || '')))) pb.push('aucune sortie')
+    if (!cible.some(e => /Quitter|Fermer la vidéo|Passer toutes les questions|Retour|Gestes|Aujourd|Fermer la caméra|Annuler/.test(e.innerText + (e.getAttribute('aria-label') || '')))) pb.push('aucune sortie')
     for (const e of cible) {
       const b = e.getBoundingClientRect(), nom = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').slice(0, 40)
       if (!nom) pb.push('bouton sans nom')
@@ -76,6 +76,15 @@ async function joue(p, nom, seul) {
     if (vus.at(-1) !== h) vus.push(h)
     await controle(p, `${nom} › ${h}`)
     if (await y(p, 'text=Voir le bilan')) return vus
+    // toucher un exercice montre son mouvement en grand, puis on revient au même endroit
+    if (!seul && await y(p, '.exo:visible')) {
+      const e = p.locator('.exo:visible').nth(i % await y(p, '.exo:visible')), quoi = await e.innerText()
+      await e.click(); await p.waitForTimeout(80); await controle(p, `${nom} › vidéo « ${quoi} »`)
+      if (!await y(p, '.demo-stage.grand video')) ko(nom, `« ${quoi} » : la vidéo ne s'ouvre pas`)
+      if (i % 2) await p.click('[aria-label="Fermer la vidéo"]'); else await p.keyboard.press('Escape')
+      await p.waitForTimeout(60); exos++
+      if (await y(p, '.demo-stage.grand') || await p.locator('h1').first().innerText() !== h) ko(nom, `« ${quoi} » : on ne revient pas à la séance`)
+    }
     if (await y(p, '.s-notes')) {
       if (!/tu en as réussi combien/.test(h)) ko(nom, 'question de la note illisible')
       if (seul) await p.evaluate(() => { __avance += 70000 })
@@ -347,6 +356,7 @@ const essais = {
   const b = await pw.chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
   await Promise.all(Object.entries(essais).filter(([k]) => !process.argv[2] || k === process.argv[2]).map(async ([k, f]) => { try { await f(b); console.log('✓', k) } catch (e) { ko(k, e.message.split('\n')[0]) } }))
   srv.removeAllListeners('exit'); await b.close(); srv.kill()
+  if (!process.argv[2] && !exos) ko('exercices', 'aucune vidéo d’exercice ouverte')
   console.log(`${ecrans} écrans contrôlés, ${ERREURS.size} problème(s)`)
   for (const [quoi, ou] of ERREURS) { const l = [...new Set(ou)]; console.log(` ✗ ${quoi} (${l.length}) : ${l.slice(0, 5).join(' ; ')}`) }
   process.exit(ERREURS.size ? 1 : 0)
