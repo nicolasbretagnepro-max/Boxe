@@ -479,6 +479,7 @@ const essais = {
       const pos = []; for (const v of ['corps', 'pieds', 'dessus']) { const r = await p.evaluate(() => { const c = document.querySelector('.vues').getBoundingClientRect(), d = document.querySelector('.cad').getBoundingClientRect(), v = document.querySelector('.vues video').getBoundingClientRect(); return { ok: d.width > 150 && d.bottom <= c.bottom + 1 && d.right <= c.right + 1, cle: [Math.round(v.left - d.left), Math.round(v.top - d.top)].join() } }); if (!r.ok) ko('vues', `vue ${v} mal cadrée`); pos.push(r.cle); await p.click(`text=Vue : ${v}`) }
       if (new Set(pos).size !== 3) ko('vues', 'les trois vues montrent la même chose')
       await p.click('text=Ralenti'); await p.waitForTimeout(100); if (await p.evaluate(() => document.querySelector('video').playbackRate) !== 0.5) ko('vues', 'le ralenti ne s’applique pas')
+      await p.click('text=Mains'); await p.click('text=Vue : corps'); if (!await y(p, 'text=Vue : mains')) ko('vues', 'le gros plan des mains est annoncé comme une vue des pieds')
       await va(p, 'parcours'); if (await y(p, '.lvl') !== 6) ko('vues', 'les 6 niveaux ne sont pas affichés')
       await p.evaluate(() => document.querySelectorAll('.lvl:not([open]) > summary').forEach(e => e.click()))
       await p.waitForTimeout(100); await controle(p, 'progrès, tout ouvert'); await p.context().close()

@@ -64,6 +64,8 @@ def cadre_libre(az):
     X,Y=np.concatenate(X),np.concatenate(Y); Y=np.concatenate([Y,[[Y[:,0].mean(),Y[:,1].mean(),z] for z in(0,.42)]]); Y=Y[Y[:,2]<.45]; a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
     return dict(corps=ajuste(np.array([m[0],m[1],1.32])+s_*5.4,[m[0],m[1],.95],X,720,816,.07,.055),pieds=ajuste(np.array([n[0],n[1],.62])+s_*2.7,[n[0],n[1],.15],Y,357,458,*([getattr(clip,'MPIEDS',.10)]*2)),dessus=None)
 V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))
+if getattr(clip,'MAINS',0):   # les pieds ne bougent pas et tout se passe dans les mains : la petite vue de gauche montre un poing et son poignet en gros plan, sur le fond noir
+    O_=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; X_=np.concatenate([np.array([o['fistL'],o['WL'],o['WL']*.55+o['EL']*.45]) for o in O_]); X_=np.concatenate([X_+[0,0,z] for z in(-.05,.05)]); m_=(X_.min(0)+X_.max(0))/2; a_=np.radians(clip.MAINS); V['pieds']=ajuste(m_+np.array([np.sin(a_),-np.cos(a_),.18])*2.4,m_,X_,357,458,.17,.10,260)
 if c not in FIXE: V['dessus']=cadre_dessus()
 def adverse(sc,adv):
     """l'adversaire : même corps, plus sombre, gants roses. Son short vient de la simulation de son geste."""
@@ -94,14 +96,14 @@ if __name__=='__main__':
     c1=cam(sc,(0,-5,1),(0,0,1),80); c2=cam(sc,V['pieds'][0],V['pieds'][1],V['pieds'][2]); c3=cam(sc,(0,0,1),(0,0,0),80); c3.location=V['dessus'][0]; c3.rotation_euler=(0,0,np.pi); c3.data.lens=V['dessus'][1]; last=None
     for i in todo:
         f=f'{D}{i:04d}.png'
-        seule=os.environ.get('VUE')=='corps'   # VUE=corps : recalcule la vue principale des images déjà faites, garde les deux autres (reprise possible)
-        if seule and (not os.path.exists(f) or os.path.exists(f+'.corps')): continue
+        seule=os.environ.get('VUE') in('corps','pieds')   # VUE=corps ou pieds : recalcule cette vue sur les images déjà faites, garde les deux autres (reprise possible)
+        if seule and (not os.path.exists(f) or os.path.exists(f+'.'+os.environ['VUE'])): continue
         if os.path.exists(f) and not sys.argv[2:] and not os.environ.get('REFAIRE') and not seule: continue
         t=TS[i]; t0=time.time()
         if t!=last: F.set(clip.pose(t)[1],t); G2 and G2(t); OB and OB(clip.pose(t)[1],t); last=t
         allumer(F,A[i]); p,l,z=V['corps'] or orbite(i); aim(c1,p,l); c1.data.lens=z; im=Image.open(f).convert('RGB') if seule else Image.new('RGB',(720,1280),DIV['F'])
         for q,(w,h),pos in((c1,(720,816),(0,0)),(c2,(357,458),(0,822)),(c3,(357,458),(363,822))):
-            if seule and q is not c1: break
+            if seule and q is not(c1 if os.environ['VUE']=='corps' else c2): continue
             if G2: G2.cache(q is c2)   # vue des pieds : le boxeur seul
             sc.camera=q; sc.render.resolution_x=w; sc.render.resolution_y=h; g=f'/tmp/bF_{c}.png'; sc.render.filepath=g; bpy.ops.render.render(write_still=True); im.paste(Image.open(g).convert('RGB'),pos)
-        im.save(f+'.tmp.png'); os.rename(f+'.tmp.png',f); seule and open(f+'.corps','w').close(); os.environ.get('REFAIRE','boucle')!='boucle' and open(vu,'a').write(f'{i}\n'); print(i,t,round(time.time()-t0,1),flush=True)
+        im.save(f+'.tmp.png'); os.rename(f+'.tmp.png',f); seule and open(f+'.'+os.environ['VUE'],'w').close(); os.environ.get('REFAIRE','boucle')!='boucle' and open(vu,'a').write(f'{i}\n'); print(i,t,round(time.time()-t0,1),flush=True)

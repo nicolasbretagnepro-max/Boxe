@@ -9,7 +9,7 @@ const ID2G: Record<string, string> = { c12: 'c12' }
 
 /** Planche de vérification : chaque image clé de chaque animation (route #/lab) */
 export default function Lab({ g }: { g?: string }) {
-  if (g === 'vues') return <div className="sess"><h1>Lecteur à trois vues</h1><Demo liste={[{ src: 'jab', nom: 'Essai', t: 'Essai du recadrage', vues: true }]} /></div>
+  if (g === 'vues') return <div className="sess"><h1>Lecteur à trois vues</h1><Demo liste={[{ src: 'jab', nom: 'Essai', t: 'Essai du recadrage', vues: true }, { src: 'poignets', nom: 'Mains', t: 'Essai du gros plan', vues: 'mains' }]} /></div>
   const all: [string, Timeline<Num>][] = [...Object.entries(SIDE).map(([k, v]) => [k, v]), ...Object.entries(TOP), ...Object.entries(FRONT)] as [string, Timeline<Num>][]
   const list = g ? all.filter(([k]) => k === g) : all
   return (
