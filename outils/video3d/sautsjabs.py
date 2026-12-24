@@ -18,11 +18,12 @@ k=lambda a,m1,m2,v:K({0:a,**{i+d:x for i in IS for d,x in((-.22,a),(-.14,m1),(-.
 LW=k(tuple(G),(.105,.375,-.135),(.062,.510,-.115),(.018,.640,-.100)); LE=k(g2['le'],(.26,.12,-1),(.42,.05,-.9),(.75,0,-.65)); LB=k(g2['lb'],(.75,.5,.35),(.45,.35,.75),(.08,.2,1))
 PEL=k(0.,3.,7.,9.); THO=k(0.,8.,17.,23.); CP=k(12.,14.,20.,24.); CE=k(6.,9.,16.,22.)
 VERT=[(T0+.02,T0+T*2-.02,('cuisseL','cuisseR','epauleL','epauleR','brasL','brasR')),(T0+2*T+.02,F1-.04,('cuisseL','cuisseR','epauleL','epauleR','brasL','brasR'))]+[(i-.20,i+.06,('epauleL','brasL')) for i in IS]
+CY_=K({0:.075,.08:.075,T0-.02:.005,F1+.02:.005,F1+.40:.075,END:.075})      # à plat : milieu du pied ; pendant les sauts : avant-pied
 def raw(t):
     o,z=ouv(t); q=GA(t); a=np.radians(14+157*AB(t)); up=AB(t); R=.565+.115*up**2
     w=np.array([.195-.055*up**2+R*np.sin(a)*.97,.045+.05*np.sin(a),-.275+R*-np.cos(a)*.98]); e=np.array([1.,-.35,-.25*(1-up)+.1]); b=np.array([.5*(1-up)+.2,.9,.25])
     m=lambda A,B:np.array(A,float)*q+np.array(B,float)*(1-q); arc=np.array([.10,.10,0])*np.sin(np.pi*q)
-    P=dict(DEB,lfx=X0+(X1-X0)*o,rfx=-X0-(X1-X0)*o,lfa=-8.-6*o,rfa=8.+6*o,lka=-10.-6*o,rka=10.+6*o,plf=3.,tlf=4.,hpitch=6.,cy=-.075,pel=PEL(t),tho=THO(t))
+    P=dict(DEB,lfx=X0+(X1-X0)*o,rfx=-X0-(X1-X0)*o,lfa=-8.-6*o,rfa=8.+6*o,lka=-10.-6*o,rka=10.+6*o,plf=3.,tlf=4.,hpitch=6.,cy=float(CY_(t)),pel=PEL(t),tho=THO(t))
     P['pz']=(PZ_(t) if t<T0 else PZf(t-F1) if t>F1 else Zb+z_(t-T0))-.050*o; h=FHs(t) if t<T0 else FHf(min(t-F1,.9)) if t>F1 else FHp(t-T0)
     P.update(lfh=h,rfh=h,lfz=.050*z,rfz=.050*z)
     ce,cp=2.+26.*up**1.3,2.+4*np.sin(a); P.update(lcp=float(m(CP(t),cp)),rcp=float(m(12.,cp)),lce=float(m(CE(t),ce)),rce=float(m(6.,ce)))

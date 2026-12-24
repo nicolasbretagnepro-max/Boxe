@@ -12,7 +12,7 @@ VERT=[(TA*.15,TA+.02,('piedL',)),(T-TA*.75,T+TA+.02,('piedR',))]
 def pied(P,s,u):
     s_=1 if s=='l' else -1; air=abs(en(u))>TA+1e-9; P[s+'fx']=s_*X; P[s+'fh']=FH(u); P[s+'fz']=max(0.,FZ(u)) if air else 0.; P[s+'fy']=FY(u) if air else 0.
 def raw(t):
-    a=2*np.pi*(t/T-.5); y=.045+.016*np.sin(a); h=-.640-.016*np.cos(a); P=dict(DEB,pz=Z0+.028+z_(t),plf=3.,tlf=3.,hpitch=6.,cx=CX(t),cy=-.085,pll=-INC(t),tll=INC(t)*.6,lw=(.335,y,h),rw=(-.335,y,h),le=(.35,-1,-.35),re=(-.35,-1,-.35),lb=(.25,-.35,-1),rb=(-.25,-.35,-1))
+    a=2*np.pi*(t/T-.5); y=.045+.016*np.sin(a); h=-.640-.016*np.cos(a); P=dict(DEB,pz=Z0+.035+z_(t),plf=3.,tlf=3.,hpitch=6.,cx=CX(t),cy=-.012,pll=-INC(t),tll=INC(t)*.6,lw=(.335,y,h),rw=(-.335,y,h),le=(.35,-1,-.35),re=(-.35,-1,-.35),lb=(.25,-.35,-1),rb=(-.25,-.35,-1))
     pied(P,'l',t); pied(P,'r',t-T); return P
 def pose(t): return resoutl(raw(t))
 def objet(o,t): return dict(corde=corde(o,t/T-.48),poignees=bouts(o))

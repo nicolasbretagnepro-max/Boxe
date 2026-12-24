@@ -5,7 +5,7 @@ A_=KP({0:0.,.25:0.,1.05:1.,2.72:1.,3.45:0.,3.5:0.},T); H_=KP({0:0.,.75:0.,1.45:1
 A=lambda t:float(A_(t)) if t%T<=3.5 else 0.; H=lambda t:float(H_(t)) if t%T<=3.5 else 0.
 REP=(16.,-74.,160.,10.)     # bras relâché : azimut, élévation, coude, roulis
 def raw(t):
-    P=dict(DEB,lfx=.13,rfx=-.13,lfa=-9.,rfa=9.,pz=Z0-.022,hpitch=5.,cy=-.045,upmix=0.,lcp=2.,rcp=2.,lce=1.,rce=1.); u,v=A(t),A(t-3.5); h,k=H(t),H(t-3.5)
+    P=dict(DEB,lfx=.13,rfx=-.13,lfa=-9.,rfa=9.,pz=Z0-.002,hpitch=5.,cy=.088,upmix=0.,lcp=2.,rcp=2.,lce=1.,rce=1.); u,v=A(t),A(t-3.5); h,k=H(t),H(t-3.5)
     P.update(tho=-5.*u+5.*v); m=lambda x,q:tuple(np.array(REP)*(1-x)+np.array(q)*x)
     P['lfk']=m(u,(134.+7*h,-7.,162.,2.)); P['rfk']=m(v,(134.+7*k,-7.,162.,2.)); P['lcp']=2.+16*u; P['rcp']=2.+16*v; P['lb']=(.8*(1-u)+.1,-.3-.6*u,.2+.3*u); P['rb']=(-.8*(1-v)-.1,-.3-.6*v,.2+.3*v)
     return P

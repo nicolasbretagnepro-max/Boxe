@@ -11,7 +11,7 @@ _pl=droit(bras_sol(base(hpitch=66.,lfx=FX,rfx=-FX,py=.62+MY,lfy=YB+MY,rfy=YB+MY)
 def acc(v): py,pz,tl=v; return bras_sol(dict(DEB,lfx=FX,rfx=-FX,lfy=YP+.14,rfy=YP+.14,lfa=-8.,rfa=8.,lfz=.018,rfz=.018,lfp=38.,rfp=38.,px=0.,py=py,pz=pz,tlf=tl,plf=tl-12,hpitch=38.,lcp=8.,rcp=8.,lce=0.,rce=0.))
 def f_(v): o=solve(acc(v)); S=(o['SL']+o['SR'])/2; return [S[1]-(MY+.10),S[2]-.628,(o['kneeL']-108)/100]
 _a=acc(least_squares(f_,[.12,.50,62.],x_scale=[.1,.1,10],xtol=1e-7).x)
-_d=resoutl(dict(DEB,lfx=FX,rfx=-FX,lfy=YP+.14,rfy=YP+.14,lfp=0.,rfp=0.,cy=YP+.11))[0]
+_d=resoutl(dict(DEB,lfx=FX,rfx=-FX,lfy=YP+.14,rfy=YP+.14,lfp=0.,rfp=0.,cy=YP+.225))[0]
 n=['py','pz','tlf','plf','hpitch','lfy','lfz','lfp','lcp']
 g=lambda P,**k:np.array([{**P,**k}[x] for x in n]); M=lambda a,b,u:a*(1-u)+b*u; D_,A_,L_=g(_d),g(_a),g(_pl)
 m1=M(D_,A_,.55); m1[n.index('pz')]-=.10; m1[n.index('py')]+=.09; m1[n.index('tlf')]=30; m1[n.index('plf')]=24; m1[n.index('lfp')]=10; m1[n.index('hpitch')]=20

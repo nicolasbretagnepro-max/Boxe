@@ -278,6 +278,7 @@ const essais = {
       let txt = await p.locator('.wrap').innerText()
       if (/\bcoach|\bcours|sparring|club|à la carte/i.test(txt)) ko('départ', 'le club ou une séance trop avancée s’affiche chez un débutant sans club')
       await va(p, 'carnet'); await controle(p, 'carnet vide'); if (/Un peu trop raide|Club|Noter un cours/.test(await p.locator('.wrap').innerText())) ko('départ', 'les notes de Nico sont visibles')
+      await va(p, 'geste/esq4'); if (/ton exercice du/i.test(await p.locator('.wrap').innerText())) ko('départ', 'la fiche du contre au corps parle du cours de Nico')
       // refaire : club, gênes ; puis première séance adaptée
       await va(p, 'reglages'); await controle(p, 'réglages'); await p.click('text=Refaire les 5 questions'); await p.waitForTimeout(100); await controle(p, 'refaire les questions')
       await p.click('text=Quelques mois'); await p.click('.choix:has-text("Oui")'); await p.click('.pick:text-is("Mar")'); await controle(p, 'jours de club'); await p.click('text=Continuer')

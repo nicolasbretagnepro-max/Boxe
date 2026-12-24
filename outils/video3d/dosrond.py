@@ -1,6 +1,6 @@
 """Dos rond, dos creux : à quatre pattes, le dos s'arrondit vers le plafond en soufflant, puis se creuse en inspirant."""
 from appui import *; mains('_ouvertes')
-T=4.0; END=T; CYCLE=T; TOURS=1; RALENTI=1; LENTS=1; TENDUS=[(0,'LR'),(1,'LR'),(3,'LR')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.; AZ=-66; VERT=[(.1,1.9,('centre','buste')),(2.1,3.9,('centre','buste'))]
+T=4.0; END=T; CYCLE=T; TOURS=1; RALENTI=1; LENTS=1; TENDUS=[(0,'LR'),(1,'LR'),(3,'LR')]; SOL=1; BASSIN=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.; AZ=-66; VERT=[(.1,1.9,('centre','buste')),(2.1,3.9,('centre','buste'))]
 FD=Rx(166.); KN=.062; YK=.30; HM=.078; YM=-.27
 def P_(v,s):   # s : 1 = rond, -1 = creux
     py,pz,m=v; q=(31.*s if s>0 else 19.*s); P=base(hpitch=(86.+34*s if s>0 else 78.+32*s),px=0.,py=py,pz=pz,plf=m-q,tlf=m+q,lcp=6.+10*max(s,0),rcp=6.+10*max(s,0),lce=0.,rce=0.,le=(.75,-.3,-1.),re=(-.75,-.3,-1.),lb=(.3,1.,.6),rb=(-.3,1.,.6))

@@ -7,6 +7,6 @@ VERT=[(TA*.20,TA+.02,('piedL','piedR'))]
 def raw(t):
     a=2*np.pi*(t/T-.5); c,s=np.cos(a),np.sin(a); y=.045+.016*np.sin(a); h=-.640-.016*np.cos(a)   # petit cercle des poignets
     fz=FZ(t) if TA<t%T<T-TA else 0.
-    return dict(DEB,lfx=.075,rfx=-.075,lfh=FH(t),rfh=FH(t),lfz=fz,rfz=fz,pz=Z0+.030+z_(t),plf=3.,tlf=3.,hpitch=6.,cy=-.085,lw=(.335,y,h),rw=(-.335,y,h),le=(.35,-1,-.35),re=(-.35,-1,-.35),lb=(.25,-.35,-1),rb=(-.25,-.35,-1))
+    return dict(DEB,lfx=.075,rfx=-.075,lfh=FH(t),rfh=FH(t),lfz=fz,rfz=fz,pz=Z0+.037+z_(t),plf=3.,tlf=3.,hpitch=6.,cy=-.012,lw=(.335,y,h),rw=(-.335,y,h),le=(.35,-1,-.35),re=(-.35,-1,-.35),lb=(.25,-.35,-1),rb=(-.25,-.35,-1))
 def pose(t): return resoutl(raw(t))
 def objet(o,t): return dict(corde=corde(o,t/T-.48),poignees=bouts(o))

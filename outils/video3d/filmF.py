@@ -61,7 +61,9 @@ def cadre_libre(az):
     X,Y=[],[]
     for t in np.arange(0,END+.001,.03):
         o=clip.pose(t)[1]; B=np.array(list(o['pos'].values())+[o['fistL'],o['fistR'],o['pos']['head']+np.array([0,0,.20])]); X+=[B]+[np.asarray(q) for q in tenus(o,t)]+[np.asarray(q)+[[0,0,.13]] for q in tenus(o,t) if len(q)>30]; Y.append(np.concatenate([np.array([o[k+S] for S in 'LR' for k in('ball','heel','an')]),[[o['ball'+S][0],o['ball'+S][1]-.09,0] for S in 'LR']]))
-    X,Y=np.concatenate(X),np.concatenate(Y); Y=np.concatenate([Y,[[Y[:,0].mean(),Y[:,1].mean(),z] for z in(0,.42)]]); Y=Y[Y[:,2]<.45]; a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
+    X,Y=np.concatenate(X),np.concatenate(Y); Y=np.concatenate([Y,[[Y[:,0].mean(),Y[:,1].mean(),z] for z in(0,.42)]]); Y=Y[Y[:,2]<.45]
+    if getattr(clip,'BASSIN',0): Y=np.concatenate([np.array([o[k+S] for S in 'LR' for k in('ball','heel','kn','hip')[:5-clip.BASSIN]]) for o in (clip.pose(t)[1] for t in np.arange(0,END+.001,.03))]); Y=np.concatenate([Y,Y.max(0)[None]+[[0,0,.10]]])   # genoux et pieds posés : la petite vue montre les jambes et la bascule du bassin (BASSIN=1) ou les jambes jusqu'aux genoux (BASSIN=2)
+    a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
     return dict(corps=ajuste(np.array([m[0],m[1],1.32])+s_*5.4,[m[0],m[1],.95],X,720,816,.07,.055),pieds=ajuste(np.array([n[0],n[1],.62])+s_*2.7,[n[0],n[1],.15],Y,357,458,*([getattr(clip,'MPIEDS',.10)]*2)),dessus=None)
 V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))
 if getattr(clip,'MAINS',0):   # les pieds ne bougent pas et tout se passe dans les mains : la petite vue de gauche montre un poing et son poignet en gros plan, sur le fond noir
