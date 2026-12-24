@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { GESTES, PALIERS } from '../data/gestes'
 import { schemaSvg } from '../data/schemas'
 import type { Step } from '../data/types'
 import type { ClubLog, SessionLog } from '../logic/state'
@@ -10,7 +9,7 @@ export const fmt = (s: number) => {
 }
 /** « 2 minutes », « 1 min 30 », « 45 secondes » */
 export const durText = (s: number) => (s < 60 ? `${s} secondes` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60}` : s === 60 ? '1 minute' : `${s / 60} minutes`)
-export const stepDur = (p: Step) => (p.w ? (p.n > 1 ? p.n + ' × ' : '') + fmt(p.w) : p.n > 1 ? p.n + ' tours' : 'à ton rythme')
+export const stepDur = (p: Step) => (p.n > 1 ? p.n + ' × ' : '') + fmt(p.w)
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
 export const Icon = {
@@ -37,7 +36,7 @@ export const Icon = {
 }
 
 export function TabBar({ cur }: { cur: string }) {
-  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['parcours', 'Parcours', Icon.path], ['biblio', 'Gestes', Icon.book], ['carnet', 'Carnet', Icon.note]]
+  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['biblio', 'Réviser', Icon.book], ['parcours', 'Progrès', Icon.path]]
   return (
     <nav className="tabs" aria-label="Navigation">
       {tabs.map(([k, l, i]) => (
@@ -58,35 +57,9 @@ export function SvgDefs() {
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" style={{ fill: 'var(--ink)' }} /></marker>
-        <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ff3b47" /></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" style={{ fill: 'var(--lime)' }} /></marker>
       </defs>
     </svg>
-  )
-}
-
-export function BadOk({ g, open }: { g: string | null; open?: boolean }) {
-  const G = g ? GESTES[g] : null
-  if (!G) return null
-  return (
-    <details open={open}>
-      <summary><span className="chip redsoft">!</span>À éviter · C'est bon si</summary>
-      <div className="dbody">
-        <ul className="clean">{G.bad.map(b => <li key={b}>{b}</li>)}</ul>
-        <div className="card ok tight" style={{ marginTop: 10 }}><b>C'est bon si</b><br />{G.ok}</div>
-        <p className="small mute">Règle d'or : 2 répétitions fausses de suite → pause, retour au ralenti jusqu'à en réussir 3 de suite.</p>
-      </div>
-    </details>
-  )
-}
-
-export function WhyStep({ pk }: { pk: string }) {
-  const P = PALIERS[pk]
-  if (!P) return null
-  return (
-    <details>
-      <summary><span className="chip amber">?</span>Pourquoi cet exercice maintenant</summary>
-      <div className="dbody"><p><b>{P[0]}.</b> {P[1]}</p></div>
-    </details>
   )
 }
 
@@ -113,6 +86,6 @@ export function dayKind(d: string, sessions: SessionLog[], club: ClubLog[]): [st
   const home = done.some(s => !s.mini), mini = !home && done.length > 0, c = club.some(x => x.date === d)
   return [
     [c && home ? 'both' : c ? 'club' : home ? 'home' : '', mini ? 'mini' : ''].filter(Boolean).join(' '),
-    [c && 'club', home && 'séance maison', mini && '5 minutes'].filter(Boolean).join(' et '),
+    [c && 'club', home && 'séance maison', mini && 'pratique courte'].filter(Boolean).join(' et '),
   ]
 }

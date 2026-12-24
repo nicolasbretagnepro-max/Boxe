@@ -1,8 +1,13 @@
 // Cache simple : l'app marche sans réseau une fois ouverte une première fois.
-const CACHE = 'boxe-v3'
+const CACHE = 'boxe-v5'
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])))
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])
+    // le code de l'app a été chargé avant ce cache : sans lui, la première coupure de réseau donnerait une page blanche
+    const page = await (await c.match('./index.html')).text()
+    await c.addAll([...page.matchAll(/(?:src|href)="(\.?\/?[^":]*assets\/[^"]+)"/g)].map(x => x[1]))
+  }))
   self.skipWaiting()
 })
 
@@ -29,11 +34,11 @@ self.addEventListener('fetch', e => {
       const copy = r.clone()
       caches.open(CACHE).then(c => c.put('./index.html', copy))
       return r
-    }).catch(() => caches.match('./index.html')))
+    }).catch(() => caches.match('./index.html', { ignoreVary: true })))
     return
   }
   // fichiers (JS, CSS, polices) : cache d'abord
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
+  e.respondWith(caches.match(req, { ignoreVary: true }).then(hit => hit || fetch(req).then(r => {
     if (r.ok || r.type === 'opaque') {
       const copy = r.clone()
       caches.open(CACHE).then(c => c.put(req, copy))

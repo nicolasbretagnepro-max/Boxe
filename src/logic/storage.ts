@@ -2,8 +2,9 @@ import { addDays, today } from './dates'
 import { defaultState, type AppState, type GesteProgress } from './state'
 
 const KEY = 'boxe-app-v1'
-/** Copie intacte des données d'avant la conversion */
-const AVANT = 'boxe-app-v1-avant-conversion'
+/** Copie intacte des données d'avant la dernière conversion */
+const AVANT = 'boxe-app-v1-avant-refonte'
+const AVANT_LOT1 = 'boxe-app-v1-avant-conversion'
 /** Données illisibles : mises de côté au lieu d'être écrasées */
 const ILLISIBLE = 'boxe-app-v1-illisible'
 
@@ -16,17 +17,24 @@ const utilise = (r: Partial<AppState>): boolean =>
   || Object.entries(r.settings ?? {}).some(([k, v]) => k in ANCIENS && JSON.stringify(v) !== JSON.stringify(ANCIENS[k as keyof typeof ANCIENS]))
 
 /**
- * Données d'avant le lot 1. Rien n'est perdu : séances, notes, cours et réglages restent tels quels.
- * Un geste « acquis » devient « tient en séance » et sera revu à froid dans les 3 jours.
+ * Anciennes données. Rien n'est perdu : séances, notes, cours et réglages restent tels quels.
+ * Avant le lot 1 : un geste « acquis » devient « ça vient », à confirmer dans les 3 jours.
+ * Avant la refonte des séances : une séance en cours reprend à sa première étape, car les étapes ont changé.
  */
 export function convertir(r: Partial<AppState>, jour = today()): Partial<AppState> {
-  if (r.conv === 1) return r
-  if (!utilise(r)) return { v: 1 }
+  const conv = (r as { conv?: number }).conv ?? 0
+  if (conv >= 2) return r
+  if (conv < 1 && !utilise(r)) return { v: 1 }
+  // la séance mise de côté pendant 5 minutes repart elle aussi de son début
+  const debut = (d: NonNullable<AppState['pos']>): NonNullable<AppState['pos']> => ({ ...d, step: 0, worked: 0, ...(d.after ? { after: debut(d.after) } : {}) })
+  const pos = r.pos && debut(r.pos)
+  const suite = { conv: 2 as const, ...(pos ? { pos } : {}) }
+  if (conv === 1) return { ...r, ...suite }
   const bientot = addDays(jour, 3)
   const gestes = Object.fromEntries(Object.entries(r.gestes ?? {}).map(([k, p]): [string, GesteProgress] => [k,
     p.status === 'acquired' ? { ...p, froid: [], interval: 3, nextReview: p.nextReview && p.nextReview < bientot ? p.nextReview : bientot } : p]))
   return {
-    ...r, conv: 1, gestes,
+    ...r, ...suite, gestes,
     settings: { ...defaultState().settings, ...ANCIENS, ...r.settings, depart: true, club: true, carnet: true, halteres: true, doux: false } as AppState['settings'],
   }
 }
@@ -55,7 +63,7 @@ export function load(): AppState {
     s = localStorage.getItem(KEY)
     if (!s) return defaultState()
     const raw = JSON.parse(s)
-    if (raw?.conv !== 1 && !localStorage.getItem(AVANT)) localStorage.setItem(AVANT, s)
+    if (!(raw?.conv >= 2) && !localStorage.getItem(AVANT)) localStorage.setItem(AVANT, s)
     return normalize(raw)
   } catch {
     try { if (s) localStorage.setItem(ILLISIBLE, s) } catch { /* stockage plein */ }
@@ -65,7 +73,7 @@ export function load(): AppState {
 
 /** La copie d'avant la conversion, si elle existe */
 export const avantConversion = (): string | null => {
-  try { return localStorage.getItem(AVANT) } catch { return null }
+  try { return localStorage.getItem(AVANT) ?? localStorage.getItem(AVANT_LOT1) } catch { return null }
 }
 
 export function save(state: AppState) {

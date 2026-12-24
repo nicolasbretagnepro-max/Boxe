@@ -12,7 +12,7 @@ function fixLength(e: SyntheticEvent<HTMLVideoElement>) {
 }
 
 /** Filmer un round et le comparer à une vidéo plus ancienne */
-export default function VideoPanel({ date, seanceId, depart = false }: { date: string; seanceId: number; depart?: boolean }) {
+export default function VideoPanel({ date, seanceId, photo = true }: { date: string; seanceId: number; photo?: boolean }) {
   const [all, setAll] = useState<VideoRec[]>([])
   const [busy, setBusy] = useState(false)
   const reload = () => listVideos().then(setAll)
@@ -20,8 +20,6 @@ export default function VideoPanel({ date, seanceId, depart = false }: { date: s
 
   // référence : la vidéo de départ, sinon la toute première
   const { ref, current } = comparePair(all, date, seanceId)
-  // vidéo de départ filmée à l'instant : on peut encore la refaire
-  const redo = depart && ref?.depart && ref.date === date ? ref : undefined
 
   const refUrl = useMemo(() => (ref ? URL.createObjectURL(ref.blob) : ''), [ref])
   const curUrl = useMemo(() => (current ? URL.createObjectURL(current.blob) : ''), [current])
@@ -32,7 +30,7 @@ export default function VideoPanel({ date, seanceId, depart = false }: { date: s
     if (!f) return
     setBusy(true)
     try {
-      await saveTake({ id: uid(), date, seanceId, blob: f, depart })
+      await saveTake({ id: uid(), date, seanceId, blob: f })
     } finally { setBusy(false); reload() }
   }
 
@@ -43,7 +41,7 @@ export default function VideoPanel({ date, seanceId, depart = false }: { date: s
           {ref ? <video src={refUrl} controls playsInline preload="metadata" onLoadedMetadata={fixLength} /> : <div className="ph">Ta première vidéo servira de point de départ</div>}
           <div className="cap">{ref ? `Départ · ${fmtDate(ref.date)}` : 'Départ'}</div>
         </div>
-        <div className="vid" style={current ? { borderColor: 'var(--red)', borderWidth: 2 } : undefined}>
+        <div className="vid" style={current ? { borderColor: 'var(--lime)', borderWidth: 2 } : undefined}>
           {current ? <video src={curUrl} controls playsInline preload="metadata" onLoadedMetadata={fixLength} /> : <div className="ph">Pas encore filmé aujourd'hui</div>}
           <div className="cap row between">
             <span>Aujourd'hui</span>
@@ -51,11 +49,11 @@ export default function VideoPanel({ date, seanceId, depart = false }: { date: s
           </div>
         </div>
       </div>
-      {/* sans « capture », certains téléphones n'ouvrent que la galerie */}
-      <label className="btn ghost filebtn">
-        {busy ? 'Enregistrement…' : current || redo ? "Refilmer avec l'appareil photo" : "Ouvrir l'appareil photo"}
+      {/* l'appareil photo du téléphone, seulement si l'app ne peut pas filmer elle-même ; sans « capture », certains téléphones n'ouvrent que la galerie */}
+      {photo && <label className="btn ghost filebtn">
+        {busy ? 'Enregistrement…' : current ? "Refilmer avec l'appareil photo" : "Ouvrir l'appareil photo"}
         <input type="file" accept="video/*" capture="user" className="sr" onChange={e => onFile(e.target.files?.[0])} />
-      </label>
+      </label>}
       <label className="btn ghost filebtn">
         Choisir une vidéo déjà filmée
         <input type="file" accept="video/*" className="sr" onChange={e => onFile(e.target.files?.[0])} />

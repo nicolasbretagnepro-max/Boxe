@@ -4,45 +4,50 @@ import type { Gene, Settings } from '../logic/state'
 
 /** Pompes, du plus facile au plus dur. L'inclinaison garde le corps gainé comme au sol, contrairement aux genoux. */
 export const POMPES: { nom: string; txt: string }[] = [
-  { nom: 'Table', txt: 'Pompes × 8 : mains sur une table stable, corps droit' },
-  { nom: 'Chaise', txt: 'Pompes × 8 : mains sur une chaise calée contre un mur, corps droit' },
-  { nom: 'Descente', txt: 'Pompes × 5 : au sol, descends en 3 secondes, remonte genoux posés' },
-  { nom: 'Sol', txt: 'Pompes × 8 : au sol, corps droit' },
+  { nom: 'Table', txt: 'Pompes : mains sur une table stable, corps droit' },
+  { nom: 'Chaise', txt: 'Pompes : mains sur une chaise calée contre un mur, corps droit' },
+  { nom: 'Descente', txt: 'Pompes lentes : au sol, descends en 3 secondes, remonte genoux posés' },
+  { nom: 'Sol', txt: 'Pompes : au sol, corps droit' },
 ]
-export const POMPES_REGLE = 'Ajoute 1 répétition par séance. À 12 propres (8 en descente), passe au cran suivant.'
+export const POMPES_REGLE = 'À ton rythme, propres. Tu en fais 12 en 30 secondes ? Passe au cran suivant.'
 /** Marque remplacée par les pompes au niveau choisi */
 const P = '@pompes'
 export const avecPompes = (list: string[], niveau = 1) => list.map(x => (x === P ? POMPES[niveau]?.txt ?? POMPES[1].txt : x))
 
-const BURPEES = 'Burpees × 6 : mains au sol, pieds en arrière un par un ou en sautant, puis reviens. Sans pompe'
-const PLANCHE = 'Planche 35 s : sur les avant-bras, corps droit'
-const ROWING = 'Rowing × 10 par bras : un genou sur une chaise, tire l’haltère vers la hanche'
-const WOODCHOP = 'Woodchop × 8 par côté : haltère à deux mains, de l’épaule à la hanche opposée'
-const FENTE = 'Fente arrière × 8 par jambe : grand pas en arrière, genou qui frôle le sol'
-const LATERALE = 'Planche latérale 20 s par côté : coude sous l’épaule, hanches hautes'
-const GOBLET = 'Goblet squat × 10 : haltère contre la poitrine, dos droit'
-const HAUTE = 'Planche haute × 10 : bras tendus, une main touche l’épaule opposée, hanches immobiles'
-const MONTEES = 'Montées de genoux × 20, rythme tranquille'
+/* Chaque exercice dure 30 secondes. Les coups se font mains vides : jamais avec un haltère. */
+const BURPEES = 'Burpees : mains au sol, pieds en arrière un par un ou en sautant, puis reviens. Sans pompe'
+const SQUATJABS = 'Squat, deux jabs : descends, remonte, deux jabs légers'
+const SAUTSJABS = 'Jumping jacks, jabs : quatre sauts bras et jambes, puis deux jabs'
+const PASJABS = 'Pas de côté, jabs : deux pas, deux jabs, puis de l’autre côté'
+const ASSISJABS = 'Assis, jabs légers : buste penché en arrière, pieds au sol, souffle'
+const PLANCHE = 'Planche : sur les avant-bras, corps droit, souffle'
+const ROWING = 'Rowing, change de bras à la moitié : un genou sur une chaise, tire l’haltère vers la hanche'
+const WOODCHOP = 'Woodchop, change de côté à la moitié : haltère à deux mains, de l’épaule à la hanche opposée'
+const FENTE = 'Fente arrière : une jambe, puis l’autre, le genou frôle le sol'
+const LATERALE = 'Planche latérale, change de côté à la moitié : coude sous l’épaule, hanches hautes'
+const GOBLET = 'Goblet squat : haltère contre la poitrine, dos droit'
+const HAUTE = 'Planche haute : bras tendus, une main touche l’épaule opposée, hanches immobiles'
 /* Remplacements */
-const SQUATS = 'Squats × 8 : descends lentement, talons au sol'
-const DEMI = 'Demi-squats × 8 : vers une chaise, descends à moitié, sans douleur'
-const PONT = 'Pont × 10 : couché sur le dos, genoux pliés, pousse dans les talons et lève les hanches'
-const SERVIETTE = 'Tirage de serviette × 6 : tiens-la devant toi à deux mains, tire vers l’extérieur 5 secondes'
-const MUR = 'Chaise contre le mur 20 s : dos collé au mur, genoux à moitié pliés'
-const COURTE = 'Planche 20 s : sur les avant-bras, corps droit'
-const MARCHE = 'Marche active 1 min : sur place, dos droit, souffle'
+const SQUATS = 'Squats lents : descends doucement, talons au sol'
+const DEMI = 'Demi-squats : vers une chaise, descends à moitié, sans douleur'
+const PONT = 'Pont : couché sur le dos, genoux pliés, pousse dans les talons et lève les hanches'
+const SERVIETTE = 'Tirage de serviette : tiens-la devant toi à deux mains, tire vers l’extérieur 5 secondes, relâche'
+const MUR = 'Chaise contre le mur : dos collé au mur, genoux à moitié pliés'
+const COURTE = 'Planche courte : genoux au sol, corps droit, repose-toi quand tu veux'
+const MARCHE = 'Marche active : sur place, dos droit, souffle'
 
+/** Quatre exercices de 30 secondes ; le circuit change à chaque séance */
 export const CIRCUITS: string[][] = [
-  [BURPEES, P, PLANCHE, ROWING],
-  [FENTE, P, LATERALE, WOODCHOP],
-  [BURPEES, GOBLET, P, HAUTE],
+  [SQUATJABS, P, SAUTSJABS, PLANCHE],
+  [BURPEES, ROWING, PASJABS, LATERALE],
+  [FENTE, P, ASSISJABS, WOODCHOP],
+  [GOBLET, SAUTSJABS, HAUTE, ASSISJABS],
 ]
 /** Veille du club : ni jambes ni burpees */
-export const HAUT = [ROWING, P, WOODCHOP, PLANCHE]
+export const HAUT = [PASJABS, P, ASSISJABS, PLANCHE]
 
-/** Version 20 minutes : un seul bloc, qui échauffe et renforce */
-export const REVEIL = [BURPEES, P, PLANCHE]
-export const REVEIL_HAUT = [MONTEES, P, PLANCHE]
+/** Une minute et demie à deux minutes pour redescendre, 30 secondes par position */
+export const CALME = ['Respire : inspire par le nez, souffle lentement par la bouche', 'Épaules : un bras devant la poitrine, puis l’autre', 'Hanches : grand pas en avant, bassin vers le bas, change de jambe', 'Mollets : mains au mur, talon arrière au sol, change de jambe']
 
 /* ---------- Adapter au corps et au matériel ---------- */
 
@@ -65,16 +70,19 @@ interface Regle {
 /** À faire relire par un kiné. Un exercice sans règle convient à tout le monde. */
 const REGLES: Record<string, Regle> = {
   [BURPEES]: { dur: true, jambes: true, non: ['poignet', 'epaule', 'coude', 'genou', 'mollet', 'dos'], sinon: [SQUATS, DEMI, MARCHE] },
+  [SQUATJABS]: { jambes: true, non: ['genou', 'epaule', 'coude'], sinon: [SQUATS, DEMI, PASJABS, MARCHE] },
+  [SAUTSJABS]: { dur: true, jambes: true, non: ['genou', 'mollet', 'epaule', 'coude', 'dos'], sinon: [PASJABS, MARCHE] },
+  [PASJABS]: { non: ['epaule', 'coude'], sinon: [MARCHE] },
+  [ASSISJABS]: { non: ['dos', 'epaule', 'coude'], sinon: [PONT, MARCHE] },
   [P]: { non: ['poignet', 'epaule', 'coude'], sinon: [PONT, MARCHE] },
   [PLANCHE]: { dur: true, non: ['epaule', 'coude', 'dos'], sinon: [COURTE, MUR, MARCHE] },
-  [COURTE]: { non: ['epaule', 'coude', 'dos'] },
+  [COURTE]: { non: ['epaule', 'coude', 'dos', 'genou'] },
   [ROWING]: { halt: true, non: ['dos', 'genou'], sinon: [SERVIETTE] },
   [WOODCHOP]: { halt: true, non: ['epaule', 'dos'], sinon: [SERVIETTE, PONT, MARCHE] },
   [FENTE]: { dur: true, jambes: true, non: ['genou', 'mollet'], sinon: [SQUATS, DEMI, MARCHE] },
   [LATERALE]: { dur: true, non: ['epaule', 'coude', 'dos'], sinon: [COURTE, MUR, MARCHE] },
   [GOBLET]: { halt: true, jambes: true, non: ['genou', 'poignet', 'epaule', 'dos'], sinon: [SQUATS, DEMI, PONT, MARCHE] },
   [HAUTE]: { dur: true, non: ['poignet', 'epaule', 'coude', 'dos'], sinon: [COURTE, MUR, MARCHE] },
-  [MONTEES]: { non: ['genou', 'mollet'], sinon: [MARCHE] },
   [SQUATS]: { jambes: true, non: ['genou'] },
   [DEMI]: { jambes: true },
   [MUR]: { jambes: true, non: ['genou'] },
@@ -92,10 +100,6 @@ export function adapte(list: string[], p: Physique, jambes = true): string[] {
   }
   return out
 }
-
-/** Titre d'un bloc court, d'après ce qu'il contient vraiment : « Burpees, pompes, planche » */
-export const titreDe = (list: string[]): string =>
-  list.map(x => (x === P ? 'Pompes' : x.replace(/ (×|\d|:).*$/, ''))).map((x, i) => (i ? x.toLowerCase() : x)).join(', ')
 
 const TOUR = 'Buste : 10 rotations, bras relâchés'
 export const MOBILITES: { cue: string; list: string[] }[] = [
@@ -119,14 +123,13 @@ export const adapteMobilite = (list: string[], p: Physique): string[] => [...new
 
 /** Mollet, tendon ou genou sensible : ni corde ni rebonds */
 export const sansSaut = (p: Pick<Physique, 'genes'>) => p.genes.some(g => g === 'mollet' || g === 'genou')
-export const SANS_SAUT = {
-  t: 'Mise en route sans sauts', cue: 'Pose le pied en douceur, sans rebond', list: ['Mains hautes, épaules relâchées', 'Garde un rythme où tu peux parler'],
-  rt: ['Marche active sur place.', 'Pas de côté lents : 3 à gauche, 3 à droite, sans croiser les pieds.', 'Marche active : deux pas en avant, deux pas en arrière.'],
-}
+/** La corde, 30 à 45 secondes de chaque */
+export const CORDE = ['Rebonds simples : tout doux, sur la pointe des pieds', 'Boxer skip : d’un pied sur l’autre, comme un petit trot', 'Rebonds simples : un peu plus vite, les poignets tournent', 'Boxer skip : relâche les épaules, souffle']
+export const SANS_SAUT = ['Marche active : sur place, mains hautes', 'Pas de côté lents : trois à gauche, trois à droite', 'Marche active : deux pas en avant, deux en arrière', 'Pas de côté lents : genoux souples, sans rebond']
 
 /** À la place de la corde, en intérieur : peu de bruit, pas de hauteur sous plafond */
 export const SANS_CORDE: string[][] = [
-  ['Boxer skip sans corde : d’un pied sur l’autre, mains en garde.', 'Pas chassés : 3 à gauche, 3 à droite, en garde.', 'Montées de genoux, rythme régulier.'],
-  ['Montées de genoux, rythme régulier.', 'Boxer skip sans corde, avec petits déplacements.', 'Rebonds en garde : avant, arrière, gauche, droite.'],
-  ['Pas chassés : 3 à gauche, 3 à droite, en garde.', 'Talons-fesses, mains en garde.', 'Boxer skip sans corde : 20 lents, 10 vifs.'],
+  ['Petit trot sur place : mains en garde, sans bruit', 'Pas chassés : trois à gauche, trois à droite', 'Montées de genoux : rythme régulier', 'Petit trot : avance, recule, mains hautes'],
+  ['Pas chassés : trois à gauche, trois à droite', 'Talons-fesses : mains en garde', 'Petit trot sur place : vingt lents, dix vifs', 'Rebonds en garde : avant, arrière, gauche, droite'],
+  ['Marche rapide : sur place, bras relâchés', 'Petit trot : avance, recule, mains hautes', 'Montées de genoux : rythme régulier', 'Pas chassés : trois à gauche, trois à droite'],
 ]

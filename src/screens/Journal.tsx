@@ -4,7 +4,7 @@ import { today } from '../logic/dates'
 import { uid, type ClubLog } from '../logic/state'
 import { back, go, useStore } from '../store'
 
-const CHOICES = ['garde', 'pas', 'lateral', 'pivot', 'jab', 'direct', 'undeux', 'djab', 'jabrec', 'contre2', 'contre3', 'parade2', 'jabcorps', 'esq4']
+const CHOICES = ['garde', 'pas', 'lateral', 'pivot', 'jab', 'direct', 'undeux', 'c12pas', 'parry', 'block', 'esquive', 'hook3', 'c123', 'djab', 'jabrec', 'contre2', 'contre3', 'parade2', 'jabcorps', 'esq4']
 
 /** Noter un cours ou un sparring */
 export default function JournalForm({ params }: { params: string[] }) {
@@ -75,11 +75,11 @@ export default function JournalForm({ params }: { params: string[] }) {
 
       {correction.trim() && (
         <div className="card">
-          <div className="label" style={{ color: 'var(--amber)' }}>Ce que l'app en fait</div>
+          <div className="label" style={{ color: 'var(--violet)' }}>Ce que l'app en fait</div>
           <div style={{ fontWeight: 600, marginTop: 4 }}>Ta priorité pendant 14 jours</div>
           <div className="small ink2">
             {geste && GRADED.includes(geste)
-              ? `Tes prochaines séances maison ajoutent des séries ciblées sur ${GESTES[geste].n.toLowerCase()}, avec la consigne du coach affichée.`
+              ? `Tes prochaines séances maison travaillent ce geste : ${GESTES[geste].n.toLowerCase()}, avec la consigne du coach affichée.`
               : 'La consigne du coach s\'affiche sur l\'accueil. Choisis un geste pour que les séances l\'intègrent aussi.'}
           </div>
         </div>

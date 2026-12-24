@@ -1,6 +1,14 @@
 /** Vidéos créées pour l'app (mannequin 3D), hébergées avec elle dans public/videos */
-export type Video = { src: string; nom: string; t: string }
-const V = (src: string, nom: string, t: string): Video => ({ src, nom, t })
+export type Video = {
+  src: string
+  nom: string
+  t: string
+  /** vidéo à trois vues dans la même image (corps en haut, pieds en bas à gauche, dessus en bas à droite) : le lecteur affiche un bouton pour changer de vue */
+  vues?: true
+}
+/** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
+const ANCIENNES = new Set('djab uppercut uppercut5 crochet4 corps3 jabcorps c112 c121 c123 c1632 c12piv jabpivot esquive esquive-droite retrait blocage parade rouler parade2 feinte2 rouler32 esq21'.split(' '))
+const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: true as const }) })
 
 // Chaque vidéo : vitesse réelle, puis ralenti. Corps entier en haut, pieds et vue de dessus en bas, en vert ce qui travaille.
 const GARDE = V('garde', 'Garde', 'Vue sous tous les angles : talon arrière décollé, coudes près des côtes, menton rentré')
@@ -29,8 +37,12 @@ export const VIDEOS: Record<string, Video[]> = {
   direct: [DIRECT],
   undeux: [UNDEUX],
   c12: [UNDEUX],
+  c12pas: [UNDEUX],
   hook3: [HOOK3],
   esquive: [ESQG, ESQD],
+  // un seul côté, pour les exercices qui n'en travaillent qu'un
+  esqd: [ESQD],
+  esqg: [ESQG],
   jabcorps: [V('jabcorps', 'Jab au corps', 'Les genoux descendent, l’épaule arrive à hauteur de la cible')],
   c112: [V('c112', '1-1-2', 'Deux petits pas avec les jabs, puis le direct')],
   c121: [V('c121', '1-2-1', 'Le dernier jab part en même temps que le pied arrière recule')],
@@ -86,13 +98,13 @@ const PONT = V('pont', 'Pont', 'Pousse dans les talons, les hanches montent')
 
 /** Début de la consigne → la vidéo qui la montre. Du plus précis au plus général. */
 export const EXOS: [RegExp, Video][] = [
-  [/^Burpees/, BURPEE], [/^Pompes .*(table|chaise)/, POMPES_CHAISE], [/^Pompes/, POMPES],
-  [/^Planche latérale/, LATERALE], [/^Planche haute/, HAUTE], [/^Planche/, PLANCHE],
+  [/^Burpees/, BURPEE], [/^Pompes .*(table|chaise)/, POMPES_CHAISE], [/^Pompes :/, POMPES],
+  [/^Planche latérale/, LATERALE], [/^Planche haute/, HAUTE], [/^Planche :/, PLANCHE],
   [/^Rowing/, ROWING], [/^Woodchop/, WOODCHOP], [/^Fente arrière/, FENTE], [/^Goblet/, GOBLET], [/^Pont/, PONT],
-  [/^(10 s|S)quats/, SQUAT], [/^Montées de genoux/, GENOUX], [/^Talons-fesses/, TALONS],
-  [/^Chevilles/, CHEVILLES], [/^Hanches/, HANCHES], [/^(Bras|Épaules) :/, BRAS], [/^Buste/, BUSTE],
+  [/^(10 squats|Squats lents)/, SQUAT], [/^Montées de genoux/, GENOUX], [/^Talons-fesses/, TALONS],
+  [/^Chevilles/, CHEVILLES], [/^Hanches : 10/, HANCHES], [/^(Bras|Épaules) : 10/, BRAS], [/^Buste/, BUSTE],
   [/^Chenille/, CHENILLE], [/^Fente et rotation/, FENTEROT], [/^Dos rond/, DOSROND], [/^Balancements/, BALANCE],
-  [/^Rebonds en garde/, REBONDS], [/^Rebond simple/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté)/, LATERAL],
+  [/^Rebonds en garde/, REBONDS], [/^Rebonds simples/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté lents)/, LATERAL],
 ]
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
 const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont'.split(' '))

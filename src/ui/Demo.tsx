@@ -2,25 +2,30 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { videosOf, type Video } from '../data/videos'
 import { Icon } from './common'
 
+const VUES = ['corps', 'pieds', 'dessus']
+
 /**
  * Démonstration d'un geste : la vidéo si elle existe, en boucle et sans le son, sinon l'animation.
+ * Une vidéo marquée « vues » contient le corps, les pieds et le dessus dans la même image : un bouton change de vue,
+ * et en grand les trois se voient ensemble.
  * Sans réseau, on retombe sur l'animation.
  */
-export default function Demo({ g, video, children, note, titre, onClose }: {
+export default function Demo({ g, video, children, note, lent, liste, titre, onClose }: {
   g?: string | null; /** une vidéo précise, à la place de celles du geste */ video?: Video; children?: ReactNode
-  /** affiche ce que montre la vidéo */ note?: boolean
+  /** affiche ce que montre la vidéo */ note?: boolean; /** démarre au ralenti */ lent?: boolean; /** vidéos imposées, pour les vérifications */ liste?: Video[]
   /** ouverte en grand depuis une liste : le bouton la ferme */ onClose?: () => void; titre?: string
 }) {
-  const list = video ? [video] : videosOf(g)
+  const list = liste ?? (video ? [video] : videosOf(g))
   const [i, setI] = useState(0)
   const [ko, setKo] = useState(false)
-  const [slow, setSlow] = useState(false)
+  const [slow, setSlow] = useState(!!lent)
+  const [vue, setVue] = useState(0)
   const [play, setPlay] = useState(true)
-  /** vidéo sur tout l'écran : les trois vues sont trop petites dans la fiche */
   const [agrandie, setGrand] = useState(false)
   const grand = agrandie || !!onClose
   const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => { setI(0); setKo(false); setGrand(false) }, [g, video])
+  useEffect(() => { setI(0); setKo(false); setVue(0); setGrand(false) }, [g, video])
+  useEffect(() => { setSlow(!!lent) }, [lent])
   useEffect(() => {
     if (!agrandie) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setGrand(false) }
@@ -31,7 +36,7 @@ export default function Demo({ g, video, children, note, titre, onClose }: {
   useEffect(() => { if (ref.current) ref.current.playbackRate = slow ? 0.5 : 1 }, [slow, v?.src])
 
   if (ko && onClose) return (
-    <div className="demo"><div className="demo-stage grand"><p>La vidéo ne se charge pas. Vérifie ta connexion.</p><button className="demo-big" onClick={onClose}>{Icon.left}Fermer</button></div></div>
+    <div className="demo"><div className="demo-stage grand"><p>La vidéo ne se charge pas. Vérifie ta connexion.</p><button className="demo-big" aria-label="Fermer la vidéo" onClick={onClose}>{Icon.left}Fermer</button></div></div>
   )
   if (!v || ko) return <>{children}</>
   const toggle = () => {
@@ -39,17 +44,24 @@ export default function Demo({ g, video, children, note, titre, onClose }: {
     if (!el) return
     if (el.paused) el.play().catch(() => {}); else el.pause()
   }
+  // l'enveloppe ne change jamais : passer en grand ne recharge pas la vidéo
+  const cadre = v.vues && !grand
   return (
     <div className="demo">
       <div className={'demo-stage' + (grand ? ' grand' : '')} onTouchStart={e => { if (grand) e.stopPropagation() }}>
         <button className="demo-vid" onClick={toggle} aria-label={play ? 'Mettre la vidéo en pause' : 'Lire la vidéo'}>
-          <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline preload="auto"
-            onLoadedMetadata={e => { e.currentTarget.playbackRate = slow ? 0.5 : 1 }}
-            onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
+          <span className={cadre ? 'vues' : ''} data-vue={vue} style={{ display: 'block' }}><span className={cadre ? 'cad' : ''}>
+            <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline preload="auto"
+              onLoadedMetadata={e => { e.currentTarget.playbackRate = slow ? 0.5 : 1 }}
+              onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
+          </span></span>
           {!play && <span className="anim-play" aria-hidden="true">▶</span>}
         </button>
         <button className="demo-big" aria-label={onClose ? 'Fermer la vidéo' : grand ? 'Réduire la vidéo' : 'Agrandir la vidéo'} onClick={() => (onClose ? onClose() : setGrand(!grand))}>{grand ? <>{Icon.left}{onClose ? 'Fermer' : 'Réduire'}</> : Icon.expand}</button>
-        <button className="demo-slow" aria-pressed={slow} onClick={() => setSlow(!slow)}>Ralenti</button>
+        <div className="demo-bts">
+          {cadre && <button className="demo-slow" onClick={() => setVue((vue + 1) % VUES.length)}>Vue : {VUES[vue]}</button>}
+          <button className="demo-slow" aria-pressed={slow} onClick={() => setSlow(!slow)}>Ralenti</button>
+        </div>
         {titre && <p className="demo-titre">{titre}</p>}
       </div>
       {list.length > 1 && (

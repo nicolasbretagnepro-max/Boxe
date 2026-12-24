@@ -38,10 +38,10 @@ export default function Sparring() {
         </div>
       ) : (
         <>
-          <div className="card red">
-            <div className="label" style={{ color: '#ffe2e4' }}>Ton seul objectif</div>
+          <div className="card objectif">
+            <div className="label" style={{ color: 'var(--ink2)' }}>Ton seul objectif</div>
             <div style={{ fontSize: 19, fontWeight: 600, marginTop: 4 }}>{sp.objectif}</div>
-            <div className="small" style={{ color: '#ffe2e4', marginTop: 4 }}>{fmtLong(sp.date!)} · intensité 30 à 50 %, expire sur chaque coup</div>
+            <div className="small" style={{ color: 'var(--ink2)', marginTop: 4 }}>{fmtLong(sp.date!)} · intensité 30 à 50 %, expire sur chaque coup</div>
           </div>
           <div className="card tight small ink2">D'ici là, garde cet objectif en tête pendant le shadow de chaque séance maison. La veille, fais un shadow léger : un « sparring imaginaire » de 2 ou 3 rounds.</div>
           <button className="btn ghost sm" style={{ width: '100%' }} onClick={() => setEdit(true)}>Modifier la date ou l'objectif</button>
@@ -61,8 +61,8 @@ export default function Sparring() {
         <div className="card small">
           <div className="label">Dernier sparring · {fmtLong(last.date)}</div>
           <div className="grid2" style={{ marginTop: 8 }}>
-            <div><b style={{ color: 'var(--greentxt)' }}>A marché</b><div className="ink2">{last.worked || '—'}</div></div>
-            <div><b style={{ color: 'var(--redtxt)' }}>Pris</b><div className="ink2">{last.hit || '—'}</div></div>
+            <div><b style={{ color: 'var(--lime)' }}>A marché</b><div className="ink2">{last.worked || '—'}</div></div>
+            <div><b style={{ color: 'var(--rose)' }}>Pris</b><div className="ink2">{last.hit || '—'}</div></div>
           </div>
           {last.correction && <div className="mute" style={{ marginTop: 8 }}>À corriger : {last.correction}</div>}
         </div>

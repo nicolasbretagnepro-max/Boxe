@@ -1,84 +1,82 @@
 import { GESTES } from '../data/gestes'
-import { NOTIONS } from '../data/notions'
-import { BONUS, LEVELS, SEANCES } from '../data/seances'
-import { isDue, nextSeance, passee } from '../logic/coach'
+import { SEANCES, LEVELS, niveauDe } from '../data/seances'
+import type { Level } from '../data/types'
+import { isDue, levelDone, nextSeance, passee, pratiques } from '../logic/coach'
 import { today } from '../logic/dates'
-import { ETAPES, gesteLevel, notionOf, PAS_COMMENCE } from '../logic/pratique'
-import { debutant } from '../logic/state'
+import { gesteLevel, notionOf } from '../logic/pratique'
 import { useStore } from '../store'
+import Etat from '../ui/Etat'
 import { Icon, TabBar } from '../ui/common'
 import { Picture } from './Biblio'
 
+/** Progrès : les pratiques du mois et les 6 niveaux, tous ouverts */
 export default function Parcours() {
   const { state } = useStore()
-  const t = today()
-  const l1 = LEVELS[0]
-  const next = nextSeance(state)
-  const done = l1.gestes.filter(g => gesteLevel(state.gestes, state.sessions, g) === ETAPES.length).length
+  const t = today(), next = nextSeance(state)
+  const now = levelDone(state) ? 5 : niveauDe(next.id).id
+  const n = pratiques(state, t.slice(0, 7))
+  const niv = (g: string) => gesteLevel(state.gestes, state.sessions, g)
+
+  const resume = (l: Level) => {
+    if (!l.gestes.length) return l.sub
+    const ok = l.gestes.filter(g => niv(g) === 3).length
+    return ok ? `${ok} geste${ok > 1 ? 's' : ''} sur ${l.gestes.length} acquis` : l.sub
+  }
 
   return (
     <div className="wrap">
-      <div className="row between" style={{ alignItems: 'baseline' }}>
-        <h1 className="h-big">Parcours</h1>
-        <span className="ink2" style={{ fontWeight: 600 }}>Tenus à froid : {done} sur {l1.gestes.length}</span>
-      </div>
+      <h1 className="h-big">Progrès</h1>
+      <a className="li" href="#/carnet">
+        <span className="num" style={{ fontSize: 44, width: 48, textAlign: 'center' }}>{n}</span>
+        <span className="grow"><b>pratique{n > 1 ? 's' : ''} ce mois-ci</b><span className="ink2">Ouvrir le carnet</span></span>
+        {Icon.right}
+      </a>
+      <div className="links"><a href="#/filmer"><span className="grow">Me filmer et comparer mes vidéos</span>{Icon.right}</a></div>
+      <p className="ink2" style={{ margin: 0 }}>Tous les niveaux sont ouverts. Le niveau entouré est celui conseillé pour la suite.</p>
 
-      <div className="path">
-        {SEANCES.map(s => {
-          const st = state.seances[s.id], isNext = s.id === next.id
-          const what = [st === 'ok' ? 'critère atteint' : st === 'redo' ? 'à refaire' : st === 'skip' ? 'passée' : '', isNext ? 'prochaine séance' : ''].filter(Boolean).join(', ')
-          return (
-            <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`} aria-label={`${s.name}, ${s.sub}${what ? ` : ${what}` : ''}`}
-              className={[passee(state, s.id) ? 'ok' : st === 'redo' ? 'redo' : '', isNext ? 'next' : ''].join(' ')}>
-              <span className="num">{st === 'ok' ? Icon.check : st === 'skip' ? Icon.right : s.id}</span>{s.short}
-            </a>
-          )
-        })}
-      </div>
-
-      <div className="card">
-        <h2 style={{ fontSize: 28 }}>Tes gestes</h2>
-        <p className="small ink2" style={{ margin: '6px 0 6px' }}><b>Tient en séance</b> : 4 réussis sur 5. <b>Tient à froid</b> : 4 sur 5 en début de séance, sans démonstration, à 2 dates différentes.</p>
-        {l1.gestes.map(g => {
-          const v = gesteLevel(state.gestes, state.sessions, g), due = isDue(state.gestes[g], t)
-          return (
-            <a key={g} href={`#/geste/${g}`} className="grow4">
-              <Picture n={notionOf(g)!} cls="mini" />
-              <span className="grow"><b>{GESTES[g].n}</b><span className="small" style={{ color: due ? 'var(--amberink)' : 'var(--mute)', display: 'block' }}>{v ? ETAPES[v - 1] : PAS_COMMENCE}{due && ', rappel à faire'}</span></span>
-              <span className="lv" role="img" aria-label={`étape ${v} sur ${ETAPES.length}`}>{ETAPES.map((e, j) => <i key={e} className={j < v ? 'on' : ''} />)}</span>
-            </a>
-          )
-        })}
-      </div>
-
-      <h2>À la carte</h2>
-      <div className="links">
-        {BONUS.map(s => {
-          const n = state.sessions.filter(x => x.completed && x.seanceId === s.id).length
-          return <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`}><span className="grow">{s.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{n ? `Faite ${n} fois, à refaire quand tu veux` : debutant(state) ? 'Avec des coups que tu verras dans le parcours' : 'Quand tu veux, sans changer ta progression'}</span></span>{Icon.right}</a>
-        })}
-      </div>
-
-      <h2>Niveaux suivants</h2>
-      <div className="col">
-        {LEVELS.slice(1).map(l => (
-          <details key={l.id}>
-            <summary>
-              <span className="num mute" style={{ fontSize: 26, width: 18 }}>{l.id}</span>
-              <span className="grow"><span style={{ display: 'block' }}>{l.name}</span><span className="small mute" style={{ fontWeight: 400 }}>{l.sub}</span></span>
-              <span className="small mute" style={{ fontWeight: 500 }}>Bientôt</span>
-            </summary>
-            <div className="dbody small ink2">
-              <p>Les séances de ce niveau ne sont pas encore prêtes.{l.voir && ' Ses gestes se regardent déjà :'}</p>
-              {l.voir?.map(k => NOTIONS.find(n => n.key === k)!).map(n => <a key={n.key} href={`#/geste/${n.key}`} className="grow4"><Picture n={n} cls="mini" /><b className="grow">{n.name}</b>{Icon.right}</a>)}
-              {l.upcoming.length > 0 && <>
-                <p style={{ marginTop: 10 }}>{l.voir ? 'Et aussi au programme :' : 'Au programme :'}</p>
-                <div className="row wrapf" style={{ gap: 6, marginTop: 6 }}>{l.upcoming.map(u => <span key={u} className="chip">{u}</span>)}</div>
-              </>}
-            </div>
-          </details>
-        ))}
-      </div>
+      {LEVELS.map(l => (
+        <details key={l.id} className={'lvl' + (l.id === now ? ' now' : '')} open={l.id === now}>
+          <summary>
+            <span className="num">{l.id}</span>
+            <span className="grow"><b style={{ display: 'block', fontSize: 18 }}>{l.name}</b><span className="ink2" style={{ fontWeight: 400, fontSize: 15 }}>{resume(l)}{l.id === now && <span className="sr">, niveau conseillé</span>}</span></span>
+          </summary>
+          <div className="dbody">
+            {l.seances.length > 0 && <div className="path">
+              {l.seances.map((id, k) => {
+                const s = SEANCES.find(x => x.id === id)!, st = state.seances[id], isNext = id === next.id && !levelDone(state)
+                const what = [st === 'ok' ? 'faite' : st === 'redo' ? 'à refaire' : st === 'skip' ? 'passée' : '', isNext ? 'prochaine séance' : ''].filter(Boolean).join(', ')
+                return (
+                  <a key={id} href={`#/apercu/${state.settings.minutes}/${t}/${id}`} aria-label={`Séance ${k + 1}, ${s.sub}${what ? ` : ${what}` : ''}`}
+                    className={[passee(state, id) ? 'ok' : st === 'redo' ? 'redo' : '', isNext ? 'next' : ''].join(' ')}>
+                    <span className="num">{st === 'ok' ? Icon.check : st === 'skip' ? Icon.right : k + 1}</span>{s.short}
+                  </a>
+                )
+              })}
+            </div>}
+            {l.gestes.length > 0 && <div>
+              {l.gestes.map(g => (
+                <a key={g} href={`#/geste/${g}`} className="grow4">
+                  <Picture n={notionOf(g)!} cls="mini" />
+                  <span className="grow"><b>{GESTES[g].n}</b><Etat g={g} suite={isDue(state.gestes[g], t) ? ', à revoir' : ''} /></span>
+                  <span className="mute">{Icon.chev}</span>
+                </a>
+              ))}
+            </div>}
+            {!l.gestes.length && <>
+              <p className="ink2" style={{ margin: 0 }}>Seul, fais 3 rounds avec une intention par round : mesurer au jab, entrer et sortir, puis répondre. La technique passe au second plan.</p>
+              <div className="links">
+                <a href="#/libre"><span className="grow">Séance libre avec tes coups</span>{Icon.right}</a>
+                {state.settings.club && <a href="#/sparring"><span className="grow">Préparer un sparring</span>{Icon.right}</a>}
+              </div>
+            </>}
+            <div className="small"><b>{l.id < 6 ? 'Prêt pour la suite quand :' : 'Validation :'}</b> <span className="ink2">{l.passage}</span></div>
+          </div>
+        </details>
+      ))}
+      <details>
+        <summary>Que veulent dire les états ?</summary>
+        <div className="dbody ink2"><p><b>Commencé</b> : tu l'as travaillé, il te manque encore un détail.</p><p><b>Ça vient</b> : tu y arrives en te concentrant, ou tu l'as dit acquis une première fois.</p><p><b>Acquis</b> : il sort tout seul. Tu l'as dit à 2 dates différentes, en fin de séance ou en révision.</p></div>
+      </details>
       <TabBar cur="parcours" />
     </div>
   )

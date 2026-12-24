@@ -110,7 +110,7 @@ export default function Reglages() {
       </label>
       <p className="xs mute" style={{ margin: 0 }}>Les vidéos de test ne sont pas dans la sauvegarde : elles restent dans le téléphone.</p>
       {msg && <div className="card tight small">{msg}</div>}
-      <button className="btn ghost" style={{ color: 'var(--redtxt)' }} onClick={() => { if (confirm('Tout effacer ? Ta progression, ton journal et tes réglages seront perdus.')) { const d = defaultState(); replace({ ...d, settings: { ...d.settings, carnet: s.carnet } }); go('today') } }}>Tout réinitialiser</button>
+      <button className="btn ghost" style={{ color: 'var(--rose)' }} onClick={() => { if (confirm('Tout effacer ? Ta progression, ton journal et tes réglages seront perdus.')) { const d = defaultState(); replace({ ...d, settings: { ...d.settings, carnet: s.carnet } }); go('today') } }}>Tout réinitialiser</button>
 
       <h2>Version</h2>
       <div className="card tight row between small">
