@@ -1,4 +1,5 @@
 out/
+w/
 sim_*.pkl
 __pycache__/
 sources/
