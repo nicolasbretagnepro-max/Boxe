@@ -13,6 +13,6 @@ def pied(P,s,u):
     s_=1 if s=='l' else -1; P[s+'fx']=s_*X; P[s+'fy']=0.; P[s+'fh']=FH(u); P[s+'fa']=-s_*6.
     if abs(en(u))>TA: a=AN(u)*[s_,1,1]; ext(P,s,a,PI(u))
 def raw(t):
-    g=BRAS(t); P=dict(DEB,pz=Z0+.026+z_(t),plf=-3.,tlf=4.,hpitch=8.,cx=CX(t),cy=-.095,pel=5.*g,tho=-4.*g,pll=1.5*g,tll=-1.*g,lcp=12.,rcp=12.,lce=6.,rce=6.,lw=(.125,.215,-.130+.015*g),rw=(-.125,.215,-.130-.015*g),le=(.35,.2,-1),re=(-.35,.2,-1),lb=(.8,.6,.1),rb=(-.8,.6,.1))
+    g=BRAS(t); P=dict(DEB,pz=Z0+.036+z_(t),plf=-3.,tlf=4.,hpitch=8.,cx=CX(t),cy=-.012,pel=5.*g,tho=-4.*g,pll=1.5*g,tll=-1.*g,lcp=12.,rcp=12.,lce=6.,rce=6.,lw=(.125,.215,-.130+.015*g),rw=(-.125,.215,-.130-.015*g),le=(.35,.2,-1),re=(-.35,.2,-1),lb=(.8,.6,.1),rb=(-.8,.6,.1))
     pied(P,'l',t); pied(P,'r',t-T); return P
 def pose(t): return resoutl(raw(t))

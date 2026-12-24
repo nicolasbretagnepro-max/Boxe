@@ -10,7 +10,7 @@ def cale(s):
     def f(v): o=solve(cor(v,s)); S=(o['SL']+o['SR'])/2; return [S[1]+s-.02,S[2]-(.638-.023*min(1,max(0,(s-S0)/.12))*min(1,max(0,(S1-s)/.12))),o['overL']+.030*(S1-s)/(S1-S0)+.004]
     return least_squares(f,[-.1*(s-S0)+.03-.55*max(0,s-.8),.95-.45*(s-S0),115-40*(s-S0)],x_scale=[.1,.1,10],xtol=1e-8).x
 _s=np.linspace(S0,S1,7); _f=PchipInterpolator(_s,np.array([cale(s) for s in _s]))
-_d=resoutl(dict(DEB,lfx=FX,rfx=-FX,lfa=-5.,rfa=5.,lfp=0.,rfp=0.,cy=-.03))[0]
+_d=resoutl(dict(DEB,lfx=FX,rfx=-FX,lfa=-5.,rfa=5.,lfp=0.,rfp=0.,cy=.085))[0]
 def g(P): return np.array([P[x] for x in n])
 _a=cor(_f(S0),S0); D_,A_=g(_d),g(_a); m_=D_*.5+A_*.5; m_[0]=max(D_[0],A_[0])+.07; m_[1]=Z0-.075; m_[2]=52; m_[3]=36; m_[4]=40
 t0,t1,te,tf=.25,1.20,5.45,6.50; F=PchipInterpolator([0,t0,(t0+t1)/2,t1,t1+.2],np.array([D_,D_,m_,A_,A_])); G=PchipInterpolator([te-.2,te,(te+tf)/2,tf,END],np.array([A_,A_,m_,D_,D_])); C_=K({0:0,t0+.10:0,t1-.03:1,te+.03:1,tf-.15:0,END:0})

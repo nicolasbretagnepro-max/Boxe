@@ -14,6 +14,18 @@ for n,mx in(('head',45),('fistL',130),('fistR',130)):
 B=C['parts']['body']; W=B['w']; ar=lambda S:sum(W[:,ix[n]] for n in names if n.endswith('.'+S) and n.startswith(('wrist','lowerarm','upperarm','finger','metacarpal'))); tr=np.where((ar('L')+ar('R'))<.02)[0]
 dw=[max(np.linalg.norm(o['W'+s]-P[s.lower()+'ww']) for s in 'LR' if s.lower()+'ww' in P) for P,o in R if 'lww' in P or 'rww' in P] if not hasattr(m,'bascule') else []
 if dw: r('main qui n’atteint pas son appui (cm)',round(max(dw)*100,1),max(dw)<.012)
+if not getattr(m,'SOL',0) and c not in('rowing','chaisemur','assisjabs','etirmollets'):   # ces quatre-là s'appuient aussi sur un mur, une chaise ou le sol
+    q=[]; ti=[]
+    for t,o,s_ in zip(ts,O,sol):
+        b=[s_[720*i:720*(i+1)] for i in(0,1)]; pose_=[x[:,2].min()<.012 for x in b]
+        if not all(pose_) and getattr(m,'LIBRE',0): continue                  # un pas : l'équilibre est dynamique
+        if all(pose_) and abs(o['ballL'][1]-o['ballR'][1])>.06: continue      # pieds décalés : l'équilibre est entre les deux
+        lo=np.concatenate([x[x[:,2]<.012] for x,k_ in zip(b,pose_) if k_]) if any(pose_) else []
+        if len(lo)>40: y0,y1=lo[:,1].max(),lo[:,1].min(); q.append(100*(y0-o['com'][1])/(y0-y1)) if y0-y1>.08 else None
+        for S,x in zip('LR',b):
+            if o['an'+S][2]<.100 and x[:,2].min()<.012: h=(o['ball'+S]-o['an'+S])*[1,1,0]; v=o['kn'+S]-o['an'+S]; ti.append(float(np.degrees(np.arctan2(v@h/np.linalg.norm(h),v[2]))))
+    if q: r('poids du corps sur l’appui (%, 0 = talon, 100 = orteils), milieu et extrêmes',(round(float(np.median(q))),round(min(q)),round(max(q))),30<=np.median(q)<=70)
+    if ti: r('tibia vers l’avant, talon au sol (degrés)',round(max(ti)),max(ti)<=44)
 if hasattr(m,'TENDUS'):   # TENDUS=[(instant, 'L', 'R' ou 'LR')] : bras d'appui tendus à ces instants
     q=[(round(float(m.pose(t)[1]['elb'+S])),t,S) for t,c_ in m.TENDUS for S in c_]; r('bras d’appui tendu (degrés, instant, côté), le plus plié',min(q),min(q)[0]>=160)
 mi=9

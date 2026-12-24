@@ -3,7 +3,7 @@ from gym import *; mains()
 END=3.0; LIBRE=1; MAIN='L'; IMP=1.98; AZ=-48; RALENTI=1.; MIROIR=(.90,1.06); FENETRE=(0,END); COUPS=[(1.76,1.98,'L'),(2.22,2.44,'L')]
 B0,B1,H0_,H1=.12,.92,1.04,1.72
 f=lambda a,b:K({0:a,B0:a,B1:b,H0_:b,H1:a,END:a}); g=lambda a,m,b:K({0:a,B0:a,.50:m,B1:b,H0_:b,1.40:m,H1:a,END:a})
-PZ=f(Z0-.022,Z0-.470); PLF=g(3,19,32); TLF=g(4,19,28); CY=f(-.055,-.050); HP=g(8,11,9)
+PZ=f(Z0-.004,Z0-.470); PLF=g(3,22,39); TLF=g(4,22,35); CY=f(.088,.086); HP=g(8,11,9)
 G=(.128,.225,-.150); D1=(1.76,1.84,1.91,1.98,2.02,2.18); D2=(2.22,2.30,2.37,2.44,2.48,2.68)
 def coup(a,m1,m2,v): return {t:x for D in(D1,D2) for t,x in zip(D,(a,m1,m2,v,v,a))}
 k=lambda a,m1,m2,v:K({0:a,**coup(a,m1,m2,v),END:a})

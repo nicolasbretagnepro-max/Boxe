@@ -16,8 +16,8 @@ class KP:
     def __call__(s,t): x=s.f(t%s.T); return x if s.n>1 else float(x[0])
 def dec(f,d): return lambda t:f(t-d)      # même piste, décalée
 Z0=float(J('spine05')[2])   # hauteur du bassin debout, jambes tendues, pieds à plat
-DEB=dict(lfx=.10,rfx=-.10,lfy=0.,rfy=0.,lfz=0.,rfz=0.,lfa=-8.,rfa=8.,lfh=.004,rfh=.004,pel=0.,tho=0.,plf=2.,pll=0.,tlf=3.,tll=0.,hyaw=0.,hpitch=4.,hroll=0.,pz=Z0-.02,
- lcp=2.,lce=2.,rcp=2.,rce=2.,lw=(.30,.02,-.80),rw=(-.30,.02,-.80),le=(.5,-1,-.2),re=(-.5,-1,-.2),lb=(1,.1,0),rb=(-1,.1,0),cx=0.,cy=-.03)
+DEB=dict(lfx=.10,rfx=-.10,lfy=0.,rfy=0.,lfz=0.,rfz=0.,lfa=-8.,rfa=8.,lfh=.004,rfh=.004,pel=0.,tho=0.,plf=2.,pll=0.,tlf=3.,tll=0.,hyaw=0.,hpitch=4.,hroll=0.,pz=Z0-.002,
+ lcp=2.,lce=2.,rcp=2.,rce=2.,lw=(.30,.02,-.80),rw=(-.30,.02,-.80),le=(.5,-1,-.2),re=(-.5,-1,-.2),lb=(1,.1,0),rb=(-1,.1,0),cx=0.,cy=.085)
 def ext(P,s,an,pit):
     """pied en l'air : cheville placée en an (x,y,z), pied incliné de pit degrés"""
     Df=Rz(P[s+'fa'])@Rx(pit); b=np.asarray(an,float)-Df@(J('foot.'+s.upper())-ball[s.upper()]); P[s+'fx'],P[s+'fy'],P[s+'fz']=b; P[s+'fp']=pit; P[s+'fh']=0.
