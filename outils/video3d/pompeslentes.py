@@ -1,7 +1,7 @@
 """Pompe lente : trois secondes pour descendre, corps droit ; en bas on pose les genoux, on remonte sur les genoux, puis on les relève."""
 import pompes as p_
 from appui import *
-END=5.8; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.2; AZ=-62; RALENTI=1.; FENETRE=(0,END); Y0=p_.Y0
+END=5.8; LIBRE=1; TENDUS=[(0,'LR'),(5.6,'LR')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.2; AZ=-62; RALENTI=1.; FENETRE=(0,END); Y0=p_.Y0
 U=K({0:0,.15:0,3.15:1,3.70:1,4.75:0,END:0}); C_=K({0:0,3.20:0,3.62:1,4.85:1,5.45:0,END:0})      # C : genoux au sol
 VERT=[(.20,3.15,('buste','epauleL','epauleR','centre')),(3.72,4.70,('buste','brasL','brasR'))]
 ZG=.058; n_=('py','pz','tlf','plf')
@@ -14,7 +14,7 @@ def genoux(u):
     for zg in np.linspace(z0,ZG,6)[1:]:
         def f(v):
             o=solve(P(v)); S=(o['SL']+o['SR'])/2; H=(o['hipL']+o['hipR'])/2; G=kn(o); w=nz((S-G)[1:]); d=(H-G)[1:]
-            return [S[2]-(.600-.331*u),G[2]-zg,d[1]*w[0]-d[0]*w[1]]
+            return [S[2]-(.633-.364*u),G[2]-zg,d[1]*w[0]-d[0]*w[1]]
         r=least_squares(f,x,x_scale=[.1,.1,10],xtol=1e-7,bounds=(x-[.12,.12,14],x+[.12,.12,14])); x=r.x
     if r.cost>1e-6: print('genoux',u,'écart',r.cost)
     return np.array([x[0],x[1],x[2],x[2]])
