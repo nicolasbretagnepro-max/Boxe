@@ -19,3 +19,20 @@ Lecture à l'œil sur des GIF à 8 images/s (0,12 s entre deux images) : durées
 - Impact : coude proche de l'angle droit, à hauteur d'épaule ; le talon arrière redescend, le poids recule.
 - Paume tournée vers soi, pouce en haut. Notre version a la paume vers le sol : à trancher avec l'entraîneur.
 - Rotation du buste plus ample que la nôtre (environ 50° entre charge et fin de geste).
+
+## Deuxième série : jab doublé puis direct (trois quarts face, corps entier, caméra fixe)
+Référence principale pour le lot 1.
+- Direct : de la reprise du jab à l'impact, environ 0,24 à 0,36 s ; bras tendu environ 0,24 s sur la poire ; garde refermée environ 0,36 s après l'impact.
+- Pied arrière pendant le direct : le talon monte presque à la verticale, appui sur les orteils, genou arrière qui rentre vers l'avant. Le talon ne redescend qu'après le retour des mains.
+- Pied avant à plat pendant le direct, genou fléchi au-dessus du pied. La tête avance avec le buste sans dépasser le genou avant.
+- Buste : poitrine presque de face au jab, de dos trois quarts au direct ; le bassin tourne avec lui.
+- Le gant avant revient à la joue avant l'impact du direct.
+- Jab sur place : talon arrière bas sur cet extrait. L'entraîneur de Nico demande de voir les pieds relevés : c'est sa consigne qui prime.
+
+## Jab avec pas, direct au corps, crochet (profil côté avant)
+- Jab avec pas : le pied avant décolle environ 0,24 s avant l'extension et se pose à peu près avec elle ; le buste pivote, épaule avant devant le menton.
+- Direct au corps : on descend par les genoux, talon arrière haut, gant avant à la joue. Environ 0,24 s après le jab.
+- Crochet : environ 0,36 s après le direct au corps, en remontant.
+
+## Déplacements (dos trois quarts, caméra mobile)
+- Garde conservée pendant tout le pas ; talon arrière décollé en permanence ; les pieds ne se croisent ni ne se touchent.
