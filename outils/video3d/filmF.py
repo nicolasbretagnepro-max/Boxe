@@ -10,6 +10,8 @@ if c=='garde': TS=ral(0,END,1)
 else:
     CP=clip.COUPS or [(q[0],q[1]) for q in(PO or clip.VERT)]; a=max(0,CP[0][0]-.06); z=max(q[1] for q in CP)+(.10 if clip.COUPS else .16); a,z=getattr(clip,'FENETRE',(a,z)); k=getattr(clip,'RALENTI',4.6 if z-a<.9 else 3.4)
     TS=[0]*4+ral(0,END,1)+[END]*5+ral(0,a,1.5)+ral(a,z,k)+ral(z,END,2.1 if k>4 else 1.5)+[END]*6
+if getattr(clip,'CYCLE',0):   # geste répété : TOURS cycles à vitesse réelle, puis LENTS cycles au ralenti, sans temps d'arrêt ; les images des cycles sont les mêmes
+    k=getattr(clip,'RALENTI',6); N=int(round(clip.CYCLE*FPS*k)); TS=[clip.CYCLE*((i*k)%N)/N for i in range(getattr(clip,'TOURS',5)*N//k)]+[clip.CYCLE*(i%N)/N for i in range(getattr(clip,'LENTS',2)*N)]
 TS=[round(float(t),5) for t in TS]; first={}; plan=[]
 for i,t in enumerate(TS): k=(t,i) if c=='garde' else t; first.setdefault(k,i); plan.append(first[k])
 # geste qui ne revient pas à sa place (pivot) : fondu court au lieu d'un saut
@@ -28,7 +30,7 @@ def cadre_dessus():
     B=[]
     for t in np.arange(0,END+.001,.03):
         o=clip.pose(t)[1]; X=np.array(list(o['pos'].values())+[o['fistL'],o['fistR']]+([ADV(t)[k] for k in('fistL','fistR','ER','EL')]+[ADV(t)['pos']['head']] if ADV else [])); k=6/(6-X[:,2]); B+=[(X[:,0]*k).min(),(X[:,0]*k).max()],[(X[:,1]*k).min(),(X[:,1]*k).max()]
-    B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+(.48 if ADV else .36); m[1]+=.08 if ADV else .045   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations
+    B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+(.48 if ADV or getattr(clip,'SOL',0) else .36); m[1]+=.08 if ADV else .045   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations
     return (float(m[0]),float(m[1]),6),float(min(140,6*36/max(d[0]*458/357,d[1])))
 ADV=getattr(clip,'adv',None)
 def cadre_duo(cote):
@@ -42,7 +44,20 @@ def cadre_duo(cote):
         d=(L-P)/np.linalg.norm(L-P); rx=np.cross(d,[0,0,1]); rx/=np.linalg.norm(rx); q=X-P; z=q@d; u,v=q@rx/z,q@np.cross(rx,d)/z
         L=L+rx*(u.max()+u.min())/2*np.linalg.norm(L-P)+np.array([0,0,(v.max()+v.min())/2*np.linalg.norm(L-P)]); 
     return tuple(P),tuple(L),float(min(86,36/max((u.max()-u.min()+.050)*816/720,v.max()-v.min()+.040)))
-V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else CAM.get(c,droite)))
+def ajuste(P,L,X,w,h,mx,my,maxi=95):
+    """vise et cadre pour que tous les points tiennent dans l'image (mx, my : marges en part de l'image)"""
+    P,L=np.array(P,float),np.array(L,float)
+    for _ in range(4):
+        d=(L-P)/np.linalg.norm(L-P); rx=np.cross(d,[0,0,1]); rx/=np.linalg.norm(rx); q=X-P; z=q@d; u,v=q@rx/z,q@np.cross(rx,d)/z; D_=np.linalg.norm(L-P); L=L+rx*(u.max()+u.min())/2*D_+np.cross(rx,d)*(v.max()+v.min())/2*D_
+    return tuple(P),tuple(L),float(min(maxi,36/max((u.max()-u.min())/(1-2*mx)*h/w,(v.max()-v.min())/(1-2*my))))
+def cadre_libre(az):
+    """échauffement et renfo : corps entier (et objet tenu) de trois quarts, pieds au ras du sol, du même côté"""
+    X,Y=[],[]
+    for t in np.arange(0,END+.001,.03):
+        o=clip.pose(t)[1]; B=np.array(list(o['pos'].values())+[o['fistL'],o['fistR'],o['pos']['head']+np.array([0,0,.20])]); X+=[B]+([clip.objet(o,t)['corde']] if hasattr(clip,'objet') and 'corde' in clip.objet(o,t) else []); Y.append(np.concatenate([np.array([o[k+S] for S in 'LR' for k in('ball','heel','an')]),[[o['ball'+S][0],o['ball'+S][1]-.09,0] for S in 'LR']]))
+    X,Y=np.concatenate(X),np.concatenate(Y); Y=np.concatenate([Y,[[Y[:,0].mean(),Y[:,1].mean(),z] for z in(0,.42)]]); Y=Y[Y[:,2]<.45]; a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
+    return dict(corps=ajuste(np.array([m[0],m[1],1.32])+s_*5.4,[m[0],m[1],.95],X,720,816,.07,.055),pieds=ajuste(np.array([n[0],n[1],.62])+s_*2.7,[n[0],n[1],.15],Y,357,458,.10,.10),dessus=None)
+V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))
 if c not in FIXE: V['dessus']=cadre_dessus()
 def adverse(sc,adv):
     """l'adversaire : même corps, plus sombre, gants roses. Son short vient de la simulation de son geste."""
@@ -62,7 +77,8 @@ def adverse(sc,adv):
 def orbite(i): a=np.radians(-38+360*i/len(TS)); return ((5.15*np.sin(a),-5.15*np.cos(a),1.32),(-.02,-.0,.905),84)
 if __name__=='__main__':
     todo=[int(x) for x in sys.argv[2:]] or sorted(set(plan)); sc=reset(); cycles(sc,8,720,1280); F=buildW(sc,c,clip,'F'); sc.cycles.samples=int(os.environ.get('ECH',10))
-    G2=adverse(sc,ADV) if ADV else None
+    G2=adverse(sc,ADV) if ADV else None; OB=None
+    if hasattr(clip,'objet'): from objets import objets; OB=objets(sc,clip)
     gd=bpy.data.materials.get('gantD'); installe(F,gd); A=activation2(clip,TS)
     if os.environ.get('REFAIRE'):   # REFAIRE=buste : recalcule seulement les images où cette zone est allumée (reprise possible)
         k=CAN.index(os.environ['REFAIRE']); vu=D+'refait_'+os.environ['REFAIRE']+'.txt'; deja=set(open(vu).read().split()) if os.path.exists(vu) else set()
@@ -72,7 +88,7 @@ if __name__=='__main__':
         f=f'{D}{i:04d}.png'
         if os.path.exists(f) and not sys.argv[2:] and not os.environ.get('REFAIRE'): continue
         t=TS[i]; t0=time.time()
-        if t!=last: F.set(clip.pose(t)[1],t); G2 and G2(t); last=t
+        if t!=last: F.set(clip.pose(t)[1],t); G2 and G2(t); OB and OB(clip.pose(t)[1],t); last=t
         allumer(F,A[i]); p,l,z=V['corps'] or orbite(i); aim(c1,p,l); c1.data.lens=z; im=Image.new('RGB',(720,1280),DIV['F'])
         for q,(w,h),pos in((c1,(720,816),(0,0)),(c2,(357,458),(0,822)),(c3,(357,458),(363,822))):
             if G2: G2.cache(q is c2)   # vue des pieds : le boxeur seul

@@ -29,3 +29,13 @@ parade2 parade2 1.07
 feinte2 feinte2 1.06
 rouler32 rouler32 1.26
 esq21 esq21 1.42
+corde corde .22
+skip boxer-skip .46
+genoux genoux .20
+talons talons .20
+squat squat 1.3
+buste buste .50
+bras bras .75
+rebonds rebonds .21
+pompes pompes 1.15
+planche planche 1.0
