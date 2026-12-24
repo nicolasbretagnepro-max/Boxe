@@ -261,8 +261,9 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .fiche { min-height: 100vh; min-height: 100dvh; padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(22px + env(safe-area-inset-bottom)); gap: 12px }
 .fiche h1 { font-size: 38px }
 .fiche-stage { position: relative; touch-action: pan-y }
-.fiche-stage > .s-round { position: absolute; top: calc(min(42vh, 380px) / 2 - 26px); width: 52px; height: 52px; background: #231f42e6; z-index: 1 }
-.fiche-stage > .prev { left: 10px } .fiche-stage > .next { right: 10px }
+/* flèches collées aux bords : rond de 34 px, zone de toucher de 48 px, le mannequin reste visible */
+.fiche-stage > .s-round { position: absolute; top: calc(min(42vh, 380px) / 2 - 24px); width: 48px; height: 48px; border: 7px solid transparent; background: #231f42e6; background-clip: padding-box; z-index: 1 }
+.fiche-stage > .prev { left: -7px } .fiche-stage > .next { right: -7px }
 .strip { position: relative; display: flex; gap: 6px; overflow-x: auto; margin: 0 -18px; padding: 4px 18px; scrollbar-width: none }
 .strip::-webkit-scrollbar { display: none }
 .strip button { flex: none; border-radius: 14px; padding: 2px; border: 2px solid transparent }

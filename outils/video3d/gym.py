@@ -62,3 +62,13 @@ def hanches_(P,o,d=(.0,.0,.0)):
     for s,sg in(('l',1),('r',-1)):
         h=o['hip'+s.upper()]; D_=o['D']['pelvis.'+s.upper()]; P[s+'ww']=h+D_@np.array([sg*(.112+d[0]),.015+d[1],.150+d[2]]); P[s+'gh']=D_@repere((-sg*.55,-.62,-.55),(sg*.75,-.62,.10)); P[s+'e']=(sg*1.,-.45,.0)
     return P
+
+def quitte(fx,fy,fh,fa,S='L'):
+    """cheville et inclinaison du pied encore posé, talon levé de fh : pour raccorder l'appui et l'envol"""
+    pit=float(np.degrees(np.arcsin(np.clip(fh/.215,0,.9)))); z=float(np.interp(fh,[.09,.12,.17,.19],[0,.005,.0165,.022])); return tuple(np.array([fx,fy,z])+Rz(fa)@Rx(pit)@(J('foot.'+S)-ball[S])),pit
+LJ=float(np.linalg.norm(J('lowerleg01.L')-J('upperleg01.L'))+np.linalg.norm(J('foot.L')-J('lowerleg01.L')))
+def plafond(P,S,marge=.006,doux=.004):
+    """abaisse le bassin juste assez pour que la jambe S ne soit jamais plus longue que nature"""
+    for _ in range(4):
+        P,o=resoutl(P); h,a=o['hip'+S],o['an'+S]; zm=a[2]+np.sqrt(max((LJ-marge)**2-((h-a)[:2]**2).sum(),.01)); e=h[2]-zm; P['pz']-=doux*np.logaddexp(0,e/doux)
+    return resoutl(P)
