@@ -5,8 +5,8 @@ import motion
 def mains(ouv=''):
     """mains nues, poings fermés, à la place des gants. '_ouvertes' : mains à plat ; '_gauche' : main gauche à plat, poing droit fermé"""
     lit=lambda n:pickle.load(open(f'mains{n}.pkl','rb'))
-    p=lit('' if ouv=='_gauche' else ouv)
-    if ouv=='_gauche': q=lit('_ouvertes'); g=p['v'][:,0]>0; p['v']=np.where(g[:,None],q['v'],p['v'])
+    p=lit('' if ouv in('_gauche','_droite') else ouv)
+    if ouv in('_gauche','_droite'): q=lit('_ouvertes'); g=(p['v'][:,0]>0)==(ouv=='_gauche'); p['v']=np.where(g[:,None],q['v'],p['v'])
     p['v']=p['v']-[0,0,fl]; C['parts']['body']=p
     if not C.get('nues'): C['nues']=True; C['gl']={k:(v*1e-4,f) for k,(v,f) in C['gl'].items()}
 class KP:
@@ -57,3 +57,8 @@ def mix(A,B,u):
     from scipy.spatial.transform import Rotation as R_,Slerp; return Slerp([0,1],R_.from_matrix([A,B]))(float(np.clip(u,0,1))).as_matrix()
 def repere(doigts,dos):
     z=nz(np.array(doigts,float)); y=np.array(dos,float); y=nz(y-z*(y@z)); return np.stack([np.cross(y,z),y,z],1)
+def hanches_(P,o,d=(.0,.0,.0)):
+    """poings posés sur les hanches, coudes ouverts"""
+    for s,sg in(('l',1),('r',-1)):
+        h=o['hip'+s.upper()]; D_=o['D']['pelvis.'+s.upper()]; P[s+'ww']=h+D_@np.array([sg*(.112+d[0]),.015+d[1],.150+d[2]]); P[s+'gh']=D_@repere((-sg*.55,-.62,-.55),(sg*.75,-.62,.10)); P[s+'e']=(sg*1.,-.45,.0)
+    return P

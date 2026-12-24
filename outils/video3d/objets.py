@@ -22,6 +22,10 @@ def objets(sc,clip):
         for i,(a,b) in enumerate(((1,1),(1,-1),(-1,1),(-1,-1))): boite(f'pied{i}',(x+a*k,y+b*k,((h-.04) if a<0 else h+.40)/2),(.032,.032,(h-.04) if a<0 else h+.40),N,.008)
         boite('dossier',(x+k,y,h+.33),(.024,l,.13),N)
         maj(tube(sc,'bordC',5,.004,F),np.array([[x+a*l/2,y+b*l/2,h-.02] for a,b in((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))]))
+    if 'mur' in q:   # panneau vertical, liseré turquoise
+        x,y,l,h=q['mur']; N=neon('mur',(.035,.030,.085),0); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.5; F=neon('lisereM',(.10,.95,.80),1.0)
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x-.03,y,h/2)); e=bpy.context.object; e.scale=(.06,l,h); e.data.materials.append(N)
+        maj(tube(sc,'bordM',4,.005,F),np.array([[x+.002,y-l/2,0],[x+.002,y-l/2,h],[x+.002,y+l/2,h],[x+.002,y+l/2,0]]))
     def place(o,t):
         q=clip.objet(o,t)
         if 'corde' in H: maj(H['corde'],q['corde'])
