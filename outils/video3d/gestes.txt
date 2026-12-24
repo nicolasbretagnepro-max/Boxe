@@ -19,3 +19,13 @@ c123 c123 1.31
 c1632 c1632 1.00
 jabpivot jabpivot 1.20
 c12piv c12piv .95
+esquive esquive .74
+esquive_droite esquive-droite .74
+retrait retrait .74
+blocage blocage .74
+parade parade .72
+rouler rouler .74
+parade2 parade2 1.07
+feinte2 feinte2 1.06
+rouler32 rouler32 1.26
+esq21 esq21 1.42
