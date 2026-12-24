@@ -9,7 +9,7 @@ def maj(o,P):
 def objets(sc,clip):
     q=clip.objet(clip.pose(0)[1],0); H={}
     if 'corde' in q: H['corde']=tube(sc,'corde',len(q['corde']),.0045,neon('corde',(.10,.95,.80),1.6))
-    if 'poignees' in q: H['pL'],H['pR']=[tube(sc,'poignee'+S,2,.0125,neon('poignee'+S,(.03,.03,.06),0)) for S in 'LR']
+    if 'poignees' in q: H['pL'],H['pR']=[tube(sc,'poignee'+S,2,.0145,neon('poignee'+S,(.45,.36,.80),.30)) for S in 'LR']
     if 'halteres' in q:   # une barre et deux disques sombres, liseré turquoise. halteres : [(milieu, axe)]
         N=neon('fonte',(.035,.03,.075),0); N.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=.6; F=neon('lisere',(.10,.95,.80),1.6)
         H['hal']=[[tube(sc,f'barre{i}',2,.014,N,6)]+[tube(sc,f'disque{i}{k}',2,.046,N,10) for k in(0,1)]+[tube(sc,f'lisere{i}{k}',2,.0475,F,10) for k in(0,1)] for i in range(len(q['halteres']))]
