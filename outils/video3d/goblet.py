@@ -1,6 +1,6 @@
 """Goblet squat : haltère à la verticale contre la poitrine, dos droit, coudes qui passent entre les genoux."""
 import squat as Q; from gym import *; mains('_ouvertes')
-END=Q.END; LIBRE=1; COUPS=[]; MAIN='R'; IMP=1.35; AZ=-46; RALENTI=1.; FENETRE=Q.FENETRE; VERT=Q.VERT; CONTACT=1
+END=Q.END; LIBRE=1; COUPS=[]; MAIN='R'; IMP=1.35; AZ=-46; RALENTI=1.; MIROIR=Q.MIROIR; FENETRE=Q.FENETRE; VERT=Q.VERT; CONTACT=1
 GL=repere((-.10,-.62,.78),(1,-.05,.1)); GR=repere((.10,-.62,.78),(-1,-.05,.1))
 def pose(t):
     P=dict(Q.raw(t)); P.update(lfx=.20,rfx=-.20,plf=P['plf']*.9,tlf=P['tlf']*.72,lcp=6.,rcp=6.,le=(.55,.1,-1),re=(-.55,.1,-1),cy=P['cy']+.0); P.pop('lb');P.pop('rb'); P['lb']=(1,.1,0);P['rb']=(-1,.1,0)

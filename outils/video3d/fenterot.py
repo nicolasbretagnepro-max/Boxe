@@ -1,6 +1,6 @@
 """Fente et rotation : en position de fente, le buste tourne vers la jambe avant, bras ouverts ; bassin et genoux ne bougent pas."""
 from gym import *; mains(); import fente as F
-END=2.8; LIBRE=1; COUPS=[]; MAIN='R'; IMP=1.2; AZ=-58; RALENTI=1.; FENETRE=(0,END); U=K({0:0,.20:0,1.10:1,1.45:1,2.50:0,END:0}); VERT=[(.20,1.45,('buste','centre')),(1.50,2.45,('buste','centre'))]
+END=2.8; LIBRE=1; COUPS=[]; MAIN='R'; IMP=1.2; AZ=-58; RALENTI=1.; MIROIR=(1.10,1.45); FENETRE=(0,END); U=K({0:0,.20:0,1.10:1,1.45:1,2.50:0,END:0}); VERT=[(.20,1.45,('buste','centre')),(1.50,2.45,('buste','centre'))]
 _b=dict(F.raw(1.35)); _b['pz']+=.045; _b['lfp']=58.
 def raw(t):
     u=float(U(t)); P=dict(_b); a=np.radians(-52*u)       # épaules : vers sa droite, la jambe avant

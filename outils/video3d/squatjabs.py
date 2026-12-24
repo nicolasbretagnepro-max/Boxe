@@ -1,6 +1,6 @@
 """Squat, puis deux jabs légers, mains vides : on descend, on remonte, et la main avant touche deux fois. Pieds de face, talons au sol."""
 from gym import *; mains()
-END=3.0; LIBRE=1; MAIN='L'; IMP=1.98; AZ=-48; RALENTI=1.; FENETRE=(0,END); COUPS=[(1.76,1.98,'L'),(2.22,2.44,'L')]
+END=3.0; LIBRE=1; MAIN='L'; IMP=1.98; AZ=-48; RALENTI=1.; MIROIR=(.90,1.06); FENETRE=(0,END); COUPS=[(1.76,1.98,'L'),(2.22,2.44,'L')]
 B0,B1,H0_,H1=.12,.92,1.04,1.72
 f=lambda a,b:K({0:a,B0:a,B1:b,H0_:b,H1:a,END:a}); g=lambda a,m,b:K({0:a,B0:a,.50:m,B1:b,H0_:b,1.40:m,H1:a,END:a})
 PZ=f(Z0-.022,Z0-.470); PLF=g(3,19,32); TLF=g(4,19,28); CY=f(-.055,-.050); HP=g(8,11,9)

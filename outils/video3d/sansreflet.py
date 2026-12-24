@@ -1,7 +1,8 @@
 """Retire du sol le reflet de la lampe violette (gestes avec adversaire filmés de certains angles). halo.py calcule le sol vide avec et sans cette lampe ; l'écart est enlevé aux seuls pixels du sol."""
 import os,re,subprocess,sys; import numpy as np; from PIL import Image, ImageFilter
 def correcteur(c):
-    if not re.search(r'(?m)^adv\s*=',open(c+'.py').read()): return lambda im:im
+    if not re.search(r'(?m)(^|;)\s*adv\s*=',open(c+'.py').read()): return lambda im:im
+    if 'SOL_SOMBRE=1' in open(c+'.py').read(): return lambda im:im   # calculé sans aucune lampe dans le sol
     f=f'out/F_{c}/halo.npz'
     if not os.path.exists(f) or os.path.getmtime(f)<os.path.getmtime(c+'.py'): subprocess.run([sys.executable,'-W','ignore','halo.py',c],check=True,stdout=subprocess.DEVNULL)
     z=np.load(f); a=z['avec'].astype(np.float32); d=a-z['sans']

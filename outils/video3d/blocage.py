@@ -1,6 +1,6 @@
 """Blocage, contre son crochet avant : le gant droit vient se coller à la tempe, coude serré, les genoux et le buste absorbent."""
 from duo import *
-IMP=.74; END=1.50; MAIN='R'; CONTACT=1; COUPS=[]; DEF=1; COTE='droite'; AZ=108
+IMP=.74; END=1.50; MAIN='R'; CONTACT=1; COUPS=[]; DEF=1; COTE='droite'; AZ=108; SOL_SOMBRE=1
 a,b,c,d=.42,.66,.90,1.22; q=lambda x,y,p=.55:tenue(x,y,a,b,c,d,END,part=p); GD=np.array(jab.T['rw'](0),float)
 choc=lambda x,y,z:{0:x,.52:x,.70:y,.76:z,.90:y,1.22:x,END:x}   # le coup pousse un peu : le corps cède, puis revient
 T=defense(END,rw=q(tuple(GD),(-.165,.015,-.045)),re=q((-.35,.25,-1),(-.25,.55,-1)),rb=q((-.85,.5,.1),(-1,.15,.1)),

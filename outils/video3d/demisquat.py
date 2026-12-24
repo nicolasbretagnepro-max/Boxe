@@ -1,6 +1,6 @@
 """Demi-squat vers une chaise : les fesses partent en arrière, on s'arrête à mi-hauteur, talons au sol, puis on remonte."""
 from gym import *; mains(); import squat as S
-END=2.8; LIBRE=1; COUPS=[]; MAIN='R'; IMP=1.25; AZ=-60; RALENTI=1.; FENETRE=(0,END); f=lambda a,b:K({0:a,.15:a,1.15:b,1.45:b,2.55:a,END:a})
+END=2.8; LIBRE=1; COUPS=[]; MAIN='R'; IMP=1.25; AZ=-60; RALENTI=1.; MIROIR=(1.15,1.45); FENETRE=(0,END); f=lambda a,b:K({0:a,.15:a,1.15:b,1.45:b,2.55:a,END:a})
 PZ=f(Z0-.016,Z0-.225); PLF=f(2,25); TLF=f(3,23); CY=f(-.055,-.050); U=f(0,1); HP=f(4,9); VERT=[(.30,1.20,('cuisseL','cuisseR')),(1.45,2.45,('cuisseL','cuisseR','centre'))]
 def raw(t):
     u=float(U(t)); m=lambda a,b:tuple(np.array(a)*(1-u)+np.array(b)*u)

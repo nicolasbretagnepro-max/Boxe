@@ -1,6 +1,6 @@
 """Pont : couché sur le dos, on pousse dans les talons et les hanches montent jusqu'à la ligne épaules-genoux."""
 from appui import *; mains('_ouvertes')
-END=3.0; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.2; AZ=-66; RALENTI=1.; FENETRE=(0,END); U=K({0:0,.20:0,1.05:1,1.55:1,2.75:0,END:0})
+END=3.0; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.2; AZ=-66; RALENTI=1.; MIROIR=(1.15,1.50); FENETRE=(0,END); U=K({0:0,.20:0,1.05:1,1.55:1,2.75:0,END:0})
 VERT=[(.20,1.60,('cuisseL','cuisseR','centre'))]; ZS=.105; YS=.45   # épaules posées ; pieds vers l'avant
 def P_(v,z):
     py,tl=v; P=dict(DEB,lfx=.125,rfx=-.125,lfy=-.545,rfy=-.545,lfa=-6.,rfa=6.,lfh=.0,rfh=.0,lkd=np.array([.04,-.35,1.]),rkd=np.array([-.04,-.35,1.]),px=0.,py=py,pz=z,plf=tl-4,tlf=tl+3,hyaw=0.,hpitch=-86.,lcp=-4.,rcp=-4.,lce=0.,rce=0.,lb=(0,0,1),rb=(0,0,1),le=(1,-.6,0),re=(-1,-.6,0))

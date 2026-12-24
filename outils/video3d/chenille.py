@@ -1,6 +1,6 @@
 """Chenille : debout, on pose les mains, elles avancent une par une jusqu'à la planche, puis elles reviennent. Jambes presque tendues."""
 from appui import *; mains('_ouvertes')
-END=6.7; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.1; AZ=-66; RALENTI=1.; FENETRE=(0,END)
+END=6.7; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.1; AZ=-66; RALENTI=1.; MIROIR=(3.10,3.40); FENETRE=(0,END)
 VERT=[(.25,1.15,('cuisseL','cuisseR')),(1.25,5.40,('centre','buste','epauleL','epauleR')),(5.45,6.4,('cuisseL','cuisseR','centre'))]
 HM,MX,FX=.078,.225,.125; S0,S1=.44,1.40; n=['py','pz','tlf','plf','hpitch','lfz','lfp','lcp']
 def pied(s): u=np.clip((s-.55)/(S1-.55),0,1); return 66.*u**.8,.025*min(1,u*3)

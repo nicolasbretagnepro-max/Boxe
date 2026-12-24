@@ -18,7 +18,7 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
 police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
 class Titre:
     """images : quelques images du geste, pour poser le titre du côté où le corps ne passe pas"""
-    def __init__(s,c,images,ligne=False,petit=False):
+    def __init__(s,c,images,ligne=False,petit=False,maxi=46):
         nom,s.ch=TITRES[c]; clip=importlib.import_module(c); s.duo=ligne or hasattr(clip,'adv'); s.F=police(66 if s.duo else 80 if petit else 104); s.ec=24 if s.duo else 26 if petit else 44; s.il=35 if petit else 48; f=police(33 if petit else 46); L=285; s.lignes=['']; s.coups=getattr(clip,'COUPS',[]) if s.ch else []
         if s.duo: nom=nom.replace('|',' '); L=999   # avec adversaire : tout sur une ligne, au-dessus des têtes
         assert len(s.coups)==len(s.ch),f'{c} : {len(s.coups)} coups pour « {s.ch} »'
@@ -30,16 +30,18 @@ class Titre:
         s.f=f; s.hn=(68 if petit else 92) if s.ch else 0; s.pas=[s.F.getlength(k) for k in s.ch]; s.w=int(max([f.getlength(l) for l in s.lignes]+[sum(s.pas)+s.ec*(len(s.ch)-1) if s.ch else 0])); s.h=s.hn+len(s.lignes)*s.il
         s.dx=0
         if s.duo:   # le titre s'arrête avant le bouton « Vue » de l'app, posé en haut à droite de l'image
-            s.dx=int(sum(s.pas)+s.ec*len(s.ch)+8) if s.ch else 0; s.taille=46
+            s.dx=int(sum(s.pas)+s.ec*len(s.ch)+8) if s.ch else 0; s.taille=maxi; f=s.f=police(maxi)
             while s.dx+f.getlength(s.lignes[0])>LARGE and s.taille>34: s.taille-=1; f=s.f=police(s.taille)
-            s.w=s.dx+int(f.getlength(s.lignes[0])); s.hn=0; s.h=58; s.long=s.w>LARGE
-        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=(14 if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
+            s.w=s.dx+int(f.getlength(s.lignes[0])); s.hn=0; s.h=58 if maxi==46 else int(1+(46-s.taille)*.6+f.getbbox(s.lignes[0])[3]); s.long=s.w>LARGE
+        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=((14 if maxi==46 else 4) if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
         s.y=y0; s.gene=(z(M),z(720-M-s.w)); s.droite=False; s.x=M   # toujours à gauche : à droite, le bouton « Vue » le cacherait
         if ligne or petit: return
         assert not (s.duo and s.long),f'{c} : titre trop long'
         if not s.duo and s.gene[0]>.002:   # le corps frôle le titre : tout sur une ligne au-dessus de la tête si ça tient, sinon en plus petit
-            for t in (Titre(c,images,ligne=True),Titre(c,images,petit=True)):
-                if (not t.long if t.duo else t.gene[0]<=.002): s.__dict__=t.__dict__; return
+            L_=[Titre(c,images,ligne=True)]+([Titre(c,images,ligne=True,maxi=m) for m in(42,38,34)] if not s.ch else [])+[Titre(c,images,petit=True)]; L_=[t for t in L_ if not(t.duo and t.long)]
+            for t in L_:   # la première présentation que le corps ne touche pas ; à défaut, la moins gênée
+                if t.gene[0]<=.002: s.__dict__=t.__dict__; return
+            t=min(L_,key=lambda t:t.gene[0]); s.__dict__=t.__dict__
             print(f'{c} : le corps frôle le titre ({s.gene[0]:.3f})')
     def feu(s,k,t):
         a,b=s.coups[k][:2]; return float(np.clip((t-a+.04)/.05,0,1)*np.clip((b+.22-t)/.14,0,1))

@@ -1,6 +1,6 @@
 """Burpee sans pompe : mains au sol, les pieds partent en arrière en sautant, corps droit, les pieds reviennent, on se relève."""
 from appui import *; mains('_ouvertes')
-END=4.0; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.75; AZ=-64; RALENTI=1.; FENETRE=(0,END)
+END=4.0; LIBRE=1; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.75; AZ=-64; RALENTI=1.; MIROIR=(1.45,1.85); FENETRE=(0,END)
 VERT=[(.15,.80,('cuisseL','cuisseR')),(.95,2.35,('centre','buste')),(2.75,3.80,('cuisseL','cuisseR'))]
 HM,MX,MY=.078,.235,-.42; YP=-.20   # mains posées devant ; pieds de face, près des mains au retour
 FX=.13
