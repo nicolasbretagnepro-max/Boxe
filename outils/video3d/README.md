@@ -1,0 +1,28 @@
+# Atelier 3D (Blender) : crochet avant
+
+Fabrique les nouvelles vidéos de geste. Un seul mouvement calculé (`hook.py`), trois habillages.
+
+## Installation
+
+Python 3.13 avec `bpy==5.3.1 numpy scipy scikit-image pillow`, plus `ffmpeg`. Lancer les scripts depuis ce dossier.
+
+## Fichiers
+
+- `char.py` → `char.pkl.gz` : le boxeur (corps MakeHuman/MPFB2, licence CC0), gants, bottes, short. Déjà généré ; pour le refaire, `MPFB2=<dossier mpfb2 du paquet PyPI anny>`.
+- `motion.py` : moteur (appuis fixes, équilibre, jambes, buste, bras). `hook.py` : le geste, en courbes de temps. `fit.py` : règle le bras pour que le poing suive l'arc voulu (réécrit `hook.py`).
+- `audit.py`, `vit.py`, `controle.py` : mesures (talon, pivot, bassin, buste, coude, vitesse du poing, contacts, pieds qui glissent).
+- `prev.py` : planches rapides, avant tout rendu long.
+- `sim.py hook` → `sim_hook.pkl` : tissu du short (environ 1 min). À relancer dès que `hook.py` ou `char.py` change.
+- `lookA.py` (ring réaliste), `lookB.py` (décryptage), `lookC.py` (planche illustrée) ; `film.py` : les trois montages.
+
+## Rendre une vidéo
+
+    python sim.py hook
+    OUT=out/ python film.py C 0 2 & OUT=out/ python film.py C 1 2 ; wait
+    python assemble.py C C.mp4
+
+Compter 4 à 11 s par image sur 4 cœurs. Le rendu reprend là où il s'est arrêté : vider `out/<lettre>` après tout changement du geste.
+
+## Limites
+
+Les angles viennent d'extraits d'études et de guides d'entraîneurs, pas d'une capture de mouvement. Paume vers le sol, pivot de 45° et poids à 50/50 à l'impact sont des choix à faire valider par un entraîneur. Le poing va à une vitesse de démonstration (environ 4 m/s), plus lente qu'un vrai coup.
