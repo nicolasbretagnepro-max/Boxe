@@ -34,7 +34,6 @@ export const Icon = {
   search: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>,
   voice: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" /></svg>,
   mute: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" /></svg>,
-  lock: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" {...P}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
 }
 
 export function TabBar({ cur }: { cur: string }) {

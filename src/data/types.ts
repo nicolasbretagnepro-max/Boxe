@@ -85,5 +85,8 @@ export interface Level {
   /** gestes disponibles dans l'app */
   gestes: string[]
   /** gestes prévus, contenu à venir */
+  /** au programme, sans séance pour l'instant */
   upcoming: string[]
+  /** clés de NOTIONS déjà visibles dans l'onglet Gestes */
+  voir?: string[]
 }
