@@ -1,7 +1,7 @@
 """Pompe lente : trois secondes pour descendre, corps droit ; en bas on pose les genoux, on remonte sur les genoux, puis on les relève."""
 import pompes as p_
 from appui import *
-END=5.8; LIBRE=1; TENDUS=[(0,'LR'),(5.6,'LR')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.2; AZ=-62; RALENTI=1.; FENETRE=(0,END); Y0=p_.Y0
+END=5.8; LIBRE=1; TENDUS=[(0,'LR'),(5.6,'LR')]; SOL=1; BASSIN=2; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.2; AZ=-62; RALENTI=1.; FENETRE=(0,END); Y0=p_.Y0
 U=K({0:0,.15:0,3.15:1,3.70:1,4.75:0,END:0}); C_=K({0:0,3.20:0,3.62:1,4.85:1,5.45:0,END:0})      # C : genoux au sol
 VERT=[(.20,3.15,('buste','epauleL','epauleR','centre')),(3.72,4.70,('buste','brasL','brasR'))]
 ZG=.058; n_=('py','pz','tlf','plf')
