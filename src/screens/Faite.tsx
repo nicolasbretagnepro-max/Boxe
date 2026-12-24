@@ -3,7 +3,7 @@ import { ALL_SEANCES } from '../data/seances'
 import { levelDone, nextSeance, pratiques } from '../logic/coach'
 import { addDays, dayName, dayNum, dayShort, diffDays } from '../logic/dates'
 import { jourDeClub } from '../logic/plan'
-import { reussis, UNITS } from '../logic/pratique'
+import { reussi, UNITS } from '../logic/pratique'
 import { bas, dansJours, heure, propose, rdvActif, titreJour } from '../logic/rdv'
 import type { SessionLog } from '../logic/state'
 import { useStore } from '../store'
@@ -17,7 +17,7 @@ export default function Faite({ log, t, minutes }: { log: SessionLog; t: string;
   const [ok, total] = g ? log.reps[g] : [0, 0]
   const revu = (q?.focus ?? []).map(k => state.gestes[k]?.nextReview).filter((d): d is string => !!d && d > t).sort()[0]
   const n = pratiques(state, t.slice(0, 7))
-  const suite = log.criterionMet === undefined ? (q?.bonus ? '' : "Tu n'as pas dit si le critère était atteint : la même séance reste proposée.") : log.criterionMet
+  const suite = log.arret ? 'Tu as bien fait d’arrêter. La même séance reste proposée, quand la douleur est passée.' : log.criterionMet === undefined ? (q?.bonus ? '' : "Tu n'as pas dit si le critère était atteint : la même séance reste proposée.") : log.criterionMet
     ? revu ? `On revérifie ${dansJours(diffDays(revu, t))} : c'est là qu'on sait si le geste tient.` : 'Critère atteint.'
     : q?.bonus ? "L'objectif n'est pas encore atteint : tu peux la refaire quand tu veux." : "Le critère n'est pas encore atteint, c'est normal : tu refais cette séance la prochaine fois."
 
@@ -25,22 +25,22 @@ export default function Faite({ log, t, minutes }: { log: SessionLog; t: string;
     <>
       <section className="fait">
         <div className="row" style={{ gap: 12 }}>
-          <span className="fait-ok">{Icon.check}</span>
+          <span className="fait-ok">{log.arret ? Icon.pause : Icon.check}</span>
           <div>
-            <h2>C'est fait pour aujourd'hui</h2>
+            <h2>{log.arret ? 'Séance arrêtée' : "C'est fait pour aujourd'hui"}</h2>
             {q && <div>{q.bonus ? q.sub : `${q.name}, ${bas(q.sub)}`}, {log.minutes} min de travail</div>}
           </div>
         </div>
-        <div className="fait-txt">{g && <b>{ok} {ok > 1 ? reussis(g) : `${UNITS[g][0]} ${UNITS[g][0] === 'ripostes' ? 'réussie' : 'réussi'}`} sur {total}. </b>}{suite}</div>
+        <div className="fait-txt">{g && <b>{ok} {UNITS[g][0]} {reussi(g, ok)} sur {total}. </b>}{suite}</div>
       </section>
 
       <Rdv t={t} minutes={minutes} />
 
       <section className="card row" style={{ gap: 16 }}>
-        <span className="num" style={{ fontSize: 48, color: 'var(--greentxt)' }}>{n}</span>
+        <span className="num" style={{ fontSize: 48, color: 'var(--lime)' }}>{n}</span>
         <div className="grow">
           <b>pratique{n > 1 ? 's' : ''} ce mois-ci</b>
-          <div className="small ink2">{state.settings.club ? 'Séances, 5 minutes et cours en club comptent.' : 'Les séances et les 5 minutes comptent.'}</div>
+          <div className="small ink2">{state.settings.club ? 'Séances, révisions, 5 minutes et cours en club comptent.' : 'Séances, révisions et 5 minutes comptent.'}</div>
         </div>
       </section>
     </>

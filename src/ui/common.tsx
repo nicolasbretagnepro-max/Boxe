@@ -37,7 +37,7 @@ export const Icon = {
 }
 
 export function TabBar({ cur }: { cur: string }) {
-  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['parcours', 'Parcours', Icon.path], ['biblio', 'Gestes', Icon.book], ['carnet', 'Carnet', Icon.note]]
+  const tabs: [string, string, ReactNode][] = [['today', "Aujourd'hui", Icon.home], ['biblio', 'Réviser', Icon.book], ['parcours', 'Progrès', Icon.path]]
   return (
     <nav className="tabs" aria-label="Navigation">
       {tabs.map(([k, l, i]) => (
@@ -58,7 +58,7 @@ export function SvgDefs() {
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" style={{ fill: 'var(--ink)' }} /></marker>
-        <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#ff3b47" /></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" style={{ fill: 'var(--lime)' }} /></marker>
       </defs>
     </svg>
   )
@@ -113,6 +113,6 @@ export function dayKind(d: string, sessions: SessionLog[], club: ClubLog[]): [st
   const home = done.some(s => !s.mini), mini = !home && done.length > 0, c = club.some(x => x.date === d)
   return [
     [c && home ? 'both' : c ? 'club' : home ? 'home' : '', mini ? 'mini' : ''].filter(Boolean).join(' '),
-    [c && 'club', home && 'séance maison', mini && '5 minutes'].filter(Boolean).join(' et '),
+    [c && 'club', home && 'séance maison', mini && 'pratique courte'].filter(Boolean).join(' et '),
   ]
 }

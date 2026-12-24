@@ -14,7 +14,7 @@ const RAW: Record<string, string> = {
 const foot = (x: number, y: number, r: number, c: string, t: string) =>
   `<g transform="rotate(${r} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="11" ry="21" class="${c}"/></g>${t ? `<text x="${x}" y="${y + 5}" text-anchor="middle" class="ft ${c}t">${t}</text>` : ''}`
 
-const CSS = `<style>.lb{font:12px Inter,system-ui,sans-serif;fill:var(--mute)}.nb{font:700 17px "Barlow Condensed",sans-serif;fill:var(--redink)}.ft{font:600 13px Inter,sans-serif}.flt{fill:#fff}.frt{fill:var(--bg)}.fl{fill:var(--red)}.fr{fill:var(--ink)}.gh{fill:none;stroke:var(--mute);stroke-dasharray:3 3}.rail{stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}.ar{stroke:var(--ink);stroke-width:2;marker-end:url(#ah)}.ar.red{stroke:var(--red);marker-end:url(#ahr)}.sq{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 5}.pi{fill:var(--amber)}.pv{fill:var(--amber)}</style>`
+const CSS = `<style>.lb{font:12px Inter,system-ui,sans-serif;fill:var(--mute)}.nb{font:700 17px "Barlow Condensed",sans-serif;fill:var(--violet)}.ft{font:600 13px Inter,sans-serif}.flt{fill:#fff}.frt{fill:var(--bg)}.fl{fill:var(--lime)}.fr{fill:var(--ink)}.gh{fill:none;stroke:var(--mute);stroke-dasharray:3 3}.rail{stroke:var(--line);stroke-width:2;stroke-dasharray:6 5}.ar{stroke:var(--ink);stroke-width:2;marker-end:url(#ah)}.ar.red{stroke:var(--lime);marker-end:url(#ahr)}.sq{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:6 5}.pi{fill:var(--violet)}.pv{fill:var(--violet)}</style>`
 
 export function schemaSvg(key: string | null | undefined): string {
   if (!key) return ''

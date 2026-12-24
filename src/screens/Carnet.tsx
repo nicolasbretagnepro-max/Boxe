@@ -36,6 +36,7 @@ export default function Carnet() {
 
   return (
     <div className="wrap">
+      <a className="back" href="#/parcours">‹ Progrès</a>
       <div className="row between">
         <h1 className="h-big">Carnet</h1>
         {state.settings.club && <a className="btn sm" href="#/journal/new">Noter un cours</a>}
@@ -55,9 +56,10 @@ export default function Carnet() {
             return <span key={d} className={'calday ' + cls + (d === t ? ' today' : d > t ? ' later' : '')}><span aria-hidden="true">{parse(d).getDate()}</span><span className="sr">{fmtLong(d)}{desc && ` : ${desc}`}</span></span>
           })}
         </div>
+        <div className="legende" aria-hidden="true"><span><i className="calday home" />Séance</span><span><i className="calday mini" />Pratique courte</span>{avecClub && <span><i className="calday club" />Cours</span>}</div>
       </div>
       <div className="ink2">
-        <b>{n} pratique{n > 1 ? 's' : ''}</b> {mois === t.slice(0, 7) ? 'ce mois-ci' : `en ${MOIS[ym[1]].toLowerCase()}`} : séances, 5 minutes{avecClub ? ' et cours' : ''}
+        <b>{n} pratique{n > 1 ? 's' : ''}</b> {mois === t.slice(0, 7) ? 'ce mois-ci' : `en ${MOIS[ym[1]].toLowerCase()}`} : séances, révisions, 5 minutes{avecClub ? ' et cours' : ''}
       </div>
 
       {avecClub && <div className="row filters" role="group" aria-label="Filtrer">
@@ -69,7 +71,7 @@ export default function Carnet() {
       {entries.length === 0 && <p className="mute">{f === 'club' ? 'Aucun cours noté.' : 'Ta première séance apparaîtra ici.'}</p>}
       <div className="log">
         {entries.slice(0, max).map(e => (
-          <div key={e.id} className={'logrow ' + (e.club ? 'club' : 'home')}>
+          <div key={e.id} className={'logrow ' + (e.club ? 'club' : e.home!.mini ? 'mini' : 'home')}>
             <i aria-hidden="true" />
             <div className="grow">
               {e.club ? <Club c={e.club} del={() => del(e.id)} /> : <Home s={e.home!} />}
@@ -78,15 +80,15 @@ export default function Carnet() {
         ))}
       </div>
       {entries.length > max && <button className="btn ghost sm" style={{ width: '100%' }} onClick={() => setMax(max + 20)}>Voir plus</button>}
-      <TabBar cur="carnet" />
+      <TabBar cur="parcours" />
     </div>
   )
 }
 
 function Home({ s }: { s: SessionLog }) {
   const [ok, n] = Object.values(s.reps).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0])
-  const title = s.mini ? `5 minutes : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : ALL_SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance'
-  const parts = [`${s.minutes} min`, n > 0 && `${ok} sur ${n} réussis`, s.criterionMet === true && 'critère atteint', s.criterionMet === false && 'à refaire']
+  const title = s.mini === 'libre' ? 'Séance libre' : s.mini ? `${s.revision ? 'Révision' : '5 minutes'} : ${notionOf(s.mini)?.name.toLowerCase() ?? 'entraînement'}` : ALL_SEANCES.find(q => q.id === s.seanceId)?.sub ?? 'Séance'
+  const parts = [`${s.minutes} min`, n > 0 && `${ok} sur ${n} réussis`, s.criterionMet === true && 'critère atteint', s.criterionMet === false && 'à refaire', s.arret && 'arrêtée']
   return <>
     <div className="small mute">{fmtLong(s.date)}</div>
     <b>{title}</b>
@@ -105,9 +107,9 @@ function Club({ c, del }: { c: ClubLog; del: () => void }) {
         <summary>Voir le détail</summary>
         <div className="col ink2">
           {c.contenu && <ul className="clean" style={{ marginTop: 0 }}>{c.contenu.map(x => <li key={x}>{x}</li>)}</ul>}
-          {c.difficultes && c.difficultes.length > 0 && <div><b style={{ color: 'var(--amberink)' }}>Difficile :</b> {c.difficultes.join(' ; ')}</div>}
-          {c.worked && <div><b style={{ color: 'var(--greentxt)' }}>A marché :</b> {c.worked}</div>}
-          {c.hit && <div><b style={{ color: 'var(--redtxt)' }}>Pris :</b> {c.hit}</div>}
+          {c.difficultes && c.difficultes.length > 0 && <div><b style={{ color: 'var(--violet)' }}>Difficile :</b> {c.difficultes.join(' ; ')}</div>}
+          {c.worked && <div><b style={{ color: 'var(--lime)' }}>A marché :</b> {c.worked}</div>}
+          {c.hit && <div><b style={{ color: 'var(--rose)' }}>Pris :</b> {c.hit}</div>}
           {c.geste && GESTES[c.geste] && <a href={`#/geste/${c.geste}`} className="link">Fiche : {GESTES[c.geste].n.toLowerCase()} ›</a>}
           {c.by !== 'claude' && <button className="link" style={{ alignSelf: 'flex-start' }} onClick={del}>Supprimer</button>}
         </div>

@@ -25,7 +25,7 @@ async function controle(p, ou) {
     const cible = [...document.querySelectorAll('button, a, summary, select')].filter(vu)
     if (document.documentElement.scrollWidth > innerWidth) pb.push('déborde en largeur')
     if (/\b(undefined|NaN|null)\b|\[object/.test(txt)) pb.push('texte technique visible')
-    if (!cible.some(e => /Quitter|Passer toutes les questions|Retour|Gestes|Aujourd|Fermer la caméra|Annuler/.test(e.innerText + (e.getAttribute('aria-label') || '')))) pb.push('aucune sortie')
+    if (!cible.some(e => /Quitter|Passer toutes les questions|Retour|Réviser|Progrès|Aujourd|Fermer la caméra|Annuler/.test(e.innerText + (e.getAttribute('aria-label') || '')))) pb.push('aucune sortie')
     for (const e of cible) {
       const b = e.getBoundingClientRect(), nom = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').slice(0, 40)
       if (!nom) pb.push('bouton sans nom')
@@ -35,9 +35,21 @@ async function controle(p, ou) {
     // le bouton principal d'une séance se voit sans défiler
     const s = document.querySelector('.sess')
     if (s) {
-      const g = [...s.querySelectorAll('.btn.big, .s-pause')].filter(vu).filter(e => !e.closest('details')).pop()
+      const g = [...s.querySelectorAll('.btn.big, .s-pause, .nt button, .choix')].filter(vu).filter(e => !e.closest('details')).pop()
       if (!g) pb.push('aucun bouton principal')
       else if (g.getBoundingClientRect().bottom > innerHeight + 1) pb.push('bouton principal hors écran')
+    }
+    // pendant l'effort : consigne de 5 mots au plus, geste visible, « Ça fait mal » à portée, rien de coupé
+    const f = document.querySelector('.sess.effort')
+    if (f && !document.querySelector('.sheet')) {
+      const mal = f.querySelector('.s-mal'), mot = f.querySelector('.s-mot'), geste = f.querySelector('.demo video, .anim svg')
+      if (!mal || !vu(mal) || mal.getBoundingClientRect().bottom > innerHeight + 1) pb.push('« Ça fait mal » absent pendant l’effort')
+      if (!f.querySelector('[role=timer]')) pb.push('chrono absent pendant l’effort')
+      if (mot && mot.innerText.trim().split(/\s+/).length > 5) pb.push(`consigne de plus de 5 mots : ${mot.innerText}`)
+      if (geste && geste.getBoundingClientRect().height < 110) pb.push(`geste trop petit pendant l’effort (${Math.round(geste.getBoundingClientRect().height)} px)`)
+      if (f.scrollHeight > f.clientHeight + 1) pb.push('écran d’effort plus haut que le téléphone')
+      const ctl = f.querySelector('.s-ctl').getBoundingClientRect().top
+      for (const e of f.querySelectorAll('.s-geste > *, .s-cue')) if (vu(e) && e.getBoundingClientRect().bottom > ctl + 2) pb.push('consigne cachée par les boutons')
     }
     return pb
   })
@@ -98,13 +110,19 @@ async function joue(p, nom, seul) {
 
 const p1 = async (p, t) => { await p.click(`.choix:has-text("${t}")`); await p.waitForTimeout(60) }
 
-const essais = {
-  /* Toutes les séances, dans l'ordre, depuis l'accueil : la suivante est proposée quand le critère est atteint */
-  async niveau(b) {
-    const p = await page(b)
-    for (let n = 1; n <= 8; n++) {
+/** Titre d'une séance, lu dans son aperçu */
+async function nomDe(p, id) { await va(p, `apercu/30/${jour}/${id}`); const t = await p.locator('h1').innerText(); await va(p, 'today'); return t }
+
+/** Le programme, dans l'ordre où l'accueil le propose */
+const ORDRE = [1, 2, 3, 4, 9, 5, 6, 10, 7, 8, 11, 12]
+/** Joue 6 séances de suite à partir de la place « debut » : deux moitiés jouées en même temps */
+async function suite(b, debut) {
+    const faites = Object.fromEntries(ORDRE.slice(0, debut).map(n => [n, 'ok']))
+    const p = await page(b, { seances: faites })
+    for (const n of ORDRE.slice(debut, debut + 6)) {
+      const pair = ORDRE.indexOf(n) % 2
       await va(p, 'today'); await controle(p, 'accueil')
-      if (!(await p.locator('.hero').innerText()).includes(`Séance ${n} sur 8`)) ko('niveau', `la séance ${n} n'est pas proposée`)
+      if (!(await p.locator('.hero-title').getAttribute('href')) || !(await p.locator('.hero').innerText()).includes(await nomDe(p, n))) ko('niveau', `la séance ${n} n'est pas proposée`)
       await p.click('text=Démarrer'); await p.waitForTimeout(150)
       await joue(p, `séance ${n}`, false)
       await p.click('text=Voir le bilan'); await p.waitForTimeout(100); await controle(p, `bilan ${n}`)
@@ -112,24 +130,29 @@ const essais = {
       if (notes > 2) ko('niveau', `plus de 2 gestes à noter à la séance ${n}`)
       if (await y(p, '.seg[aria-pressed=true], .note5 button[aria-pressed=true]')) ko('niveau', 'une réponse est cochée d’avance au bilan')
       const avant = (await p.etat()).gestes
-      if (n % 2) for (let k = 0; k < notes; k++) await p.locator('.note5').nth(k).locator('button').nth(k ? 2 : 4).click()
+      if (pair) for (let k = 0; k < notes; k++) await p.locator('.note5').nth(k).locator('button').nth(k ? 2 : 4).click()
       await controle(p, `bilan ${n}, noté`)
       await p.click('text=Oui, validé'); await p.click('text=Juste bien'); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(150)
       const s = await p.etat()
       const tenus = g => Object.keys(g).filter(k => g[k].status === 'acquired').length
-      if (!(n % 2) && tenus(s.gestes) > tenus(avant)) ko('niveau', `séance ${n} : un geste est validé sans réponse`)
-      if (n % 2 && notes && tenus(s.gestes) <= tenus(avant)) ko('niveau', `séance ${n} : 4 sur 5 ne valide pas le geste`)
+      if (!pair && tenus(s.gestes) > tenus(avant)) ko('niveau', `séance ${n} : un geste est validé sans réponse`)
+      if (pair && notes && tenus(s.gestes) <= tenus(avant)) ko('niveau', `séance ${n} : 4 sur 5 ne valide pas le geste`)
       if (s.seances[n] !== 'ok' || s.pos) ko('niveau', `la séance ${n} n'est pas enregistrée`)
       // l'accueil dit que c'est fait ; le lendemain, il propose la suite
       await controle(p, `accueil, séance ${n} faite`)
       if (!await y(p, "text=C'est fait pour aujourd'hui") || await y(p, 'text=Démarrer')) ko('niveau', "l'accueil ne change pas après la séance")
       await p.evaluate(h => { const e = JSON.parse(localStorage['boxe-app-v1']); e.sessions.forEach(x => { x.date = h }); localStorage['boxe-app-v1'] = JSON.stringify(e) }, hier); await p.reload(); await p.waitForTimeout(150)
     }
-    for (const h of ['today', 'parcours', 'carnet']) { await va(p, h); await controle(p, h + ' (niveau fini)') }
-  },
+    for (const h of ['today', 'parcours', 'carnet']) { await va(p, h); await controle(p, h + ' (programme fini)') }
+  }
+
+const essais = {
+  /* Toutes les séances, dans l'ordre, depuis l'accueil : la suivante est proposée quand le critère est atteint */
+  async niveau(b) { await suite(b, 0) },
+  async niveau2(b) { await suite(b, 6) },
   /* Sans rien toucher, sur un petit téléphone en thème clair */
   async seul(b) {
-    for (const [n, m] of [[1, 20], [4, 45], [8, 30]]) {
+    for (const [n, m] of [[1, 20], [4, 45], [8, 30], [9, 20], [12, 30]]) {
       const p = await page(b, { clair: true }, { width: 360, height: 640 })
       await va(p, `apercu/${m}/${jour}/${n}`); await controle(p, `aperçu ${n}`)
       await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
@@ -140,7 +163,7 @@ const essais = {
   async carte(b) {
     const p = await page(b)
     await va(p, 'parcours')
-    const ids = await p.locator('.links a').evaluateAll(a => a.map(x => x.getAttribute('href').split('/').pop()))
+    const ids = (await p.locator('.path a').evaluateAll(a => a.map(x => x.getAttribute('href').split('/').pop()))).filter(x => +x > 100)
     if (!ids.length) ko('à la carte', 'aucune séance trouvée')
     for (const id of ids) for (const m of [20, 45]) {
       await va(p, `apercu/${m}/${jour}/${id}`); await controle(p, `aperçu ${id}`)
@@ -177,7 +200,7 @@ const essais = {
     await va(p, `apercu/30/${jour}/1`); await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
     let vu = false
     for (let i = 0; i < 60 && !await y(p, 'text=Voir le bilan'); i++) {
-      if (await y(p, '.effort') && (await p.locator('.s-cue').innerText()).includes(faute)) ko('correction', "l'erreur est affichée comme consigne")
+      if (await y(p, '.effort') && (await p.locator('.s-cue, .s-mot').first().innerText()).includes(faute)) ko('correction', "l'erreur est affichée comme consigne")
       if (await y(p, '.effort .s-fil') && (await p.locator('.s-fil').innerText()).includes(faute)) {
         if (!vu) { await p.evaluate(() => { __avance += 65000 }); await p.waitForTimeout(500); if (!(await p.evaluate(() => __dit)).some(x => /^Mi-temps/.test(x))) ko('correction', 'pas de rappel vocal à mi-temps') }
         vu = true
@@ -233,7 +256,7 @@ const essais = {
       if (!/Raconter mon cours/.test(await p.locator('.wrap').innerText())) ko('départ', 'le club n’apparaît pas')
       await p.click('text=Démarrer'); await p.waitForTimeout(150)
       const vus = await joue(p, 'première séance adaptée', false)
-      if (!vus.includes('Demi-squats, pont, marche active')) ko('départ', 'exercices non adaptés : ' + vus.join(' ; '))
+      if (!vus.includes('Mise en route sans sauts') || vus.some(x => /Burpee|Pompes/i.test(x))) ko('départ', 'exercices non adaptés : ' + vus.join(' ; '))
       // bilan sans aucune réponse : rien n'est validé, la même séance reste proposée
       await p.click('text=Voir le bilan'); await controle(p, 'bilan sans réponse'); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(150); await controle(p, 'accueil, sans réponse')
       const f = await p.etat()
@@ -265,7 +288,7 @@ const essais = {
     await p.evaluate(e => { localStorage.clear(); localStorage['boxe-app-v1'] = JSON.stringify(e) }, vieux(hier)); await p.reload(); await p.waitForTimeout(200)
     await controle(p, 'accueil, données reprises')
     if (await y(p, 'text=Tu as déjà boxé ?')) ko('reprise', 'le questionnaire est imposé à qui a déjà des données')
-    if (!(await p.locator('.hero').innerText()).includes('Séance 3 sur 8')) ko('reprise', 'la progression est perdue')
+    if (!(await p.locator('.hero').innerText()).includes('Niveau 2, séance 1')) ko('reprise', 'la progression est perdue')
     const s = await p.etat()
     if (!s.settings.carnet || s.sessions.length !== 1 || s.gestes.garde.nextReview === '2099-01-01') ko('reprise', 'conversion incomplète')
     if (!await p.evaluate(() => localStorage['boxe-app-v1-avant-conversion']?.includes('2099-01-01'))) ko('reprise', 'pas de copie avant conversion')
@@ -297,7 +320,7 @@ const essais = {
       await p.locator('.rdv-jours button').nth(3).click(); await p.fill('input[type=time]', '10:30'); await p.click('text=/^Noter /'); await p.waitForTimeout(100)
       await p.reload(); await p.waitForTimeout(200); await controle(p, 'rendez-vous noté')
       if (!/10 h 30/.test(await p.locator('.wrap').innerText()) || !await y(p, 'text=Changer')) ko('retour', 'le rendez-vous est perdu')
-      if (!/Séance 4/.test(await p.locator('.rdv-lien').innerText())) ko('retour', 'la prochaine séance n’est pas annoncée')
+      if (!/Niveau 2, séance 2/.test(await p.locator('.rdv-lien').innerText())) ko('retour', 'la prochaine séance n’est pas annoncée')
       await p.click('text=Changer'); await controle(p, 'changer le rendez-vous')
       // semaine où le cours passe du jeudi au mercredi
       await p.clock.setFixedTime(new Date(2026, 11, 28, 18)); await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1']); e.sessions[0].date = '2026-12-28'; delete e.rdv; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload(); await p.waitForTimeout(200)
@@ -328,6 +351,97 @@ const essais = {
     await jusqua('text=Voir le bilan'); await p.click('text=Voir le bilan'); await p.click('text=Retour à la séance'); await p.waitForTimeout(150); await controle(p, 'retour du bilan')
     if (!await y(p, '.vid video')) ko('retours', 'vidéo de départ absente au bilan')
     for (const h of ['journal/new', 'journal/new/sparring', 'sparring', 'reglages', 'geste/esquive', 'geste/shadow', 'geste/corde', 'geste/renfo']) { await va(p, h); await controle(p, h) }
+  },
+  /* Douleur : l'exercice s'arrête, on choisit la suite ; une séance arrêtée ne demande aucun essai de plus */
+  async douleur(b) {
+    for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+      const p = await page(b, {}, vue), etape = async () => +(await p.locator('.s-top').innerText()).match(/Étape (\d+)/)[1]
+      await va(p, `apercu/20/${jour}/3`); await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
+      const effort = async () => { for (let i = 0; i < 20 && !await y(p, '.effort'); i++) { for (const c of ["text=Je n'ai pas compté", 'button:text-is("Commencer")', "text=/^(C'est fait|Tour fait)$/"]) if (await y(p, c)) { await p.click(c); break } await p.waitForTimeout(80) } }
+      await effort(); const e = await etape(), chrono = () => p.locator('[role=timer]').first().innerText()
+      await p.click('text=Ça fait mal'); await p.waitForTimeout(150); await controle(p, 'ça fait mal')
+      const t = await chrono(); await p.evaluate(() => { __avance += 30000 }); await p.waitForTimeout(300)
+      if (await chrono() !== t) ko('douleur', 'le chrono continue')
+      await p.click('text=Fausse alerte'); await p.waitForTimeout(150); if (!await y(p, '.effort') || await etape() !== e) ko('douleur', 'la fausse alerte ne reprend pas l’exercice')
+      await p.click('text=Ça fait mal'); await p.click('text=Passer à la suite'); await p.waitForTimeout(150); if (await etape() !== e + 1) ko('douleur', 'l’exercice n’est pas passé')
+      await effort(); await p.click('text=Ça fait mal'); await p.click('text=Arrêter la séance'); await p.waitForTimeout(150); await controle(p, 'séance arrêtée')
+      if (await y(p, '.note5') || !await y(p, 'text=/15 ou le 112/')) ko('douleur', 'la séance arrêtée demande encore un effort')
+      // retour en arrière puis reprise : la séance n'est plus « arrêtée »
+      await p.goBack(); await p.waitForTimeout(150); await effort(); if ((await p.etat()).pos.arret) ko('douleur', 'séance reprise encore marquée arrêtée')
+      await p.click('text=Ça fait mal'); await p.click('text=Arrêter la séance'); await p.waitForTimeout(150)
+      await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(150); await controle(p, 'accueil, séance arrêtée')
+      const s = await p.etat(); if (!s.sessions[0]?.arret || s.pos || s.seances[3]) ko('douleur', 'séance arrêtée mal enregistrée')
+      if (await y(p, '.mini5')) ko('douleur', 'l’app pousse à continuer après une douleur')
+      await p.context().close()
+    }
+  },
+  /* Révision en 4 minutes : à froid, revoir, réparer, mélanger, choisir la date ; découverte d'un geste jamais vu */
+  async revision(b) {
+    for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+      const p = await page(b, { gestes: { jab: { status: 'acquired', froid: ['2026-01-01'], interval: 3, nextReview: hier } } }, vue)
+      await controle(p, 'accueil, geste à revoir'); await p.click('.mini5'); await p.waitForTimeout(150); await controle(p, 'révision, à froid')
+      if (await y(p, '.demo')) ko('révision', 'la démonstration se voit avant l’essai à froid')
+      await p.click('[aria-label="4 sur 5"]'); await p.waitForTimeout(100); await controle(p, 'révision, revoir'); if (!await y(p, '.demo video')) ko('révision', 'pas de démonstration après la note')
+      await p.click('text=J’ai comparé'); await p.waitForTimeout(100); await controle(p, 'révision, où ça casse')
+      await p.click('.choix >> nth=1'); await p.waitForTimeout(150); await controle(p, 'révision, réparer')
+      await p.click('[aria-label="Mettre en pause"]'); await p.waitForTimeout(100); const t = await p.locator('[role=timer]').innerText(); await p.evaluate(() => { __avance += 20000 }); await p.waitForTimeout(300); if (await p.locator('[role=timer]').innerText() !== t) ko('révision', 'la pause n’arrête pas le chrono')
+      await p.click('[aria-label="Reprendre"]'); await p.waitForTimeout(100); await p.evaluate(() => { __avance += 61000 }); await p.waitForTimeout(400)
+      await p.evaluate(() => { __avance += 12000 }); await p.waitForTimeout(300); await controle(p, 'révision, mélanger'); if (!await y(p, '.s-call')) ko('révision', 'aucune annonce pendant le mélange')
+      await p.click('text=Ça fait mal'); await p.waitForTimeout(100); await controle(p, 'révision, douleur'); await p.click('text=Fausse alerte'); await p.waitForTimeout(100)
+      await p.evaluate(() => { __avance += 61000 }); await p.waitForTimeout(400); await controle(p, 'révision, date')
+      await p.click('text=Dans 14 jours'); await p.waitForTimeout(150); await controle(p, 'accueil après révision')
+      const s = await p.etat(), dans14 = new Date(Date.parse(jour) + 14 * 864e5).toISOString().slice(0, 10)
+      if (s.gestes.jab.nextReview !== dans14 || s.gestes.jab.froid.length !== 2 || !s.sessions[0]?.revision) ko('révision', 'révision mal enregistrée : ' + JSON.stringify(s.gestes.jab))
+      if (!await y(p, 'text=Démarrer')) ko('révision', 'la révision remplace la séance du jour')
+      await va(p, 'carnet'); await controle(p, 'carnet, révision'); if (!await y(p, 'text=Révision : le jab')) ko('révision', 'révision absente du carnet')
+      // jamais vu : on découvre, sans note
+      await va(p, 'geste/hook3'); await p.click('text=Le découvrir, 4 min'); await p.waitForTimeout(150); await controle(p, 'découvrir'); if (await y(p, '.nt')) ko('révision', 'un geste jamais vu est noté à froid')
+      await p.click('text=Essayer au ralenti'); await p.waitForTimeout(100); await controle(p, 'découvrir, ralenti')
+      for (let k = 0; k < 2; k++) { await p.click('[aria-label="Passer à la suite"]'); await p.waitForTimeout(120) }
+      await controle(p, 'découvrir, fin'); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(100)
+      if ((await p.etat()).gestes.hook3?.status !== 'learning') ko('révision', 'geste découvert mal enregistré')
+      await p.context().close()
+    }
+    // tous les gestes notés s'ouvrent en révision
+    const p = await page(b, {}, { width: 360, height: 640 }); await va(p, 'parcours')
+    const l = await p.locator('.lvl .grow4').evaluateAll(a => a.map(x => x.getAttribute('href').split('/').pop()))
+    if (l.length < 25) ko('révision', 'gestes manquants dans les niveaux')
+    for (const g of l) { await va(p, 'reviser/' + g); await controle(p, 'réviser ' + g); await p.click('text=Essayer au ralenti'); await p.waitForTimeout(80); await controle(p, `réviser ${g}, ralenti`) }
+  },
+  /* Séance libre : seuls les coups cochés sont annoncés ; elle ne change pas la prochaine séance */
+  async libre(b) {
+    for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+      const p = await page(b, {}, vue)
+      await va(p, 'biblio'); await p.click('text=Séance libre'); await p.waitForTimeout(150); await controle(p, 'séance libre')
+      for (const x of await p.locator('.libre [aria-pressed=true]').all()) await p.locator('.libre [aria-pressed=true]').first().click()
+      if (!await p.locator('.s-go .btn').isDisabled()) ko('libre', 'séance lançable sans aucun coup')
+      await p.click('.choix:has-text("1-2-3")'); await p.click('.choix:has-text("Parade")'); await p.click('text=Coupé'); if (!await p.locator('.s-go .btn').isDisabled()) ko('libre', 'séance lançable sans annonces')
+      await p.click('text=Vif'); await controle(p, 'séance libre, choix'); await p.click('text=/^Commencer, /'); await p.waitForTimeout(150)
+      const vus = []
+      for (let i = 0; i < 40 && !await y(p, 'text=Voir le bilan'); i++) {
+        await controle(p, 'séance libre, en cours')
+        if (await y(p, '.avec-annonces')) { for (let k = 0; k < 6; k++) { await p.evaluate(() => { __avance += 6000 }); await p.waitForTimeout(230); if (await y(p, '.s-call')) vus.push(await p.locator('.s-call').innerText()) } await p.click('[aria-label="Finir la série"]') }
+        else if (await y(p, '[aria-label="Finir la série"]')) await p.click('[aria-label="Finir la série"]'); else await p.click('button:text-is("Commencer")')
+        await p.waitForTimeout(80)
+      }
+      if ([...new Set(vus)].sort().join() !== '1-2-3 !,Pare !') ko('libre', 'annonces inattendues : ' + [...new Set(vus)].join(' ; '))
+      await p.click('text=Voir le bilan'); await p.waitForTimeout(100); await controle(p, 'séance libre, bilan'); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(150)
+      const s = await p.etat(); if (s.sessions[0]?.mini !== 'libre' || s.pos || Object.keys(s.seances).length || s.settings.libre?.length !== 2) ko('libre', 'séance libre mal enregistrée')
+      if (!await y(p, 'text=Démarrer')) ko('libre', 'la séance libre remplace la séance du jour')
+      await va(p, 'carnet'); await controle(p, 'carnet, séance libre'); await p.context().close()
+    }
+  },
+  /* Lecteur à trois vues, et les 6 niveaux ouverts */
+  async vues(b) {
+    for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+      const p = await page(b, {}, vue); await va(p, 'lab/vues'); await p.waitForTimeout(300)
+      const pos = []; for (const v of ['corps', 'pieds', 'dessus']) { const r = await p.evaluate(() => { const c = document.querySelector('.vues').getBoundingClientRect(), d = document.querySelector('.cad').getBoundingClientRect(), v = document.querySelector('.vues video').getBoundingClientRect(); return { ok: d.width > 150 && d.bottom <= c.bottom + 1 && d.right <= c.right + 1, cle: [Math.round(v.left - d.left), Math.round(v.top - d.top)].join() } }); if (!r.ok) ko('vues', `vue ${v} mal cadrée`); pos.push(r.cle); await p.click(`text=Vue : ${v}`) }
+      if (new Set(pos).size !== 3) ko('vues', 'les trois vues montrent la même chose')
+      await p.click('text=Ralenti'); await p.waitForTimeout(100); if (await p.evaluate(() => document.querySelector('video').playbackRate) !== 0.5) ko('vues', 'le ralenti ne s’applique pas')
+      await va(p, 'parcours'); if (await y(p, '.lvl') !== 6) ko('vues', 'les 6 niveaux ne sont pas affichés')
+      await p.evaluate(() => document.querySelectorAll('.lvl:not([open]) > summary').forEach(e => e.click()))
+      await p.waitForTimeout(100); await controle(p, 'progrès, tout ouvert'); await p.context().close()
+    }
   },
 }
 

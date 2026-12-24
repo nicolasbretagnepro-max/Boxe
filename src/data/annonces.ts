@@ -24,6 +24,17 @@ export const ANNONCES: Record<string, { mot: string; aide: string; dit?: string 
   esqd: { mot: 'Esquive à droite !', aide: 'Puis ton direct' },
   esqg: { mot: 'Esquive à gauche !', aide: 'Puis retour en garde' },
   esqg3: { mot: 'Esquive à gauche !', aide: 'Puis ton crochet avant' },
+  // une attaque précise : à toi de choisir la bonne défense
+  sonjab: { mot: 'Son jab !', aide: 'Petite tape du gant droit, puis ton jab' },
+  soncrochet: { mot: 'Son crochet !', aide: 'Gant à la tempe, puis ton jab' },
+  sonjabe: { mot: 'Son jab !', aide: 'Esquive à droite, puis retour en garde' },
+  sondirect: { mot: 'Son direct !', aide: 'Esquive à gauche, puis retour en garde' },
+  crochet: { mot: 'Crochet !', aide: 'La hanche lance, la main droite reste à la joue' },
+  c123: { mot: '1-2-3 !', aide: 'Puis les deux mains reviennent', dit: 'Un, deux, trois !' },
+  c12pas: { mot: '1-2, recule !', aide: 'Mains revenues, puis un pas arrière', dit: 'Un, deux, recule !' },
+  c12piv: { mot: '1-2, pivote !', aide: 'Mains revenues, puis pivot', dit: 'Un, deux, pivote !' },
+  uppercut: { mot: 'Uppercut !', aide: 'Avant ou arrière, la main ne descend pas' },
+  retrait: { mot: 'Retrait !', aide: 'Poids derrière, puis ton direct' },
   sors: { mot: 'Sors !', aide: 'Pivot ou pas sur le côté' },
 }
 
@@ -45,6 +56,18 @@ export const PAR_ROUND: Record<string, string[]> = {
   // séance 5
   'Jabs pour mesurer, un direct quand il est à portée.': ['jab', 'direct', 'avance'],
   'Il lance un jab : esquive à droite, puis ton direct.': ['esqd', 'jab', 'direct'],
+  // parade et blocage : la voix annonce son coup
+  'Il lance un jab ou un crochet : parade ou blocage, selon l’annonce.': ['sonjab', 'soncrochet'],
+  'Il attaque pendant que tu bouges : défends-toi, puis ton jab.': ['sonjab', 'soncrochet', 'jab', 'recule'],
+  // les deux esquives
+  'Il lance un jab ou un direct : esquive du bon côté.': ['sonjabe', 'sondirect'],
+  'Attaque, puis esquive ce qui revient.': ['undeux', 'sonjabe', 'sondirect', 'sors'],
+  // crochet avant
+  'Jab pour mesurer, crochet quand il est tout près.': ['jab', 'crochet', 'avance'],
+  'Il attaque de près : bloque, puis ton crochet.': ['soncrochet', 'crochet', 'sors'],
+  // 1-2-3
+  'Il est immobile : entre au jab, 1-2-3, puis sors.': ['entre', 'c123', 'sors'],
+  'Varie : 1-2 s’il recule, 1-2-3 s’il reste.': ['c12pas', 'c123', 'pivot'],
   // séance 6
   'Il est immobile : entre au jab, 1-2, sors en pivot.': ['entre', 'undeux', 'pivot'],
   'Il répond à ton 1-2 : esquive, puis sors sur le côté.': ['undeux', 'esqd', 'esqg', 'sors'],
@@ -58,6 +81,26 @@ export const PAR_ROUND: Record<string, string[]> = {
   'Il jabe : parade, direct. Réponds aussi par un jab au corps.': ['pare2', 'corps', 'sors'],
 }
 
+/** Séance libre : ce qu'on peut cocher. [annonces, geste qui dit où tu en es, nom] */
+export const LIBRE: { k: string; a: string[]; g: string; nom: string }[] = [
+  { k: 'pas', a: ['avance', 'recule'], g: 'pas', nom: 'Avancer, reculer' },
+  { k: 'pivot', a: ['pivot'], g: 'pivot', nom: 'Pivot' },
+  { k: 'jab', a: ['jab'], g: 'jab', nom: 'Jab' },
+  { k: 'djab', a: ['djab'], g: 'djab', nom: 'Double jab' },
+  { k: 'parry', a: ['pare'], g: 'parry', nom: 'Parade' },
+  { k: 'block', a: ['bloque'], g: 'block', nom: 'Blocage' },
+  { k: 'direct', a: ['direct'], g: 'direct', nom: 'Direct' },
+  { k: 'undeux', a: ['undeux'], g: 'undeux', nom: '1-2' },
+  { k: 'c12pas', a: ['c12pas'], g: 'c12pas', nom: '1-2, pas arrière' },
+  { k: 'c12piv', a: ['c12piv'], g: 'c12piv', nom: '1-2, pivot' },
+  { k: 'esquive', a: ['esqd', 'esqg'], g: 'esquive', nom: 'Esquives' },
+  { k: 'hook3', a: ['crochet'], g: 'hook3', nom: 'Crochet avant' },
+  { k: 'c123', a: ['c123'], g: 'c123', nom: '1-2-3' },
+  { k: 'jabcorps', a: ['corps'], g: 'jabcorps', nom: 'Jab au corps' },
+  { k: 'retrait', a: ['retrait'], g: 'retrait', nom: 'Retrait' },
+  { k: 'uppercut', a: ['uppercut'], g: 'upper6', nom: 'Uppercuts' },
+]
+
 /** Secondes entre deux annonces */
 export const RYTHMES: Record<Rythme, { nom: string; s: number }> = {
   lent: { nom: 'Lent', s: 10 },
@@ -68,7 +111,7 @@ export const RYTHMES: Record<Rythme, { nom: string; s: number }> = {
 
 /** Annonces possibles à ce round. Le bilan filmé n'en a pas : il montre ce que tu fais seul. */
 export const annoncesDe = (p: Step, round: number): string[] =>
-  (p.pk === 'situation' && !p.filmAll && PAR_ROUND[p.rt?.[round - 1] ?? '']) || []
+  p.annonces ?? ((p.pk === 'situation' && !p.filmAll && PAR_ROUND[p.rt?.[round - 1] ?? '']) || [])
 
 export const aDesAnnonces = (p: Step) => Array.from({ length: p.n }, (_, k) => annoncesDe(p, k + 1)).some(x => x.length > 0)
 

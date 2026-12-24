@@ -1,4 +1,5 @@
 import { GESTES, GRADED } from '../data/gestes'
+import { LIBRE } from '../data/annonces'
 import { NOTIONS } from '../data/notions'
 import type { Step } from '../data/types'
 import { drillOf, dueReviews, etatGeste, palierOf, prioriteClub } from './coach'
@@ -33,10 +34,22 @@ export const UNITS: Record<string, [string, string]> = {
   parade2: ['ripostes', 'parade et direct en un seul temps, main gauche haute.'],
   feinte2: ['enchaînements', 'la feinte ressemble au départ de ton vrai jab.'],
   esq4: ['enchaînements', 'sans temps mort, épaules relâchées.'],
+  parry: ['parades', 'petite tape devant le visage, et la main revient à la joue.'],
+  block: ['blocages', 'gant collé à la tempe, coude serré, regard devant.'],
+  esquive: ['esquives', 'les genoux fléchissent, regard devant, sans perdre l’équilibre.'],
+  c12pas: ['enchaînements', 'mains revenues, puis un pas arrière, même écart de pieds.'],
+  c12piv: ['enchaînements', 'mains revenues, puis pivot, et garde complète.'],
+  hook3: ['crochets', 'le pied et la hanche tournent, la main droite reste à la joue.'],
+  c123: ['enchaînements', 'trois coups équilibrés, et les deux mains reviennent.'],
+  retrait: ['retraits', 'mains hautes, menton bas, pieds en place.'],
+  upper5: ['uppercuts', 'la main ne descend pas avant de partir.'],
+  upper6: ['uppercuts', 'la jambe pousse, la main gauche reste à la joue.'],
 }
 
 /** « pas réussis », « ripostes réussies » */
-export const reussis = (g: string) => `${UNITS[g][0]} ${UNITS[g][0] === 'ripostes' ? 'réussies' : 'réussis'}`
+const FEMININ = ['ripostes', 'parades', 'esquives']
+export const reussi = (g: string, n = 2) => (FEMININ.includes(UNITS[g][0]) ? 'réussie' : 'réussi') + (n > 1 ? 's' : '')
+export const reussis = (g: string) => `${UNITS[g][0]} ${reussi(g)}`
 
 export interface NoteResult {
   /** refaire une série du même exercice, ou passer à la suite */
@@ -124,12 +137,41 @@ export function miniSteps(k: string, sessions: SessionLog[] = []): Step[] {
   ]
 }
 
+/** Séance libre : deux minutes pour s'échauffer, puis la voix annonce au hasard les coups choisis */
+export function libreSteps(coups: string[], rounds: number): Step[] {
+  const annonces = LIBRE.filter(x => coups.includes(x.k)).flatMap(x => x.a)
+  return [
+    { b: 'Échauffement', t: 'Mise en route', w: 60, n: 1, r: 0, pk: 'echauf', g: 'mobil', cue: 'Sans forcer', list: ['Épaules : grands cercles lents', 'Hanches : 10 cercles', 'Chevilles : 10 rotations par pied'] },
+    { b: 'Échauffement', t: 'Garde et pas lents', w: 60, n: 1, r: 0, pk: 'echauf', g: 'pas', cue: 'Petits pas, mains hautes', mot: 'Petits pas, mains hautes', list: ['Épaules relâchées, souffle tranquille'] },
+    { b: 'Séance libre', t: 'Shadow à l’annonce', w: 120, n: rounds, r: 45, pk: 'situation', g: 'shadow', cue: 'Réagis à la voix, puis reviens en garde', list: LIBRE.filter(x => coups.includes(x.k)).map(x => x.nom), annonces },
+  ]
+}
+
 /** Lance 5 minutes sur un geste ; la séance en cours est mise de côté et rendue à la fin */
 export const miniDraft = (state: AppState, k: string, today: string): Draft => ({
   seanceId: 0, step: 0, minutes: 20, date: today, reps: {}, checks: [], worked: 0,
   mini: k, after: state.pos?.mini ? state.pos.after : state.pos,
 })
+export const libreDraft = (state: AppState, coups: string[], rounds: number, today: string): Draft => ({ ...miniDraft(state, 'libre', today), libre: { coups, rounds } })
+
+/** La séance libre se propose avec ce que tu as déjà travaillé ; au tout début, des pas et le jab */
+export const libreDefaut = (state: AppState): string[] => {
+  const vus = LIBRE.filter(x => etatGeste(state.gestes[x.g]) > 0).map(x => x.k)
+  return state.settings.libre ?? (vus.length ? vus : ['pas', 'jab'])
+}
+
+/** Le geste a-t-il déjà été travaillé aujourd'hui ? Alors un essai n'est plus « à froid ». */
+export const dejaTravaille = (state: AppState, g: string, today: string): boolean =>
+  state.sessions.some(s => s.date === today && (s.mini === g || !!s.reps[g]))
+
+/** Révision : le geste revu, mélangé à ceux que tu connais déjà */
+export function annoncesRevision(state: AppState, g: string): string[] {
+  const lui = LIBRE.filter(x => x.g === g || x.k === g).flatMap(x => x.a)
+  const connus = LIBRE.filter(x => x.g !== g && x.k !== g && etatGeste(state.gestes[x.g]) > 0).slice(-2).flatMap(x => x.a)
+  const bouge = ['avance', 'recule', 'stop']
+  return [...new Set([...lui, ...connus, ...(lui.length + connus.length < 3 ? bouge : bouge.slice(0, 1))])]
+}
 
 /** Démarrer une séance efface celle qui est en cours : on ne le fait pas sans prévenir */
 export const canReplace = (d: Draft | null | undefined): boolean =>
-  !d || d.step === 0 || confirm(`Tu as ${d.mini ? '5 minutes' : 'une séance'} en cours, à l'étape ${d.step + 1}. L'abandonner et en démarrer une nouvelle ?`)
+  !d || d.step === 0 || confirm(`Tu as ${d.mini && d.mini !== 'libre' ? '5 minutes' : 'une séance'} en cours, à l'étape ${d.step + 1}. L'abandonner et en démarrer une nouvelle ?`)

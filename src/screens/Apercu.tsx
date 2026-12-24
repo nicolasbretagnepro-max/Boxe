@@ -37,7 +37,7 @@ export default function Apercu({ params }: { params: string[] }) {
         <span className="small mute">{fmtLong(date)}</span>
       </div>
       <div>
-        <div className="eyebrow">{q.name}{q.bonus ? ' · Quand tu veux' : ' · Niveau 1'}</div>
+        <div className="eyebrow">{q.name}</div>
         <h1 style={{ fontSize: 36 }}>{q.sub}</h1>
       </div>
       <div className="row wrapf" style={{ gap: 6 }}>
@@ -45,8 +45,9 @@ export default function Apercu({ params }: { params: string[] }) {
         {q.mat.filter(m => m === 'Haltères' ? plan.steps.some(s => s.g === 'renfo' && /haltère/.test(s.list.join())) : m !== 'Corde' || plan.steps.some(s => s.g === 'corde')).map(m => <span key={m} className="chip">{m}</span>)}
         {plan.noLegs && q.steps.some(s => s.legs) && plan.steps.some(s => s.pk === 'renfo') && <span className="chip amber">Club demain : pas de jambes</span>}
       </div>
+      <p className="ink2" style={{ margin: 0 }}>{q.pourquoi}</p>
       {plan.steps.some(s => s.g === 'corde' || s.g === 'cardio') && <ChoixCorde />}
-      <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>{q.bonus ? 'Objectif :' : 'Critère pour passer à la suite :'}</b> {q.goal}</div>
+      <div className="card ok tight small"><b style={{ color: 'var(--lime)' }}>{q.bonus ? 'Objectif :' : 'Critère pour passer à la suite :'}</b> {q.goal}</div>
 
       <p className="small ink2" style={{ margin: 0 }}>Une douleur, un vertige ? Arrête l'exercice et repose-toi. Tu peux passer n'importe quelle étape.</p>
 

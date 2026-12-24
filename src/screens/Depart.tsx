@@ -74,7 +74,7 @@ export default function Depart() {
           {pic && <Picture n={pic} cls="" />}
           <div className="hero-txt">
             <div><b>{plan.seance.name}, {f.minutes} min</b><h2>{plan.seance.sub}</h2></div>
-            {premier ? <button className="btn white big" onClick={() => enregistre('play')}>{Icon.play}Commencer</button> : <button className="btn white big" onClick={() => enregistre('today')}>Enregistrer</button>}
+            {premier ? <button className="btn big" onClick={() => enregistre('play')}>{Icon.play}Commencer</button> : <button className="btn big" onClick={() => enregistre('today')}>Enregistrer</button>}
           </div>
         </section>
         <ul className="etapes">{points.map(x => <li key={x} className="on"><i aria-hidden="true">✓</i><span>{x}</span></li>)}</ul>

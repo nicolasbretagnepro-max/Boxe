@@ -1,5 +1,11 @@
 /** Vidéos créées pour l'app (mannequin 3D), hébergées avec elle dans public/videos */
-export type Video = { src: string; nom: string; t: string }
+export type Video = {
+  src: string
+  nom: string
+  t: string
+  /** vidéo à trois vues dans la même image (corps en haut, pieds en bas à gauche, dessus en bas à droite) : le lecteur affiche un bouton pour changer de vue */
+  vues?: true
+}
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t })
 
 const GARDE = V('garde', 'Garde', 'La garde, vue sous tous les angles')
@@ -28,8 +34,12 @@ export const VIDEOS: Record<string, Video[]> = {
   direct: [DIRECT],
   undeux: [UNDEUX],
   c12: [UNDEUX],
+  c12pas: [UNDEUX],
   hook3: [HOOK3],
   esquive: [ESQG, ESQD],
+  // un seul côté, pour les exercices qui n'en travaillent qu'un
+  esqd: [ESQD],
+  esqg: [ESQG],
   jabcorps: [V('jabcorps', 'Jab au corps', 'Les genoux descendent, l’épaule arrive à hauteur de la cible')],
   c112: [V('c112', '1-1-2', 'Deux petits pas avec les jabs, puis le direct')],
   c121: [V('c121', '1-2-1', 'Le dernier jab part en même temps que le pied arrière recule')],

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GESTES, GRADED } from '../data/gestes'
+import { BILAN } from '../data/seances'
 import { aFroid, etatGeste, FROID, gestesANoter, noterGeste, pratiques, repsHistory, REUSSI } from '../logic/coach'
 import { finDate, fmtDate, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
@@ -18,11 +19,12 @@ export default function Fin() {
   if (!pos) {
     return <div className="wrap full"><h1>Pas de séance en cours</h1><a className="btn" href="#/today">Retour à l'accueil</a></div>
   }
+  if (pos.arret) return <FinArret pos={pos} />
   if (pos.mini) return <FinMini pos={pos} />
   const plan = sessionFor(state, pos.date, pos.minutes, pos.seanceId)
   const q = plan.seance
   const score = pos.checks.filter(Boolean).length
-  const need = q.id === 8 ? 4 : 3
+  const need = q.id === BILAN ? 4 : 3
   const missing = (q.must ?? []).filter(k => !pos.checks[k])
   const suggested = score >= need && !missing.length
   const avis = !q.criteria.length ? '' : `Tu as coché ${score} critère${score > 1 ? 's' : ''} sur ${q.criteria.length}${suggested ? ' : tu peux valider.' : '.'}`
@@ -129,8 +131,8 @@ export default function Fin() {
       </div>
 
       <div className="card row">
-        <div className="num" style={{ fontSize: 40, color: 'var(--green)' }}>{mois}</div>
-        <div><b>pratique{mois > 1 ? 's' : ''} ce mois-ci</b><div className="small mute">Avec celle-ci. {state.settings.club ? 'Séances, 5 minutes et cours comptent.' : 'Séances et 5 minutes comptent.'}</div></div>
+        <div className="num" style={{ fontSize: 40, color: 'var(--lime)' }}>{mois}</div>
+        <div><b>pratique{mois > 1 ? 's' : ''} ce mois-ci</b><div className="small mute">Avec celle-ci. {state.settings.club ? 'Séances, révisions, 5 minutes et cours comptent.' : 'Séances, révisions et 5 minutes comptent.'}</div></div>
       </div>
 
       <button className="btn" onClick={finish}>Enregistrer et terminer</button>
@@ -144,6 +146,31 @@ function bilanFroid(n: number, p: GesteProgress): string {
   if (n < REUSSI) return etatGeste(p) === 2 ? 'Il repasse en « Tient en séance » et revient dès la prochaine séance.' : 'À travailler : il revient dès la prochaine séance.'
   if (etatGeste(p) === 3) return `Tient à froid, à ${FROID} dates différentes. Prochain rappel le ${finDate(p.nextReview!)}`
   return `Réussi à froid 1 fois sur ${FROID}. On le revoit le ${finDate(p.nextReview!)}`
+}
+
+/** Séance arrêtée à cause d'une douleur : on enregistre ce qui est fait, sans demander un essai de plus */
+function FinArret({ pos }: { pos: Draft }) {
+  const { update } = useStore()
+  const minutes = Math.max(1, Math.round(pos.worked / 60)), day = today()
+  const finish = (vers: 'today' | 'reglages') => {
+    update((s): AppState => ({
+      ...s, pos: pos.after,
+      sessions: [...s.sessions, { id: uid(), date: day, seanceId: pos.seanceId, ...(pos.mini ? { mini: pos.mini } : {}), minutes, completed: true, arret: true, reps: pos.reps, marks: pos.marks }],
+    }))
+    go(vers)
+  }
+  return (
+    <div className="sess">
+      <button className="s-quit" onClick={() => { update(s => (s.pos ? { ...s, pos: { ...s.pos, arret: undefined } } : s)); go('play') }}>{Icon.left}Retour à la séance</button>
+      <div className="s-mid" style={{ gap: 14 }}>
+        <h1 style={{ fontSize: 52, lineHeight: 1 }}>Séance arrêtée</h1>
+        <p className="ink2" style={{ margin: 0, fontSize: 18 }}>Tu as bien fait. Repose la zone, et ne reprends que quand la douleur est passée. Si elle dure plus de quelques jours, montre-la à un médecin ou à un kiné.</p>
+        <div className="card alerte"><b>Douleur à la poitrine ou malaise ?</b><br />Appelle le 15 ou le 112.</div>
+      </div>
+      <button className="btn big" onClick={() => finish('today')}>Enregistrer et terminer</button>
+      <button className="btn ghost big" onClick={() => finish('reglages')}>Signaler une gêne pour adapter les exercices</button>
+    </div>
+  )
 }
 
 /** Fin des 5 minutes : une seule note, facultative, si le geste ne tient pas encore */
@@ -171,8 +198,8 @@ function FinMini({ pos }: { pos: Draft }) {
     <div className="sess">
       <button className="s-quit" onClick={() => go('play')}>{Icon.left}Retour</button>
       <div className="s-mid">
-        <h1 style={{ fontSize: 60, lineHeight: 1 }}>{n?.name}</h1>
-        <p className="ink2" style={{ fontSize: 18 }}>{total > 0 ? `${ok} répétitions réussies sur ${total}.` : 'Tes 5 minutes sont faites.'} C'est noté dans ton carnet.</p>
+        <h1 style={{ fontSize: 60, lineHeight: 1 }}>{pos.libre ? 'Séance libre' : n?.name}</h1>
+        <p className="ink2" style={{ fontSize: 18 }}>{total > 0 ? `${ok} répétitions réussies sur ${total}.` : pos.libre ? `${pos.libre.rounds} round${pos.libre.rounds > 1 ? 's' : ''} à l’annonce.` : 'Tes 5 minutes sont faites.'} C'est noté dans ton carnet.</p>
         {aNoter && <div className="card col" style={{ marginTop: 14 }}>
           <div className="small ink2">Refais 5 essais : combien sont réussis ? Facultatif.</div>
           <Note5 g={g!} n={note} onChange={setNote} />
