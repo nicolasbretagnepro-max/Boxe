@@ -49,6 +49,11 @@ async function controle(p, ou) {
       const b = e.getBoundingClientRect(), c = e.closest('.demo-stage').getBoundingClientRect()
       if (b.bottom - c.top > 46 && c.bottom - b.top > 46) pb.push(`bouton « ${(e.getAttribute('aria-label') || e.innerText).slice(0, 20)} » posé sur le mouvement`)
     }
+    for (const e of document.querySelectorAll('.fiche-stage > .s-round')) {
+      const b = e.getBoundingClientRect(), c = e.parentElement.getBoundingClientRect()
+      if (Math.min(b.right - c.left, c.right - b.left) > 42) pb.push(`flèche « ${e.getAttribute('aria-label')} » posée sur le mouvement`)
+      if (b.width < 44 || b.height < 44) pb.push(`flèche « ${e.getAttribute('aria-label')} » trop petite`)
+    }
     // pendant l'effort : consigne de 5 mots au plus, geste visible, « Ça fait mal » à portée, rien de coupé
     const f = document.querySelector('.sess.effort')
     if (f && !document.querySelector('.sheet')) {
