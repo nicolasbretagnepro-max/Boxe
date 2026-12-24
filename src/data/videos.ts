@@ -95,9 +95,16 @@ const WOODCHOP = V('woodchop', 'Woodchop', 'De l’épaule à la hanche opposée
 const FENTE = V('fente', 'Fente arrière', 'Grand pas en arrière, le genou frôle le sol')
 const GOBLET = V('goblet', 'Goblet squat', 'Haltère contre la poitrine, dos droit')
 const PONT = V('pont', 'Pont', 'Pousse dans les talons, les hanches montent')
+const TROT = V('trot', 'Petit trot', 'Petites foulées sur la plante du pied, les mains restent en garde')
+const SQUATJABS = V('squat-jabs', 'Squat, deux jabs', 'Talons au sol en descendant, puis deux jabs légers une fois debout')
+const SAUTSJABS = V('sauts-jabs', 'Jumping jacks, jabs', 'Quatre sauts : ouvert, serré, ouvert, serré. Puis deux jabs légers')
+const PASJABS = V('pas-jabs', 'Pas de côté, jabs', 'Deux pas à gauche, deux jabs, puis la même chose à droite')
+const ASSISJABS = V('assis-jabs', 'Assis, jabs', 'Buste penché en arrière, ventre serré, les poings partent l’un après l’autre')
+const LENTES = V('pompes-lentes', 'Pompes lentes', 'Trois secondes pour descendre, genoux posés pour remonter')
 
 /** Début de la consigne → la vidéo qui la montre. Du plus précis au plus général. */
 export const EXOS: [RegExp, Video][] = [
+  [/^Squat, deux jabs/, SQUATJABS], [/^Jumping jacks/, SAUTSJABS], [/^Pas de côté, jabs/, PASJABS], [/^Assis, jabs/, ASSISJABS], [/^Petit trot/, TROT], [/^Pompes lentes/, LENTES],
   [/^Burpees/, BURPEE], [/^Pompes .*(table|chaise)/, POMPES_CHAISE], [/^Pompes :/, POMPES],
   [/^Planche latérale/, LATERALE], [/^Planche haute/, HAUTE], [/^Planche :/, PLANCHE],
   [/^Rowing/, ROWING], [/^Woodchop/, WOODCHOP], [/^Fente arrière/, FENTE], [/^Goblet/, GOBLET], [/^Pont/, PONT],
@@ -107,12 +114,12 @@ export const EXOS: [RegExp, Video][] = [
   [/^Rebonds en garde/, REBONDS], [/^Rebonds simples/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté lents)/, LATERAL],
 ]
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont'.split(' '))
+const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont trot squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes'.split(' '))
 const pret = (v: Video) => !ATTENTE.has(v.src)
 Object.assign(VIDEOS, {
-  corde: [CORDE, SKIP], cardio: [SKIP, GENOUX, TALONS, REBONDS, LATERAL],
+  corde: [CORDE, SKIP], cardio: [TROT, GENOUX, TALONS, REBONDS, LATERAL],
   mobil: [CHEVILLES, HANCHES, BRAS, BUSTE, SQUAT, CHENILLE, FENTEROT, DOSROND, BALANCE],
-  renfo: [BURPEE, POMPES_CHAISE, POMPES, PLANCHE, ROWING, FENTE, LATERALE, WOODCHOP, GOBLET, HAUTE, PONT],
+  renfo: [SQUATJABS, SAUTSJABS, PASJABS, ASSISJABS, BURPEE, POMPES_CHAISE, POMPES, PLANCHE, ROWING, FENTE, LATERALE, WOODCHOP, GOBLET, HAUTE, PONT],
 })
 for (const k in VIDEOS) VIDEOS[k] = VIDEOS[k].filter(pret)
 

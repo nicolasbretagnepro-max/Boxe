@@ -10,6 +10,7 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
  'parade2':('Parade,|puis direct','2'),'feinte2':('Feinte,|puis direct','2'),'rouler32':('Rouler, puis|crochet, direct','32'),'esq21':('Esquive, pivot,|crochet au corps','4'),
  'corde':('Corde :|rebond simple',''),'skip':('Boxer skip',''),'genoux':('Montées|de genoux',''),'talons':('Talons-fesses',''),'rebonds':('Rebonds|en garde',''),
  'chevilles':('Chevilles',''),'hanches':('Cercles|de hanches',''),'bras':('Cercles de bras',''),'buste':('Rotations|du buste',''),'squat':('Squat',''),'chenille':('Chenille',''),'fenterot':('Fente|et rotation',''),'dosrond':('Dos rond,|dos creux',''),'balance':('Balancements|de jambe',''),
+ 'trot':('Petit trot',''),'squatjabs':('Squat,|deux jabs','11'),'sautsjabs':('Jumping jacks,|deux jabs','11'),'pasjabs':('Pas de côté,|deux jabs',''),'assisjabs':('Assis,|jabs légers',''),'pompeslentes':('Pompe lente',''),
  'burpee':('Burpee',''),'pompes':('Pompes',''),'pompeschaise':('Pompes|sur chaise',''),'planche':('Planche',''),'haute':('Planche haute',''),'laterale':('Planche latérale',''),'rowing':('Rowing',''),'woodchop':('Woodchop',''),'fente':('Fente arrière',''),'goblet':('Goblet squat',''),'pont':('Pont','')}
 police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
 class Titre:

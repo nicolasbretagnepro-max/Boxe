@@ -55,3 +55,9 @@ pont pont 1.3
 chenille chenille 2.0
 pompeschaise pompes-chaise 1.15
 epaule epaule .74
+trot trot .28
+squatjabs squat-jabs 1.98
+sautsjabs sauts-jabs .84
+pasjabs pas-jabs 1.22
+assisjabs assis-jabs .26
+pompeslentes pompes-lentes 1.6
