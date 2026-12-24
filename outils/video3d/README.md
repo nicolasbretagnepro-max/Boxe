@@ -2,6 +2,13 @@
 
 Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchronisées (corps entier, pieds, dessus), 720 × 1280.
 
+## Sur une machine neuve
+
+    bash outils/video3d/installer.sh                  # Blender et le reste, moins d'une minute
+    bash outils/video3d/calcul.sh direct garde        # contrôle, tissu, images, montage : 25 à 45 min par geste
+
+`calcul.sh` lit le nom dans l'app et l'instant de l'affiche dans `gestes.txt`, reprend là où il s'est arrêté, et écrit dans `public/videos`. Un seul calcul à la fois par machine.
+
 ## Un geste, du calcul à l'app
 
     python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer

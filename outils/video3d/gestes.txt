@@ -1,0 +1,9 @@
+garde garde 0
+jab jab .55
+direct direct .60
+undeux undeux .95
+pas pas .46
+lateral lateral .46
+pivot pivot .50
+djab djab .86
+jabrec jabrec .55
