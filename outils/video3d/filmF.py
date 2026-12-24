@@ -54,7 +54,7 @@ def tenus(o,t):
     """points des objets à garder dans l'image : corde, haltères, chaise"""
     q=clip.objet(o,t) if hasattr(clip,'objet') else {}; R=[q['corde']] if 'corde' in q else []
     for m,a in q.get('halteres',[]): R.append(np.array([np.array(m)+np.array(a)*k for k in(-.12,.12)]))
-    if 'chaise' in q: x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; R.append(np.array([[x+i*l/2,y+j*l/2,z] for i in(-1,1) for j in(-1,1) for z in(0,h)]+([[x+i*l/2,y-l/2,h+.40] for i in(-1,1)] if av else [[x+l/2,y+j*l/2,h+.40] for j in(-1,1)])))
+    if 'chaise' in q: x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; R.append(np.array([[x+i*l/2,y+j*l/2,z] for i in(-1,1) for j in(-1,1) for z in(0,h)]+([[x+i*l/2,y-(1 if q['chaise'][4]>0 else -1)*l/2,h+.40] for i in(-1,1)] if av else [[x+l/2,y+j*l/2,h+.40] for j in(-1,1)])))
     return R
 def cadre_libre(az):
     """échauffement et renfo : corps entier (et objet tenu) de trois quarts, pieds au ras du sol, du même côté"""

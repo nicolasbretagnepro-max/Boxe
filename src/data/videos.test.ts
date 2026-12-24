@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { GESTES } from './gestes'
 import { NOTIONS } from './notions'
-import { avecPompes, CALME, CIRCUITS, CORDE, HAUT, MOBILITES, POMPES, SANS_CORDE, SANS_SAUT } from './physique'
+import type { Gene } from '../logic/state'
+import { type Physique, adapte, adapteMobilite, avecPompes, CALME, CIRCUITS, CORDE, HAUT, MOBILITES, POMPES, SANS_CORDE, SANS_SAUT } from './physique'
 import { gestesDe, SEANCES } from './seances'
 import { EXO_VIDEOS, EXOS, VIDEOS } from './videos'
 
@@ -26,11 +27,13 @@ test('une vidéo est annoncée à trois vues seulement si son fichier est au nou
   expect(toutes.filter(v => cadence(v.src) !== (v.vues ? 24 : 30)).map(v => v.src)).toEqual([])
 })
 
-/** La vidéo de la marche est sur place, mains hautes : ces deux consignes demandent autre chose */
-const SANS_VIDEO = [/^Marche active : deux pas/, /^Marche rapide/]
+/** Toutes les consignes qui peuvent s'afficher, remplaçants compris : chaque gêne seule, avec et sans haltères, débutant ou non */
+const GENES: Gene[] = ['poignet', 'epaule', 'coude', 'genou', 'mollet', 'dos', 'coeur']
+const PROFILS: Physique[] = [[], ...GENES.map(g => [g]), GENES].flatMap(genes => [true, false].flatMap(halteres => [true, false].map(doux => ({ genes, halteres, doux }))))
 test('chaque exercice de l’échauffement et du renfo a sa vidéo, et chaque vidéo son fichier', () => {
   for (const v of EXO_VIDEOS) for (const ext of ['mp4', 'jpg']) expect(files).toContain(`${v.src}.${ext}`)
-  const tous = [...CIRCUITS, HAUT, CALME, CORDE, SANS_SAUT, ...MOBILITES.map(m => m.list), ...SANS_CORDE].flat()
+  const tous = [...HAUT, ...CALME, ...CORDE, ...SANS_SAUT, ...SANS_CORDE.flat(),
+    ...PROFILS.flatMap(p => [...[...CIRCUITS, HAUT].flatMap(c => [...adapte(c, p), ...adapte(c, p, false)]), ...MOBILITES.flatMap(m => adapteMobilite(m.list, p))])]
   const dits = POMPES.flatMap((_, niveau) => avecPompes(tous, niveau))
-  expect([...new Set(dits)].filter(x => !EXOS.some(([r]) => r.test(x)) && !SANS_VIDEO.some(r => r.test(x)))).toEqual([])
+  expect([...new Set(dits)].filter(x => !EXOS.some(([r]) => r.test(x)))).toEqual([])
 })

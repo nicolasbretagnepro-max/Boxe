@@ -14,13 +14,14 @@ def objets(sc,clip):
         N=neon('fonte',(.035,.03,.075),0); N.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=.6; F=neon('lisere',(.10,.95,.80),1.6)
         H['hal']=[[tube(sc,f'barre{i}',2,.014,N,6)]+[tube(sc,f'disque{i}{k}',2,.046,N,10) for k in(0,1)]+[tube(sc,f'lisere{i}{k}',2,.0475,F,10) for k in(0,1)] for i in range(len(q['halteres']))]
     if 'chaise' in q:   # assise, quatre pieds et dossier sur le côté
-        x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; N=neon('chaise',(.05,.045,.11),0); F=neon('liseretC',(.10,.95,.80),1.2)
+        x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; av_=-1 if not av or q['chaise'][4]>0 else 1;   # 5e valeur : 1 dossier devant, -1 dossier derrière
+        N=neon('chaise',(.05,.045,.11),0); F=neon('liseretC',(.10,.95,.80),1.2)
         def boite(nom,c,d,m,b=.012):
             bpy.ops.mesh.primitive_cube_add(size=1,location=c); e=bpy.context.object; e.name=nom; e.scale=d; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); w=e.modifiers.new('b','BEVEL'); w.width=b; w.segments=3; e.data.materials.append(m)
             for f in e.data.polygons: f.use_smooth=True
         boite('assise',(x,y,h-.02),(l,l,.04),N); k=l/2-.022
-        for i,(a,b) in enumerate(((1,1),(1,-1),(-1,1),(-1,-1))): boite(f'pied{i}',(x+a*k,y+b*k,((h-.04) if (b>0 if av else a<0) else h+.40)/2),(.032,.032,(h-.04) if (b>0 if av else a<0) else h+.40),N,.008)
-        boite('dossier',(x,y-k,h+.33) if av else (x+k,y,h+.33),(l,.024,.13) if av else (.024,l,.13),N)
+        for i,(a,b) in enumerate(((1,1),(1,-1),(-1,1),(-1,-1))): boite(f'pied{i}',(x+a*k,y+b*k,((h-.04) if (b*av_<0 if av else a<0) else h+.40)/2),(.032,.032,(h-.04) if (b*av_<0 if av else a<0) else h+.40),N,.008)
+        boite('dossier',(x,y+av_*k,h+.33) if av else (x+k,y,h+.33),(l,.024,.13) if av else (.024,l,.13),N)
         maj(tube(sc,'bordC',5,.004,F),np.array([[x+a*l/2,y+b*l/2,h-.02] for a,b in((-1,-1),(1,-1),(1,1),(-1,1),(-1,-1))]))
     if 'mur' in q:   # panneau vertical, liseré turquoise
         x,y,l,h=q['mur']; N=neon('mur',(.035,.030,.085),0); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.5; F=neon('lisereM',(.10,.95,.80),1.0)
@@ -30,9 +31,15 @@ def objets(sc,clip):
         x,y,l,h=q['murF']; N=neon('murF',(.035,.030,.085),0); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.5; F=neon('lisereF',(.10,.95,.80),1.0)
         bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y-.03,h/2)); e=bpy.context.object; e.scale=(l,.06,h); e.data.materials.append(N)
         maj(tube(sc,'bordF',4,.005,F),np.array([[x-l/2,y+.002,0],[x-l/2,y+.002,h],[x+l/2,y+.002,h],[x+l/2,y+.002,0]]))
+    if 'murD' in q:   # le même panneau, derrière le corps
+        x,y,l,h=q['murD']; N=neon('murD',(.035,.030,.085),0); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.5; F=neon('lisereD',(.10,.95,.80),1.0)
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y+.03,h/2)); e=bpy.context.object; e.scale=(l,.06,h); e.data.materials.append(N)
+        maj(tube(sc,'bordD',4,.005,F),np.array([[x-l/2,y-.002,0],[x-l/2,y-.002,h],[x+l/2,y-.002,h],[x+l/2,y-.002,0]]))
+    if 'serviette' in q: H['serviette']=tube(sc,'serviette',len(q['serviette']),.013,neon('serviette',(.10,.95,.80),.55))
     def place(o,t):
         q=clip.objet(o,t)
         if 'corde' in H: maj(H['corde'],q['corde'])
+        if 'serviette' in H: maj(H['serviette'],q['serviette'])
         if 'pL' in H:
             for S in 'LR': maj(H['p'+S],np.array(q['poignees'][S][:2]))
         if 'hal' in H:
