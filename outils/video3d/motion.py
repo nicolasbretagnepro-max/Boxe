@@ -7,14 +7,31 @@ ix,par,names=C['ix'],C['par'],C['names']; fl=C['floor']
 H0=C['head']-[0,0,fl]; T0=C['tail']-[0,0,fl]
 for p in C['parts'].values(): p['v']=p['v']-[0,0,fl]
 r=np.radians
-def Rz(cw): return Rt.from_euler('z',-r(cw)).as_matrix()
-def Rx(a): return Rt.from_euler('x',r(a)).as_matrix()
-def Ry(a): return Rt.from_euler('y',r(a)).as_matrix()
-def lean(f,l): return Rt.from_rotvec([r(f),r(l),0]).as_matrix()      # f vers l'adversaire, l vers sa gauche
+from math import sin,cos,sqrt,atan2,pi
+def Rz(cw): a=-r(cw); c,s=cos(a),sin(a); return np.array([[c,-s,0],[s,c,0],[0,0,1.]])
+def Rx(a): a=r(a); c,s=cos(a),sin(a); return np.array([[1.,0,0],[0,c,-s],[0,s,c]])
+def Ry(a): a=r(a); c,s=cos(a),sin(a); return np.array([[c,0,s],[0,1.,0],[-s,0,c]])
+def expo(x,y,z):
+    """matrice de rotation d'un vecteur rotation (Rodrigues)"""
+    t=sqrt(x*x+y*y+z*z)
+    if t<1e-12: return np.array([[1,-z,y],[z,1,-x],[-y,x,1.]])
+    x,y,z=x/t,y/t,z/t; c,s=cos(t),sin(t); C1=1-c
+    return np.array([[c+x*x*C1,x*y*C1-z*s,x*z*C1+y*s],[y*x*C1+z*s,c+y*y*C1,y*z*C1-x*s],[z*x*C1-y*s,z*y*C1+x*s,c+z*z*C1]])
+def logo(M):
+    """vecteur rotation d'une matrice, par quaternion (stable jusqu'à 180°)"""
+    m=M.tolist(); tr=m[0][0]+m[1][1]+m[2][2]; k=max((tr,3),(m[0][0],0),(m[1][1],1),(m[2][2],2))[1]
+    if k==3: q=[m[2][1]-m[1][2],m[0][2]-m[2][0],m[1][0]-m[0][1],1+tr]
+    else:
+        i=k; j=(i+1)%3; l=(j+1)%3; q=[0,0,0,0]; q[i]=1-tr+2*m[i][i]; q[j]=m[j][i]+m[i][j]; q[l]=m[l][i]+m[i][l]; q[3]=m[l][j]-m[j][l]
+    n=sqrt(sum(a*a for a in q)); q=[a/n for a in q]
+    if q[3]<0: q=[-a for a in q]
+    v=sqrt(q[0]**2+q[1]**2+q[2]**2); f=2*atan2(v,q[3])/v if v>1e-12 else 2.; return q[0]*f,q[1]*f,q[2]*f
+def lean(f,l): return expo(r(f),r(l),0.)      # f vers l'adversaire, l vers sa gauche
+def cross3(a,b): a0,a1,a2=a; b0,b1,b2=b; return np.array([a1*b2-a2*b1,a2*b0-a0*b2,a0*b1-a1*b0])
 def nz(v): return v/np.linalg.norm(v)
 def basis(d,p):
-    x=nz(d); y=nz(p-x*np.dot(p,x)); return np.stack([x,y,np.cross(x,y)],1)
-def slerp(A,B,s): return (Rt.from_matrix(A)*Rt.from_rotvec(s*(Rt.from_matrix(A).inv()*Rt.from_matrix(B)).as_rotvec())).as_matrix()
+    x=nz(d); y=nz(p-x*np.dot(p,x)); return np.stack([x,y,cross3(x,y)],1)
+def slerp(A,B,s): x,y,z=logo(A.T@B); return A@expo(s*x,s*y,s*z)
 def J(n): return H0[ix[n]]
 SC0=(J('upperarm01.L')+J('upperarm01.R'))/2
 ball={s:np.array([*J(f'toe2-1.{s}')[:2],.0]) for s in 'LR'}
@@ -27,8 +44,8 @@ class K:
     def __call__(s,t):
         x=s.v[0] if s.f is None else s.f(np.clip(t,s.t[0],s.t[-1])); return x if len(x)>1 else float(x[0])
 def swing(D,u0,u):
-    a=nz(D@u0); b=nz(u); c=np.cross(a,b); n=np.linalg.norm(c)
-    return D if n<1e-8 else Rt.from_rotvec(c/n*np.arctan2(n,a@b)).as_matrix()@D
+    a=nz(D@u0); b=nz(u); c=cross3(a,b); n=np.linalg.norm(c)
+    return D if n<1e-8 else expo(*(c/n*np.arctan2(n,a@b)))@D
 MASS=[('neck03','head',.0694,.6),('trunk',None,.4346,0)]
 def solve(P,com=None):
     """P : pose (dict). Retourne rotations monde D[os], positions pos[os], repères des gants, mesures."""

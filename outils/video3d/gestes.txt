@@ -7,3 +7,9 @@ lateral lateral .46
 pivot pivot .50
 djab djab .86
 jabrec jabrec .55
+crochet4 crochet4 .62
+uppercut uppercut .64
+uppercut5 uppercut5 .65
+jabcorps jabcorps .60
+corps3 corps3 .70
+hook crochet .60

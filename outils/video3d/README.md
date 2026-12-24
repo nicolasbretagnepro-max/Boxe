@@ -14,10 +14,14 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
     python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer
     ./brouillon.sh jab           # brouillon gris, à montrer
     python sim.py jab            # tissu du short, 1 à 2 min ; à refaire si le geste change
+    python cadre.py jab          # cadrage et allumage, avant le calcul long
     python filmF.py jab          # images finales, environ 8 s chacune, reprise possible
     python final.py jab jab .55 ../../public/videos
 
-`garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. `depl.py` et `pas.py`, `lateral.py`, `pivot.py`, `djab.py`, `jabrec.py` : les déplacements et les jabs en mouvement (`POUSSE` : quel pied pousse, et quand). Le crochet (`hook.py`) garde son montage d'origine, décrit plus bas.
+`garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. `depl.py` et `pas.py`, `lateral.py`, `pivot.py`, `djab.py`, `jabrec.py` : les déplacements et les jabs en mouvement (`POUSSE` : quel pied pousse, et quand). `coups.py` et `crochet4.py`, `uppercut.py`, `uppercut5.py`, `jabcorps.py`, `corps3.py` : crochets, uppercuts et coups au corps. `combo.py` : les enchaînements, par somme des coups déjà réglés (exemple : `c123.py`).
+
+    python cadre.py jab hook     # rien ne sort du cadre, plus une planche des trois vues et de l'allumage : w/cadre_<geste>.png
+    REFAIRE=buste python filmF.py jab   # recalcule seulement les images où cette zone est allumée, puis relancer final.py
 
 ## Installation
 
