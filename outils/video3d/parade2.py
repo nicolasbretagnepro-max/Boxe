@@ -11,5 +11,6 @@ _ec=K({.665:.015,.690:-.004,.765:-.004,.80:.004})   # la main arrive par le côt
 rejoint(T,adv,'R',[.665,.690,.701,.712,.738,.765],lambda o,A,t:A['fistL']+(2*RG+_ec(t))*nz(np.array([-.72,.18,.66])),.52,.95)   # il est plus loin que dans la parade seule : la main va chercher son gant
 _lw=T['lw']; _ga=K({0:0,.56:0,.70:1,.86:1,1.05:0,END:0}); T['lw']=lambda t:np.asarray(_lw(t),float)+_ga(t)*np.array([-.025,-.015,.0])   # le gant avant laisse passer l'autre
 ligne(T,'R',.31+D2,IMP)
-def raw(t): return {n:f(t) for n,f in T.items()}
-def pose(t): return resout(T,t)
+TG=dict(T,lgd=lambda t:np.array([1.,.6,0.]))   # quand l'épaule vient trop près, le gant avant s'écarte par là : le coup adverse passe à côté
+def raw(t): return {n:f(t) for n,f in TG.items()}
+def pose(t): return resout(TG,t)

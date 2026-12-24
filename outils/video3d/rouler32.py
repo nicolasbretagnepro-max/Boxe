@@ -6,5 +6,6 @@ T=enchaine([(rouler_g,0,{}),(hook,D3,dict(lance=1,signe=1,signew=-1,ajout=dict(l
 VERT=[(.40,.70,('piedR','cuisseR','cuisseL')),(.70,.94,('piedL','cuisseL'))]
 _f=resout(T,IMP)[1]['fistL']
 adv=adversaire('crochet4_haut',.12,VISAGE,.62,'R',face=(_f,IMP))
-def raw(t): return {n:f(t) for n,f in T.items()}
-def pose(t): return resout(T,t)
+TG=dict(T,lgd=lambda t:np.array([0.,1.,.8]))   # quand l'épaule vient trop près, le gant avant s'écarte par là : le coup adverse passe à côté
+def raw(t): return {n:f(t) for n,f in TG.items()}
+def pose(t): return resout(TG,t)
