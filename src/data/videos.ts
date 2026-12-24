@@ -11,7 +11,7 @@ const ANCIENNES = new Set('c121 c1632 c12piv jabpivot blocage parade'.split(' ')
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: true as const }) })
 
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont trot squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 contre3 esquive-interieure carre marche poignets respiration etirement-epaules etirement-hanches etirement-mollets corps2 demi-squat chaise-mur planche-courte serviette marche-rapide marche-avant-arriere'.split(' '))
+const ATTENTE = new Set('corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 contre3 esquive-interieure carre marche poignets respiration etirement-epaules etirement-hanches etirement-mollets corps2 demi-squat chaise-mur planche-courte serviette marche-rapide marche-avant-arriere'.split(' '))
 const pret = (v: Video) => !ATTENTE.has(v.src)
 /** La vidéo faite pour ce geste ; en attendant, celles qui s'en approchent */
 const ou = (v: Video, ...sinon: Video[]) => (pret(v) ? [v] : sinon)
