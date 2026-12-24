@@ -51,9 +51,13 @@ def activation2(clip,ts):
             for a,b in J:
                 for q in(-N,0,N): met(c_,r(tt+q-a-.02,.015)*r(b-tt-q,.020))
     return np.stack([np.interp(ts,tt,A[:,k]) for k in range(len(CAN))],1)
+def short_net(g,v):
+    """sur le short, le bassin s'arrête à une ligne horizontale adoucie, sous l'entrejambe : sinon la zone verte dessine un slip"""
+    k,l,r=[CAN.index(c) for c in('centre','cuisseL','cuisseR')]; T=g[:,k]+g[:,l]+g[:,r]; m=np.abs(v[:,0])<.012; bas=v[m&(g[:,k]>.05)][:,2].min() if m.any() else v[:,2].mean()
+    u=np.clip((v[:,2]-(bas-.035))/.10,0,1); u=u*u*(3-2*u); q=np.clip(v[:,0]/.03+.5,0,1); g=g.copy(); g[:,k]=T*u; g[:,l]=T*(1-u)*q; g[:,r]=T*(1-u)*(1-q); return g
 def installe(F,gm2):
     F.gw={p:poids(p) for p in('body','boots','sole')}; from scipy.spatial import cKDTree
-    rest=subdiv_rest(C['parts']['shorts']['v'],C['parts']['shorts']['f'],0,0); _,i=cKDTree(C['parts']['shorts']['v']).query(rest,k=3); F.gw['short']=poids('shorts')[i].mean(1); F.g2=gm2
+    rest=subdiv_rest(C['parts']['shorts']['v'],C['parts']['shorts']['f'],0,0); _,i=cKDTree(C['parts']['shorts']['v']).query(rest,k=3); F.gw['short']=short_net(poids('shorts')[i].mean(1),rest); F.g2=gm2
 def allumer(F,a):
     for p,g in F.gw.items():
         ob=F.sh if p=='short' else F.o[p]; x=np.clip(g@a,0,1); ob.data.color_attributes['act'].data.foreach_set('color',np.c_[x,x,x,x*0+1].astype(np.float32).ravel())
