@@ -86,7 +86,9 @@ if __name__=='__main__':
     G2=adverse(sc,ADV) if ADV else None; OB=None
     if hasattr(clip,'objet'): from objets import objets; OB=objets(sc,clip)
     gd=bpy.data.materials.get('gantD'); installe(F,gd); A=activation2(clip,TS)
-    if os.environ.get('REFAIRE'):   # REFAIRE=buste : recalcule seulement les images où cette zone est allumée (reprise possible)
+    if os.environ.get('REFAIRE')=='boucle':   # geste répété : seulement les images de la jonction
+        todo=[i for i in sorted(set(plan)) if TS[i]<.09 or TS[i]>END-.09]; print('à refaire :',len(todo),flush=True)
+    elif os.environ.get('REFAIRE'):   # REFAIRE=buste : recalcule seulement les images où cette zone est allumée (reprise possible)
         k=CAN.index(os.environ['REFAIRE']); vu=D+'refait_'+os.environ['REFAIRE']+'.txt'; deja=set(open(vu).read().split()) if os.path.exists(vu) else set()
         todo=[i for i in sorted(set(plan)) if A[i,k]>.03 and str(i) not in deja]; print('à refaire :',len(todo),flush=True)
     c1=cam(sc,(0,-5,1),(0,0,1),80); c2=cam(sc,V['pieds'][0],V['pieds'][1],V['pieds'][2]); c3=cam(sc,(0,0,1),(0,0,0),80); c3.location=V['dessus'][0]; c3.rotation_euler=(0,0,np.pi); c3.data.lens=V['dessus'][1]; last=None

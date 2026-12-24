@@ -35,7 +35,21 @@ def activation2(clip,ts):
         if clip.COUPS and any(a<q_[1]+.05 and b>q_[0]-.05 for q_ in clip.COUPS): continue   # déjà montré par le coup
         x=r(tt-a-.02,.015)*r(b-tt,.020); met('pied'+S,x); met('cuisse'+S,x)
     for a,b,Z in getattr(clip,'VERT',[]):   # défenses : zones données, avec leur moment
+        if getattr(clip,'CYCLE',0): continue
         for c_ in Z: met(c_,r(tt-a-.02,.015)*r(b-tt,.020))
+    if getattr(clip,'CYCLE',0):   # geste répété : une zone allumée à la fin d'un tour et au début du suivant ne s'éteint pas entre les deux
+        N=clip.CYCLE; V_={}
+        for a,b,Z in getattr(clip,'VERT',[]): [V_.setdefault(c_,[]).append([a,b]) for c_ in Z]
+        for c_,I in V_.items():
+            I=sorted(I); J=[I[0]]
+            for a,b in I[1:]:
+                if a<=J[-1][1]+.04: J[-1][1]=max(J[-1][1],b)
+                else: J.append([a,b])
+            if J[0][0]<=.04 and J[-1][1]>=N-.04:
+                if len(J)==1: met(c_,1.); continue
+                J[-1][1]=N+J.pop(0)[1]
+            for a,b in J:
+                for q in(-N,0,N): met(c_,r(tt+q-a-.02,.015)*r(b-tt-q,.020))
     return np.stack([np.interp(ts,tt,A[:,k]) for k in range(len(CAN))],1)
 def installe(F,gm2):
     F.gw={p:poids(p) for p in('body','boots','sole')}; from scipy.spatial import cKDTree
