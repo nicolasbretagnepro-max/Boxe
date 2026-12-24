@@ -1,7 +1,7 @@
 """Enchaînements : somme des coups déjà réglés, décalés dans le temps. Chaque coup s'écrit comme un écart à la garde ;
 le retour d'un coup se fond donc dans le départ du suivant, sans temps mort."""
 from depl import *
-DT=.005; _C={}; PIEDS=('lfx','lfy','lfz','rfx','rfy','rfz')
+DT=.005; _C={}; TRONC=('w','pz','pel','tho','tlf','tll','plf','pll'); PIEDS=('lfx','lfy','lfz','rfx','rfy','rfz')
 def lin(ts,V): V=np.asarray(V,float); V=V[:,None] if V.ndim==1 else V; return lambda t:(lambda x:x if len(x)>1 else float(x[0]))(np.array([np.interp(t,ts,V[:,k]) for k in range(V.shape[1])]))
 def ecarts(m):
     """écarts à la garde, échantillonnés ; un bras donné par ses angles est converti en position de poignet"""
@@ -22,19 +22,21 @@ def ecarts(m):
         if n in('lw','rw','le','re'): D[n]=D[n]-D[n][0]
     _C[m.__name__]=(ts,D); return ts,D
 def enchaine(L,END,pas=(),lever=.012,**plus):
-    """L : [(module, décalage, options)] ; options : signe=+1/-1 (rotation dans un seul sens : le coup précédent a déjà chargé), sauf=(pistes ignorées), jusque=temps où le coup s'efface"""
+    """L : [(module, décalage, options)] ; options : signe=+1/-1 (rotation dans un seul sens : le coup précédent a déjà chargé), sauf=(pistes ignorées), jusque=temps où le coup s'efface, depuis=temps où il prend effet, gain={piste:facteur}, ajout={piste:{t:écart}}"""
     ts=np.arange(0,END+DT/2,DT); base=trajet(list(pas),END,lever); S={}; mini={}
     for m,dec,op in L:
         tm,D=ecarts(m); a=np.ones_like(ts)
         if 'jusque' in op: j=op['jusque']; a=np.clip((j-ts)/op.get('fondu',.10)+.5,0,1); a=a*a*(3-2*a)
         if op.get('lance'):   # le coup précédent a déjà chargé la hanche : on entre directement dans la phase de frappe
             b=np.clip((ts-dec-.20)/.22,0,1); a=a*b*b*(3-2*b)
+        b=np.clip((ts-op.get('depuis',-9))/.14+.5,0,1); tard=a*b*b*(3-2*b)   # la charge du corps attend que le coup précédent ait touché
         for n,V in D.items():
             if n in op.get('sauf',()) or (n in PIEDS and not op.get('pieds')): continue
-            v=np.stack([np.interp(ts-dec,tm,V[:,k],left=0,right=0) for k in range(V.shape[1])],1)*a[:,None]*op.get('ampli',1.)
+            v=np.stack([np.interp(ts-dec,tm,V[:,k],left=0,right=0) for k in range(V.shape[1])],1)*(tard if n in TRONC else a)[:,None]*op.get('gain',{}).get(n,1.)
             if op.get('signe') and n in('pel','tho','w'): s=op['signe']*(1 if n!='w' else op.get('signew',0)); v=np.maximum(v,0) if s>0 else np.minimum(v,0) if s<0 else v
             if n=='pz': mini[n]=np.minimum(mini.get(n,0*v),v)
             else: S[n]=S.get(n,0)+v
+        for n,q in op.get('ajout',{}).items(): f=K(q); S[n]=S.get(n,0)+np.array([np.atleast_1d(f(t-dec)) for t in ts])   # retouche locale, en temps du coup
     S.update(mini); T={}
     for n,g in GARDE.items(): g=np.atleast_1d(np.asarray(g,float)); T[n]=lin(ts,g+S.get(n,np.zeros((len(ts),len(g)))))
     for n in PIEDS:

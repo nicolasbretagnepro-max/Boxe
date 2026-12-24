@@ -13,3 +13,9 @@ uppercut5 uppercut5 .65
 jabcorps jabcorps .60
 corps3 corps3 .70
 hook crochet .60
+c112 c112 1.28
+c121 c121 1.38
+c123 c123 1.31
+c1632 c1632 1.00
+jabpivot jabpivot 1.20
+c12piv c12piv .95

@@ -8,8 +8,8 @@ def ral(a,b,k): n=int(round((b-a)*FPS*k)); return [a+(b-a)*i/n for i in range(n)
 PO=getattr(clip,'POUSSE',[]); BC=getattr(clip,'BOUCLE',True)
 if c=='garde': TS=ral(0,END,1)
 else:
-    CP=clip.COUPS or [(a,b) for a,b,_ in PO]; a=max(0,CP[0][0]-.06); z=CP[-1][1]+(.10 if clip.COUPS else .16); k=getattr(clip,'RALENTI',4.6 if z-a<.9 else 3.4)
-    TS=[0]*4+ral(0,END,1)+[END]*5+ral(0,a,1.5)+ral(a,z,k)+ral(z,END,2.1)+[END]*6
+    CP=clip.COUPS or [(a,b) for a,b,_ in PO]; a=max(0,CP[0][0]-.06); z=CP[-1][1]+(.10 if clip.COUPS else .16); a,z=getattr(clip,'FENETRE',(a,z)); k=getattr(clip,'RALENTI',4.6 if z-a<.9 else 3.4)
+    TS=[0]*4+ral(0,END,1)+[END]*5+ral(0,a,1.5)+ral(a,z,k)+ral(z,END,2.1 if k>4 else 1.5)+[END]*6
 TS=[round(float(t),5) for t in TS]; first={}; plan=[]
 for i,t in enumerate(TS): k=(t,i) if c=='garde' else t; first.setdefault(k,i); plan.append(first[k])
 # geste qui ne revient pas à sa place (pivot) : fondu court au lieu d'un saut
@@ -28,7 +28,7 @@ def cadre_dessus():
     B=[]
     for t in np.arange(0,END+.001,.03):
         o=clip.pose(t)[1]; X=np.array(list(o['pos'].values())+[o['fistL'],o['fistR']]); k=6/(6-X[:,2]); B+=[(X[:,0]*k).min(),(X[:,0]*k).max()],[(X[:,1]*k).min(),(X[:,1]*k).max()]
-    B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+.32; m[1]+=.035   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations
+    B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+.36; m[1]+=.045   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations
     return (float(m[0]),float(m[1]),6),float(min(140,6*36/max(d[0]*458/357,d[1])))
 V=dict(getattr(clip,'CAM',None) or CAM.get(c,droite))
 if c not in FIXE: V['dessus']=cadre_dessus()
