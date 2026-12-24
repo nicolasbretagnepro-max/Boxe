@@ -11,6 +11,10 @@ export interface Settings {
   snd: boolean
   voice: boolean
   calls: Rythme
+  /** corde à sauter disponible ; sinon, cardio sans corde */
+  corde: boolean
+  /** niveau de pompes, de 0 (mains sur une table) à 3 (au sol) */
+  pompes: number
 }
 
 export interface GesteProgress {
@@ -83,7 +87,7 @@ export interface AppState {
 
 export const defaultState = (): AppState => ({
   v: 1,
-  settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true, calls: 'lent' },
+  settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true, calls: 'lent', corde: true, pompes: 1 },
   seances: {},
   gestes: {},
   sessions: [],

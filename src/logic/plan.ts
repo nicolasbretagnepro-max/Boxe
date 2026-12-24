@@ -34,5 +34,5 @@ export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45
   const inSeance = [...seance.focus, ...seance.steps.flatMap(s => s.g ?? [])]
   const reviews = dueReviews(state.gestes, date, m === 20 ? 1 : 2, inSeance)
   const noLegs = jourDeClub(state, addDays(date, 1))
-  return { seance, steps: buildSession(seance, { minutes: m, priority, reviews, noLegs, palier: priority?.geste ? palierOf(state.sessions, priority.geste) : 0 }), priority, reviews, noLegs, minutes: m }
+  return { seance, steps: buildSession(seance, { minutes: m, priority, reviews, noLegs, tour: state.sessions.filter(s => s.completed && !s.mini).length, corde: state.settings.corde, pompes: state.settings.pompes, palier: priority?.geste ? palierOf(state.sessions, priority.geste) : 0 }), priority, reviews, noLegs, minutes: m }
 }

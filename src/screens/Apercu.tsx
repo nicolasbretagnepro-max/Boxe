@@ -3,6 +3,7 @@ import { fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { canReplace } from '../logic/pratique'
 import { back, go, useStore } from '../store'
+import { ChoixCorde } from '../ui/Physique'
 import { Icon, stepDur } from '../ui/common'
 
 export default function Apercu({ params }: { params: string[] }) {
@@ -34,9 +35,10 @@ export default function Apercu({ params }: { params: string[] }) {
       </div>
       <div className="row wrapf" style={{ gap: 6 }}>
         <span className="chip">≈ {Math.round(totalSeconds(plan.steps) / 60)} min</span>
-        {q.mat.filter(m => m !== 'Haltères' || plan.steps.some(s => s.pk === 'renfo')).map(m => <span key={m} className="chip">{m}</span>)}
+        {q.mat.filter(m => m === 'Haltères' ? plan.steps.some(s => s.pk === 'renfo') : m !== 'Corde' || plan.steps.some(s => s.g === 'corde')).map(m => <span key={m} className="chip">{m}</span>)}
         {plan.noLegs && q.steps.some(s => s.legs) && plan.steps.some(s => s.pk === 'renfo') && <span className="chip amber">Club demain : pas de jambes</span>}
       </div>
+      {plan.steps.some(s => s.g === 'corde' || s.g === 'cardio') && <ChoixCorde />}
       <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>{q.bonus ? 'Objectif :' : 'Critère pour passer à la suite :'}</b> {q.goal}</div>
 
       {q.before && <div className="card tight small"><b>Avant de commencer :</b> {q.before[0]} <a className="link" href={`#/geste/${q.before[1]}`}>Voir la fiche ›</a></div>}

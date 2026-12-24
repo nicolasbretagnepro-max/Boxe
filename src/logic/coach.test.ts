@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { POMPES } from '../data/physique'
 import { ALL_SEANCES, BONUS, SEANCES } from '../data/seances'
 import { GESTES } from '../data/gestes'
 import { schemaSvg } from '../data/schemas'
@@ -316,5 +317,41 @@ describe('séances à la carte', () => {
         if (minutes === 30) expect(s!.n).toBe(2)
       }
     }
+  })
+})
+
+describe('échauffement et renfo', () => {
+  const p = { text: 'Un peu trop raide.', geste: 'esq4', date: '2026-12-21' }
+  const base = { priority: p, reviews: [], noLegs: false }
+  const MIN = [20, 30, 45] as const
+  it('pompes et planche dans toutes les séances et toutes les durées, sauf au bilan', () => {
+    for (const s of ALL_SEANCES) if (s.id !== 8) for (const minutes of MIN) for (const tour of [0, 1, 2]) for (const noLegs of [false, true]) {
+      const txt = buildSession(s, { ...base, minutes, tour, noLegs }).filter(x => x.g === 'renfo').flatMap(x => x.list).join(' ')
+      expect(txt, `${s.id} ${minutes} ${tour}`).toMatch(/Pompes/)
+      expect(txt, `${s.id} ${minutes} ${tour}`).toMatch(/Planche/)
+      if (noLegs) expect(txt).not.toMatch(/Burpee|squat|Fente/i)
+    }
+  })
+  it('la mobilité et le circuit changent à chaque séance', () => {
+    for (const g of ['mobil', 'renfo']) {
+      const l = [0, 1, 2].map(tour => buildSession(SEANCES[0], { ...base, minutes: 30, tour }).find(x => x.g === g)!.list.join())
+      expect(new Set(l).size, g).toBe(3)
+    }
+  })
+  it('sans corde, plus aucune étape ne la demande et la durée ne change pas', () => {
+    for (const s of ALL_SEANCES) for (const minutes of MIN) for (const tour of [0, 1, 2]) {
+      const a = buildSession(s, { ...base, minutes, tour }), b = buildSession(s, { ...base, minutes, tour, corde: false })
+      expect(b.some(x => x.g === 'corde')).toBe(false)
+      expect(b).toHaveLength(a.length)
+      expect(totalSeconds(b)).toBe(totalSeconds(a))
+      for (const x of b) if (x.rt) expect(x.rt.length).toBeGreaterThanOrEqual(x.n)
+    }
+  })
+  it('les pompes suivent le niveau choisi, sans marque oubliée', () => {
+    POMPES.forEach((x, pompes) => {
+      const txt = JSON.stringify(buildSession(SEANCES[0], { ...base, minutes: 30, pompes }))
+      expect(txt).toContain(x.txt)
+      expect(txt).not.toContain('@pompes')
+    })
   })
 })

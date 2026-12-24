@@ -4,6 +4,7 @@ import { defaultState, type Settings } from '../logic/state'
 import { askPersist, exportFile, importFile } from '../logic/storage'
 import { back, useStore } from '../store'
 import Rythme from '../ui/Rythme'
+import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import { applyUpdate, checkUpdate } from '../ui/Update'
 
 function Days({ label, value, onChange }: { label: string; value: number[]; onChange: (v: number[]) => void }) {
@@ -63,6 +64,16 @@ export default function Reglages() {
         <span style={{ fontWeight: 600 }}>Annonces pendant le shadow</span>
         <Rythme />
         <span className="xs mute">L'app annonce ce que fait ton adversaire ou le coup à lancer. Tu réagis.</span>
+      </div>
+
+      <h2>Échauffement et renfo</h2>
+      <div className="col">
+        <span style={{ fontWeight: 600 }}>Corde à sauter</span>
+        <ChoixCorde />
+      </div>
+      <div className="col">
+        <span style={{ fontWeight: 600 }}>Tes pompes</span>
+        <ChoixPompes />
       </div>
 
       <h2>Tes données</h2>

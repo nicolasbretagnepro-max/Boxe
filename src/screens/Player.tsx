@@ -12,6 +12,7 @@ import { go, useStore } from '../store'
 import { durText, fmt, Icon, Schema } from '../ui/common'
 import Demo from '../ui/Demo'
 import Rythme from '../ui/Rythme'
+import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import { canRecord, useCamera } from '../ui/useCamera'
 import VideoPanel from '../ui/VideoPanel'
 
@@ -123,7 +124,7 @@ export default function Player() {
   const pos = state.pos
   const plan = useMemo(() => (pos ? sessionFor(state, pos.date, pos.minutes, pos.seanceId, pos.mini) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini])
+    [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini, state.settings.corde, state.settings.pompes])
   const [, force] = useReducer((x: number) => x + 1, 0)
   // extra : séries ajoutées à cet exercice ; slow : la série se fait au ralenti
   const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, extra: 0, slow: false, call: null as string | null, callAt: 0 })
@@ -397,6 +398,8 @@ export default function Player() {
     </>
   )
   const tag = (p.tag || p.et) && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{[p.tag === 'priorite' ? 'Priorité coach' : p.tag ? 'Rappel' : '', p.et].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</span>
+  const physique = p.g === 'corde' || p.g === 'cardio' ? <ChoixCorde />
+    : p.g === 'renfo' ? <div className="s-count col" style={{ gap: 8 }}><b>Tes pompes</b><ChoixPompes /></div> : null
   const details = (rest: string[]) => (
     <details>
       <summary>Détails de l'exercice</summary>
@@ -534,6 +537,7 @@ export default function Player() {
         <div style={{ fontSize: 18, fontWeight: 600 }}>{consigne}</div>
       </div>
       <ol className="s-keys">{p.list.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+      {physique}
       {(animKey || G) && !['test', 'renfo', 'mobil'].includes(p.g ?? '') && demo}
       {msg}
       {p.pk === 'test' && p.g === 'test' && <VideoPanel date={pos.date} seanceId={q.id} depart={i !== lastTest} />}
@@ -575,6 +579,7 @@ export default function Player() {
       <h1 style={{ fontSize: titre.length > 26 ? 36 : 46, lineHeight: 1 }}>{titre}</h1>
     </div>
     <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+    {physique}
     {counts(p) && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {p.ok ?? UNITS[p.g!][1]}</div>}
     {shadow && (
       <div className="s-count col" style={{ gap: 12 }}>

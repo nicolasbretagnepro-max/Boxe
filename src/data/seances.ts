@@ -1,5 +1,6 @@
 import type { Level, Seance, Step } from './types'
 import { LOIN, SAFE } from './gestes'
+import { CIRCUITS } from './physique'
 
 const st = (b: string, t: string, w: number, n: number, r: number, pk: Step['pk'], g: string | null, cue: string, list: string[], o: Partial<Step> = {}): Step =>
   ({ b, t, w, n, r, pk, g, cue, list, ...o })
@@ -8,8 +9,8 @@ const mob = st('Échauffement', 'Mobilité', 240, 1, 0, 'echauf', 'mobil', 'Dél
 const mobP = { ...mob, list: [...mob.list, 'Poignets : 10 rotations'] }
 const SKIP = 'Boxer skip : passe d’un pied sur l’autre, comme un petit trot.'
 const corde = (rt?: string[]) => st('Échauffement', 'Corde', 90, 3, 30, 'echauf', 'corde', 'Les poignets tournent la corde, pas les bras', ['Pointe des pieds, sauts de 2-3 cm', 'Trop dur : saute sans corde en mimant'], { v: ['rp'], rt: rt ?? ['Rebond simple.', SKIP, SKIP] })
-const renfoA = st('Renfo', 'Circuit', 0, 2, 60, 'renfo', 'renfo', 'Finis chaque série en pouvant en faire 2 de plus', ['Goblet squat × 10 : haltère contre la poitrine, dos droit', 'Rowing × 10 par bras : un genou sur une chaise, tire l’haltère vers la hanche', 'Pompes × 10 : genoux au sol si besoin', 'Planche 35 s : sur les avant-bras, corps droit'], { legs: true })
-const renfoB = st('Renfo', 'Circuit', 0, 2, 60, 'renfo', 'renfo', 'Contrôle chaque mouvement', ['Fente arrière × 8 par jambe : grand pas en arrière, genou qui frôle le sol', 'Woodchop × 8 par côté : haltère à deux mains, de l’épaule à la hanche opposée', 'Pompes × 10 à 12', 'Dead bug 40 s : sur le dos, descends un bras et la jambe opposée, bas du dos collé au sol'], { legs: true })
+/** Le contenu du circuit et de la mobilité tourne d'une séance à l'autre (data/physique.ts) */
+const renfo = st('Renfo', 'Circuit', 0, 2, 60, 'renfo', 'renfo', 'Finis chaque série en pouvant en faire 2 de plus', CIRCUITS[0], { legs: true })
 
 const CRIT_BASE = ['Pieds jamais croisés ni serrés', 'Menton bas', 'Main libre collée à la joue', 'Poing revenu en garde après chaque coup', 'Appuis stables à chaque coup']
 
@@ -27,7 +28,7 @@ export const SEANCES: Seance[] = [
       st('Le geste', 'Avancer et reculer en boucle', 120, 1, 30, 'bouger', 'pas', 'Les pieds rasent le sol', ['2 pas avant + 1 arrière, en boucle', 'Puis 1 pas avant + 2 arrière', 'Garde haute tout le temps'], { sch: 'avant', v: ['pa'] }),
       st('Le geste', 'Petits et grands pas', 120, 1, 30, 'varier', 'pas', 'Regarde un point fixe, jamais tes pieds', ['Change la taille des pas : 3 petits, 1 grand, 3 petits'], { sch: 'avant', v: ['er'] }),
       st('Mise en situation', 'Shadow sans coups', 120, 3, 60, 'situation', 'shadow', "Garde la même distance avec l'adversaire imaginaire", ["Aucun coup aujourd'hui", 'Uniquement des pas glissés avant et arrière'], { sch: 'garde', v: ['pa'], rt: ['Ton adversaire imaginaire avance : tu recules. Il recule : tu avances.', 'Alterne : trois pas lents, trois pas vifs.', 'Tous les 5 pas, fige-toi et contrôle ta garde.'] }),
-      renfoA,
+      renfo,
       st('Bilan', 'Étirements et test vidéo', 0, 1, 0, 'test', 'test', 'Filme-toi, puis coche les critères', ['Étire mollets et hanches, 30 s chacun', 'Filme 20 pas sur la ligne', 'Compare avec ta vidéo de départ']),
     ] },
   { id: 2, name: 'Séance 2', short: 'Pivot', sub: 'Pas latéraux, carré et pivot', focus: ['lateral', 'carre', 'pivot'], mat: ['Corde', 'Haltères', 'Scotch', 'Téléphone'], goal: "1 minute de carré garde haute sans croiser les pieds, et 5 pivots d'affilée sans perdre la garde.",
@@ -44,7 +45,7 @@ export const SEANCES: Seance[] = [
       st('Le geste', 'Le pivot, vitesse normale', 90, 1, 30, 'repeter', 'pivot', 'Garde complète à la fin de chaque pivot', ['Séries de 10, mains en garde', 'Épaule gauche haute, menton caché : tu passes devant sa main droite'], { sch: 'pivot', v: ['pv', 'pp'] }),
       st('Le geste', 'Déplacements mélangés', 120, 1, 30, 'varier', 'carre', "Change d'ordre à chaque fois", ['Mélange : 2 pas avant, 1 pas latéral, 1 pivot, 2 pas arrière…', 'Si le geste se dégrade : retour au lent'], { sch: 'box', v: ['bx', 'pp'] }),
       st('Mise en situation', 'Shadow de déplacements', 120, 3, 60, 'situation', 'shadow', "Reste face à l'adversaire imaginaire", ["Aucun coup aujourd'hui"], { sch: 'pivot', v: ['pv', 'la'], rt: ['Il tourne autour de toi : pas latéraux et pivots pour rester face à lui.', 'Il avance : jamais plus de 2 pas en ligne droite, puis côté ou pivot.', 'Libre, toutes les directions, sans sortir du carré.'] }),
-      renfoB,
+      renfo,
       st('Bilan', 'Étirements et test vidéo', 0, 1, 0, 'test', 'test', 'Filme-toi, puis coche les critères', ['Étire mollets et hanches', 'Filme 1 min de carré et 5 pivots']),
     ] },
   { id: 3, name: 'Séance 3', short: 'Jab', sub: 'Le jab, sur place et en avançant', focus: ['jab', 'jabav'], mat: ['Corde', 'Haltères', 'Post-it', 'Téléphone'], goal: 'Sur la vidéo, 8 jabs sur 10 partent droit vers le post-it avec la main droite collée à la joue.',
@@ -62,7 +63,7 @@ export const SEANCES: Seance[] = [
       st('Le geste', 'Le jab à toutes les distances', 120, 1, 30, 'varier', 'jabav', 'Change la distance de départ', ['Sans cible : jab sur place, jab en avançant, 2 pas arrière', 'Pars tantôt plus près, tantôt plus loin'], { sch: 'jabav', v: ['bx'] }),
       st('Défense', 'La parade du jab', 90, 1, 15, 'comprendre', 'parry', 'Une petite tape du gant droit, au dernier moment', ['Imagine son jab : dévie-le de droite à gauche, sans tendre le bras', 'La main gauche reste au visage', '10 parades lentes, puis 10 parades suivies de ton jab', 'Seul, tu apprends le mouvement : le bon moment se travaille au club, avec un partenaire']),
       st('Mise en situation', 'Shadow au jab', 120, 3, 60, 'situation', 'shadow', 'Seul coup autorisé : le jab', ["2 jabs d'affilée maximum, puis un déplacement"], { sch: 'jabav', v: ['j30'], rt: ['Il est immobile : entre avec un jab en avançant, ressors de 2 pas.', 'Il lance un jab : parade, puis ton jab.', 'Libre dans le carré : 2 jabs maximum, puis bouge.'] }),
-      renfoA,
+      renfo,
       st('Bilan', 'Test vidéo du critère', 0, 1, 0, 'test', 'test', 'Regarde seulement ta main droite', ['Étire épaules et mollets', 'Filme 30 s de jabs face au post-it, sans le toucher', 'Compte : combien sur 10 avec la main droite à la joue ?'], { v: ['jx'] }),
     ] },
   { id: 4, name: 'Séance 4', short: 'Reculer', sub: 'Jab en reculant, double jab, pivot', focus: ['jabrec', 'djab', 'jabpivot'], mat: ['Corde', 'Haltères', 'Post-it', 'Téléphone'], goal: 'Au test vidéo du dernier round, au moins 3 critères sur 5.',
@@ -77,7 +78,7 @@ export const SEANCES: Seance[] = [
       st('Le geste', 'Les jabs enchaînés', 120, 2, 30, 'varier', 'jabpivot', 'Jab avançant, double jab, jab reculant, pivot', ['Si un maillon se dégrade : refais-le seul 5 fois, puis reprends'], { sch: 'recul', v: ['pp', 'dj'], rt: ['Enchaînement fixe, rythme régulier.', 'Même enchaînement : une fois lent, une fois vif.'] }),
       st('Défense', 'Le blocage', 90, 1, 15, 'comprendre', 'block', 'Gant collé à la tempe, coude serré', ['Imagine son crochet : le gant ne va pas chercher le coup', '10 blocages à gauche, puis 10 à droite, regard devant', 'Réponds d’un jab dès que son coup revient']),
       st('Mise en situation', 'Shadow au jab', 120, 3, 60, 'situation', 'shadow', 'Seul coup autorisé : le jab', ['Le dernier round se filme'], { film: true, sch: 'recul', v: ['pp'], rt: ['Il avance : recule en jab, sors en pivot après 2 ou 3 pas.', 'Il attaque : blocage ou parade, puis double jab.', 'Libre et relâché. C’est le round à filmer.'] }),
-      renfoB,
+      renfo,
       st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Combien de critères sur 5, pendant tout le round ?', ['Étire épaules, mollets, hanches', 'Regarde la vidéo du dernier round', 'Coche les critères tenus'], { v: ['er', 'jx'] }),
     ] },
   { id: 5, name: 'Séance 5', short: 'Direct', sub: 'Le direct arrière', focus: ['direct'], mat: ['Corde', 'Haltères', 'Post-it', 'Téléphone'], goal: 'Sur la vidéo, 8 directs sur 10 avec le talon arrière qui tourne et la main gauche collée à la joue.',
@@ -93,7 +94,7 @@ export const SEANCES: Seance[] = [
       st('Le geste', 'Direct à la tête et au corps', 120, 1, 30, 'varier', 'direct', 'Change de hauteur et de distance', ['Direct à la tête, puis direct au corps en fléchissant les jambes', 'Jamais en baissant seulement le buste'], { sch: 'direct' }),
       st('Défense', 'Les deux esquives', 90, 1, 15, 'comprendre', 'esquive', 'Ce sont les genoux qui font bouger la tête', ['Son jab : esquive à droite. Son direct : esquive à gauche', 'La tête sort juste assez, regard devant, mains au visage', 'Stop 1 seconde en bas, puis reviens en garde']),
       st('Mise en situation', 'Shadow 1 et 2', 120, 3, 60, 'situation', 'shadow', 'Coups autorisés : le jab et le direct', ['Après chaque direct, un déplacement'], { sch: 'garde', rt: ['Jabs pour mesurer, un direct quand il est à portée.', 'Il lance un jab : esquive à droite, puis ton direct.', 'Libre et relâché, 60 % de vitesse.'] }),
-      renfoA,
+      renfo,
       st('Bilan', 'Test vidéo du critère', 0, 1, 0, 'test', 'test', 'Regarde seulement ton talon arrière et ta main gauche', ['Étire épaules et hanches', 'Filme 10 directs de profil', 'Compte ceux qui respectent les critères']),
     ] },
   { id: 6, name: 'Séance 6', short: '1-2', sub: 'Le 1-2 et la sortie', focus: ['undeux'], mat: ['Corde', 'Haltères', 'Post-it', 'Téléphone'], goal: '10 enchaînements 1-2 + sortie, garde revenue entre chaque coup, sans rester devant.',
@@ -109,7 +110,7 @@ export const SEANCES: Seance[] = [
       st('Le geste', '1-2 + pivot ou pas latéral', 120, 1, 30, 'varier', 'undeux', 'Sortir sur un angle', ['1-2, puis pivot', '1-2, puis pas latéral à droite', 'Alterne les deux'], { sch: 'pivot', v: ['pp'] }),
       st('Défense', 'Après ton 1-2, il répond', 90, 1, 15, 'comprendre', 'esquive', 'Ton attaque finie, ta tête bouge', ['1-2, retour en garde', 'Il renvoie un direct : esquive à gauche', 'Il renvoie un jab : esquive à droite', 'Lent d’abord, sans temps mort ensuite']),
       st('Mise en situation', 'Shadow au 1-2', 120, 3, 60, 'situation', 'shadow', '1-2, puis sortie : toujours', ['Le dernier round se filme'], { film: true, sch: 'pivot', rt: ['Il est immobile : entre au jab, 1-2, sors en pivot.', "Il répond à ton 1-2 : esquive, puis sors sur le côté.", 'Libre et relâché. C’est le round à filmer.'] }),
-      renfoB,
+      renfo,
       st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Une sortie après chaque 1-2 ?', ['Regarde la vidéo du dernier round', 'Coche les critères tenus']),
     ] },
   { id: 7, name: 'Séance 7', short: 'Révision', sub: 'Consolidation', focus: ['jabrec', 'djab', 'undeux'], mat: ['Corde', 'Haltères', 'Post-it', 'Téléphone'], goal: 'Au shadow filmé, chaque attaque finit par une sortie, et au moins 3 critères sur 5.',
@@ -122,7 +123,7 @@ export const SEANCES: Seance[] = [
       st('Rappel', 'Le 1-2 au post-it', 120, 1, 15, 'rappel', 'undeux', 'Main libre à la joue', ['Même distance que pour le direct', 'Séries de 10 à 75 %', LOIN], { sch: 'direct' }),
       st('Le geste', 'Double jab, 1-2, pivot', 120, 2, 30, 'varier', 'undeux', 'Chaque coup prépare le suivant', ['Double jab en avançant, 1-2, pivot', 'Si un maillon se dégrade : refais-le seul 5 fois'], { sch: 'pivot', rt: ['Rythme régulier.', 'Une fois lent, une fois vif.'] }),
       st('Mise en situation', 'Shadow complet', 120, 3, 60, 'situation', 'shadow', 'Chaque attaque finit par une sortie', ['Le dernier round se filme'], { film: true, rt: ['Il avance : jab en reculant, puis sors en pivot.', 'Il attaque : parade ou esquive, puis 1-2 et sortie.', 'Libre et relâché. C’est le round à filmer.'] }),
-      renfoA,
+      renfo,
       st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Combien de critères sur 5 ?', ['Regarde la vidéo du dernier round', 'Coche les critères tenus']),
     ] },
   { id: 8, name: 'Séance 8', short: 'Bilan', sub: 'Bilan du niveau 1', focus: ['garde', 'pas', 'jab', 'undeux'], must: [0, 2], mat: ['Corde', 'Post-it', 'Téléphone'], goal: 'Au moins 4 critères sur 5 au test final : ton niveau 1 est validé.',
@@ -140,7 +141,7 @@ export const SEANCES: Seance[] = [
 
 /** Séances à la carte : jouables quand on veut, sans toucher à la progression du niveau */
 export const BONUS: Seance[] = [
-  { id: 101, bonus: true, name: 'À la carte', short: 'À la carte', sub: 'Défendre et répondre', focus: ['contre2', 'contre3', 'roll32'], before: ['Elle utilise le direct (séance 5) et le crochet avant, que les 8 séances n’abordent pas. Regarde la fiche du crochet d’abord.', 'hook3'], mat: ['Corde', 'Téléphone'], goal: 'Au shadow filmé, chaque défense est suivie d’une riposte, et au moins 3 critères sur 5.',
+  { id: 101, bonus: true, name: 'À la carte', short: 'À la carte', sub: 'Défendre et répondre', focus: ['contre2', 'contre3', 'roll32'], before: ['Elle utilise le direct (séance 5) et le crochet avant, que les 8 séances n’abordent pas. Regarde la fiche du crochet d’abord.', 'hook3'], mat: ['Corde', 'Haltères', 'Téléphone'], goal: 'Au shadow filmé, chaque défense est suivie d’une riposte, et au moins 3 critères sur 5.',
     criteria: ['Les épaules tournent du côté où tu esquives', 'Les genoux fléchissent, la taille ne casse pas', 'Regard devant pendant toute la défense', 'La riposte part dès la fin de l’esquive', 'Mains revenues en garde après chaque riposte'],
     steps: [
       mobP,
@@ -150,9 +151,10 @@ export const BONUS: Seance[] = [
       st('Défendre et répondre', 'Esquive à gauche, crochet avant', 90, 2, 30, 'repeter', 'contre3', 'Imagine son direct', ['Tête à gauche, poids sur la jambe avant', 'La hanche repart à droite et emmène le crochet', 'Main droite à la joue du début à la fin'], { rt: ['Lent : 1 seconde de pause entre l’esquive et le crochet.', 'En un seul temps, à 60-70 %, relâché.', 'Ajoute un pas de sortie après le crochet.'] }),
       st('Défendre et répondre', 'Rouler, 3, 2', 90, 2, 30, 'repeter', 'roll32', 'Imagine son crochet arrière', ['La tête passe dessous, de droite à gauche', 'Ce sont les genoux qui descendent', 'Tu remontes sur la jambe avant : crochet, puis direct'], { rt: ['Lent : un U complet, une pause, puis 3 et 2.', 'Sans pause : la remontée lance le crochet.', 'Ajoute un pas de sortie après le 2.'] }),
       st('Mise en situation', 'Shadow défense et riposte', 120, 3, 60, 'situation', 'shadow', 'Pas de défense sans riposte', ['Il attaque toujours en premier', 'Une riposte, puis tu sors', 'Le dernier round se filme'], { film: true, rt: ['Il lance un jab : esquive à droite, direct.', 'Il lance un 1-2 : esquive à droite, puis à gauche, crochet avant.', 'Libre et relâché, avec les trois réponses. C’est le round à filmer.'] }),
+      renfo,
       st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Chaque défense a-t-elle sa riposte ?', ['Étire hanches et mollets', 'Regarde la vidéo du dernier round', 'Coche les critères tenus']),
     ] },
-  { id: 102, bonus: true, name: 'À la carte', short: 'À la carte', sub: 'Entrer, toucher, sortir', focus: ['c112', 'c121', 'jabcorps', 'parade2', 'feinte2'], before: ['Elle utilise le 1-2 (séances 5 et 6). S’il n’est pas encore naturel, revois la fiche du 1-2 d’abord.', 'c12'], mat: ['Corde', 'Téléphone'], goal: 'Au shadow filmé, chaque attaque a une entrée et une sortie, et au moins 3 critères sur 5.',
+  { id: 102, bonus: true, name: 'À la carte', short: 'À la carte', sub: 'Entrer, toucher, sortir', focus: ['c112', 'c121', 'jabcorps', 'parade2', 'feinte2'], before: ['Elle utilise le 1-2 (séances 5 et 6). S’il n’est pas encore naturel, revois la fiche du 1-2 d’abord.', 'c12'], mat: ['Corde', 'Haltères', 'Téléphone'], goal: 'Au shadow filmé, chaque attaque a une entrée et une sortie, et au moins 3 critères sur 5.',
     criteria: ['Tu n’entres jamais sans un jab ou une feinte', 'Même écart de pieds après chaque entrée', 'Main libre collée à la joue', 'Le corps se touche en fléchissant, pas en se penchant', 'Une sortie après chaque attaque'],
     steps: [
       mobP,
@@ -163,6 +165,7 @@ export const BONUS: Seance[] = [
       st('Toucher', 'Parade, direct', 75, 2, 20, 'repeter', 'parade2', 'Imagine son jab', ['Petite tape du gant droit, au dernier moment', 'La même main repart en direct', 'La main gauche reste au visage'], { rt: ['Lent : décompose la parade, puis le direct.', 'En un seul temps, à 60-70 %, relâché.', 'Ajoute un pas de sortie après le direct.'] }),
       st('Sortir', '1-2-1', 75, 2, 20, 'repeter', 'c121', 'Le dernier jab couvre ta sortie', ['La hanche droite repart et lance le jab', 'Le pied arrière recule en même temps', 'Le pied avant revient avec le poing'], { rt: ['Lent : cale le jab et le recul ensemble.', 'En rythme et relâché.', 'Repars aussitôt en avant avec un nouveau 1-2-1.'] }),
       st('Mise en situation', 'Shadow entrer, toucher, sortir', 120, 3, 60, 'situation', 'shadow', 'Entre, touche, sors : toujours les trois', ['Jamais plus de 3 coups d’affilée', 'Le dernier round se filme'], { film: true, rt: ['Il est immobile : 1-1-2 ou feinte pour entrer, sors en jab.', 'Il jabe : parade, direct. Réponds aussi par un jab au corps.', 'Libre et relâché. C’est le round à filmer.'] }),
+      renfo,
       st('Bilan', 'Test vidéo', 0, 1, 0, 'test', 'test', 'Chaque attaque a-t-elle une entrée et une sortie ?', ['Étire hanches et mollets', 'Regarde la vidéo du dernier round', 'Coche les critères tenus']),
     ] },
 ]
