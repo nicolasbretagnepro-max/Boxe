@@ -58,6 +58,15 @@ def suit(T,adv,S,instants,cible,tours=4):
         q={t:tuple(np.asarray(v)) for t,v in zip(base.t,base.v) if 0<=t and not instants[0]-.045<t<instants[-1]+.05}; q.update({t:tuple(np.asarray(base(t))+E_[t]) for t in instants}); T[k]=K(q)
     return T
 
+def rejoint(T,adv,S,instants,cible,a,b,tours=6):
+    """comme suit, pour un enchaînement : l'écart s'ajoute à la piste, nul avant a et après b"""
+    k=S.lower()+'w'; base=T[k]; E_={t:np.zeros(3) for t in instants}
+    for _ in range(tours):
+        for t in instants:
+            o=resout(T,t)[1]; e=Rz(T['hyaw'](t)).T@(cible(o,adv(t),t)-o['fist'+S]); E_[t]=E_[t]+np.array([e[0],-e[1],e[2]])
+        q=K({-1.:(0,0,0),a:(0,0,0),**{t:tuple(v) for t,v in E_.items()},b:(0,0,0),b+3:(0,0,0)}); T[k]=lambda t,q=q:np.asarray(base(t),float)+np.asarray(q(t))
+    return T
+
 def ligne(T,S,t0,t1,tours=4,n=7):
     """le gant S va en ligne droite de sa position en t0 à celle en t1, en gardant sa vitesse d'avancée (retouche ajoutée à la piste)"""
     k=S.lower()+'w'; base=T[k]; I=np.linspace(t0,t1,n)[1:-1]; f=lambda t:resout(T,t)[1]['fist'+S]

@@ -15,8 +15,8 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
 police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
 class Titre:
     """images : quelques images du geste, pour poser le titre du côté où le corps ne passe pas"""
-    def __init__(s,c,images):
-        nom,s.ch=TITRES[c]; clip=importlib.import_module(c); s.duo=hasattr(clip,'adv'); s.F=police(66 if s.duo else 104); s.ec=24 if s.duo else 44; f=police(46); L=285; s.lignes=['']; s.coups=getattr(clip,'COUPS',[]) if s.ch else []
+    def __init__(s,c,images,ligne=False):
+        nom,s.ch=TITRES[c]; clip=importlib.import_module(c); s.duo=ligne or hasattr(clip,'adv'); s.F=police(66 if s.duo else 104); s.ec=24 if s.duo else 44; f=police(46); L=285; s.lignes=['']; s.coups=getattr(clip,'COUPS',[]) if s.ch else []
         if s.duo: nom=nom.replace('|',' '); L=999   # avec adversaire : tout sur une ligne, au-dessus des têtes
         assert len(s.coups)==len(s.ch),f'{c} : {len(s.coups)} coups pour « {s.ch} »'
         if '|' in nom: s.lignes=nom.split('|')
@@ -29,6 +29,7 @@ class Titre:
         if s.duo and s.ch: s.dx=int(sum(s.pas)+s.ec*len(s.ch)+8); s.w=s.dx+int(f.getlength(s.lignes[0])); s.hn=0; s.h=58
         G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=(14 if s.duo else 26),28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
         s.y=y0; s.gene=(z(M),z(720-M-s.w)); s.droite=s.gene[0]>.10 and s.gene[1]+.05<s.gene[0]; s.x=720-M-s.w if s.droite else M   # à gauche partout, sauf si le corps y passe vraiment
+        if not s.duo and min(s.gene)>=0 and s.gene[int(s.droite)]>.002: s.__init__(c,images,True)   # le corps frôle le titre : tout sur une ligne, au-dessus de la tête
     def feu(s,k,t):
         a,b=s.coups[k][:2]; return float(np.clip((t-a+.04)/.05,0,1)*np.clip((b+.22-t)/.14,0,1))
     def pose(s,im,t):
