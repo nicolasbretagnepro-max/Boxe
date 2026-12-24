@@ -7,11 +7,11 @@ export type Video = {
   vues?: true
 }
 /** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
-const ANCIENNES = new Set('c112 c121 c1632 c12piv jabpivot retrait blocage parade parade2'.split(' '))
+const ANCIENNES = new Set('c121 c12piv jabpivot blocage parade'.split(' '))
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: true as const }) })
 
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont trot squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 contre3 esquive-interieure carre marche poignets respiration etirement-epaules etirement-hanches etirement-mollets'.split(' '))
+const ATTENTE = new Set('corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 contre3 esquive-interieure carre marche poignets respiration etirement-epaules etirement-hanches etirement-mollets corps2 demi-squat chaise-mur planche-courte serviette marche-rapide marche-avant-arriere'.split(' '))
 const pret = (v: Video) => !ATTENTE.has(v.src)
 /** La vidéo faite pour ce geste ; en attendant, celles qui s'en approchent */
 const ou = (v: Video, ...sinon: Video[]) => (pret(v) ? [v] : sinon)
@@ -62,7 +62,7 @@ export const VIDEOS: Record<string, Video[]> = {
   block: [V('blocage', 'Blocage', 'Contre son crochet avant : le gant colle à la tempe, le buste absorbe')],
   parry: [V('parade', 'Parade', 'Contre son jab : une petite tape du gant droit, de droite à gauche')],
   roll: [V('rouler', 'Rouler', 'Sous son crochet avant : la tête dessine un U de gauche à droite')],
-  body3: [V('corps3', 'Crochet au corps', 'Crochet avant au foie : les genoux descendent, puis la hanche tourne')],
+  body3: [V('corps3', 'Crochet au corps', 'Crochet avant au foie : les genoux descendent, puis la hanche tourne'), V('corps2', 'Direct au corps', 'Les genoux descendent, l’épaule arrive à hauteur du ventre, le bras part droit')],
   c123: [V('c123', '1-2-3', 'Le direct charge la hanche avant : le crochet part de là, sans s’arrêter')],
   shoulder: [V('epaule', 'Touche épaule', 'Contre son direct : l’épaule monte au menton, le buste tourne vers la droite, son poing glisse dessus')],
   retrait: [V('retrait', 'Retrait', 'Contre son jab : le poids passe derrière, les pieds ne bougent pas')],
@@ -107,6 +107,12 @@ const SAUTSJABS = V('sauts-jabs', 'Jumping jacks, jabs', 'Quatre sauts : ouvert,
 const PASJABS = V('pas-jabs', 'Pas de côté, jabs', 'Deux pas à gauche, deux jabs, puis la même chose à droite')
 const ASSISJABS = V('assis-jabs', 'Assis, jabs', 'Buste penché en arrière, ventre serré, les poings partent l’un après l’autre')
 const MARCHE = V('marche', 'Marche active', 'Un pied toujours au sol, le genou monte à mi-hauteur, les mains restent hautes')
+const RAPIDE = V('marche-rapide', 'Marche rapide', 'Sur place : chaque bras avance avec la jambe opposée, épaules relâchées')
+const AVAR = V('marche-avant-arriere', 'Marche avant, arrière', 'Deux pas en avant en posant le talon, deux en arrière en posant la pointe')
+const DEMI = V('demi-squat', 'Demi-squat', 'Les fesses vont vers la chaise, sans la toucher, talons au sol')
+const MUR = V('chaise-mur', 'Chaise contre le mur', 'Le dos reste collé au mur, genoux au-dessus des chevilles')
+const COURTE = V('planche-courte', 'Planche courte', 'Avant-bras et genoux au sol, corps droit des épaules aux genoux')
+const SERVIETTE = V('serviette', 'Tirage de serviette', 'Les mains tirent vers l’extérieur, les épaules restent basses')
 const POIGNETS = V('poignets', 'Poignets', 'Les avant-bras ne bougent pas, les poings dessinent des cercles')
 const RESPIRE = V('respiration', 'Respiration', 'Les bras montent quand tu inspires, redescendent plus lentement quand tu souffles')
 const ETIR_EPAULES = V('etirement-epaules', 'Étirement des épaules', 'L’avant-bras ramène l’autre bras vers la poitrine, l’épaule reste basse')
@@ -123,6 +129,7 @@ export const EXOS: [RegExp, Video][] = [
   [/^(10 squats|Squats lents)/, SQUAT], [/^Montées de genoux/, GENOUX], [/^Talons-fesses/, TALONS],
   [/^Chevilles/, CHEVILLES], [/^Hanches : 10/, HANCHES], [/^(Bras|Épaules) : 10/, BRAS], [/^Buste/, BUSTE],
   [/^Chenille/, CHENILLE], [/^Fente et rotation/, FENTEROT], [/^Dos rond/, DOSROND], [/^Balancements/, BALANCE],
+  [/^Demi-squats|^10 demi-squats/, DEMI], [/^Chaise contre/, MUR], [/^Planche courte/, COURTE], [/^Tirage/, SERVIETTE], [/^Marche rapide/, RAPIDE], [/^Marche active : deux pas/, AVAR],
   [/^Marche active.*sur place/, MARCHE], [/^Poignets/, POIGNETS], [/^Respire/, RESPIRE], [/^Épaules : un bras/, ETIR_EPAULES], [/^Hanches : grand pas/, ETIR_HANCHES], [/^Mollets/, ETIR_MOLLETS],
   [/^Rebonds en garde/, REBONDS], [/^Rebonds simples/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté lents)/, LATERAL],
 ]

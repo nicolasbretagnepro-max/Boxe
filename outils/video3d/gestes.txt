@@ -71,3 +71,10 @@ respire respiration 2.5
 etirepaules etirement-epaules 1.95
 etirhanches etirement-hanches 2.8
 etirmollets etirement-mollets 2.8
+corps2 corps2 .64
+demisquat demi-squat 1.3
+chaisemur chaise-mur 2.1
+planchecourte planche-courte 1.0
+serviette serviette 2.5
+marcherapide marche-rapide .45
+marcheavar marche-avant-arriere .33
