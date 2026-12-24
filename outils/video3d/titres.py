@@ -2,11 +2,11 @@
 import os,importlib,numpy as np; from PIL import Image,ImageDraw,ImageFont,ImageFilter
 ICI=os.path.dirname(os.path.abspath(__file__)); VERT_=(186,234,45); BLANC=(240,242,250)
 TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pas latéral',''),'pivot':('Pivot',''),
- 'jab':('Jab','1'),'direct':('Direct','2'),'hook':('Crochet avant','3'),'crochet4':('Crochet arrière','4'),'uppercut5':('Uppercut avant','5'),'uppercut':('Uppercut arrière','6'),
+ 'jab':('Jab','1'),'direct':('Direct','2'),'hook':('Crochet|avant','3'),'crochet4':('Crochet|arrière','4'),'uppercut5':('Uppercut|avant','5'),'uppercut':('Uppercut|arrière','6'),
  'jabrec':('Jab en|reculant','1'),'djab':('Double jab','11'),'jabcorps':('Jab au corps','1'),'corps3':('Crochet avant|au corps','3'),
  'undeux':('Jab, direct','12'),'c112':('Jab, jab, direct','112'),'c121':('Jab, direct, jab','121'),'c123':('Jab, direct, crochet','123'),'c1632':('Jab, uppercut,|crochet, direct','1632'),
  'jabpivot':('Jab,|puis pivot','1'),'c12piv':('Jab, direct,|puis pivot','12'),
- 'esquive':('Esquive|à gauche',''),'esquive_droite':('Esquive|à droite',''),'retrait':('Retrait',''),'blocage':('Blocage',''),'parade':('Parade',''),'rouler':('Rouler',''),
+ 'esquive':('Esquive|à gauche',''),'esquive_droite':('Esquive|à droite',''),'retrait':('Retrait',''),'blocage':('Blocage',''),'parade':('Parade',''),'rouler':('Rouler',''),'epaule':('Touche épaule',''),
  'parade2':('Parade,|puis direct','2'),'feinte2':('Feinte,|puis direct','2'),'rouler32':('Rouler, puis|crochet, direct','32'),'esq21':('Esquive, pivot,|crochet au corps','4'),
  'corde':('Corde :|rebond simple',''),'skip':('Boxer skip',''),'genoux':('Montées|de genoux',''),'talons':('Talons-fesses',''),'rebonds':('Rebonds|en garde',''),
  'chevilles':('Chevilles',''),'hanches':('Cercles|de hanches',''),'bras':('Cercles de bras',''),'buste':('Rotations|du buste',''),'squat':('Squat',''),'chenille':('Chenille',''),'fenterot':('Fente|et rotation',''),'dosrond':('Dos rond,|dos creux',''),'balance':('Balancements|de jambe',''),
