@@ -26,8 +26,8 @@ test('une vidéo est annoncée à trois vues seulement si son fichier est au nou
   expect(toutes.filter(v => cadence(v.src) !== (v.vues ? 24 : 30)).map(v => v.src)).toEqual([])
 })
 
-/** Consignes sans mouvement à montrer, ou dont la vidéo reste à créer */
-const SANS_VIDEO = [/^Marche/, /^Poignets/, /^Respire/, /^Mollets/, /^Épaules : un bras/, /^Hanches : grand pas/]
+/** La vidéo de la marche est sur place, mains hautes : ces deux consignes demandent autre chose */
+const SANS_VIDEO = [/^Marche active : deux pas/, /^Marche rapide/]
 test('chaque exercice de l’échauffement et du renfo a sa vidéo, et chaque vidéo son fichier', () => {
   for (const v of EXO_VIDEOS) for (const ext of ['mp4', 'jpg']) expect(files).toContain(`${v.src}.${ext}`)
   const tous = [...CIRCUITS, HAUT, CALME, CORDE, SANS_SAUT, ...MOBILITES.map(m => m.list), ...SANS_CORDE].flat()

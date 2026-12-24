@@ -61,3 +61,13 @@ sautsjabs sauts-jabs .84
 pasjabs pas-jabs 1.22
 assisjabs assis-jabs .26
 pompeslentes pompes-lentes 1.6
+contre2 contre2 1.10
+contre3 contre3 1.06
+esquive_int esquive-interieure .74
+carre carre .35
+marche marche .54
+poignets poignets .40
+respire respiration 2.5
+etirepaules etirement-epaules 1.95
+etirhanches etirement-hanches 2.8
+etirmollets etirement-mollets 2.8
