@@ -13,6 +13,7 @@ def activation(clip,ts):
     s=[np.abs(np.gradient([p[k] for p in P],.01)) for k in('lfa','pel','tho')]+[np.linalg.norm(np.gradient(F,.01,axis=0),axis=1)]
     g=1/(1+np.exp(-(tt-.30)/.02))*1/(1+np.exp((tt-.76)/.025))
     a=np.array([np.clip(x*g/(x*g).max(),0,1)**1.7 for x in s]).T
+    i=int(a[:,3].argmax()); h=(tt>=tt[i])&(tt<=clip.IMP+.035); a[h,3]=1; j=tt>clip.IMP+.035; a[j,3]=np.exp(-((tt[j]-clip.IMP-.035)/.05)**2)   # le bras reste allumé jusqu'à l'impact, puis s'éteint
     return np.stack([np.interp(ts,tt,a[:,k]) for k in range(4)],1)
 def glowmat(name,base,rough=.6):
     m,nt,b=pbr(name,None,rough); a=node(nt,'ShaderNodeVertexColor'); a.layer_name='act'; s=node(nt,'ShaderNodeSeparateColor'); nt.links.new(a.outputs[0],s.inputs[0])
