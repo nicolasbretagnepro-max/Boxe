@@ -61,6 +61,9 @@ def buildW(sc,clipname,clip,k):
         cy.light_linking.receiver_collection=co
         if os.environ.get('LIEN'):   # vues de la droite ou tournantes : aucune lampe ne se reflète dans le sol, le quadrillage garde sa teinte violette
             mg.light_linking.receiver_collection=co; cle.light_linking.receiver_collection=co
+            if os.environ.get('LIEN')=='2':   # caméra qui tourne ou placée derrière : les lampes d'appoint non plus
+                for q in sc.objects:
+                    if q.type=='LIGHT' and q not in (mg,cle,cy): q.light_linking.receiver_collection=co
             cs=area((-1.8,-3.2,3.2),(0,0,1),1.8,130,(.93,.92,1)); cs.visible_camera=False; cs.visible_glossy=False; so=bpy.data.collections.new('sol'); so.objects.link(bpy.data.objects['sol']); cs.light_linking.receiver_collection=so
             br=[n for n in nt.nodes if n.type=='TEX_BRICK'][0]; nt.links.new(br.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=float(os.environ.get('GRILLE',.30))
     for p in('body','boots','sole'): attr_rest(F.o[p],C['parts'][p]['v'])

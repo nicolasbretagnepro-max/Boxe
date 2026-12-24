@@ -1,7 +1,7 @@
 """Vidéo finale d'un geste, au format de l'app : 720x1280, trois vues synchronisées, style futuriste.
 filmF.py <geste> [images...]  -> out/F_<geste>/ (reprise possible). ECH=n : échantillons."""
 import sys,os,time,importlib,json
-os.environ['LIEN']='1'
+os.environ['LIEN']='2' if sys.argv[1]=='garde' or __import__('re').search(r'(?m)^(from|import) (gym|appui|squat)\b',open(os.path.join(os.path.dirname(os.path.abspath(__file__)),sys.argv[1]+'.py')).read()) else '1'   # 2 : aucun reflet de lampe au sol
 from lookD import *; from PIL import Image
 c=sys.argv[1]; clip=importlib.import_module(c); FPS=24; END=clip.END; D=os.path.abspath(f'out/F_{c}')+'/'; os.makedirs(D,exist_ok=True)
 def ral(a,b,k): n=int(round((b-a)*FPS*k)); return [a+(b-a)*i/n for i in range(n)]
