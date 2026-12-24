@@ -12,7 +12,7 @@ const MAINS = new Set(['poignets'])
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: MAINS.has(src) ? 'mains' as const : true as const }) })
 
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('genoux hanches talons rebonds bras buste chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 carre marche etirement-epaules etirement-mollets demi-squat chaise-mur planche-courte serviette marche-rapide marche-avant-arriere'.split(' '))
+const ATTENTE = new Set('genoux hanches talons rebonds bras buste chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute rowing woodchop fente goblet pont squat-jabs sauts-jabs pas-jabs assis-jabs pompes-lentes contre2 carre marche etirement-epaules etirement-mollets demi-squat chaise-mur planche-courte serviette marche-rapide marche-avant-arriere'.split(' '))
 const pret = (v: Video) => !ATTENTE.has(v.src)
 /** La vidéo faite pour ce geste ; en attendant, celles qui s'en approchent */
 const ou = (v: Video, ...sinon: Video[]) => (pret(v) ? [v] : sinon)
@@ -67,7 +67,7 @@ export const VIDEOS: Record<string, Video[]> = {
   c123: [V('c123', '1-2-3', 'Le direct charge la hanche avant : le crochet part de là, sans s’arrêter')],
   shoulder: [V('epaule', 'Touche épaule', 'Contre son direct : l’épaule monte au menton, le buste tourne vers la droite, son poing glisse dessus')],
   retrait: [V('retrait', 'Retrait', 'Contre son jab : le poids passe derrière, les pieds ne bougent pas')],
-  esq4: [V('esq21', 'Contre au corps', 'Ton exercice du 21/12 : esquive et pas ensemble, pivot, crochet sous son bras')],
+  esq4: [V('esq21', 'Contre au corps', 'Esquive et pas ensemble, pivot, crochet sous son bras')],
   pivot: [PIVOT],
   jabpivot: [V('jabpivot', 'Jab + pivot', 'Le poing revient d’abord, puis pivot de 45°')],
   c12piv: [V('c12piv', '1-2 + pivot', 'Les poings reviennent, puis pivot. Tracé au sol : les pieds au départ')],
