@@ -10,7 +10,9 @@ import { attendMedecin, uid, type Draft } from '../logic/state'
 import { saveTake } from '../logic/videos'
 import { go, useStore } from '../store'
 import { durText, fmt, Icon, Schema } from '../ui/common'
+import { exoDe } from '../data/videos'
 import Demo from '../ui/Demo'
+import Exos from '../ui/Exos'
 import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import Medecin from '../ui/Medecin'
@@ -380,7 +382,8 @@ export default function Player() {
   const coach = prio && (p.tag === 'priorite' || prio.geste === p.g) ? `Coach : « ${prio.text} »` : ''
   const rappel = TECHNIQUE.includes(p.pk) ? [coach, prio?.fil].filter(Boolean).join(' ') : ''
   const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
-  const demo = froid ? null : <Demo g={p.demo ?? p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  // corde et cardio : la vidéo suit la consigne du round
+  const demo = froid ? null : <Demo g={p.demo ?? p.g} video={exoDe(consigne)}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   // en shadow, les consignes et les annonces passent avant la démonstration
   const shadow = aDesAnnonces(p)
   const annonces = annoncesDe(p, upcoming).length > 0
@@ -492,7 +495,7 @@ export default function Player() {
       </div>
       <div className={'s-cue' + (annonces ? ' avec-annonces' : '')}>
         {showList
-          ? <ul className="clean">{p.list.map(x => <li key={x}>{x}</li>)}</ul>
+          ? <Exos list={p.list} simple />
           : call ? <><div className="num s-call">{call.mot}</div><div className="ink2">{call.aide}</div></>
           : <div className="num" style={{ fontSize: annonces ? Math.min(30, cueSize(consigne)) : cueSize(consigne) }}>{consigne}</div>}
         {annonces && <Rythme />}
@@ -541,7 +544,7 @@ export default function Player() {
         <h1 style={{ fontSize: 44, lineHeight: 1 }}>{p.t}</h1>
         <div style={{ fontSize: 18, fontWeight: 600 }}>{consigne}</div>
       </div>
-      <ol className="s-keys">{p.list.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+      <Exos list={p.list} />
       {physique}
       {(animKey || G) && !['test', 'renfo', 'mobil'].includes(p.g ?? '') && demo}
       {msg}
@@ -583,7 +586,7 @@ export default function Player() {
       </div>
       <h1 style={{ fontSize: titre.length > 26 ? 36 : 46, lineHeight: 1 }}>{titre}</h1>
     </div>
-    <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
+    <Exos list={keys} />
     {physique}
     {counts(p) && froid && <div className="s-count"><b>Compte tes 5 premiers essais.</b> On vérifie ce qui est resté, avant de retravailler le geste.</div>}
     {counts(p) && !froid && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {p.ok ?? UNITS[p.g!][1]}</div>}

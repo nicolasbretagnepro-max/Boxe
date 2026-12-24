@@ -1,30 +1,38 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { videosOf } from '../data/videos'
+import { videosOf, type Video } from '../data/videos'
 import { Icon } from './common'
 
 /**
  * Démonstration d'un geste : la vidéo si elle existe, en boucle et sans le son, sinon l'animation.
  * Sans réseau, on retombe sur l'animation.
  */
-export default function Demo({ g, children, note }: { g?: string | null; children?: ReactNode; /** affiche ce que montre la vidéo */ note?: boolean }) {
-  const list = videosOf(g)
+export default function Demo({ g, video, children, note, titre, onClose }: {
+  g?: string | null; /** une vidéo précise, à la place de celles du geste */ video?: Video; children?: ReactNode
+  /** affiche ce que montre la vidéo */ note?: boolean
+  /** ouverte en grand depuis une liste : le bouton la ferme */ onClose?: () => void; titre?: string
+}) {
+  const list = video ? [video] : videosOf(g)
   const [i, setI] = useState(0)
   const [ko, setKo] = useState(false)
   const [slow, setSlow] = useState(false)
   const [play, setPlay] = useState(true)
   /** vidéo sur tout l'écran : les trois vues sont trop petites dans la fiche */
-  const [grand, setGrand] = useState(false)
+  const [agrandie, setGrand] = useState(false)
+  const grand = agrandie || !!onClose
   const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => { setI(0); setKo(false); setGrand(false) }, [g])
+  useEffect(() => { setI(0); setKo(false); setGrand(false) }, [g, video])
   useEffect(() => {
-    if (!grand) return
+    if (!agrandie) return
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setGrand(false) }
     addEventListener('keydown', esc)
     return () => removeEventListener('keydown', esc)
-  }, [grand])
+  }, [agrandie])
   const v = list[Math.min(i, list.length - 1)]
   useEffect(() => { if (ref.current) ref.current.playbackRate = slow ? 0.5 : 1 }, [slow, v?.src])
 
+  if (ko && onClose) return (
+    <div className="demo"><div className="demo-stage grand"><p>La vidéo ne se charge pas. Vérifie ta connexion.</p><button className="demo-big" onClick={onClose}>{Icon.left}Fermer</button></div></div>
+  )
   if (!v || ko) return <>{children}</>
   const toggle = () => {
     const el = ref.current
@@ -40,8 +48,9 @@ export default function Demo({ g, children, note }: { g?: string | null; childre
             onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
           {!play && <span className="anim-play" aria-hidden="true">▶</span>}
         </button>
-        <button className="demo-big" aria-label={grand ? 'Réduire la vidéo' : 'Agrandir la vidéo'} onClick={() => setGrand(!grand)}>{grand ? <>{Icon.left}Réduire</> : Icon.expand}</button>
+        <button className="demo-big" aria-label={onClose ? 'Fermer la vidéo' : grand ? 'Réduire la vidéo' : 'Agrandir la vidéo'} onClick={() => (onClose ? onClose() : setGrand(!grand))}>{grand ? <>{Icon.left}{onClose ? 'Fermer' : 'Réduire'}</> : Icon.expand}</button>
         <button className="demo-slow" aria-pressed={slow} onClick={() => setSlow(!slow)}>Ralenti</button>
+        {titre && <p className="demo-titre">{titre}</p>}
       </div>
       {list.length > 1 && (
         <div className="row demo-pick" role="group" aria-label="Choix de la vidéo">

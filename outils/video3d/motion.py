@@ -61,19 +61,19 @@ def solve(P,com=None):
     # jambes
     for s in 'LR':
         k=s.lower(); th,hh=P[k+'fa'],P[k+'fh']; b=np.array([P[k+'fx'],P[k+'fy'],P.get(k+'fz',0.)+np.interp(P[k+'fh'],[.09,.12,.17,.19],[0,.005,.0165,.022])])   # talon très haut : on roule vers les orteils, la semelle ne traverse pas le sol
-        Ld=.215; pit=np.degrees(np.arcsin(np.clip(hh/Ld,0,.9))); Df=Rz(th)@Rx(pit)
+        Ld=.215; pit=np.degrees(np.arcsin(np.clip(hh/Ld,0,.9))); pit=P.get(k+'fp',pit); Df=P.get(k+'fD',Rz(th)@Rx(pit))   # fD : pied posé autrement (sur la tranche, orteils tendus)
         # pivot sur l'avant-pied : le point sous les métatarses reste au sol
         an=b+Df@(J('foot.'+s)-ball[s])
         child('pelvis.'+s,Dp); hipj='upperleg01.'+s; hp=pos['pelvis.'+s]+Dp@(H0[ix[hipj]]-H0[ix['pelvis.'+s]])
         l1=np.linalg.norm(J('lowerleg01.'+s)-J(hipj)); l2=np.linalg.norm(J('foot.'+s)-J('lowerleg01.'+s))
         d=an-hp; L=np.linalg.norm(d); Lc=min(L,(l1+l2)*.9995); u=d/L
-        kd=Rz(P.get(k+'ka', .65*th+.35*P['pel']))@np.array([0,-1.,0]); kd=nz(kd-u*(kd@u))
+        kd=Rz(P.get(k+'ka', .65*th+.35*P['pel']))@np.array([0,-1.,0]); kd=P.get(k+'kd',kd); kd=nz(kd-u*(kd@u))
         a=(l1*l1-l2*l2+Lc*Lc)/(2*Lc); h=np.sqrt(max(l1*l1-a*a,0)); kn=hp+u*a+kd*h
         fw=np.array([0,-1.,0])
         Du=basis(kn-hp,kd)@basis(J('lowerleg01.'+s)-J(hipj),fw).T; Ds=basis(an-kn,kd)@basis(J('foot.'+s)-J('lowerleg01.'+s),fw).T
         Sw=swing(Dp,J('lowerleg01.'+s)-J(hipj),kn-hp)
         child(hipj,slerp(Sw,Du,.55)); child('upperleg02.'+s,Du); child('lowerleg01.'+s,Ds); child('lowerleg02.'+s,slerp(Ds,swing(Df,J('foot.'+s)-J('lowerleg02.'+s),an-kn),.5)); child('foot.'+s,Df)
-        Dtoe=Rz(th)
+        Dtoe=P.get(k+'fD',Rz(th))
         for n in names:
             if n.startswith('toe') and n.endswith(s): child(n,Dtoe)
         out['knee'+s]=180-np.degrees(np.arccos(np.clip((l1*l1+l2*l2-Lc*Lc)/(2*l1*l2),-1,1))); out['over'+s]=L-(l1+l2)
@@ -94,17 +94,17 @@ def solve(P,com=None):
             q=np.cos(r(ro))*hz+np.sin(r(ro))*up; E=S+u*l1; f=-np.cos(r(be))*u+np.sin(r(be))*q; Wp=E+f*l2; bend=q
         else:
             ref=pos['head']+Dh@(np.array([0,-.0,0])); Hy=Rz(P['hyaw'])
-            tl,tf,tu=P[k+'w']; Wp=ref+Hy@np.array([tl,-tf,tu]); d=Wp-S; L=np.linalg.norm(d); Lc=np.clip(L,abs(l1-l2)+.02,(l1+l2)*.999); u=d/L; Wp=S+u*Lc
+            tl,tf,tu=P[k+'w']; Wp=P[k+'ww'] if k+'ww' in P else ref+Hy@np.array([tl,-tf,tu]); d=Wp-S; L=np.linalg.norm(d); Lc=np.clip(L,abs(l1-l2)+.02,(l1+l2)*.999); u=d/L; Wp=S+u*Lc
             pl=P[k+'e']; q=Dt@np.array([pl[0],-pl[1],pl[2]]); q=nz(q-u*(q@u)); a=(l1*l1-l2*l2+Lc*Lc)/(2*Lc); E=S+u*a+q*np.sqrt(max(l1*l1-a*a,0)); f=nz(Wp-E)
         ua=nz(E-S); f=nz(Wp-E); n=nz(np.cross(ua,f)); n0=nz(np.cross(e0-s0,w0-e0))
         Du=basis(ua,n)@basis(e0-s0,n0).T; Dfa=basis(f,n)@basis(w0-e0,n0).T
         Sw=swing(D['shoulder01.'+s],e0-s0,ua)
         child('upperarm01.'+s,slerp(Sw,Du,.5)); child('upperarm02.'+s,Du); child('lowerarm01.'+s,Dfa)
-        bk=np.array(P[k+'b']); bk=Dt@np.array([bk[0],-bk[1],bk[2]]) if P.get(k+'bl') else np.array([bk[0],-bk[1],bk[2]]); y=nz(bk-f*(bk@f)); x=np.cross(y,f); Gf=np.stack([x,y,f],1)
+        bk=np.array(P[k+'b']); bk=Dt@np.array([bk[0],-bk[1],bk[2]]) if P.get(k+'bl') else np.array([bk[0],-bk[1],bk[2]]); bk=P[k+'gh'][:,1] if k+'gh' in P else bk; y=nz(bk-f*(bk@f)); x=np.cross(y,f); Gf=np.stack([x,y,f],1)
         # torsion de l'avant-bras : repère du gant au repos ~ dos de la main vers l'extérieur
         z0=nz(w0-e0); y0=np.array([sg*.75,.0,.66]); y0=nz(y0-z0*(y0@z0)); Dw=Gf@np.stack([np.cross(y0,z0),y0,z0],1).T
-        child('lowerarm02.'+s,slerp(Dfa,Dw,.55)); child('wrist.'+s,Dw)
-        out['S'+s]=S;out['E'+s]=E;out['W'+s]=Wp;out['G'+s]=(Wp+f*.0,Gf);out['fist'+s]=Wp+f*.12; out['elb'+s]=np.degrees(np.arccos(np.clip(-ua@f,-1,1)))
+        child('lowerarm02.'+s,slerp(Dfa,Dw,.55)); child('wrist.'+s,P[k+'gh']@np.stack([np.cross(y0,z0),y0,z0],1).T if k+'gh' in P else Dw)   # gh : main posée au sol, orientation donnée
+        out['S'+s]=S;out['E'+s]=E;out['W'+s]=Wp;out['G'+s]=(Wp+f*.0,P.get(k+'gh',Gf));out['fist'+s]=Wp+P[k+'gh'][:,2]*.10 if k+'gh' in P else Wp+f*.12; out['elb'+s]=np.degrees(np.arccos(np.clip(-ua@f,-1,1)))
     for i,n in enumerate(names):
         if n not in D: child(n,D[names[par[i]]])
     tr=.5*pos['spine05']+.5*pos['neck01']; Hd=pos['head']+Dh@np.array([0,-.02,.08])
