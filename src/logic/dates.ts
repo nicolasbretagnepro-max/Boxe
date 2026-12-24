@@ -40,6 +40,8 @@ export const fmtDate = (s: string) => {
   const d = parse(s)
   return `${d.getDate()} ${MOIS[d.getMonth()]}`
 }
+/** Une date en fin de phrase : « 31 déc. » ne prend pas un second point */
+export const finDate = (s: string) => fmtDate(s).replace(/\.$/, '') + '.'
 export const fmtLong = (s: string) => {
   const t = fmtDate(s)
   const n = dayName(s)

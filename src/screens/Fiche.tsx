@@ -3,8 +3,9 @@ import Anim, { hasAnim } from '../anim/Anim'
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
 import { ALL_SEANCES } from '../data/seances'
-import { allClub, repsHistory } from '../logic/coach'
-import { fmtDate, today } from '../logic/dates'
+import { allClub, FROID, repsHistory } from '../logic/coach'
+import { finDate, fmtDate, today } from '../logic/dates'
+import { attendMedecin } from '../logic/state'
 import { ETAPES, gesteLevel, miniDraft, notionOf } from '../logic/pratique'
 import { back, go, useStore } from '../store'
 import { Icon, Schema } from '../ui/common'
@@ -111,14 +112,16 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
         <ul className="etapes">
           {ETAPES.map((e, j) => <li key={e} className={j < level ? 'on' : ''}><i aria-hidden="true">{j < level ? '✓' : ''}</i><span>{e}<span className="sr">{j < level ? ', fait' : ', à venir'}</span></span></li>)}
         </ul>
+        <p className="small ink2" style={{ margin: 0 }}>En séance : 4 réussis sur 5. À froid : 4 sur 5 en début de séance, sans démonstration, à {FROID} dates différentes.</p>
         <p className="ink2" style={{ margin: 0 }}>
-          {hist.length > 0 ? `Dernière note : ${Math.round(hist[hist.length - 1].pct / 10)} sur 10 en moyenne, le ${fmtDate(hist[hist.length - 1].date)}.` : 'Pas encore de note sur ce geste.'}
-          {p?.nextReview ? ` Prochain rappel le ${fmtDate(p.nextReview)}.` : ''}
+          {hist.length > 0 ? `Dernière note : ${Math.round(hist[hist.length - 1].pct / 10)} sur 10 en moyenne, le ${finDate(hist[hist.length - 1].date)}` : 'Pas encore de note sur ce geste.'}
+          {level === 2 && p?.froid?.length ? ` Réussi à froid ${p.froid.length} fois sur ${FROID}.` : ''}
+          {p?.nextReview ? ` Prochain rappel le ${finDate(p.nextReview)}` : ''}
         </p>
         {notes.map(c => <p key={c.id} className="ink2" style={{ margin: 0 }}><b style={{ color: 'var(--ink)' }}>Ton coach, le {fmtDate(c.date)} :</b> « {c.correction} »</p>)}
       </>}
 
-      {n && <>
+      {n && !attendMedecin(state) && <>
         <div className="grow" />
         <div className="s-go"><button className="btn big" onClick={practice}>{Icon.play}M'entraîner 5 min</button></div>
       </>}

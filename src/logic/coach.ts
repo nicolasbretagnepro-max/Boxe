@@ -1,17 +1,19 @@
 import { GESTES, GRADED } from '../data/gestes'
 import { SEANCES } from '../data/seances'
-import { avecPompes, CIRCUITS, HAUT, MOBILITES, REVEIL, REVEIL_HAUT, SANS_CORDE } from '../data/physique'
+import { adapte, adapteMobilite, avecPompes, CIRCUITS, HAUT, MOBILITES, REVEIL, REVEIL_HAUT, SANS_CORDE, SANS_SAUT, sansSaut, titreDe, type Physique } from '../data/physique'
 import type { Seance, Step } from '../data/types'
-import { addDays, diffDays, weekStart } from './dates'
+import { addDays, diffDays } from './dates'
 import { CLUB_NOTES } from '../data/journal'
+import { UNITS } from './pratique'
 import type { AppState, ClubLog, GesteProgress, SessionLog } from './state'
 
 /* ---------- Journal du club ---------- */
 
-/** Entrées notées par Claude (dans le code) + entrées ajoutées à la main dans l'app */
+/** Entrées ajoutées dans l'app + celles notées par Claude (dans le code), affichées seulement si « C'est mon carnet » est activé */
 export function allClub(state: AppState): ClubLog[] {
-  const ids = new Set(CLUB_NOTES.map(c => c.id))
-  return [...CLUB_NOTES, ...state.club.filter(c => !ids.has(c.id))].sort((a, b) => (a.date < b.date ? 1 : -1))
+  const notes = state.settings.carnet ? CLUB_NOTES : []
+  const ids = new Set(notes.map(c => c.id))
+  return [...notes, ...state.club.filter(c => !ids.has(c.id))].sort((a, b) => (a.date < b.date ? 1 : -1))
 }
 
 /* ---------- Priorité de la semaine ---------- */
@@ -33,17 +35,24 @@ export function currentPriority(club: ClubLog[], today: string): Priority | null
   return c ? { text: c.correction.trim(), geste: c.geste, date: c.date, ...(c.fil ? { fil: c.fil } : {}) } : null
 }
 
+/** La correction du coach à suivre, pour qui va en club */
+export const prioriteClub = (state: AppState, d: string): Priority | null =>
+  state.settings.club ? currentPriority(allClub(state), d) : null
+
 /* ---------- Programme ---------- */
 
-/** Toutes les séances sont validées : l'app passe en entretien */
-export const levelDone = (state: AppState) => SEANCES.every(s => state.seances[s.id] === 'ok')
+/** Séance validée, ou passée parce que déjà maîtrisée */
+export const passee = (state: AppState, id: number) => ['ok', 'skip'].includes(state.seances[id])
+
+/** Plus aucune séance à découvrir : l'app passe en entretien */
+export const levelDone = (state: AppState) => SEANCES.every(s => passee(state, s.id))
 
 /**
  * La première séance non validée. Une fois le niveau fini, on entretient : d'abord la séance
  * qui contient le plus de gestes à reprendre, puis celle qui n'a pas été faite depuis le plus longtemps.
  */
 export function nextSeance(state: AppState): Seance {
-  const todo = SEANCES.find(s => state.seances[s.id] !== 'ok')
+  const todo = SEANCES.find(s => !passee(state, s.id))
   if (todo) return todo
   const weak = (s: Seance) => s.focus.filter(g => state.gestes[g]?.status === 'learning').length
   const last = (s: Seance) => state.sessions.reduce((a, x) => (x.seanceId === s.id && x.date > a ? x.date : a), '')
@@ -54,18 +63,33 @@ export function nextSeance(state: AppState): Seance {
 /* ---------- Rappels espacés ---------- */
 
 const INTERVALS = [3, 7, 14, 30, 60]
+/** Réussis sur 5 pour qu'un geste tienne */
+export const REUSSI = 4
+/** Dates différentes à réussir à froid */
+export const FROID = 2
 
-export function validateGeste(p: GesteProgress | undefined, today: string): GesteProgress {
-  return { status: 'acquired', validatedAt: p?.validatedAt ?? today, interval: INTERVALS[0], nextReview: addDays(today, INTERVALS[0]) }
-}
+/** Où en est un geste : 0 pas commencé, 1 à travailler, 2 tient en séance, 3 tient à froid */
+export const etatGeste = (p: GesteProgress | undefined): 0 | 1 | 2 | 3 =>
+  !p ? 0 : p.status === 'learning' ? 1 : (p.froid?.length ?? 0) >= FROID ? 3 : 2
 
-/** Résultat d'un rappel : réussi → intervalle suivant, raté → le geste repasse en cours et revient dès la séance suivante */
-export function reviewGeste(p: GesteProgress | undefined, success: boolean, today: string): GesteProgress {
-  if (!p || p.status !== 'acquired') return success ? validateGeste(p, today) : { ...p, status: 'learning', interval: undefined, nextReview: addDays(today, 1) }
-  if (!success) return { ...p, status: 'learning', interval: undefined, nextReview: addDays(today, 1) }
-  const i = INTERVALS.indexOf(p.interval ?? INTERVALS[0])
-  const next = INTERVALS[Math.min(i + 1, INTERVALS.length - 1)]
-  return { ...p, interval: next, nextReview: addDays(today, next) }
+/**
+ * Une note de 0 à 5 sur un geste.
+ * En séance, 4 sur 5 : le geste tient, à revoir à froid dans 3 jours.
+ * À froid, 4 sur 5 : le rappel suivant s'éloigne ; à la deuxième date, le geste tient à froid.
+ * En dessous, il recule d'une étape et revient dès la prochaine séance.
+ */
+export function noterGeste(p: GesteProgress | undefined, n: number, froid: boolean, today: string): GesteProgress {
+  const etat = etatGeste(p)
+  if (n < REUSSI) {
+    const demain = addDays(today, 1)
+    return etat === 3 ? { ...p!, froid: [], interval: INTERVALS[0], nextReview: demain }
+      : { ...p, status: 'learning', froid: undefined, interval: undefined, nextReview: demain }
+  }
+  // réussir en séance un geste qui tient déjà ne dit rien de plus : seul un essai à froid le confirme
+  if (!froid && etat >= 2) return p!
+  if (etat < 2) return { status: 'acquired', validatedAt: p?.validatedAt ?? today, froid: froid ? [today] : [], interval: INTERVALS[0], nextReview: addDays(today, INTERVALS[0]) }
+  const next = INTERVALS[Math.min(INTERVALS.indexOf(p!.interval ?? INTERVALS[0]) + 1, INTERVALS.length - 1)]
+  return { ...p!, froid: [...new Set([...(p!.froid ?? []), today])].slice(0, FROID), interval: next, nextReview: addDays(today, next) }
 }
 
 /** Rappel dû : la date est passée, ou le geste a déjà été validé puis raté (anciennes données sans date) */
@@ -81,9 +105,15 @@ export function dueReviews(gestes: Record<string, GesteProgress>, today: string,
     .map(([k]) => k)
 }
 
-/** Les rappels à juger en fin de séance : tout geste dû travaillé aujourd'hui, hors gestes du jour (jugés par le critère) */
-export const reviewsToJudge = (gestes: Record<string, GesteProgress>, steps: Step[], focus: string[], today: string): string[] =>
-  [...new Set(steps.map(s => s.g))].filter((g): g is string => !!g && !focus.includes(g) && isDue(gestes[g], today))
+/** Étape de rappel à froid ajoutée par l'app */
+export const aFroid = (s: Step) => s.tag === 'rappel'
+
+/** Les gestes à noter en fin de séance : 2 au plus, travaillés aujourd'hui et qui ne tiennent pas encore. Ceux du jour d'abord. */
+export const gestesANoter = (gestes: Record<string, GesteProgress>, steps: Step[], focus: string[]): string[] => {
+  const vus = steps.filter(s => counts(s) && !aFroid(s)).map(s => s.g!)
+  const froids = steps.filter(aFroid).map(s => s.g)
+  return [...new Set([...focus.filter(g => vus.includes(g)), ...vus])].filter(g => !froids.includes(g) && etatGeste(gestes[g]) < 2).slice(0, 2)
+}
 
 /** Avis tiré des répétitions comptées ; null si rien n'a été compté */
 export const reviewFromReps = (r: [number, number] | undefined): boolean | null => (r && r[1] ? r[0] / r[1] >= 0.8 : null)
@@ -103,6 +133,8 @@ export interface BuildOptions {
   corde?: boolean
   /** niveau de pompes (data/physique.ts) */
   pompes?: number
+  /** ce que le corps et le matériel permettent ; absent : aucune adaptation */
+  physique?: Physique
   /** geste complexe : étapes déjà franchies */
   palier?: number
 }
@@ -113,7 +145,7 @@ function cutRounds(s: Step, n: number): Step {
   const rt = s.rt && (s.film || s.filmAll ? [...s.rt.slice(0, n - 1), s.rt[s.n - 1]] : s.rt.slice(0, n))
   return { ...s, n, rt }
 }
-const isCorde = (s: Step) => s.g === 'corde' || s.g === 'cardio'
+const isCorde = (s: Step) => s.g === 'corde' || s.g === 'cardio' || s.t === SANS_SAUT.t
 const FREE = 'Libre : reprends ce qui a été le plus dur.'
 
 
@@ -145,7 +177,7 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
         if (s.pk === 'situation') return cutRounds(s, 2)
         // version courte : un bloc qui échauffe et renforce remplace la corde et le circuit (sauf au bilan)
         if (s.g === 'corde') return seance.id === 8 ? { ...s, n: Math.min(s.n, 2) } : {
-          ...s, t: o.noLegs ? 'Pompes et planche' : 'Burpees, pompes, planche', w: 120, n: 1, r: 15, g: 'renfo', rt: undefined, v: undefined,
+          ...s, t: '', w: 120, n: 1, r: 15, g: 'renfo', rt: undefined, v: undefined,
           cue: 'Sans te presser : il faut être chaud, pas fatigué', list: o.noLegs ? REVEIL_HAUT : REVEIL,
         }
         if (s.g === 'mobil') return { ...s, w: 150 }
@@ -166,7 +198,18 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   if (o.corde === false) {
     steps = steps.map(s => (s.g === 'corde' ? { ...s, t: 'Cardio sans corde', g: 'cardio', cue: 'Réceptions souples, sans bruit', list: ['Sur la pointe des pieds', 'Mains en garde, épaules relâchées'], v: undefined, rt: SANS_CORDE[tour % SANS_CORDE.length] } : s))
   }
-  steps = steps.map(s => ({ ...s, list: avecPompes(s.list, o.pompes) }))
+  const ph = o.physique
+  if (ph) {
+    steps = steps.map(s => {
+      if (s.g === 'mobil') { const list = adapteMobilite(s.list, ph); return list.join() === s.list.join() ? s : { ...s, list, cue: 'Délie tout, sans forcer' } }
+      if (s.g === 'renfo') return { ...s, n: ph.doux ? 1 : s.n, list: adapte(s.list, ph, !o.noLegs) }
+      // ni corde ni rebonds quand un tendon ou un genou fait mal
+      if (isCorde(s) && sansSaut(ph)) return { ...s, ...SANS_SAUT, g: null, v: undefined }
+      return s
+    })
+  }
+  // version courte : le titre dit ce qu'il y a vraiment dans le bloc
+  steps = steps.map(s => ({ ...s, t: s.t || titreDe(s.list), list: avecPompes(s.list, o.pompes) }))
 
   const p = o.priority
   // la séance 8 est un bilan : on n'y ajoute pas d'exercice
@@ -229,12 +272,15 @@ function fitDuration(steps: Step[], minutes: number, focus: string[]): Step[] {
   return steps
 }
 
+/** Rappel à froid : juste après l'échauffement, sans démonstration ni travail du geste avant */
 function addReview(steps: Step[], o: BuildOptions): Step[] {
-  const raps = o.reviews.filter(g => GESTES[g] && !steps.some(s => s.g === g)).map((g): Step => {
+  // le rappel prévu par la séance sur le même geste laisse sa place
+  steps = steps.filter(s => s.pk !== 'rappel' || !s.g || !o.reviews.includes(s.g))
+  const raps = o.reviews.filter(g => GESTES[g] && !steps.some(s => s.g === g && s.b !== 'Priorité coach')).map((g): Step => {
     const G = GESTES[g]
     return {
-      b: 'Rappel', t: G.n, w: o.reviews.length > 1 ? 90 : 120, n: 1, r: 0, pk: 'rappel', g,
-      cue: G.ok, list: G.drill?.list ?? ['Séries de 10 à vitesse normale', 'Un seul point à surveiller : la consigne ci-dessus'],
+      b: 'Rappel', t: G.n, w: 60, n: 1, r: 0, pk: 'rappel', g,
+      cue: 'De mémoire, sans revoir la démonstration', list: ['5 essais à vitesse normale, une pause en garde après chacun', `Réussi si : ${UNITS[g]?.[1] ?? G.ok}`, 'Après les 5 essais, continue tranquillement jusqu’au bip'],
       sch: G.sch ?? undefined, v: G.v, tag: 'rappel',
     }
   })
@@ -264,36 +310,11 @@ export const counts = (s: Step) => !!s.g && GRADED.includes(s.g) && (['ralentir'
 /* ---------- Régularité et progression ---------- */
 
 /**
- * Semaines de suite avec l'objectif atteint (la semaine en cours compte dès qu'elle est complète).
- * Un joker par mois : une semaine manquée entre deux semaines réussies ne casse pas la série, sans s'y ajouter.
+ * Pratiques du mois (« 2026-12 ») : séances, 5 minutes et cours comptent. Un simple total : rien à perdre en s'arrêtant.
  */
-export function serie(state: AppState, today: string): { semaines: number; joker: boolean } {
-  const per = state.settings.homePerWeek
-  const byWeek = new Map<string, number>()
-  for (const x of state.sessions) {
-    if (!x.completed || x.mini) continue
-    const w = weekStart(x.date)
-    byWeek.set(w, (byWeek.get(w) ?? 0) + 1)
-  }
-  const ok = (w: string) => (byWeek.get(w) ?? 0) >= per
-  const mois = (w: string) => w.slice(0, 7)
-  const pris = new Set<string>()
-  const ici = weekStart(today)
-  let w = ok(ici) ? ici : addDays(ici, -7), semaines = 0
-  for (;;) {
-    if (ok(w)) semaines++
-    else if (!pris.has(mois(w)) && ok(addDays(w, -7))) pris.add(mois(w))
-    else break
-    w = addDays(w, -7)
-  }
-  return { semaines, joker: !pris.has(mois(ici)) }
-}
-
-export const weekStreak = (state: AppState, today: string): number => serie(state, today).semaines
-
-export function weekCount(state: AppState, today: string): number {
-  const w = weekStart(today)
-  return state.sessions.filter(x => x.completed && !x.mini && weekStart(x.date) === w).length
+export function pratiques(state: AppState, mois: string): number {
+  const du = (d: string) => d.startsWith(mois)
+  return state.sessions.filter(x => x.completed && du(x.date)).length + allClub(state).filter(c => du(c.date)).length
 }
 
 /** Pourcentage de répétitions propres sur un geste, séance par séance */

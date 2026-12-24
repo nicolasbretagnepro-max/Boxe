@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { GESTES, GRADED } from '../data/gestes'
-import { isDue, repsHistory, reviewFromReps, reviewGeste, reviewsToJudge, validateGeste, weekStreak } from '../logic/coach'
-import { fmtDate, fmtLong, today } from '../logic/dates'
+import { aFroid, etatGeste, FROID, gestesANoter, noterGeste, pratiques, repsHistory, REUSSI } from '../logic/coach'
+import { finDate, fmtDate, fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { notionOf } from '../logic/pratique'
-import { uid, type AppState, type Draft, type Feel } from '../logic/state'
+import { uid, type AppState, type Draft, type Feel, type GesteProgress } from '../logic/state'
 import { go, useStore } from '../store'
 import { Icon } from '../ui/common'
+import Note5 from '../ui/Note5'
 
 export default function Fin() {
   const { state, update } = useStore()
   const pos = state.pos
   const [met, setMet] = useState<boolean | null>(null)
-  const [kept, setKept] = useState<Record<string, boolean>>({})
+  const [notes, setNotes] = useState<Record<string, number | undefined>>({})
   const [feel, setFeel] = useState<Feel | null>(null)
   if (!pos) {
     return <div className="wrap full"><h1>Pas de séance en cours</h1><a className="btn" href="#/today">Retour à l'accueil</a></div>
@@ -24,42 +25,40 @@ export default function Fin() {
   const need = q.id === 8 ? 4 : 3
   const missing = (q.must ?? []).filter(k => !pos.checks[k])
   const suggested = score >= need && !missing.length
+  const avis = !q.criteria.length ? '' : `Tu as coché ${score} critère${score > 1 ? 's' : ''} sur ${q.criteria.length}${suggested ? ' : tu peux valider.' : '.'}`
   const allReps = Object.values(pos.reps).reduce((a, [o, n]) => [a[0] + o, a[1] + n], [0, 0])
   const pct = allReps[1] ? Math.round((100 * allReps[0]) / allReps[1]) : null
   const chartG = q.focus.find(g => pos.reps[g]?.[1]) ?? Object.keys(pos.reps)[0] ?? null
   const hist = chartG ? [...repsHistory(state, chartG, 5), ...(pos.reps[chartG]?.[1] ? [{ date: pos.date, pct: Math.round((100 * pos.reps[chartG][0]) / pos.reps[chartG][1]) }] : [])] : []
   const minutes = Math.max(1, Math.round(pos.worked / 60))
-  const finalMet = met ?? suggested
   // une séance reprise plus tard compte le jour où elle est finie
   const day = today()
-  const reviews = reviewsToJudge(state.gestes, plan.steps, q.focus, pos.date)
-  const verdict = (g: string) => kept[g] ?? reviewFromReps(pos.reps[g])
+  const aNoter = gestesANoter(state.gestes, plan.steps, q.focus)
+  // la note d'un rappel à froid est donnée pendant l'exercice : seul le premier essai compte
+  const froids = plan.steps.filter(aFroid).flatMap(s => {
+    const m = (pos.marks ?? []).find(x => x.g === s.g && x.froid)
+    return m ? [{ g: m.g, n: m.n / 2, apres: noterGeste(state.gestes[m.g], m.n / 2, true, day) }] : []
+  })
 
   const finish = () => {
     update((s): AppState => {
       const gestes = { ...s.gestes }
-      if (finalMet) for (const g of q.focus) {
-        if (gestes[g]?.status !== 'acquired') gestes[g] = validateGeste(gestes[g], day)
-        else if (isDue(gestes[g], day)) gestes[g] = reviewGeste(gestes[g], true, day)
-      }
-      if (!finalMet) for (const g of q.focus) if (!gestes[g]) gestes[g] = { status: 'learning' }
-      // sans réponse ni répétition comptée, le rappel reste dû
-      for (const g of reviews) {
-        const ok = verdict(g)
-        if (ok !== null) gestes[g] = reviewGeste(gestes[g], ok, day)
-      }
+      for (const g of q.focus) if (!gestes[g] && pos.reps[g]?.[1]) gestes[g] = { status: 'learning' }
+      // sans réponse, rien ne change
+      for (const g of aNoter) { const n = notes[g]; if (n !== undefined) gestes[g] = noterGeste(gestes[g], n, false, day) }
+      for (const f of froids) gestes[f.g] = f.apres
       return {
         ...s,
         gestes,
-        seances: { ...s.seances, [q.id]: finalMet ? 'ok' : (s.seances[q.id] === 'ok' ? 'ok' : 'redo') },
-        sessions: [...s.sessions, { id: uid(), date: day, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: finalMet, reps: pos.reps, marks: pos.marks }],
+        seances: met === null ? s.seances : { ...s.seances, [q.id]: met ? 'ok' : (s.seances[q.id] === 'ok' ? 'ok' : 'redo') },
+        sessions: [...s.sessions, { id: uid(), date: day, seanceId: q.id, minutes, completed: true, feel: feel ?? undefined, score, scoreMax: q.criteria.length, criterionMet: met ?? undefined, reps: pos.reps, marks: pos.marks }],
         pos: undefined,
       }
     })
     go('today')
   }
 
-  const streakAfter = weekStreak({ ...state, sessions: [...state.sessions, { id: 'x', date: day, seanceId: q.id, minutes, completed: true, reps: {} }] }, day)
+  const mois = pratiques(state, day.slice(0, 7)) + 1
   const maxPct = Math.max(100, ...hist.map(h => h.pct))
 
   return (
@@ -90,27 +89,32 @@ export default function Fin() {
       <div className="card col">
         <b>Critère atteint ?</b>
         <div className="small ink2">{q.goal}</div>
+        {avis && <div className="small">{avis}</div>}
         {score >= need && missing.length > 0 && <div className="small"><b>Il manque un critère obligatoire :</b> {missing.map(k => q.criteria[k].toLowerCase()).join(', ')}.</div>}
         <div className="grid2">
-          <button className="seg" aria-pressed={finalMet} onClick={() => setMet(true)}>Oui, validé</button>
-          <button className="seg" aria-pressed={!finalMet} onClick={() => setMet(false)}>Pas encore</button>
+          <button className="seg" aria-pressed={met === true} onClick={() => setMet(true)}>Oui, validé</button>
+          <button className="seg" aria-pressed={met === false} onClick={() => setMet(false)}>Pas encore</button>
         </div>
-        <div className="xs mute">{finalMet ? `Les gestes de la séance sont réussis. Ils reviennent en rappel dans 3 jours : s'ils tiennent encore, ils seront confirmés.` : q.bonus ? 'Normal et prévu : refais-la quand tu veux. Ta prochaine séance ne change pas.' : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
+        <div className="xs mute">{met === null ? (q.bonus ? 'Facultatif : ça ne change pas ta prochaine séance.' : 'Sans réponse, cette séance reste ta prochaine séance.') : met ? (q.bonus ? 'Objectif atteint. Tu peux la refaire quand tu veux.' : 'Tu passes à la séance suivante.') : q.bonus ? 'Normal et prévu : refais-la quand tu veux. Ta prochaine séance ne change pas.' : 'Normal et prévu : la prochaine fois, tu refais cette séance.'}</div>
       </div>
 
-      {reviews.length > 0 && (
+      {froids.length > 0 && (
         <div className="card col">
-          <b>Tes rappels tiennent toujours ?</b>
-          {reviews.map(g => (
-            <div key={g} className="col" style={{ gap: 6 }} role="group" aria-label={GESTES[g].n}>
-              <div className="small"><b>{GESTES[g].n}</b> <span className="ink2">: {GESTES[g].ok}</span></div>
-              <div className="grid2">
-                <button className="seg" aria-pressed={verdict(g) === true} onClick={() => setKept(k => ({ ...k, [g]: true }))}>Oui, tenu</button>
-                <button className="seg" aria-pressed={verdict(g) === false} onClick={() => setKept(k => ({ ...k, [g]: false }))}>À reprendre</button>
-              </div>
-            </div>
+          <b>{froids.length > 1 ? 'Tes rappels à froid' : 'Ton rappel à froid'}</b>
+          {froids.map(f => (
+            <div key={f.g} className="small"><b>{GESTES[f.g].n} : {f.n} sur 5.</b> <span className="ink2">{bilanFroid(f.n, f.apres)}</span></div>
           ))}
-          <div className="xs mute">Sans réponse, le rappel revient à la prochaine séance.</div>
+        </div>
+      )}
+
+      {aNoter.length > 0 && (
+        <div className="card col" style={{ gap: 14 }}>
+          <div>
+            <b>{aNoter.length > 1 ? 'Ces gestes tiennent ?' : 'Ce geste tient ?'}</b>
+            <div className="small ink2">Refais 5 essais de chaque, puis note combien sont réussis. À partir de {REUSSI}, le geste tient.</div>
+          </div>
+          {aNoter.map(g => <Note5 key={g} g={g} n={notes[g]} onChange={n => setNotes(x => ({ ...x, [g]: n }))} info={pos.reps[g]?.[1] ? `${pos.reps[g][0]} sur ${pos.reps[g][1]} pendant la séance` : undefined} />)}
+          <div className="xs mute">Facultatif : sans réponse, rien ne change.</div>
         </div>
       )}
 
@@ -124,10 +128,10 @@ export default function Fin() {
         <span className="xs mute">Après deux séances trop dures ou trop faciles, l'app te propose une autre durée.</span>
       </div>
 
-      {streakAfter > 0 && <div className="card row">
-        <div className="num" style={{ fontSize: 40, color: 'var(--green)' }}>{streakAfter}</div>
-        <div><b>semaine{streakAfter > 1 ? 's' : ''} de suite</b><div className="small mute">{state.settings.homePerWeek} séances maison par semaine</div></div>
-      </div>}
+      <div className="card row">
+        <div className="num" style={{ fontSize: 40, color: 'var(--green)' }}>{mois}</div>
+        <div><b>pratique{mois > 1 ? 's' : ''} ce mois-ci</b><div className="small mute">Avec celle-ci. {state.settings.club ? 'Séances, 5 minutes et cours comptent.' : 'Séances et 5 minutes comptent.'}</div></div>
+      </div>
 
       <button className="btn" onClick={finish}>Enregistrer et terminer</button>
       <button className="btn ghost" onClick={() => go('today')}>Finir plus tard</button>
@@ -135,18 +139,26 @@ export default function Fin() {
   )
 }
 
-/** Fin des 5 minutes : rien à remplir, juste à enregistrer */
+/** Ce que change un rappel à froid, en une phrase */
+function bilanFroid(n: number, p: GesteProgress): string {
+  if (n < REUSSI) return etatGeste(p) === 2 ? 'Il repasse en « Tient en séance » et revient dès la prochaine séance.' : 'À travailler : il revient dès la prochaine séance.'
+  if (etatGeste(p) === 3) return `Tient à froid, à ${FROID} dates différentes. Prochain rappel le ${finDate(p.nextReview!)}`
+  return `Réussi à froid 1 fois sur ${FROID}. On le revoit le ${finDate(p.nextReview!)}`
+}
+
+/** Fin des 5 minutes : une seule note, facultative, si le geste ne tient pas encore */
 function FinMini({ pos }: { pos: Draft }) {
-  const { update } = useStore()
+  const { state, update } = useStore()
+  const [note, setNote] = useState<number | undefined>()
   const n = notionOf(pos.mini!)
   const g = n?.geste && GRADED.includes(n.geste) ? n.geste : null
   const [ok, total] = (g && pos.reps[g]) || [0, 0]
   const day = today()
+  const aNoter = !!g && total > 0 && etatGeste(state.gestes[g]) < 2
   const finish = () => {
     update((s): AppState => {
       const gestes = { ...s.gestes }
-      const kept = g ? reviewFromReps(pos.reps[g]) : null
-      if (g && isDue(gestes[g], day) && kept !== null) gestes[g] = reviewGeste(gestes[g], kept, day)
+      if (g && note !== undefined) gestes[g] = noterGeste(gestes[g], note, false, day)
       else if (g && !gestes[g]) gestes[g] = { status: 'learning' }
       return {
         ...s, gestes, pos: pos.after,
@@ -161,6 +173,10 @@ function FinMini({ pos }: { pos: Draft }) {
       <div className="s-mid">
         <h1 style={{ fontSize: 60, lineHeight: 1 }}>{n?.name}</h1>
         <p className="ink2" style={{ fontSize: 18 }}>{total > 0 ? `${ok} répétitions réussies sur ${total}.` : 'Tes 5 minutes sont faites.'} C'est noté dans ton carnet.</p>
+        {aNoter && <div className="card col" style={{ marginTop: 14 }}>
+          <div className="small ink2">Refais 5 essais : combien sont réussis ? Facultatif.</div>
+          <Note5 g={g!} n={note} onChange={setNote} />
+        </div>}
         {pos.after && <p className="ink2">Ta séance en cours t'attend sur l'accueil.</p>}
       </div>
       <button className="btn big" onClick={finish}>Enregistrer et terminer</button>
