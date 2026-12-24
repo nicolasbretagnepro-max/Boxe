@@ -39,3 +39,10 @@ bras bras .75
 rebonds rebonds .21
 pompes pompes 1.15
 planche planche 1.0
+burpee burpee 1.7
+fente fente 1.5
+goblet goblet 1.4
+haute planche-haute 2.4
+rowing rowing 1.05
+woodchop woodchop .8
+laterale planche-laterale 1.5

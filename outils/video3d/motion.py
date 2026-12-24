@@ -61,7 +61,7 @@ def solve(P,com=None):
     # jambes
     for s in 'LR':
         k=s.lower(); th,hh=P[k+'fa'],P[k+'fh']; b=np.array([P[k+'fx'],P[k+'fy'],P.get(k+'fz',0.)+np.interp(P[k+'fh'],[.09,.12,.17,.19],[0,.005,.0165,.022])])   # talon très haut : on roule vers les orteils, la semelle ne traverse pas le sol
-        Ld=.215; pit=np.degrees(np.arcsin(np.clip(hh/Ld,0,.9))); pit=P.get(k+'fp',pit); Df=Rz(th)@Rx(pit)
+        Ld=.215; pit=np.degrees(np.arcsin(np.clip(hh/Ld,0,.9))); pit=P.get(k+'fp',pit); Df=P.get(k+'fD',Rz(th)@Rx(pit))   # fD : pied posé autrement (sur la tranche, orteils tendus)
         # pivot sur l'avant-pied : le point sous les métatarses reste au sol
         an=b+Df@(J('foot.'+s)-ball[s])
         child('pelvis.'+s,Dp); hipj='upperleg01.'+s; hp=pos['pelvis.'+s]+Dp@(H0[ix[hipj]]-H0[ix['pelvis.'+s]])
@@ -73,7 +73,7 @@ def solve(P,com=None):
         Du=basis(kn-hp,kd)@basis(J('lowerleg01.'+s)-J(hipj),fw).T; Ds=basis(an-kn,kd)@basis(J('foot.'+s)-J('lowerleg01.'+s),fw).T
         Sw=swing(Dp,J('lowerleg01.'+s)-J(hipj),kn-hp)
         child(hipj,slerp(Sw,Du,.55)); child('upperleg02.'+s,Du); child('lowerleg01.'+s,Ds); child('lowerleg02.'+s,slerp(Ds,swing(Df,J('foot.'+s)-J('lowerleg02.'+s),an-kn),.5)); child('foot.'+s,Df)
-        Dtoe=Rz(th)
+        Dtoe=P.get(k+'fD',Rz(th))
         for n in names:
             if n.startswith('toe') and n.endswith(s): child(n,Dtoe)
         out['knee'+s]=180-np.degrees(np.arccos(np.clip((l1*l1+l2*l2-Lc*Lc)/(2*l1*l2),-1,1))); out['over'+s]=L-(l1+l2)
@@ -100,11 +100,11 @@ def solve(P,com=None):
         Du=basis(ua,n)@basis(e0-s0,n0).T; Dfa=basis(f,n)@basis(w0-e0,n0).T
         Sw=swing(D['shoulder01.'+s],e0-s0,ua)
         child('upperarm01.'+s,slerp(Sw,Du,.5)); child('upperarm02.'+s,Du); child('lowerarm01.'+s,Dfa)
-        bk=np.array(P[k+'b']); bk=Dt@np.array([bk[0],-bk[1],bk[2]]) if P.get(k+'bl') else np.array([bk[0],-bk[1],bk[2]]); y=nz(bk-f*(bk@f)); x=np.cross(y,f); Gf=np.stack([x,y,f],1)
+        bk=np.array(P[k+'b']); bk=Dt@np.array([bk[0],-bk[1],bk[2]]) if P.get(k+'bl') else np.array([bk[0],-bk[1],bk[2]]); bk=P[k+'gh'][:,1] if k+'gh' in P else bk; y=nz(bk-f*(bk@f)); x=np.cross(y,f); Gf=np.stack([x,y,f],1)
         # torsion de l'avant-bras : repère du gant au repos ~ dos de la main vers l'extérieur
         z0=nz(w0-e0); y0=np.array([sg*.75,.0,.66]); y0=nz(y0-z0*(y0@z0)); Dw=Gf@np.stack([np.cross(y0,z0),y0,z0],1).T
         child('lowerarm02.'+s,slerp(Dfa,Dw,.55)); child('wrist.'+s,P[k+'gh']@np.stack([np.cross(y0,z0),y0,z0],1).T if k+'gh' in P else Dw)   # gh : main posée au sol, orientation donnée
-        out['S'+s]=S;out['E'+s]=E;out['W'+s]=Wp;out['G'+s]=(Wp+f*.0,Gf);out['fist'+s]=Wp+f*.12; out['elb'+s]=np.degrees(np.arccos(np.clip(-ua@f,-1,1)))
+        out['S'+s]=S;out['E'+s]=E;out['W'+s]=Wp;out['G'+s]=(Wp+f*.0,P.get(k+'gh',Gf));out['fist'+s]=Wp+P[k+'gh'][:,2]*.10 if k+'gh' in P else Wp+f*.12; out['elb'+s]=np.degrees(np.arccos(np.clip(-ua@f,-1,1)))
     for i,n in enumerate(names):
         if n not in D: child(n,D[names[par[i]]])
     tr=.5*pos['spine05']+.5*pos['neck01']; Hd=pos['head']+Dh@np.array([0,-.02,.08])

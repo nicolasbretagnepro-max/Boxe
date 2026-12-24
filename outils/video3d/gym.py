@@ -3,9 +3,12 @@ import pickle
 from motion import *
 import motion
 def mains(ouv=''):
-    """mains nues, poings fermés, à la place des gants"""
-    C['parts']['body']=pickle.load(open(f'mains{ouv}.pkl','rb')); p=C['parts']['body']
-    if not C.get('nues'): p['v']=p['v']-[0,0,fl]; C['nues']=True; C['gl']={k:(v*1e-4,f) for k,(v,f) in C['gl'].items()}
+    """mains nues, poings fermés, à la place des gants. '_ouvertes' : mains à plat ; '_gauche' : main gauche à plat, poing droit fermé"""
+    lit=lambda n:pickle.load(open(f'mains{n}.pkl','rb'))
+    p=lit('' if ouv=='_gauche' else ouv)
+    if ouv=='_gauche': q=lit('_ouvertes'); g=p['v'][:,0]>0; p['v']=np.where(g[:,None],q['v'],p['v'])
+    p['v']=p['v']-[0,0,fl]; C['parts']['body']=p
+    if not C.get('nues'): C['nues']=True; C['gl']={k:(v*1e-4,f) for k,(v,f) in C['gl'].items()}
 class KP:
     """piste périodique : {temps: valeur}, période T"""
     def __init__(s,d,T):
@@ -20,7 +23,7 @@ def ext(P,s,an,pit):
     Df=Rz(P[s+'fa'])@Rx(pit); b=np.asarray(an,float)-Df@(J('foot.'+s.upper())-ball[s.upper()]); P[s+'fx'],P[s+'fy'],P[s+'fz']=b; P[s+'fp']=pit; P[s+'fh']=0.
 def resoutl(P,tours=5):
     """place le bassin pour que le centre de gravité soit à (cx, cy)"""
-    P=dict(DEB,**P); P.setdefault('px',P['cx']); P.setdefault('py',P['cy'])
+    P=dict(DEB,**P) if 'pz' not in P or 'plf' not in P else {**DEB,**P}; P.setdefault('px',P['cx']); P.setdefault('py',P['cy'])
     for _ in range(tours):
         o=solve(P); d=np.array([P['cx'],P['cy']])-o['com'][:2]; P['px']+=d[0]; P['py']+=d[1]
         if abs(d).max()<2e-5: break
@@ -46,3 +49,11 @@ def corde(o,phi,n=61,sol=.005,fin=.08):
     b=bouts(o); a,c=b['L'][1],b['R'][1]; m=(a+c)/2; x=nz(a-c); half=np.linalg.norm(a-c)/2; R=m[2]-sol+.055; s=np.linspace(0,np.pi,n); e1=nz(np.array([0,1.,0])-x*x[1]); e2=np.cross(x,e1); e2=e2 if e2[2]<0 else -e2   # e2 vers le bas, e1 vers l'arrière
     f=2*np.pi*phi+fin*2*np.pi*(1-np.sin(s))*np.sign(1); X=half*np.cos(s)*(1+.22*np.sin(s)**2); r_=R*np.maximum(np.sin(s),0)**.55
     P_=m+X[:,None]*x+(r_*np.sin(f))[:,None]*e1+(r_*np.cos(f))[:,None]*e2; P_[:,2]=np.maximum(P_[:,2],sol); return P_
+def paume(o,s):
+    """centre de la paume et repère de la main ouverte"""
+    G=o['G'+s][1]; return o['W'+s]+G[:,2]*.085-G[:,1]*.022,G
+def mix(A,B,u):
+    """passe d'une orientation de main à une autre"""
+    from scipy.spatial.transform import Rotation as R_,Slerp; return Slerp([0,1],R_.from_matrix([A,B]))(float(np.clip(u,0,1))).as_matrix()
+def repere(doigts,dos):
+    z=nz(np.array(doigts,float)); y=np.array(dos,float); y=nz(y-z*(y@z)); return np.stack([np.cross(y,z),y,z],1)

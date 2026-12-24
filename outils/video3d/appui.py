@@ -19,3 +19,11 @@ def droit(P,sz,yb=None,sy=None,fleche=0.,plie=.004,pied=0):
 def pistes(cles,fait,n=('py','pz','tlf','plf')):
     """résout quelques positions clés, puis interpole : fait(u) -> pose ; cles = {u}"""
     Q={u:fait(u) for u in cles}; f=PchipInterpolator(sorted(Q),np.array([[Q[u][k] for k in n] for u in sorted(Q)])); return lambda u:dict(zip(n,map(float,f(u))))
+def bascule(o,A,T):
+    """tourne et déplace tout le corps déjà calculé : D, positions, points"""
+    T=np.asarray(T,float); q=dict(o); q['D']={n:A@D for n,D in o['D'].items()}; q['pos']={n:A@p+T for n,p in o['pos'].items()}
+    for k,v in o.items():
+        if k in('D','pos'): continue
+        if k in('GL','GR'): q[k]=(A@v[0]+T,A@v[1])
+        elif isinstance(v,np.ndarray) and v.shape==(3,): q[k]=A@v+T
+    return q
