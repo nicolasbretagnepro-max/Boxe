@@ -46,6 +46,7 @@ export const VIDEOS: Record<string, Video[]> = {
   roll: [V('rouler', 'Rouler', 'Sous son crochet avant : la tête dessine un U de gauche à droite')],
   body3: [V('corps3', 'Crochet au corps', 'Crochet avant au foie : les genoux descendent, puis la hanche tourne')],
   c123: [V('c123', '1-2-3', 'Le direct charge la hanche avant : le crochet part de là, sans s’arrêter')],
+  shoulder: [V('epaule', 'Touche épaule', 'Contre son direct : l’épaule monte au menton, le buste tourne vers la droite, son poing glisse dessus')],
   retrait: [V('retrait', 'Retrait', 'Contre son jab : le poids passe derrière, les pieds ne bougent pas')],
   esq4: [V('esq21', 'Contre au corps', 'Ton exercice du 21/12 : esquive et pas ensemble, pivot, crochet sous son bras')],
   pivot: [PIVOT],
@@ -94,7 +95,7 @@ export const EXOS: [RegExp, Video][] = [
   [/^Rebonds en garde/, REBONDS], [/^Rebond simple/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté)/, LATERAL],
 ]
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont'.split(' '))
+const ATTENTE = new Set('epaule corde boxer-skip genoux talons rebonds chevilles hanches bras buste squat chenille fente-rotation dos-rond balancements burpee pompes pompes-chaise planche planche-haute planche-laterale rowing woodchop fente goblet pont'.split(' '))
 const pret = (v: Video) => !ATTENTE.has(v.src)
 Object.assign(VIDEOS, {
   corde: [CORDE, SKIP], cardio: [SKIP, GENOUX, TALONS, REBONDS, LATERAL],

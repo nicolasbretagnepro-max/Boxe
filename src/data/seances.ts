@@ -173,9 +173,9 @@ export const ALL_SEANCES: Seance[] = [...SEANCES, ...BONUS]
 
 export const LEVELS: Level[] = [
   { id: 1, name: 'Fondations', sub: 'Garde, déplacements, jab, direct, 1-2', gestes: ['garde', 'pas', 'lateral', 'carre', 'pivot', 'jab', 'jabav', 'jabrec', 'djab', 'jabpivot', 'direct', 'undeux'], upcoming: [] },
-  { id: 2, name: 'Arsenal', sub: 'Crochets, uppercuts, travail au corps', gestes: [], upcoming: ['Crochet avant (3)', 'Crochet arrière (4)', 'Uppercuts (5 / 6)', 'Coups au corps', '1-2-3 + pivot'] },
-  { id: 3, name: 'Défense et contre', sub: 'Parade, retrait, esquive, touche épaule', gestes: [], upcoming: ['Blocage', 'Parade', 'Retrait', 'Esquives', 'Rouler', 'Touche épaule', 'Contres'] },
-  { id: 4, name: 'Science du ring', sub: 'Distance, angles, feintes, rythme', gestes: [], upcoming: ['Distance', 'Angles', 'Feintes', 'Couper le ring', 'Enchaînements avancés'] },
+  { id: 2, name: 'Arsenal', sub: 'Crochets, uppercuts, travail au corps', gestes: [], upcoming: ['1-2-3 + pivot'], voir: ['hook3', 'hook4', 'upper5', 'upper6', 'jabcorps', 'body3', 'c123'] },
+  { id: 3, name: 'Défense et contre', sub: 'Parade, retrait, esquive, touche épaule', gestes: [], upcoming: [], voir: ['block', 'parry', 'retrait', 'slipout', 'slipin', 'roll', 'shoulder', 'contre2', 'contre3'] },
+  { id: 4, name: 'Science du ring', sub: 'Distance, angles, feintes, rythme', gestes: [], upcoming: ['Distance', 'Angles', 'Couper le ring'], voir: ['feinte2', 'c112', 'c121', 'c1632', 'roll32'] },
   { id: 5, name: 'Sparring intelligent', sub: "Plan de jeu selon l'adversaire", gestes: [], upcoming: ['Plan de jeu', 'Le grand', 'Le petit', 'Le gaucher', 'Celui qui avance'] },
 ]
 

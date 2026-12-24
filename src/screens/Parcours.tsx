@@ -1,4 +1,5 @@
 import { GESTES } from '../data/gestes'
+import { NOTIONS } from '../data/notions'
 import { BONUS, LEVELS, SEANCES } from '../data/seances'
 import { isDue, nextSeance, passee } from '../logic/coach'
 import { today } from '../logic/dates'
@@ -19,7 +20,7 @@ export default function Parcours() {
     <div className="wrap">
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h1 className="h-big">Parcours</h1>
-        <span className="ink2" style={{ fontWeight: 600 }}>{done} geste{done > 1 ? 's' : ''} sur {l1.gestes.length} à froid</span>
+        <span className="ink2" style={{ fontWeight: 600 }}>Tenus à froid : {done} sur {l1.gestes.length}</span>
       </div>
 
       <div className="path">
@@ -65,11 +66,15 @@ export default function Parcours() {
             <summary>
               <span className="num mute" style={{ fontSize: 26, width: 18 }}>{l.id}</span>
               <span className="grow"><span style={{ display: 'block' }}>{l.name}</span><span className="small mute" style={{ fontWeight: 400 }}>{l.sub}</span></span>
-              <span className="mute">{Icon.lock}</span>
+              <span className="small mute" style={{ fontWeight: 500 }}>Bientôt</span>
             </summary>
             <div className="dbody small ink2">
-              <p>Contenu pas encore disponible. Une fois le niveau 1 validé, l'app te fait entretenir ses gestes. Au programme ici :</p>
-              <div className="row wrapf" style={{ gap: 6, marginTop: 6 }}>{l.upcoming.map(u => <span key={u} className="chip">{u}</span>)}</div>
+              <p>Les séances de ce niveau ne sont pas encore prêtes.{l.voir && ' Ses gestes se regardent déjà :'}</p>
+              {l.voir?.map(k => NOTIONS.find(n => n.key === k)!).map(n => <a key={n.key} href={`#/geste/${n.key}`} className="grow4"><Picture n={n} cls="mini" /><b className="grow">{n.name}</b>{Icon.right}</a>)}
+              {l.upcoming.length > 0 && <>
+                <p style={{ marginTop: 10 }}>{l.voir ? 'Et aussi au programme :' : 'Au programme :'}</p>
+                <div className="row wrapf" style={{ gap: 6, marginTop: 6 }}>{l.upcoming.map(u => <span key={u} className="chip">{u}</span>)}</div>
+              </>}
             </div>
           </details>
         ))}
