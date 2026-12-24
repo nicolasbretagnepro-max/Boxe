@@ -4,13 +4,13 @@ Web app perso (PWA) pour progresser en boxe anglaise : séances guidées à la m
 
 ## Ce que fait l'app
 
-- **Aujourd'hui** : la séance du jour (20, 30 ou 45 min), la priorité de la semaine donnée par le coach, la régularité de la semaine.
+- **Aujourd'hui** : la séance du jour (20, 30 ou 45 min), la priorité de la semaine donnée par le coach, les pratiques du mois.
 - **Séance guidée** : étape par étape, avec chrono, voix, bips, schémas, démos vidéo et note sur 10 après chaque série (8 et plus : tu passes à la suite). L'écran reste allumé, et une séance interrompue reprend à la bonne étape.
 - **5 minutes** : quatre exercices courts sur un geste, sans matériel.
 - **Test vidéo** : tu te filmes, tu compares avec ta première vidéo et tu coches les critères. Les vidéos restent dans le téléphone.
 - **Retour du club** : la correction du coach devient la priorité des séances suivantes.
-- **Planning** : séances maison placées automatiquement autour du club et du running, déplaçables.
-- **Parcours** : 5 niveaux ; les gestes validés reviennent en rappel (3, 7, 14, 30, puis 60 jours).
+- **Départ** : 5 questions facultatives (niveau, club, matériel, durée, gênes) ; les exercices physiques s'adaptent aux réponses.
+- **Parcours** : 5 niveaux ; chaque geste se note sur 5, puis se vérifie à froid (3, 7, 14, 30, puis 60 jours).
 - **Prépa sparring** : un seul objectif et les séances jusqu'au jour J.
 
 Les données sont dans le navigateur du téléphone (localStorage + IndexedDB pour les vidéos). Réglages › Exporter crée une sauvegarde JSON.

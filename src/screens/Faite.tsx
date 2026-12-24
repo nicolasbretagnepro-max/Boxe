@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ALL_SEANCES } from '../data/seances'
-import { levelDone, nextSeance, serie, weekCount } from '../logic/coach'
+import { levelDone, nextSeance, pratiques } from '../logic/coach'
 import { addDays, dayName, dayNum, dayShort, diffDays } from '../logic/dates'
 import { jourDeClub } from '../logic/plan'
 import { reussis, UNITS } from '../logic/pratique'
@@ -16,9 +16,9 @@ export default function Faite({ log, t, minutes }: { log: SessionLog; t: string;
   const g = q?.focus.find(k => log.reps[k]?.[1] && UNITS[k])
   const [ok, total] = g ? log.reps[g] : [0, 0]
   const revu = (q?.focus ?? []).map(k => state.gestes[k]?.nextReview).filter((d): d is string => !!d && d > t).sort()[0]
-  const n = serie(state, t), per = state.settings.homePerWeek, week = weekCount(state, t)
-  const suite = log.criterionMet
-    ? revu ? `On revérifie ${dansJours(diffDays(revu, t))} : c'est là qu'on sait si le geste est acquis.` : 'Critère atteint.'
+  const n = pratiques(state, t.slice(0, 7))
+  const suite = log.criterionMet === undefined ? (q?.bonus ? '' : "Tu n'as pas dit si le critère était atteint : la même séance reste proposée.") : log.criterionMet
+    ? revu ? `On revérifie ${dansJours(diffDays(revu, t))} : c'est là qu'on sait si le geste tient.` : 'Critère atteint.'
     : q?.bonus ? "L'objectif n'est pas encore atteint : tu peux la refaire quand tu veux." : "Le critère n'est pas encore atteint, c'est normal : tu refais cette séance la prochaine fois."
 
   return (
@@ -37,13 +37,10 @@ export default function Faite({ log, t, minutes }: { log: SessionLog; t: string;
       <Rdv t={t} minutes={minutes} />
 
       <section className="card row" style={{ gap: 16 }}>
-        <span className="num" style={{ fontSize: 48, color: 'var(--greentxt)' }}>{n.semaines || `${week}/${per}`}</span>
+        <span className="num" style={{ fontSize: 48, color: 'var(--greentxt)' }}>{n}</span>
         <div className="grow">
-          <b>{n.semaines ? `semaine${n.semaines > 1 ? 's' : ''} de suite` : `séance${per > 1 ? 's' : ''} cette semaine`}</b>
-          <div className="small ink2">
-            {!n.semaines ? (week >= per ? 'Semaine complète.' : `${per - week === 1 ? 'Encore une' : `Encore ${per - week}`} avant dimanche soir, et ta série démarre.`)
-              : n.joker ? 'Semaine chargée ? Ton joker du mois garde la série.' : 'Ton joker du mois a gardé ta série. Il revient le mois prochain.'}
-          </div>
+          <b>pratique{n > 1 ? 's' : ''} ce mois-ci</b>
+          <div className="small ink2">{state.settings.club ? 'Séances, 5 minutes et cours en club comptent.' : 'Les séances et les 5 minutes comptent.'}</div>
         </div>
       </section>
     </>

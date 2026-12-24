@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { GESTES } from '../data/gestes'
 import { ALL_SEANCES } from '../data/seances'
-import { allClub, weekCount, weekStreak } from '../logic/coach'
+import { allClub, pratiques } from '../logic/coach'
 import { addDays, fmtLong, iso, parse, today, weekStart } from '../logic/dates'
 import { notionOf } from '../logic/pratique'
 import type { ClubLog, SessionLog } from '../logic/state'
@@ -25,7 +25,8 @@ export default function Carnet() {
   const inMonth = (d: string) => parse(d).getMonth() === ym[1] && parse(d).getFullYear() === ym[0]
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i)).filter((_, i, a) => i < 28 || a.slice(i - (i % 7), i - (i % 7) + 7).some(inMonth))
   const shift = (n: number) => setYm(([y, m]) => { const d = new Date(y, m + n, 1); return [d.getFullYear(), d.getMonth()] })
-  const week = weekCount(state, t), streak = weekStreak(state, t)
+  const mois = `${ym[0]}-${String(ym[1] + 1).padStart(2, '0')}`, n = pratiques(state, mois)
+  const avecClub = state.settings.club || club.length > 0
 
   const entries: Entry[] = [
     ...(f === 'home' ? [] : club.map(c => ({ id: c.id, date: c.date, club: c }))),
@@ -37,7 +38,7 @@ export default function Carnet() {
     <div className="wrap">
       <div className="row between">
         <h1 className="h-big">Carnet</h1>
-        <a className="btn sm" href="#/journal/new">Noter un cours</a>
+        {state.settings.club && <a className="btn sm" href="#/journal/new">Noter un cours</a>}
       </div>
 
       <div className="card">
@@ -56,14 +57,14 @@ export default function Carnet() {
         </div>
       </div>
       <div className="ink2">
-        <b>{week} sur {state.settings.homePerWeek}</b> séances maison cette semaine{streak > 0 && <>, <b>{streak}</b> semaine{streak > 1 ? 's' : ''} de suite</>}
+        <b>{n} pratique{n > 1 ? 's' : ''}</b> {mois === t.slice(0, 7) ? 'ce mois-ci' : `en ${MOIS[ym[1]].toLowerCase()}`} : séances, 5 minutes{avecClub ? ' et cours' : ''}
       </div>
 
-      <div className="row filters" role="group" aria-label="Filtrer">
+      {avecClub && <div className="row filters" role="group" aria-label="Filtrer">
         {([['all', 'Tout'], ['club', 'Club'], ['home', 'Maison']] as const).map(([k, l]) => (
           <button key={k} aria-pressed={f === k} onClick={() => setF(k)}>{k !== 'all' && <i className={k} aria-hidden="true" />}{l}</button>
         ))}
-      </div>
+      </div>}
 
       {entries.length === 0 && <p className="mute">{f === 'club' ? 'Aucun cours noté.' : 'Ta première séance apparaîtra ici.'}</p>}
       <div className="log">

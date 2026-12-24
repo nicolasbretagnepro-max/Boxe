@@ -1,8 +1,9 @@
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
 import type { Step } from '../data/types'
-import { allClub, currentPriority, drillOf, dueReviews, palierOf } from './coach'
-import type { AppState, Draft, GesteProgress, Mark, SessionLog } from './state'
+import { drillOf, dueReviews, etatGeste, palierOf, prioriteClub } from './coach'
+import { diffDays } from './dates'
+import type { AppState, Draft, GesteProgress, SessionLog } from './state'
 
 /* ---------- La note sur 10, après une série ---------- */
 
@@ -64,18 +65,12 @@ export function afterNote(p: Step, note: number, round: number, rounds: number, 
 
 /* ---------- Où tu en es sur un geste ---------- */
 
-export const ETAPES = ['Découvert', 'Réussi au ralenti', 'Réussi à vitesse normale', 'Confirmé quelques jours plus tard']
+export const ETAPES = ['À travailler', 'Tient en séance', 'Tient à froid']
+export const PAS_COMMENCE = 'Pas commencé'
 
-const hasReps = (s: SessionLog, g: string) => (s.reps[g]?.[1] ?? 0) > 0
-
-/** 0 = jamais travaillé, 3 = séance validée, 4 = encore réussi au premier rappel */
-export function gesteLevel(gestes: Record<string, GesteProgress>, sessions: SessionLog[], g: string): number {
-  if (gestes[g]?.status === 'acquired') return (gestes[g].interval ?? 0) > 3 ? 4 : 3
-  const good = sessions.flatMap(s => s.marks ?? []).filter((m: Mark) => m.g === g && m.n >= GOAL)
-  if (good.some(m => m.pk !== 'ralentir')) return 3
-  if (good.length) return 2
-  return gestes[g] || sessions.some(s => hasReps(s, g)) ? 1 : 0
-}
+/** 0 = pas commencé, 1 = à travailler, 2 = tient en séance, 3 = tient à froid */
+export const gesteLevel = (gestes: Record<string, GesteProgress>, sessions: SessionLog[], g: string): number =>
+  etatGeste(gestes[g]) || (sessions.some(s => (s.reps[g]?.[1] ?? 0) > 0) ? 1 : 0)
 
 /* ---------- 5 minutes sur un geste ---------- */
 
@@ -83,7 +78,10 @@ export function gesteLevel(gestes: Record<string, GesteProgress>, sessions: Sess
 export function miniGeste(state: AppState, today: string): string {
   const ok = (g?: string | null): g is string => !!g && NOTIONS.some(n => n.key === g)
   const learning = Object.keys(state.gestes).filter(g => state.gestes[g].status === 'learning')
-  return [dueReviews(state.gestes, today, 1)[0], currentPriority(allClub(state), today)?.geste, ...learning].find(ok) ?? 'pas'
+  // les 5 minutes ne remplacent pas un rappel à froid : un geste dû n'y revient pas deux fois en 3 jours
+  const recent = (g: string) => state.sessions.some(s => s.mini === g && diffDays(today, s.date) < 3)
+  const dus = dueReviews(state.gestes, today, 99).filter(g => !recent(g))
+  return [dus[0], prioriteClub(state, today)?.geste, ...learning.filter(g => !recent(g)), ...learning].find(ok) ?? 'pas'
 }
 
 /** La notion de la bibliothèque qui correspond à un geste (certaines n'ont pas la même clé) */

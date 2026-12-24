@@ -3,16 +3,17 @@ import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
 import { aDesAnnonces, ANNONCES, annoncesDe, RYTHMES, tire } from '../data/annonces'
 import { GESTES, PALIERS } from '../data/gestes'
 import type { Step } from '../data/types'
-import { counts, prepOf, restAfter } from '../logic/coach'
+import { aFroid, counts, prepOf, REUSSI, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import { afterNote, GOAL, notionOf, reussis, UNITS } from '../logic/pratique'
-import { uid, type Draft } from '../logic/state'
+import { attendMedecin, uid, type Draft } from '../logic/state'
 import { saveTake } from '../logic/videos'
 import { go, useStore } from '../store'
 import { durText, fmt, Icon, Schema } from '../ui/common'
 import Demo from '../ui/Demo'
 import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
+import Medecin from '../ui/Medecin'
 import { canRecord, useCamera } from '../ui/useCamera'
 import VideoPanel from '../ui/VideoPanel'
 
@@ -86,11 +87,12 @@ function Preview({ stream }: { stream: MediaStream }) {
   return <video ref={ref} autoPlay muted playsInline aria-label="Aperçu de la caméra" />
 }
 
-/** Note sur 10 après une série */
-function NoteScreen({ g, ok, left, hint, onDone, onSkip }: { g: string; ok?: string; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void; onSkip: () => void }) {
+/** Note sur 10 après une série ; sur 5 pour un rappel à froid, convertie sur 10 */
+function NoteScreen({ g, ok, froid, left, hint, onDone, onSkip }: { g: string; ok?: string; froid: boolean; left: string; hint: (n: number) => [string, string]; onDone: (n: number) => void; onSkip: () => void }) {
   const [n, setN] = useState<number | null>(null)
   const [unit, clean] = UNITS[g]
-  const h = n === null ? null : hint(n)
+  const sur = froid ? 5 : 10, sur10 = (k: number) => k * (froid ? 2 : 1)
+  const h = n === null ? null : hint(sur10(n))
   return (
     <>
       <div className="row between" style={{ minHeight: 44 }}>
@@ -98,23 +100,23 @@ function NoteScreen({ g, ok, left, hint, onDone, onSkip }: { g: string; ok?: str
         <span className="num s-clock" role="timer" style={{ fontSize: 34 }}>{left}</span>
       </div>
       <div style={{ marginTop: 12 }}>
-        <h1 className="s-q">Sur 10 {unit}, tu en as réussi combien ?</h1>
+        <h1 className="s-q">Sur {sur} {unit}, tu en as réussi combien ?</h1>
         <p className="ink2" style={{ margin: '10px 0 0', fontSize: 17 }}><b style={{ color: 'var(--ink)' }}>C'est réussi si :</b> {ok ?? clean}</p>
       </div>
-      <div className="s-notes" role="group" aria-label="Répétitions réussies sur 10">
-        {Array.from({ length: 10 }, (_, k) => k + 1).map(k => (
+      <div className="s-notes" role="group" aria-label={`Répétitions réussies sur ${sur}`}>
+        {Array.from({ length: sur }, (_, k) => k + 1).map(k => (
           <button key={k} className="num" aria-pressed={n === k} onClick={() => setN(k)}>{k}</button>
         ))}
       </div>
       <div className="row wrapf">
-        <button className="s-zero" aria-pressed={n === 0} onClick={() => setN(0)}>0 sur 10</button>
+        <button className="s-zero" aria-pressed={n === 0} onClick={() => setN(0)}>0 sur {sur}</button>
         <button className="s-zero" onClick={onSkip}>Je n'ai pas compté</button>
       </div>
       <div className="s-hint" aria-live="polite">
-        {h ? <><div className="num" style={{ fontSize: 28 }}>{h[0]}</div><div className="ink2">{h[1]}</div></> : <div className="ink2">Une estimation suffit. À partir de {GOAL}, tu passes à la suite. En dessous, tu refais une série.</div>}
+        {h ? <><div className="num" style={{ fontSize: 28 }}>{h[0]}</div><div className="ink2">{h[1]}</div></> : <div className="ink2">{froid ? `À partir de ${REUSSI} sur 5, le geste a tenu. En dessous, on le retravaille.` : `Une estimation suffit. À partir de ${GOAL}, tu passes à la suite. En dessous, tu refais une série.`}</div>}
       </div>
       <div className="grow" />
-      <div className="s-go"><button className="btn big" disabled={n === null} onClick={() => n !== null && onDone(n)}>{n === null ? 'Choisis une note' : `Valider ${n} sur 10`}</button></div>
+      <div className="s-go"><button className="btn big" disabled={n === null} onClick={() => n !== null && onDone(sur10(n))}>{n === null ? 'Choisis une note' : `Valider ${n} sur ${sur}`}</button></div>
     </>
   )
 }
@@ -169,7 +171,7 @@ export default function Player() {
         camRef.current.start()
       }
     }
-    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Tu en as réussi combien sur dix ?') }
+    if (ph === 'note') { beep(opt.snd, 520, 0.15, 2); voice('Repos. Tu en as réussi combien sur ' + (aFroid(st) && t.r === 1 ? 'cinq' : 'dix') + ' ?') }
     if (ph === 'rest') { if (!talk) beep(opt.snd, 520, 0.15, 2); voice('Repos') }
     if (ph === 'prep') { beep(opt.snd, 660, 0.15); voice('Ensuite : ' + st.t + '. ' + [st.cue, ...(NOUVEAU.includes(st.pk) ? st.list.slice(0, 3) : []), ...(aDesAnnonces(st) && opt.calls !== 'non' ? ['Réagis à mes annonces'] : [])].join('. ')) }
     if (ph === 'manual') { beep(opt.snd, 880, 0.3); voice(st.n > 1 ? st.t + ', tour ' + t.r : st.t + '. ' + st.cue) }
@@ -282,6 +284,7 @@ export default function Player() {
     }
   }, [])
 
+  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">‹ Retour</a><Medecin /></div>
   if (!pos || !plan || !p) {
     return (
       <div className="wrap full">
@@ -353,12 +356,14 @@ export default function Player() {
     if (k >= 5) return ['Presque', a.to === 'round' ? 'Encore une série, en gardant la même vitesse.' : `Tu y reviendras. ${then}`]
     return ['On ralentit', a.to === 'round' ? SLOW + '.' : `Tu y reviendras au ralenti. ${then}`]
   }
+  // rappel à froid : la démonstration n'apparaît qu'une fois la note donnée
+  const froid = aFroid(p) && !pos.marks?.some(m => m.g === p.g && m.froid)
   const giveNote = (k: number) => {
     const g = p.g!
     const a = afterNote(p, k, t.r, n, canAdd)
     setPos(d => {
       const [x, y] = d.reps[g] ?? [0, 0]
-      return { ...d, reps: { ...d.reps, [g]: [x + k, y + 10] }, marks: [...(d.marks ?? []), { g, pk: p.pk, n: k }], extra: (d.extra ?? 0) + (a.added ? 1 : 0) }
+      return { ...d, reps: { ...d.reps, [g]: [x + k, y + 10] }, marks: [...(d.marks ?? []), { g, pk: p.pk, n: k, ...(froid ? { froid } : {}) }], extra: (d.extra ?? 0) + (a.added ? 1 : 0) }
     })
     if (a.added) t.extra++
     t.slow = a.slow
@@ -375,7 +380,7 @@ export default function Player() {
   const coach = prio && (p.tag === 'priorite' || prio.geste === p.g) ? `Coach : « ${prio.text} »` : ''
   const rappel = TECHNIQUE.includes(p.pk) ? [coach, prio?.fil].filter(Boolean).join(' ') : ''
   const animKey = hasAnim(p.g) ? p.g! : p.sch ? SCH2ANIM[p.sch] : undefined
-  const demo = <Demo g={p.demo ?? p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  const demo = froid ? null : <Demo g={p.demo ?? p.g}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   // en shadow, les consignes et les annonces passent avant la démonstration
   const shadow = aDesAnnonces(p)
   const annonces = annoncesDe(p, upcoming).length > 0
@@ -397,18 +402,18 @@ export default function Player() {
       <div className={'s-segs ' + color} aria-hidden="true">{steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
     </>
   )
-  const tag = (p.tag || p.et) && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{[p.tag === 'priorite' ? 'Priorité coach' : p.tag ? 'Rappel' : '', p.et].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</span>
+  const tag = (p.tag || p.et) && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{[p.tag === 'priorite' ? 'Priorité coach' : p.tag ? 'Rappel à froid' : '', p.et].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase())}</span>
   const physique = p.g === 'corde' || p.g === 'cardio' ? <ChoixCorde />
-    : p.g === 'renfo' ? <div className="s-count col" style={{ gap: 8 }}><b>Tes pompes</b><ChoixPompes /></div> : null
+    : p.g === 'renfo' && p.list.some(x => x.startsWith('Pompes')) ? <div className="s-count col" style={{ gap: 8 }}><b>Tes pompes</b><ChoixPompes /></div> : null
   const details = (rest: string[]) => (
     <details>
       <summary>Détails de l'exercice</summary>
       <div className="dbody col" style={{ gap: 10 }}>
         {rest.length > 0 && <ul className="clean ink2" style={{ marginTop: 0 }}>{rest.map(x => <li key={x}>{x}</li>)}</ul>}
-        {G && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--redtxt)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
+        {G && !froid && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--redtxt)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
         {G && <div className="small"><b style={{ color: 'var(--greentxt)' }}>C'est bon si :</b> {G.ok}</div>}
         {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
-        {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
+        {G && !froid && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
         <div className="row wrapf" style={{ gap: 8 }}>
           <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
         </div>
@@ -439,7 +444,7 @@ export default function Player() {
     return screen('', <>
       {top('teal')}
       {nav}
-      <NoteScreen key={`${i}-${t.r}`} g={p.g!} ok={p.ok} left={fmt(t.left)} hint={hint} onDone={giveNote} onSkip={() => { t.slow = false; proceed(t.r < n ? 'round' : 'next', Math.max(5, Math.ceil(t.left))) }} />
+      <NoteScreen key={`${i}-${t.r}`} g={p.g!} ok={p.ok} froid={froid} left={fmt(t.left)} hint={hint} onDone={giveNote} onSkip={() => { t.slow = false; proceed(t.r < n ? 'round' : 'next', Math.max(5, Math.ceil(t.left))) }} />
     </>)
   }
 
@@ -482,7 +487,7 @@ export default function Player() {
         <h1 style={{ fontSize: p.t.length > 22 ? 32 : 40, lineHeight: 1 }}>{titre}</h1>
         <div className={'num s-time' + (showList ? ' small' : '')} role="timer">{fmt(t.left)}</div>
         {roundLabel && <div style={{ fontSize: 20, fontWeight: 600, color: 'var(--redtxt)' }}>{roundLabel}</div>}
-        {counts(p) && <div className="ink2">Compte tes {reussis(p.g!)}, par séries de 10</div>}
+        {counts(p) && <div className="ink2">{froid ? 'Compte tes 5 premiers essais' : `Compte tes ${reussis(p.g!)}, par séries de 10`}</div>}
         {rappel && <div className="s-fil">{rappel}</div>}
       </div>
       <div className={'s-cue' + (annonces ? ' avec-annonces' : '')}>
@@ -580,7 +585,8 @@ export default function Player() {
     </div>
     <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol>
     {physique}
-    {counts(p) && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {p.ok ?? UNITS[p.g!][1]}</div>}
+    {counts(p) && froid && <div className="s-count"><b>Compte tes 5 premiers essais.</b> On vérifie ce qui est resté, avant de retravailler le geste.</div>}
+    {counts(p) && !froid && <div className="s-count"><b>Compte tes {reussis(p.g!)}</b>, par séries de 10. C'est réussi si : {p.ok ?? UNITS[p.g!][1]}</div>}
     {shadow && (
       <div className="s-count col" style={{ gap: 12 }}>
         <div><b>Annonces :</b> pendant le round, l'app dit ce que fait ton adversaire ou le coup à lancer. Réagis tout de suite, puis reviens en garde.{p.rt?.some(x => /^Libre/.test(x)) && ' Au round libre, elle se tait : à toi de choisir.'}</div>

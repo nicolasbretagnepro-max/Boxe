@@ -1,25 +1,11 @@
 import { useEffect, useState } from 'react'
-import { WEEKDAYS, WEEKDAY_LABEL } from '../logic/dates'
 import { defaultState, type Settings } from '../logic/state'
-import { askPersist, exportFile, importFile } from '../logic/storage'
-import { back, useStore } from '../store'
+import { askPersist, avantConversion, exportFile, importFile, telecharge } from '../logic/storage'
+import { back, go, useStore } from '../store'
 import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
+import { avecGenes, bascule, GENES, Jours } from '../ui/Profil'
 import { applyUpdate, checkUpdate } from '../ui/Update'
-
-function Days({ label, value, onChange }: { label: string; value: number[]; onChange: (v: number[]) => void }) {
-  return (
-    <div className="col">
-      <span style={{ fontWeight: 600 }}>{label}</span>
-      <div className="row wrapf" style={{ gap: 6 }}>
-        {WEEKDAYS.map(d => (
-          <button key={d} className="pick" style={{ minWidth: 48 }} aria-pressed={value.includes(d)}
-            onClick={() => onChange(value.includes(d) ? value.filter(x => x !== d) : [...value, d])}>{WEEKDAY_LABEL[d]}</button>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 export default function Reglages() {
   const { state, update, replace } = useStore()
@@ -28,6 +14,14 @@ export default function Reglages() {
   const [msg, setMsg] = useState('')
   useEffect(() => { navigator.storage?.persisted?.().then(setPersisted).catch(() => setPersisted(null)) }, [])
   const set = (p: Partial<Settings>) => update(st => ({ ...st, settings: { ...st.settings, ...p } }))
+
+  const oui = (nom: string, v: boolean, change: (v: boolean) => void, a: string, b: string) => (
+    <div className="segm" role="group" aria-label={nom}>
+      <button aria-pressed={v} onClick={() => change(true)}>{a}</button>
+      <button aria-pressed={!v} onClick={() => change(false)}>{b}</button>
+    </div>
+  )
+  const avant = avantConversion()
 
   const onImport = async (f?: File) => {
     if (!f) return
@@ -42,12 +36,16 @@ export default function Reglages() {
       <button className="back" onClick={() => back()}>‹ Retour</button>
       <h1>Réglages</h1>
 
-      <h2>Ta semaine</h2>
-      <Days label="Jour de club habituel" value={s.clubDays} onChange={v => set({ clubDays: v })} />
-      <p className="xs mute" style={{ margin: 0 }}>Sert seulement à éviter le renfo des jambes la veille du club.</p>
+      <h2>Ton profil</h2>
+      <a className="btn ghost" href="#/depart">Refaire les 5 questions</a>
       <div className="col">
-        <span style={{ fontWeight: 600 }}>Objectif de séances maison par semaine</span>
-        <div className="grid3">{[1, 2, 3].map(n => <button key={n} className="seg" aria-pressed={s.homePerWeek === n} onClick={() => set({ homePerWeek: n })}>{n}</button>)}</div>
+        <span style={{ fontWeight: 600 }}>Cours en club</span>
+        {oui('Cours en club', s.club, v => set({ club: v }), 'Oui', 'Non')}
+        {s.club && <>
+          <span style={{ fontWeight: 600 }}>Tes jours de club <span className="mute" style={{ fontWeight: 400 }}>(facultatif)</span></span>
+          <Jours value={s.clubDays} onChange={v => set({ clubDays: v })} />
+          <span className="xs mute">Sert seulement à éviter le renfo des jambes la veille du club.</span>
+        </>}
       </div>
       <div className="col">
         <span style={{ fontWeight: 600 }}>Durée par défaut</span>
@@ -72,8 +70,31 @@ export default function Reglages() {
         <ChoixCorde />
       </div>
       <div className="col">
+        <span style={{ fontWeight: 600 }}>Haltères</span>
+        {oui('Haltères', s.halteres, v => set({ halteres: v }), 'Avec haltères', 'Sans haltères')}
+      </div>
+      <div className="col">
+        <span style={{ fontWeight: 600 }}>Intensité</span>
+        {oui('Intensité', s.doux, v => set({ doux: v }), 'Légère', 'Normale')}
+        <span className="xs mute">Légère : pas de burpees, planches courtes, un seul tour de renfo. Passe à « Normale » quand tu finis tes séances sans être épuisé.</span>
+      </div>
+      <div className="col">
+        <span style={{ fontWeight: 600 }}>Gênes physiques</span>
+        <div className="row wrapf" style={{ gap: 8 }}>
+          {GENES.map(([g, nom]) => <button key={g} className="pick" aria-pressed={s.genes.includes(g)} onClick={() => set(avecGenes(bascule(s.genes, g), s))}>{nom}</button>)}
+        </div>
+        <span className="xs mute">Les exercices à risque sont remplacés. Une douleur qui dure se montre à un médecin ou à un kiné.</span>
+      </div>
+      <div className="col">
         <span style={{ fontWeight: 600 }}>Tes pompes</span>
         <ChoixPompes />
+      </div>
+
+      <h2>Carnet de Nico</h2>
+      <div className="col">
+        <span style={{ fontWeight: 600 }}>C'est mon carnet</span>
+        {oui("C'est mon carnet", s.carnet, v => set({ carnet: v, ...(v ? { club: true } : {}) }), 'Oui', 'Non')}
+        <span className="xs mute">Réservé à Nico : affiche les cours qu'il raconte à Claude et suit les corrections de son coach. Si ce n'est pas toi, laisse « Non ».</span>
       </div>
 
       <h2>Tes données</h2>
@@ -82,13 +103,14 @@ export default function Reglages() {
         {!persisted && <div><button className="link" onClick={async () => setPersisted(await askPersist())}>Demander un stockage durable</button></div>}
       </div>
       <button className="btn ghost" onClick={() => exportFile(state)}>Exporter une sauvegarde</button>
+      {avant && <button className="btn ghost" onClick={() => telecharge(avant, 'boxe-avant-mise-a-jour')}>Exporter les données d'avant la mise à jour</button>}
       <label className="btn ghost" style={{ cursor: 'pointer' }}>
         Restaurer une sauvegarde
         <input type="file" accept="application/json,.json" hidden onChange={e => onImport(e.target.files?.[0])} />
       </label>
       <p className="xs mute" style={{ margin: 0 }}>Les vidéos de test ne sont pas dans la sauvegarde : elles restent dans le téléphone.</p>
       {msg && <div className="card tight small">{msg}</div>}
-      <button className="btn ghost" style={{ color: 'var(--redtxt)' }} onClick={() => { if (confirm('Tout effacer ? Ta progression, ton journal et tes réglages seront perdus.')) replace(defaultState()) }}>Tout réinitialiser</button>
+      <button className="btn ghost" style={{ color: 'var(--redtxt)' }} onClick={() => { if (confirm('Tout effacer ? Ta progression, ton journal et tes réglages seront perdus.')) { const d = defaultState(); replace({ ...d, settings: { ...d.settings, carnet: s.carnet } }); go('today') } }}>Tout réinitialiser</button>
 
       <h2>Version</h2>
       <div className="card tight row between small">

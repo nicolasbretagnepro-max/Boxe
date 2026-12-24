@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { POMPES } from '../data/physique'
 import { ALL_SEANCES, BONUS, SEANCES } from '../data/seances'
 import { GESTES } from '../data/gestes'
@@ -6,13 +6,20 @@ import { schemaSvg } from '../data/schemas'
 import { addDays, weekStart } from './dates'
 import {
   allClub, buildSession, counts, currentPriority, dueReviews, feelAdvice, nextSeance,
-  restAfter, reviewFromReps, reviewGeste, reviewsToJudge, totalSeconds, validateGeste, weekStreak,
+  restAfter, reviewFromReps, totalSeconds, gestesANoter, etatGeste, noterGeste, pratiques,
 } from './coach'
-import { defaultState, type ClubLog, type SessionLog } from './state'
+import { attendMedecin, debutant, defaultState as vierge, type AppState, type ClubLog, type GesteProgress, type SessionLog } from './state'
 import { sessionFor } from './plan'
 import { notionOf } from './pratique'
-import { normalize } from './storage'
+import { convertir, load, normalize } from './storage'
 import { byDate, comparePair, type VideoRec } from './videos'
+import { adapte, adapteMobilite, CIRCUITS, HAUT, MOBILITES, REVEIL, REVEIL_HAUT, type Physique } from '../data/physique'
+
+/** Un boxeur inscrit en club, équipé, avec les notes de Claude */
+const defaultState = (): AppState => {
+  const s = vierge()
+  return { ...s, settings: { ...s.settings, depart: true, club: true, clubDays: [4], carnet: true, corde: true, halteres: true, doux: false, pompes: 1 } }
+}
 
 const club = (date: string, correction: string, geste: string | null = 'jab'): ClubLog =>
   ({ id: date, date, kind: 'cours', correction, geste, worked: '' })
@@ -97,23 +104,58 @@ describe('séance du jour', () => {
   })
 })
 
-describe('rappels espacés', () => {
-  it('allonge l\'intervalle après un rappel réussi', () => {
-    let p = validateGeste(undefined, '2026-12-01')
+const valide = (d: string) => noterGeste(undefined, 5, false, d)
+
+describe('une note de 0 à 5 par geste', () => {
+  it('4 sur 5 en séance : le geste tient, et se vérifie à froid 3 jours après', () => {
+    const p = noterGeste(undefined, 4, false, '2026-12-01')
+    expect(etatGeste(p)).toBe(2)
     expect(p.nextReview).toBe('2026-12-04')
-    p = reviewGeste(p, true, '2026-12-04')
-    expect(p.interval).toBe(7)
-    expect(p.nextReview).toBe('2026-12-11')
+    expect(etatGeste(noterGeste(undefined, 3, false, '2026-12-01'))).toBe(1)
   })
-  it('repasse en cours après un rappel raté', () => {
-    const p = reviewGeste(validateGeste(undefined, '2026-12-01'), false, '2026-12-04')
-    expect(p.status).toBe('learning')
+  it('tient à froid après deux réussites à deux dates différentes, pas deux fois le même jour', () => {
+    let p = noterGeste(valide('2026-12-01'), 4, true, '2026-12-04')
+    expect(etatGeste(p)).toBe(2)
+    expect(etatGeste(noterGeste(p, 5, true, '2026-12-04'))).toBe(2)
+    expect(p.nextReview).toBe('2026-12-11')
+    p = noterGeste(p, 4, true, '2026-12-11')
+    expect(etatGeste(p)).toBe(3)
+    expect(p.nextReview).toBe('2026-12-25')
+  })
+  it('un échec recule d\'une seule étape et revient dès le lendemain', () => {
+    const froid: GesteProgress = { status: 'acquired', froid: ['2026-12-01', '2026-12-08'], interval: 14 }
+    const a = noterGeste(froid, 2, true, '2026-12-22'), b = noterGeste(a, 0, true, '2026-12-23')
+    expect([etatGeste(a), a.nextReview]).toEqual([2, '2026-12-23'])
+    expect([etatGeste(b), b.nextReview]).toEqual([1, '2026-12-24'])
+  })
+  it('réussir en séance un geste qui tient déjà ne remplace pas le rappel à froid', () => {
+    const p = valide('2026-12-01')
+    expect(noterGeste(p, 5, false, '2026-12-10')).toBe(p)
   })
   it('trouve le rappel le plus en retard', () => {
-    const g = { jab: validateGeste(undefined, '2026-12-01'), pivot: validateGeste(undefined, '2026-12-10') }
+    const g = { jab: valide('2026-12-01'), pivot: valide('2026-12-10') }
     expect(dueReviews(g, '2026-12-21', 1)).toEqual(['jab'])
     expect(dueReviews(g, '2026-12-21', 2)).toEqual(['jab', 'pivot'])
     expect(dueReviews(g, '2026-12-02', 2)).toEqual([])
+  })
+  it('demande au plus 2 gestes, tous travaillés aujourd\'hui, et jamais un geste qui tient', () => {
+    for (const q of ALL_SEANCES) for (const m of [20, 30, 45] as const) {
+      const s = defaultState(), plan = sessionFor(s, '2026-12-22', m, q.id), l = gestesANoter(s.gestes, plan.steps, q.focus)
+      expect(l.length, `${q.name} ${m}`).toBeGreaterThan(0)
+      expect(l.length).toBeLessThanOrEqual(2)
+      for (const g of l) expect(plan.steps.some(x => x.g === g && counts(x)), `${q.name} ${g}`).toBe(true)
+      expect(gestesANoter({ [l[0]]: valide('2026-12-20') }, plan.steps, q.focus)).not.toContain(l[0])
+    }
+  })
+  it('un rappel à froid passe avant tout travail du même geste', () => {
+    const s = defaultState()
+    s.gestes = { carre: valide('2026-11-01'), pivot: valide('2026-11-02') }
+    const steps = sessionFor(s, '2026-12-22', 30, 3).steps // la séance 3 prévoit déjà ces deux rappels
+    for (const g of ['carre', 'pivot']) {
+      const l = steps.filter(x => x.g === g)
+      expect(l.map(x => x.tag), g).toEqual(['rappel'])
+    }
+    expect(gestesANoter(s.gestes, steps, ['jab', 'jabav'])).toEqual(['jab', 'jabav'])
   })
 })
 
@@ -136,12 +178,13 @@ describe('journal du club', () => {
 })
 
 describe('régularité', () => {
-  it('compte les semaines complètes d\'affilée', () => {
+  it('compte séances, 5 minutes et cours du mois, sans rien retirer', () => {
     const st = defaultState()
-    st.sessions = [sess('2026-12-07'), sess('2026-12-09'), sess('2026-12-14'), sess('2026-12-16'), sess('2026-12-21')]
-    expect(weekStreak(st, '2026-12-21')).toBe(2)
-    st.sessions.push(sess('2026-12-23'))
-    expect(weekStreak(st, '2026-12-23')).toBe(3)
+    st.sessions = [sess('2026-11-30'), sess('2026-12-07'), sess('2026-12-09', { mini: 'jab' }), sess('2026-12-10', { completed: false })]
+    st.club = [club('2026-12-28', '')]
+    expect(pratiques(st, '2026-12')).toBe(4) // + le cours du 21 noté par Claude
+    expect(pratiques(st, '2026-11')).toBe(1)
+    expect(pratiques(st, '2027-01')).toBe(0)
   })
   it('propose 20 min après deux séances trop dures', () => {
     const st = defaultState()
@@ -156,9 +199,126 @@ describe('sauvegarde', () => {
     expect(s.settings.minutes).toBe(45)
     expect(s.settings.clubDays).toEqual([4])
     expect(s.sessions).toEqual([])
+    expect(s.settings.carnet).toBe(true)
   })
   it('refuse un fichier d\'un autre format', () => {
     expect(() => normalize({ v: 9 })).toThrow()
+  })
+})
+
+describe('données d\'avant le lot 1', () => {
+  const ancien = {
+    v: 1, settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: false, voice: true, calls: 'vif', corde: false, pompes: 2 },
+    seances: { 1: 'ok', 2: 'redo' }, gestes: { garde: { status: 'acquired', validatedAt: '2026-10-01', interval: 60, nextReview: '2027-02-01' }, jab: { status: 'learning' } },
+    sessions: [{ id: 'a', date: '2026-12-20', seanceId: 1, minutes: 25, completed: true, reps: { garde: [8, 10] } }],
+    club: [{ id: 'c', date: '2026-12-17', kind: 'cours', correction: 'x', geste: null, worked: '' }], sparring: { date: '2027-01-10' }, rdv: { date: '2026-12-26' },
+  }
+  it('garde tout, et remet les gestes acquis à confirmer à froid', () => {
+    const s = normalize(structuredClone(ancien))
+    for (const k of ['seances', 'sessions', 'club', 'sparring', 'rdv'] as const) expect(s[k], k).toEqual(ancien[k])
+    expect(s.settings).toMatchObject({ ...ancien.settings, depart: true, carnet: true, club: true, halteres: true, doux: false })
+    expect(etatGeste(s.gestes.garde)).toBe(2)
+    expect(s.gestes.garde.validatedAt).toBe('2026-10-01')
+    expect(s.gestes.garde.nextReview! < '2027-02-01').toBe(true)
+    expect(s.gestes.jab).toEqual({ status: 'learning' })
+  })
+  it('ne convertit qu\'une fois', () => {
+    const s = normalize(structuredClone(ancien))
+    s.gestes.garde = { ...s.gestes.garde, froid: ['2026-12-28', '2027-01-04'], interval: 14, nextReview: '2027-01-18' }
+    s.settings.carnet = false
+    expect(normalize(JSON.parse(JSON.stringify(s)))).toEqual(s)
+    expect(convertir(s)).toBe(s)
+  })
+  it('une simple visite passée ne compte pas : le questionnaire s\'affiche, sans les notes de Nico', () => {
+    const s = normalize({ v: 1, settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true, calls: 'lent', corde: true, pompes: 1 }, seances: {}, gestes: {}, sessions: [], club: [], sparring: {} })
+    expect(s).toEqual(vierge())
+    expect(allClub(s)).toEqual([])
+  })
+  it('met de côté une copie intacte avant de convertir, et des données illisibles', () => {
+    const m = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v) } })
+    const brut = JSON.stringify(ancien)
+    m.set('boxe-app-v1', brut)
+    expect(load().sessions).toHaveLength(1)
+    expect(m.get('boxe-app-v1-avant-conversion')).toBe(brut)
+    m.set('boxe-app-v1', '{cassé')
+    expect(load()).toEqual(vierge())
+    expect(m.get('boxe-app-v1-illisible')).toBe('{cassé')
+    expect(m.get('boxe-app-v1-avant-conversion')).toBe(brut)
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('sans club, débutant, avis médical', () => {
+  it('rien n\'est supposé au départ, ni club, ni matériel, ni notes de Nico', () => {
+    const s = vierge()
+    s.club = [club('2026-12-20', 'Vieille note')]
+    const plan = sessionFor(s, '2026-12-22', 30, 1)
+    expect([plan.priority, plan.noLegs, debutant(s)]).toEqual([null, false, true])
+    expect(JSON.stringify(plan.steps)).not.toMatch(/haltère|Coach|Burpee/)
+    expect(plan.steps.some(x => x.g === 'corde')).toBe(false)
+  })
+  it('cœur ou malaise : séance bloquée jusqu\'à l\'accord du médecin, puis physique léger', () => {
+    const s = defaultState()
+    s.settings.genes = ['coeur']
+    expect(attendMedecin(s)).toBe(true)
+    s.settings.avisMedical = true
+    expect(attendMedecin(s)).toBe(false)
+    expect(JSON.stringify(sessionFor(s, '2026-12-22', 20, 1).steps)).not.toContain('Burpee')
+  })
+  it('une séance passée laisse la place à la suivante sans être comptée comme réussie', () => {
+    const s = vierge()
+    s.seances = { 1: 'skip' }
+    expect(nextSeance(s).id).toBe(2)
+    expect(s.gestes).toEqual({})
+  })
+})
+
+describe('exercices adaptés au corps et au matériel', () => {
+  const ph = (o: Partial<Physique> = {}): Physique => ({ halteres: true, doux: false, genes: [], ...o })
+  const LISTES = [...CIRCUITS, HAUT, REVEIL, REVEIL_HAUT]
+  const INTERDITS: Record<string, RegExp> = {
+    poignet: /Burpee|pompes|Planche haute|Chenille|quatre pattes|Goblet/i,
+    epaule: /Burpee|pompes|Planche|Woodchop|Chenille|Goblet/i,
+    coude: /Burpee|pompes|Planche|Chenille/i,
+    genou: /Burpee|^Squats|Goblet|Fente|^Chaise|Montées de genoux|Talons-fesses|^10 squats|quatre pattes|un genou sur/i,
+    mollet: /Burpee|Fente|Montées de genoux|Talons-fesses/i,
+    dos: /Burpee|Planche|Woodchop|Goblet|Rowing|Chenille|Fente et rotation/i,
+  }
+  it('sans gêne et avec haltères, rien ne change', () => {
+    for (const l of LISTES) expect(adapte(l, ph())).toEqual(l)
+    for (const m of MOBILITES) expect(adapteMobilite(m.list, ph())).toEqual(m.list)
+  })
+  it('aucun exercice à risque ne reste, seul ou combiné, et le bloc ne se vide pas', () => {
+    const cles = Object.keys(INTERDITS) as Physique['genes']
+    for (const a of cles) for (const b of cles) for (const doux of [false, true]) for (const halteres of [false, true]) for (const jambes of [false, true]) {
+      const p = ph({ genes: [...new Set([a, b])], doux, halteres })
+      for (const l of LISTES) {
+        const r = adapte(l, p, jambes)
+        expect(r.length, `${a} ${b} ${l[0]}`).toBeGreaterThanOrEqual(2)
+        expect(new Set(r).size).toBe(r.length)
+        for (const g of p.genes) for (const x of r) expect(x, `${g} : ${l.join()}`).not.toMatch(INTERDITS[g])
+        if (!halteres) expect(r.join()).not.toMatch(/haltère/)
+        if (doux) expect(r.join()).not.toMatch(/Burpee|Planche 35|Fente/)
+        if (!jambes) expect(r.join()).not.toMatch(/squat|Chaise contre/i)
+      }
+      for (const m of MOBILITES) for (const g of p.genes) for (const x of adapteMobilite(m.list, p)) expect(x, g).not.toMatch(INTERDITS[g])
+    }
+  })
+  it('mollet ou genou sensible : ni corde ni sauts, à durée égale, dans toutes les séances', () => {
+    for (const gene of ['mollet', 'genou'] as const) for (const q of ALL_SEANCES) for (const m of [20, 30, 45] as const) {
+      const s = defaultState(), avant = totalSeconds(sessionFor(s, '2026-12-22', m, q.id).steps)
+      s.settings.genes = [gene]
+      const { steps } = sessionFor(s, '2026-12-22', m, q.id)
+      expect(JSON.stringify(steps.filter(x => x.pk === 'echauf')), `${q.name} ${m}`).not.toMatch(/skip|Rebonds|sauts de|Corde/)
+      expect(totalSeconds(steps)).toBe(avant)
+    }
+  })
+  it('le titre du bloc court dit ce qu\'il contient', () => {
+    const titre = (p?: Physique) => buildSession(SEANCES[0], { minutes: 20, priority: null, reviews: [], noLegs: false, physique: p }).find(x => x.g === 'renfo')!.t
+    expect(titre()).toBe('Burpees, pompes, planche')
+    expect(titre(ph({ doux: true }))).toBe('Squats, pompes, planche')
+    expect(titre(ph({ genes: ['epaule'] }))).toBe('Squats, pont, chaise contre le mur')
   })
 })
 
@@ -180,11 +340,11 @@ describe('fin du niveau et entretien', () => {
 })
 
 describe('rappels : aucun geste oublié', () => {
-  it('un rappel raté revient à la séance suivante, y compris dans les anciennes données', () => {
-    const p = reviewGeste(validateGeste(undefined, '2026-12-01'), false, '2026-12-04')
+  it('un geste raté revient à la séance suivante, y compris dans les anciennes données', () => {
+    const p = noterGeste(valide('2026-12-01'), 2, true, '2026-12-04')
     expect(dueReviews({ pivot: p }, '2026-12-07', 2)).toEqual(['pivot'])
     expect(dueReviews({ pivot: { status: 'learning', validatedAt: '2026-12-01' } }, '2026-12-07', 2)).toEqual(['pivot'])
-    // un geste jamais validé se travaille dans sa séance, pas en rappel
+    // un geste jamais noté se travaille dans sa séance, pas en rappel
     expect(dueReviews({ pivot: { status: 'learning' } }, '2026-12-07', 2)).toEqual([])
   })
   it('sans répétition comptée, le rappel n\'est pas considéré comme réussi', () => {
@@ -194,12 +354,12 @@ describe('rappels : aucun geste oublié', () => {
     expect(reviewFromReps([7, 10])).toBe(false)
     expect(reviewFromReps([5, 10])).toBe(false)
   })
-  it('un geste dû déjà au programme ne bloque pas les autres rappels, et se juge à la fin', () => {
+  it('un geste dû retravaillé aujourd\'hui ne se vérifie pas à froid : un autre prend sa place', () => {
     const s = defaultState()
-    s.gestes = { pas: validateGeste(undefined, '2026-11-01'), jab: validateGeste(undefined, '2026-11-20') }
-    const plan = sessionFor(s, '2026-12-22', 30, 2) // la séance 2 rappelle déjà le pas glissé
-    expect(plan.reviews).toEqual(['jab'])
-    expect(reviewsToJudge(s.gestes, plan.steps, plan.seance.focus, '2026-12-22').sort()).toEqual(['jab', 'pas'])
+    s.gestes = { pivot: valide('2026-11-01'), pas: valide('2026-11-10'), jab: valide('2026-11-20') }
+    const plan = sessionFor(s, '2026-12-22', 30, 2) // la séance 2 travaille le pivot
+    expect(plan.reviews).toEqual(['pas', 'jab'])
+    expect(plan.steps.filter(x => x.tag === 'rappel').map(x => x.g)).toEqual(['pas', 'jab'])
   })
 })
 

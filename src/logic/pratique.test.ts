@@ -3,13 +3,19 @@ import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
 import { ALL_SEANCES } from '../data/seances'
 import type { Step } from '../data/types'
-import { counts, serie, totalSeconds, weekCount, weekStreak } from './coach'
+import { counts, noterGeste, totalSeconds } from './coach'
 import { afterNote, canPractice, gesteLevel, miniGeste, miniSteps, UNITS } from './pratique'
 import { ANNONCES, annoncesDe, aDesAnnonces, PAR_ROUND, tire } from '../data/annonces'
 import { addDays } from './dates'
 import { jourDeClub, sessionFor } from './plan'
 import { heure, propose, rdvActif, rdvTexte } from './rdv'
-import { defaultState, type SessionLog } from './state'
+import { defaultState as vierge, type AppState, type SessionLog } from './state'
+
+/** Un boxeur inscrit en club, équipé, avec les notes de Claude */
+const defaultState = (): AppState => {
+  const s = vierge()
+  return { ...s, settings: { ...s.settings, depart: true, club: true, clubDays: [4], carnet: true, corde: true, halteres: true, doux: false, pompes: 1 } }
+}
 
 const step = (o: Partial<Step> = {}): Step => ({ b: '', t: '', w: 120, n: 2, r: 30, pk: 'repeter', g: 'jab', cue: '', list: [], ...o })
 const sess = (o: Partial<SessionLog> = {}): SessionLog => ({ id: 'a', date: '2026-12-22', seanceId: 1, minutes: 30, completed: true, reps: {}, ...o })
@@ -37,16 +43,15 @@ describe('note sur 10', () => {
 })
 
 describe("niveau d'un geste", () => {
-  it('suit les quatre étapes', () => {
-    const m = (pk: string, n: number) => [sess({ marks: [{ g: 'jab', pk, n }] })]
+  it('suit les états, sans se valider tout seul', () => {
     expect(gesteLevel({}, [], 'jab')).toBe(0)
     expect(gesteLevel({ jab: { status: 'learning' } }, [], 'jab')).toBe(1)
-    expect(gesteLevel({}, [sess({ reps: { jab: [4, 10] } })], 'jab')).toBe(1)
-    expect(gesteLevel({ jab: { status: 'learning' } }, m('ralentir', 9), 'jab')).toBe(2)
-    expect(gesteLevel({ jab: { status: 'learning' } }, m('repeter', 7), 'jab')).toBe(1)
-    expect(gesteLevel({ jab: { status: 'learning' } }, m('repeter', 8), 'jab')).toBe(3)
-    expect(gesteLevel({ jab: { status: 'acquired', interval: 3 } }, [], 'jab')).toBe(3)
-    expect(gesteLevel({ jab: { status: 'acquired', interval: 7 } }, [], 'jab')).toBe(4)
+    // de bonnes séries pendant la séance ne suffisent pas : il faut la note sur 5
+    expect(gesteLevel({}, [sess({ reps: { jab: [10, 10] }, marks: [{ g: 'jab', pk: 'repeter', n: 10 }] })], 'jab')).toBe(1)
+    let p = noterGeste(undefined, 4, false, '2026-12-01')
+    expect(gesteLevel({ jab: p }, [], 'jab')).toBe(2)
+    for (const d of ['2026-12-04', '2026-12-11']) p = noterGeste(p, 4, true, d)
+    expect(gesteLevel({ jab: p }, [], 'jab')).toBe(3)
   })
 })
 
@@ -68,12 +73,11 @@ describe('5 minutes', () => {
     expect(miniGeste(s, '2027-06-01')).toBe('jab')
     s.gestes = { garde: { status: 'acquired', nextReview: '2027-05-01' } }
     expect(miniGeste(s, '2027-06-01')).toBe('garde')
-  })
-  it("ne compte pas dans l'objectif de la semaine", () => {
-    const s = defaultState()
-    s.sessions = [sess({ mini: 'jab', seanceId: 0 }), sess({ mini: 'jab', seanceId: 0 })]
-    expect(weekCount(s, '2026-12-23')).toBe(0)
-    expect(weekStreak(s, '2026-12-23')).toBe(0)
+    // déjà fait hier en 5 minutes : on passe au suivant
+    s.sessions = [sess({ date: '2027-05-31', mini: 'garde', seanceId: 0 })]
+    expect(miniGeste(s, '2027-06-01')).toBe('jab')
+    s.settings.club = false
+    expect(miniGeste(s, '2027-06-01')).toBe('pas')
   })
   it('remplace le programme quand la séance en cours est un 5 minutes', () => {
     const plan = sessionFor(defaultState(), '2026-12-23', 20, 0, 'hook3')
@@ -107,23 +111,6 @@ describe('annonces du shadow', () => {
   it('ne répète jamais la même annonce de suite', () => {
     for (const h of [0, 0.5, 0.999]) expect(tire(['jab', 'pare'], 'jab', h)).toBe('pare')
     expect(tire(['jab'], 'jab', 0.5)).toBe('jab')
-  })
-})
-
-describe('série et joker', () => {
-  const avec = (...dates: string[]) => ({ ...defaultState(), settings: { ...defaultState().settings, homePerWeek: 1 }, sessions: dates.map(date => sess({ date })) })
-  it('une semaine manquée ne casse pas la série, sans s\'y ajouter', () => {
-    // semaines du 30/11, (7/12 manquée), 14/12
-    expect(serie(avec('2026-12-01', '2026-12-15'), '2026-12-23')).toEqual({ semaines: 2, joker: false })
-    expect(serie(avec('2026-12-08', '2026-12-15'), '2026-12-23')).toEqual({ semaines: 2, joker: true })
-  })
-  it('deux semaines manquées de suite cassent la série', () => {
-    expect(serie(avec('2026-11-24', '2026-12-15'), '2026-12-23').semaines).toBe(1)
-    expect(serie(avec('2026-12-01'), '2026-12-23').semaines).toBe(0)
-  })
-  it('un seul joker par mois', () => {
-    // manquées : 7/12 et 21/12
-    expect(serie(avec('2026-12-01', '2026-12-15', '2026-12-29'), '2026-12-30')).toEqual({ semaines: 2, joker: false })
   })
 })
 

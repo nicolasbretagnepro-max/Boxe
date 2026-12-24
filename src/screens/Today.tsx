@@ -4,7 +4,9 @@ import { allClub, drillOf, feelAdvice, levelDone, palierOf } from '../logic/coac
 import { addDays, diffDays, fmtLong, parse, today, weekStart } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { canReplace, miniDraft, miniGeste, notionOf } from '../logic/pratique'
+import { attendMedecin, debutant } from '../logic/state'
 import { go, useStore } from '../store'
+import Medecin from '../ui/Medecin'
 import { dayKind, Icon, TabBar } from '../ui/common'
 import { faiteLe, rdvActif, rdvTexte } from '../logic/rdv'
 import { Picture } from './Biblio'
@@ -21,7 +23,7 @@ export default function Today() {
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(t), i))
   // une séance interrompue reste à reprendre pendant une semaine
   const draft = state.pos && diffDays(t, state.pos.date) <= 7 ? state.pos : null
-  const sp = state.sparring.date && diffDays(state.sparring.date, t) >= 0 ? state.sparring : null
+  const sp = state.settings.club && state.sparring.date && diffDays(state.sparring.date, t) >= 0 ? state.sparring : null
   const mini = miniGeste(state, t)
   const prio = plan.priority
   const etape = (g: string) => drillOf(g, palierOf(state.sessions, g))
@@ -33,6 +35,8 @@ export default function Today() {
   const legende = ([['club', 'Club', /club|both/], ['home', 'Maison', /home|both/], ['mini', '5 minutes', /mini/]] as const).filter(([, , r]) => jours.some(j => r.test(j)))
   const info = faite ? '' : rdvTexte(state, t)
   const pic = s.focus.map(notionOf).find(Boolean)
+
+  if (attendMedecin(state)) return <div className="wrap"><Medecin /><TabBar cur="today" /></div>
 
   const start = () => {
     if (!canReplace(draft)) return
@@ -107,9 +111,9 @@ export default function Today() {
       </button>
 
       <div className="links">
-        {BONUS.map(b => <a key={b.id} href={`#/apercu/${minutes}/${t}/${b.id}`}><span className="grow">{b.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>Séance à la carte, hors parcours</span></span>{Icon.right}</a>)}
-        <a href="#/journal/new"><span className="grow">Raconter mon cours</span>{Icon.right}</a>
-        <a href="#/sparring"><span className="grow">{sp ? `Sparring ${diffDays(sp.date!, t) === 0 ? "aujourd'hui" : `dans ${diffDays(sp.date!, t)} jour${diffDays(sp.date!, t) > 1 ? 's' : ''}`}` : 'Préparer un sparring'}{sp?.objectif && <span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{sp.objectif}</span>}</span>{Icon.right}</a>
+        {!debutant(state) && BONUS.map(b => <a key={b.id} href={`#/apercu/${minutes}/${t}/${b.id}`}><span className="grow">{b.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>Séance à la carte, hors parcours</span></span>{Icon.right}</a>)}
+        {state.settings.club && <a href="#/journal/new"><span className="grow">Raconter mon cours</span>{Icon.right}</a>}
+        {state.settings.club && <a href="#/sparring"><span className="grow">{sp ? `Sparring ${diffDays(sp.date!, t) === 0 ? "aujourd'hui" : `dans ${diffDays(sp.date!, t)} jour${diffDays(sp.date!, t) > 1 ? 's' : ''}`}` : 'Préparer un sparring'}{sp?.objectif && <span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{sp.objectif}</span>}</span>{Icon.right}</a>}
       </div>
       <TabBar cur="today" />
     </div>

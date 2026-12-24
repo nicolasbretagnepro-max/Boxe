@@ -2,6 +2,7 @@ import { totalSeconds } from '../logic/coach'
 import { fmtLong, today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { canReplace } from '../logic/pratique'
+import { attendMedecin } from '../logic/state'
 import { back, go, useStore } from '../store'
 import { ChoixCorde } from '../ui/Physique'
 import { Icon, stepDur } from '../ui/common'
@@ -22,6 +23,12 @@ export default function Apercu({ params }: { params: string[] }) {
     go('play')
   }
 
+  /** Séance déjà maîtrisée : elle sort du programme, sans être comptée comme réussie */
+  const passer = (oui: boolean) => {
+    update(s => { const seances = { ...s.seances }; if (oui) seances[q.id] = 'skip'; else delete seances[q.id]; return { ...s, seances } })
+    go(oui ? 'today' : 'parcours')
+  }
+
   let lastB = ''
   return (
     <div className="wrap full">
@@ -35,11 +42,13 @@ export default function Apercu({ params }: { params: string[] }) {
       </div>
       <div className="row wrapf" style={{ gap: 6 }}>
         <span className="chip">≈ {Math.round(totalSeconds(plan.steps) / 60)} min</span>
-        {q.mat.filter(m => m === 'Haltères' ? plan.steps.some(s => s.pk === 'renfo') : m !== 'Corde' || plan.steps.some(s => s.g === 'corde')).map(m => <span key={m} className="chip">{m}</span>)}
+        {q.mat.filter(m => m === 'Haltères' ? plan.steps.some(s => s.g === 'renfo' && /haltère/.test(s.list.join())) : m !== 'Corde' || plan.steps.some(s => s.g === 'corde')).map(m => <span key={m} className="chip">{m}</span>)}
         {plan.noLegs && q.steps.some(s => s.legs) && plan.steps.some(s => s.pk === 'renfo') && <span className="chip amber">Club demain : pas de jambes</span>}
       </div>
       {plan.steps.some(s => s.g === 'corde' || s.g === 'cardio') && <ChoixCorde />}
       <div className="card ok tight small"><b style={{ color: 'var(--greentxt)' }}>{q.bonus ? 'Objectif :' : 'Critère pour passer à la suite :'}</b> {q.goal}</div>
+
+      <p className="small ink2" style={{ margin: 0 }}>Une douleur, un vertige ? Arrête l'exercice et repose-toi. Tu peux passer n'importe quelle étape.</p>
 
       {q.before && <div className="card tight small"><b>Avant de commencer :</b> {q.before[0]} <a className="link" href={`#/geste/${q.before[1]}`}>Voir la fiche ›</a></div>}
 
@@ -68,7 +77,12 @@ export default function Apercu({ params }: { params: string[] }) {
         })}
       </div>
 
-      {isToday ? (
+      {!q.bonus && state.seances[q.id] !== 'ok' && (
+        state.seances[q.id] === 'skip'
+          ? <button className="btn ghost" onClick={() => passer(false)}>Remettre au programme</button>
+          : <button className="btn ghost" onClick={() => passer(true)}>Je la maîtrise déjà : passer</button>
+      )}
+      {attendMedecin(state) ? <a className="btn" href="#/today">Avis médical d'abord</a> : isToday ? (
         <div style={{ position: 'sticky', bottom: 16 }}><button className="btn" onClick={start}>{Icon.play}Commencer la séance</button></div>
       ) : (
         <p className="small mute">Aperçu : le contenu exact sera ajusté le jour même (priorité du coach, rappels).</p>

@@ -32,7 +32,7 @@ export default function JournalForm({ params }: { params: string[] }) {
           style={{ background: 'var(--card2)', border: 0, borderRadius: 10, padding: '8px 10px', fontSize: 14 }} />
       </div>
       <h1>{kind === 'cours' ? 'Retour du club' : 'Retour de sparring'}</h1>
-      <p className="ink2" style={{ margin: 0 }}>Le plus simple reste de raconter ton cours à Claude dans la conversation : il remplit le carnet et ajuste tes séances.</p>
+      {state.settings.carnet && <p className="ink2" style={{ margin: 0 }}>Le plus simple reste de raconter ton cours à Claude dans la conversation : il remplit le carnet et ajuste tes séances.</p>}
       <div className="grid2">
         <button className="seg" aria-pressed={kind === 'cours'} onClick={() => setKind('cours')}>Cours</button>
         <button className="seg" aria-pressed={kind === 'sparring'} onClick={() => setKind('sparring')}>Sparring</button>

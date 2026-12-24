@@ -1,8 +1,9 @@
 import { GESTES } from '../data/gestes'
 import { BONUS, LEVELS, SEANCES } from '../data/seances'
-import { isDue, nextSeance } from '../logic/coach'
+import { isDue, nextSeance, passee } from '../logic/coach'
 import { today } from '../logic/dates'
-import { ETAPES, gesteLevel, notionOf } from '../logic/pratique'
+import { ETAPES, gesteLevel, notionOf, PAS_COMMENCE } from '../logic/pratique'
+import { debutant } from '../logic/state'
 import { useStore } from '../store'
 import { Icon, TabBar } from '../ui/common'
 import { Picture } from './Biblio'
@@ -12,23 +13,23 @@ export default function Parcours() {
   const t = today()
   const l1 = LEVELS[0]
   const next = nextSeance(state)
-  const done = l1.gestes.filter(g => gesteLevel(state.gestes, state.sessions, g) === 4).length
+  const done = l1.gestes.filter(g => gesteLevel(state.gestes, state.sessions, g) === ETAPES.length).length
 
   return (
     <div className="wrap">
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h1 className="h-big">Parcours</h1>
-        <span className="ink2" style={{ fontWeight: 600 }}>{done} geste{done > 1 ? 's' : ''} confirmé{done > 1 ? 's' : ''} sur {l1.gestes.length}</span>
+        <span className="ink2" style={{ fontWeight: 600 }}>{done} geste{done > 1 ? 's' : ''} sur {l1.gestes.length} à froid</span>
       </div>
 
       <div className="path">
         {SEANCES.map(s => {
           const st = state.seances[s.id], isNext = s.id === next.id
-          const what = [st === 'ok' ? 'critère atteint' : st === 'redo' ? 'à refaire' : '', isNext ? 'prochaine séance' : ''].filter(Boolean).join(', ')
+          const what = [st === 'ok' ? 'critère atteint' : st === 'redo' ? 'à refaire' : st === 'skip' ? 'passée' : '', isNext ? 'prochaine séance' : ''].filter(Boolean).join(', ')
           return (
             <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`} aria-label={`${s.name}, ${s.sub}${what ? ` : ${what}` : ''}`}
-              className={[st === 'ok' ? 'ok' : st === 'redo' ? 'redo' : '', isNext ? 'next' : ''].join(' ')}>
-              <span className="num">{st === 'ok' ? Icon.check : s.id}</span>{s.short}
+              className={[passee(state, s.id) ? 'ok' : st === 'redo' ? 'redo' : '', isNext ? 'next' : ''].join(' ')}>
+              <span className="num">{st === 'ok' ? Icon.check : st === 'skip' ? Icon.right : s.id}</span>{s.short}
             </a>
           )
         })}
@@ -36,14 +37,14 @@ export default function Parcours() {
 
       <div className="card">
         <h2 style={{ fontSize: 28 }}>Tes gestes</h2>
-        <p className="small ink2" style={{ margin: '6px 0 6px' }}>{ETAPES.map((e, i) => (i ? e.toLowerCase() : e)).join(', ')}.</p>
+        <p className="small ink2" style={{ margin: '6px 0 6px' }}><b>Tient en séance</b> : 4 réussis sur 5. <b>Tient à froid</b> : 4 sur 5 en début de séance, sans démonstration, à 2 dates différentes.</p>
         {l1.gestes.map(g => {
           const v = gesteLevel(state.gestes, state.sessions, g), due = isDue(state.gestes[g], t)
           return (
             <a key={g} href={`#/geste/${g}`} className="grow4">
               <Picture n={notionOf(g)!} cls="mini" />
-              <span className="grow"><b>{GESTES[g].n}</b>{due && <span className="small" style={{ color: 'var(--amberink)', display: 'block' }}>Rappel à faire</span>}</span>
-              <span className="lv" role="img" aria-label={`étape ${v} sur 4`}>{ETAPES.map((e, j) => <i key={e} className={j < v ? 'on' : ''} />)}</span>
+              <span className="grow"><b>{GESTES[g].n}</b><span className="small" style={{ color: due ? 'var(--amberink)' : 'var(--mute)', display: 'block' }}>{v ? ETAPES[v - 1] : PAS_COMMENCE}{due && ', rappel à faire'}</span></span>
+              <span className="lv" role="img" aria-label={`étape ${v} sur ${ETAPES.length}`}>{ETAPES.map((e, j) => <i key={e} className={j < v ? 'on' : ''} />)}</span>
             </a>
           )
         })}
@@ -53,7 +54,7 @@ export default function Parcours() {
       <div className="links">
         {BONUS.map(s => {
           const n = state.sessions.filter(x => x.completed && x.seanceId === s.id).length
-          return <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`}><span className="grow">{s.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{n ? `Faite ${n} fois, à refaire quand tu veux` : 'Quand tu veux, sans changer ta progression'}</span></span>{Icon.right}</a>
+          return <a key={s.id} href={`#/apercu/${state.settings.minutes}/${t}/${s.id}`}><span className="grow">{s.sub}<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>{n ? `Faite ${n} fois, à refaire quand tu veux` : debutant(state) ? 'Avec des coups que tu verras dans le parcours' : 'Quand tu veux, sans changer ta progression'}</span></span>{Icon.right}</a>
         })}
       </div>
 

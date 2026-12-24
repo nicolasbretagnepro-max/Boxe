@@ -13,8 +13,17 @@ Quand Nico raconte un cours ou un sparring, ajoute une entrée en tête de `CLUB
 - `fil` : si la correction touche toute la façon de boxer (raideur, respiration, regard), une consigne courte à garder pendant toute la séance. Elle s'affiche sans guillemets : ce ne sont pas les mots du coach
 - `geste` : une clé de `GESTES` (`src/data/gestes.ts`) ; si le geste n'existe pas, crée-le avec un `drill` faisable seul (haltères et corde à sauter, pas de sac, pas de partenaire). Un enchaînement long se découpe en `paliers`, une étape à réussir par séance
 
+Ces notes ne s'affichent que si « C'est mon carnet » est activé dans les réglages (`settings.carnet`) : activé d'office sur le téléphone de Nico, jamais chez les autres. `CLUB_DEPLACE` suit la même règle.
+
 La correction la plus récente (moins de 14 jours) devient la priorité des séances maison.
 Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'écrire.
+
+## Règles de l'app à garder
+
+- Un geste se valide par une note de 0 à 5 : 4 sur 5 en séance = « Tient en séance » ; 4 sur 5 à froid, à 2 dates différentes = « Tient à froid ». 2 gestes à noter au plus en fin de séance. Sans réponse, rien ne change.
+- Rien n'est verrouillé, rien ne culpabilise : pas de série ni d'objectif à tenir, seulement les pratiques du mois.
+- Un exercice physique ajouté dans `src/data/physique.ts` a sa règle (gênes, matériel, intensité) dans `REGLES`.
+- Un champ ajouté à l'état a une valeur par défaut, et les anciennes données passent par `convertir` (`src/logic/storage.ts`).
 
 ## Avant de publier
 

@@ -3,22 +3,45 @@ export type Feel = 'facile' | 'juste' | 'dur'
 /** rythme des annonces en shadow */
 export type Rythme = 'lent' | 'moyen' | 'vif' | 'non'
 
+/** niveau déclaré au questionnaire */
+export type Niveau = 'jamais' | 'mois' | 'an' | 'reprise'
+
+/** gêne physique déclarée : l'exercice à risque est remplacé (data/physique.ts) */
+export type Gene = 'poignet' | 'epaule' | 'coude' | 'genou' | 'mollet' | 'dos' | 'coeur'
+
 export interface Settings {
+  /** questionnaire de départ fait ou passé */
+  depart: boolean
+  niveau?: Niveau
+  /** cours en club ; sinon, l'app n'affiche rien sur le club */
+  club: boolean
   /** jour(s) de club habituels, JS (0 = dimanche) : sert seulement à éviter le renfo jambes la veille */
   clubDays: number[]
-  homePerWeek: number
+  /** affiche les cours racontés à Claude (data/journal.ts) : réservé au téléphone de Nico */
+  carnet: boolean
   minutes: 20 | 30 | 45
   snd: boolean
   voice: boolean
   calls: Rythme
   /** corde à sauter disponible ; sinon, cardio sans corde */
   corde: boolean
+  halteres: boolean
+  /** physique allégé : débutant ou reprise */
+  doux: boolean
+  genes: Gene[]
+  /** problème de cœur ou malaises : le médecin a donné son accord */
+  avisMedical: boolean
   /** niveau de pompes, de 0 (mains sur une table) à 3 (au sol) */
   pompes: number
 }
 
+/**
+ * learning = à travailler ; acquired = tient en séance, puis « tient à froid » après 2 réussites à froid.
+ */
 export interface GesteProgress {
   status: 'learning' | 'acquired'
+  /** dates des réussites à froid (sans démonstration, avant tout travail du geste), 2 au plus */
+  froid?: string[]
   validatedAt?: string
   /** intervalle actuel de rappel, en jours */
   interval?: number
@@ -31,6 +54,8 @@ export interface Mark {
   /** palier travaillé (ralentir, repeter, bouger…) */
   pk: string
   n: number
+  /** noté à froid, sans démonstration */
+  froid?: boolean
 }
 
 export interface SessionLog {
@@ -47,7 +72,7 @@ export interface SessionLog {
   /** répétitions propres par geste : [propres, total] */
   reps: Record<string, [number, number]>
   marks?: Mark[]
-  /** entraînement de 5 minutes sur ce geste ou cette notion : ne compte pas dans l'objectif de la semaine */
+  /** entraînement de 5 minutes sur ce geste ou cette notion : compte comme une pratique, pas comme une séance */
   mini?: string
 }
 
@@ -73,8 +98,11 @@ export interface ClubLog {
 
 export interface AppState {
   v: 1
+  /** données converties au format du lot 1 (logic/storage.ts) */
+  conv: 1
   settings: Settings
-  seances: Record<number, 'ok' | 'redo'>
+  /** skip : séance déjà maîtrisée, passée sans la faire */
+  seances: Record<number, 'ok' | 'redo' | 'skip'>
   gestes: Record<string, GesteProgress>
   sessions: SessionLog[]
   club: ClubLog[]
@@ -87,7 +115,9 @@ export interface AppState {
 
 export const defaultState = (): AppState => ({
   v: 1,
-  settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true, calls: 'lent', corde: true, pompes: 1 },
+  conv: 1,
+  // sans réponse au questionnaire : rien de supposé, ni club, ni matériel, et un physique léger
+  settings: { depart: false, club: false, clubDays: [], carnet: false, minutes: 30, snd: true, voice: true, calls: 'lent', corde: false, halteres: false, doux: true, genes: [], avisMedical: false, pompes: 0 },
   seances: {},
   gestes: {},
   sessions: [],
@@ -115,3 +145,9 @@ export interface Draft {
   /** séance mise de côté pendant les 5 minutes, rendue à la fin */
   after?: Draft
 }
+
+/** Première fois en boxe (ou questionnaire passé) : on ne lui propose pas de coups qu'il n'a pas appris */
+export const debutant = (s: AppState): boolean => s.settings.niveau === 'jamais' || (!s.settings.niveau && s.settings.doux)
+
+/** Cœur, malaises, douleur à la poitrine : pas de séance sans l'accord d'un médecin */
+export const attendMedecin = (s: AppState): boolean => s.settings.genes.includes('coeur') && !s.settings.avisMedical
