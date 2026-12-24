@@ -26,6 +26,7 @@ if not getattr(m,'SOL',0) and c not in('rowing','chaisemur','assisjabs','etirmol
             if o['an'+S][2]<.100 and x[:,2].min()<.012: h=(o['ball'+S]-o['an'+S])*[1,1,0]; v=o['kn'+S]-o['an'+S]; ti.append(float(np.degrees(np.arctan2(v@h/np.linalg.norm(h),v[2]))))
     if q: r('poids du corps sur l’appui (%, 0 = talon, 100 = orteils), milieu et extrêmes',(round(float(np.median(q))),round(min(q)),round(max(q))),30<=np.median(q)<=70)
     if ti: r('tibia vers l’avant, talon au sol (degrés)',round(max(ti)),max(ti)<=44)
+if getattr(m,'SOL',0): zc=min(float(skin(o,'body')[:,2].min()) for o in O[::4]); r('corps à travers le sol (cm)',round(-100*zc,1),zc>-.012)
 if hasattr(m,'TENDUS'):   # TENDUS=[(instant, 'L', 'R' ou 'LR')] : bras d'appui tendus à ces instants
     q=[(round(float(m.pose(t)[1]['elb'+S])),t,S) for t,c_ in m.TENDUS for S in c_]; r('bras d’appui tendu (degrés, instant, côté), le plus plié',min(q),min(q)[0]>=160)
 mi=9
