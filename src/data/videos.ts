@@ -7,7 +7,7 @@ export type Video = {
   vues?: true
 }
 /** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
-const ANCIENNES = new Set('uppercut uppercut5 corps3 jabcorps c112 c121 c123 c1632 c12piv jabpivot esquive-droite retrait blocage parade rouler parade2 feinte2 rouler32 esq21'.split(' '))
+const ANCIENNES = new Set('uppercut5 jabcorps c112 c121 c123 c1632 c12piv jabpivot esquive-droite retrait blocage parade parade2 feinte2 rouler32 esq21'.split(' '))
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: true as const }) })
 
 // Chaque vidéo : vitesse réelle, puis ralenti. Corps entier en haut, pieds et vue de dessus en bas, en vert ce qui travaille.
