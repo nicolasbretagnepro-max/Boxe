@@ -427,6 +427,16 @@ const essais = {
       await va(p, 'carnet'); await controle(p, 'carnet, séance libre'); await p.context().close()
     }
   },
+  /* Sans réseau dès la deuxième ouverture : l'app s'ouvre et une séance se joue */
+  async horsligne(b) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(5000)
+    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600)
+    await c.setOffline(true); await p.reload(); await p.waitForTimeout(500)
+    if (!await y(p, 'text=Tu as déjà boxé')) return ko('hors ligne', 'page blanche sans réseau après une seule ouverture')
+    await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1'] || '{"v":1,"conv":2}'); e.settings = { ...e.settings, depart: true }; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload()
+    await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, 'séance hors ligne', false)
+    if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau'); await c.close()
+  },
   /* Lecteur à trois vues, et les 6 niveaux ouverts */
   async vues(b) {
     for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {

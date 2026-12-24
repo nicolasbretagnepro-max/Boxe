@@ -179,6 +179,8 @@ describe('avancer dans le programme', () => {
   it('dit pourquoi on refait une séance', () => {
     const s = defaultState(); s.seances = { 1: 'redo' }
     expect(raison(s, SEANCES[0])).toMatch(/Encore une fois/)
+    s.sessions = [sess('2026-12-01'), sess('2026-12-02')]
+    expect(raison(s, SEANCES[0])).toMatch(/Une dernière fois/)
     expect(raison(defaultState(), SEANCES[0])).toBe(SEANCES[0].pourquoi)
   })
 })
@@ -255,6 +257,10 @@ describe('données d\'avant le lot 1', () => {
     expect(s.pos).toMatchObject({ seanceId: 3, step: 0 })
     expect([etatGeste(s.gestes.jab), s.sessions.length, s.seances[101]]).toEqual([3, 1, 'redo'])
     expect(nextSeance(s).id).toBe(2)
+    // la séance mise de côté pendant 5 minutes repart aussi de son début
+    const m = normalize({ v: 1, conv: 1, settings: vierge().settings, seances: {}, gestes: {}, sessions: [], club: [], sparring: {},
+      pos: { seanceId: 0, mini: 'jab', step: 2, minutes: 20, date: '2026-12-20', worked: 60, after: { seanceId: 3, step: 11, minutes: 30, date: '2026-12-20', worked: 600 } } })
+    expect([m.pos!.step, m.pos!.after!.step, m.pos!.after!.seanceId]).toEqual([0, 0, 3])
   })
   it('une simple visite passée ne compte pas : le questionnaire s\'affiche, sans les notes de Nico', () => {
     const s = normalize({ v: 1, settings: { clubDays: [4], homePerWeek: 2, minutes: 30, snd: true, voice: true, calls: 'lent', corde: true, pompes: 1 }, seances: {}, gestes: {}, sessions: [], club: [], sparring: {} })

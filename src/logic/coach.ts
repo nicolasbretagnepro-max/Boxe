@@ -78,7 +78,8 @@ export function nextSeance(state: AppState): Seance {
 /** Pourquoi cette séance, en une phrase */
 export function raison(state: AppState, s: Pick<Seance, 'id' | 'focus' | 'pourquoi'>): string {
   if (levelDone(state)) return s.focus.some(g => state.gestes[g]?.status === 'learning') ? 'Un geste de cette séance est à revoir.' : 'Pour entretenir : c’est celle que tu n’as pas faite depuis le plus longtemps.'
-  return state.seances[s.id] === 'redo' ? 'Encore une fois : c’est au deuxième passage que le geste s’installe.' : s.pourquoi
+  if (state.seances[s.id] !== 'redo') return s.pourquoi
+  return passages(state, s.id) < CONSEILLES ? 'Encore une fois : c’est au deuxième passage que le geste s’installe.' : 'Une dernière fois : il te manquait un détail. Tu peux aussi passer à la suite.'
 }
 
 /* ---------- Où en est un geste ---------- */

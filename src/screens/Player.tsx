@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from 'react'
 import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
-import { aDesAnnonces, ANNONCES, annoncesDe, RYTHMES, tire } from '../data/annonces'
+import { aDesAnnonces, ANNONCES, annoncesDe, cadence, tire } from '../data/annonces'
 import { GESTES, MOTS, PALIERS } from '../data/gestes'
 import type { Step } from '../data/types'
 import { prepOf, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
-import { attendMedecin, type Draft, type Rythme as R } from '../logic/state'
+import { attendMedecin, type Draft } from '../logic/state'
 import { go, useStore } from '../store'
 import { durText, fmt, Icon, Schema } from '../ui/common'
 import Demo from '../ui/Demo'
@@ -25,13 +25,10 @@ const TECHNIQUE = ['ralentir', 'repeter', 'bouger', 'situation']
 const defile = (p: Step) => !p.rounds && p.list.length > 1 && ['echauf', 'renfo', 'calme'].includes(p.pk)
 const rang = (p: Step, left: number, dur: number) => Math.max(0, Math.min(p.list.length - 1, Math.floor(((dur - left) / dur) * p.list.length)))
 
-/** Secondes entre deux annonces. Pendant le geste du jour, elles sont l'exercice : on ne peut pas les couper. */
-const rythme = (p: Step, calls: R) => RYTHMES[calls === 'non' && p.pk === 'repeter' ? 'lent' : calls].s
-
-/** Une consigne courte s'affiche en très grand, une longue un peu moins */
 /** Dans une liste : la phrase du coach, ou ce qui dit que c'est réussi */
 const NOTE = /^(Coach|C.est bon si)/
 
+/** Une consigne courte s'affiche en très grand, une longue un peu moins */
 const cueSize = (t: string) => (t.length <= 32 ? 44 : t.length <= 60 ? 34 : 27)
 
 export default function Player() {
@@ -41,7 +38,7 @@ export default function Player() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini, state.settings.corde, state.settings.pompes])
   const [, force] = useReducer((x: number) => x + 1, 0)
-  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, call: null as string | null, callAt: 0, item: 0 })
+  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, call: null as string | null, callAt: 0, dit: 0, item: 0 })
   const [mal, setMal] = useState(false)
   const opt = state.settings
 
@@ -58,14 +55,14 @@ export default function Player() {
     const t = T.current, st = steps[iRef.current]
     // la consigne a déjà été dite pendant le repos : au départ, quelques mots suffisent
     const lu = ['prep', 'rest'].includes(t.ph) && t.dur - t.left > 8
-    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: ph === 'work' && defile(st), call: null, callAt: dur - 8, item: 0 })
+    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: ph === 'work' && defile(st), call: null, callAt: dur - (lu ? 5 : 8), dit: dur, item: 0 })
     const voix = (d: string) => say(opt.voice, d), nom = st.n > 1 ? `Round ${t.r}. ` : ''
     if (ph === 'work') {
       const r = st.rounds?.[t.r - 1]
       beep(opt.snd, 880, 0.5)
       voix(r ? nom + (lu ? r.mot : r.txt) : defile(st) ? st.list[0] : nom + (st.mot ?? st.t))
     }
-    if (ph === 'rest') { beep(opt.snd, 520, 0.15, 2); voix('Repos. ' + (st.rounds ? `Round ${t.r + 1} : ${st.rounds[t.r].txt}` : '')) }
+    if (ph === 'rest') { beep(opt.snd, 520, 0.15, 2); voix(st.rounds ? `Repos. Round ${t.r + 1} : ${st.rounds[t.r].txt}` : `Repos. Ensuite, ${st.pk === 'renfo' ? 'tour' : 'round'} ${t.r + 1} sur ${st.n}.`) }
     if (ph === 'prep') {
       beep(opt.snd, 660, 0.15)
       const reperes = st.pk === 'repeter' || st.pk === 'ralentir' ? st.list.filter(x => !NOTE.test(x)).slice(0, 2) : [st.cue]
@@ -112,19 +109,22 @@ export default function Player() {
         const k = rang(cur, t.left, t.dur)
         if (k > t.item) { t.item = k; beep(opt.snd, 660, 0.12); say(opt.voice, cur.list[k]) }
       }
-      // un rappel à mi-temps : l'écran est loin, la voix prend le relais ; dans un round d'une minute à l'annonce, elle parle déjà assez
-      if (t.ph === 'work' && !t.mid && t.left <= t.dur / 2 && (t.dur > 60 || (t.dur === 60 && !annoncesDe(cur, t.r).length))) {
+      // un rappel à mi-temps : l'écran est loin, la voix prend le relais. Pendant les annonces elle parle déjà : seule la consigne du coach passe
+      const st = steps[iRef.current], gap = cadence(st, opt.calls), parle = !!gap && annoncesDe(st, t.r).length > 0
+      const fil = TECHNIQUE.includes(st.pk) ? filRef.current : undefined
+      if (t.ph === 'work' && !t.mid && t.dur >= 60 && t.left <= t.dur / 2 && (!parle || t.dit - t.left > 2.5)) {
         t.mid = true
-        const st = steps[iRef.current]
-        say(opt.voice, 'Mi-temps. ' + ((TECHNIQUE.includes(st.pk) && filRef.current) || st.rounds?.[t.r - 1]?.mot || st.cue))
-        t.callAt = Math.min(t.callAt, t.left - 6)
+        if (!parle || (fil && t.dur > 60)) {
+          say(opt.voice, 'Mi-temps. ' + (fil || st.rounds?.[t.r - 1]?.mot || st.cue))
+          t.callAt = Math.min(t.callAt, t.left - 6)
+        }
       }
-      // annonces du shadow : la première laisse le temps d'entendre la consigne, aucune dans les 5 dernières secondes
-      const st = steps[iRef.current], gap = rythme(st, opt.calls)
+      // annonces : la première laisse le temps d'entendre la consigne, aucune dans les 5 dernières secondes
       if (t.ph === 'work' && gap && t.left <= t.callAt && t.left > 5) {
         const l = annoncesDe(st, t.r)
         if (l.length) {
           t.call = tire(l, t.call)
+          t.dit = t.left
           const a = ANNONCES[t.call]
           // voix coupée : un bip prévient qu'il faut regarder l'écran
           if (opt.voice) say(true, a.dit ?? a.mot); else beep(opt.snd, 740, 0.12)
@@ -211,7 +211,7 @@ export default function Player() {
   const animKey = hasAnim(gDemo) ? gDemo! : p.sch ? SCH2ANIM[p.sch] : undefined
   const demo = <Demo key={gDemo} g={gDemo}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   const annonces = annoncesDe(p, upcoming).length > 0
-  const call = annonces && rythme(p, opt.calls) && t.call ? ANNONCES[t.call] : null
+  const call = annonces && cadence(p, opt.calls) && t.call ? ANNONCES[t.call] : null
   const roundLabel = p.n > 1 ? `${p.pk === 'renfo' ? 'Tour' : 'Round'} ${upcoming} sur ${p.n}` : ''
 
   const top = (

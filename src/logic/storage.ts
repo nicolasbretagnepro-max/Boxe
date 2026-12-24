@@ -25,7 +25,9 @@ export function convertir(r: Partial<AppState>, jour = today()): Partial<AppStat
   const conv = (r as { conv?: number }).conv ?? 0
   if (conv >= 2) return r
   if (conv < 1 && !utilise(r)) return { v: 1 }
-  const pos = r.pos && { ...r.pos, step: 0, worked: 0 }
+  // la séance mise de côté pendant 5 minutes repart elle aussi de son début
+  const debut = (d: NonNullable<AppState['pos']>): NonNullable<AppState['pos']> => ({ ...d, step: 0, worked: 0, ...(d.after ? { after: debut(d.after) } : {}) })
+  const pos = r.pos && debut(r.pos)
   const suite = { conv: 2 as const, ...(pos ? { pos } : {}) }
   if (conv === 1) return { ...r, ...suite }
   const bientot = addDays(jour, 3)

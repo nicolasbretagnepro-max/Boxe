@@ -162,7 +162,7 @@ function Minute({ g, titre, mot, dit, annonces, pause, onMal, onFin, children }:
     if (arret) { hush(); return }
     const t = T.current, fini = performance.now() + t.left * 1000
     // voix coupée dans les réglages du shadow : ici, les annonces sont l'exercice
-    const gap = RYTHMES[calls === 'non' ? 'lent' : calls].s
+    const gap = Math.min(5, RYTHMES[calls].s || 5)
     const id = setInterval(() => {
       t.left = (fini - performance.now()) / 1000
       if (annonces?.length && t.left <= t.at && t.left > 4) {
