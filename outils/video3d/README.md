@@ -52,3 +52,7 @@ Les angles viennent d'extraits d'études et de guides d'entraîneurs, pas d'une 
 ## Titres
 
 `titres.py` écrit le nom du mouvement et les chiffres des coups dans l’image, au montage (`final.py`) : changer un titre ne demande aucun nouveau calcul. Police : Barlow Condensed (`titre.ttf`, licence SIL OFL 1.1).
+
+## Reflet au sol
+
+Sous certains angles, la lampe violette se reflète dans le sol et fait une lueur claire au bord de l'image (gestes avec adversaire). `final.py` la retire tout seul : `halo.py` calcule le sol vide avec et sans cette lampe (moins d'une minute, une fois par geste), `sansreflet.py` enlève l'écart aux seuls pixels du sol.

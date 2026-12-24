@@ -76,4 +76,6 @@ if getattr(m,'adv',None):
     if getattr(m,'EPAULE',0):   # touche épaule : son gant glisse sur l'épaule gauche, sans s'enfoncer
         from motion import skin; g=[(np.linalg.norm(skin(o_,'body')-m.adv(t_)['fistR'],axis=1).min()*100-7.5,t_) for t_,o_ in zip(ts,O) if abs(t_-m.IMP)<.09]; e_=min(g); r('son gant touche mon épaule (cm)',(round(float(e_[0]),1),round(float(e_[1]),2)),-1.5<e_[0]<1); r('durée de la glissade sur mon épaule (s)',round(sum(x<1.8 for x,_ in g)*.01,2),sum(x<1.8 for x,_ in g)>=5)
     ct=getattr(m,'CONTACT',None); k_=min(g_,key=lambda q:min(q[0]['gantG'],q[0]['gantD'])); q_=float(min(k_[0]['gantG'],k_[0]['gantD'])); r('son bras contre mes gants (cm, négatif = contact'+(' voulu' if ct else '')+')',(round(q_,1),float(k_[1])),(-3<q_<2) if ct else q_>-1)
+if getattr(m,'TOUCHE',None):   # parade : mon gant touche vraiment le sien, du début à la fin de la tape
+    a_,b_,t0_,t1_=m.TOUCHE; g=[np.linalg.norm(o_['fist'+a_]-m.adv(t_)['fist'+b_])*100 for t_,o_ in zip(ts,O) if t0_-1e-6<=t_<=t1_+1e-6]; r('mon gant touche le sien (cm entre les centres, 14 = contact)',(round(min(g),1),round(max(g),1)),12.5<min(g) and max(g)<15.5)
 print(c,'->',bad,'alerte(s)')
