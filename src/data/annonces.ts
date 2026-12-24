@@ -69,11 +69,18 @@ export const LIBRE: { k: string; a: string[]; g: string; nom: string }[] = [
 
 /** Secondes entre deux annonces */
 export const RYTHMES: Record<Rythme, { nom: string; s: number }> = {
-  lent: { nom: 'Lent', s: 10 },
-  moyen: { nom: 'Moyen', s: 7 },
-  vif: { nom: 'Vif', s: 4.5 },
+  lent: { nom: 'Lent', s: 7 },
+  moyen: { nom: 'Moyen', s: 5 },
+  vif: { nom: 'Vif', s: 3.5 },
   non: { nom: 'Coupé', s: 0 },
 }
+
+/**
+ * Secondes entre deux annonces pour cet exercice. Pendant le geste du jour, elles sont l'exercice :
+ * on ne les coupe pas, et elles reviennent assez vite pour vraiment répéter le geste.
+ */
+export const cadence = (p: Step, calls: Rythme): number =>
+  p.pk === 'repeter' ? Math.min(5, RYTHMES[calls].s || 5) : RYTHMES[calls].s
 
 /** Annonces possibles à ce round. Un round libre n'en a jamais : c'est là qu'on décide seul. */
 export const annoncesDe = (p: Step, round: number): string[] => p.annonces ?? p.rounds?.[round - 1]?.ann ?? []

@@ -4,7 +4,7 @@ import { NOTIONS } from '../data/notions'
 import { SEANCES } from '../data/seances'
 import { donnerAvis, totalSeconds } from './coach'
 import { annoncesRevision, canPractice, dejaTravaille, gesteLevel, libreSteps, miniGeste, miniSteps, REUSSI_SI } from './pratique'
-import { ANNONCES, annoncesDe, aDesAnnonces, LIBRE, tire } from '../data/annonces'
+import { ANNONCES, annoncesDe, aDesAnnonces, LIBRE, cadence, tire } from '../data/annonces'
 import { addDays } from './dates'
 import { jourDeClub, sessionFor } from './plan'
 import { heure, propose, rdvActif, rdvTexte } from './rdv'
@@ -66,6 +66,11 @@ describe('5 minutes', () => {
 })
 
 describe('annonces', () => {
+  it('pendant le geste du jour, elles reviennent assez vite pour répéter, même voix coupée dans le shadow', () => {
+    const steps = sessionFor(defaultState(), '2026-12-23', 30, 1).steps, geste = steps.find(p => p.b === 'Le geste du jour')!, shadow = steps.find(p => p.pk === 'situation')!
+    for (const r of ['lent', 'moyen', 'vif', 'non'] as const) { expect(cadence(geste, r)).toBeGreaterThan(3); expect(cadence(geste, r)).toBeLessThanOrEqual(5) }
+    expect([cadence(shadow, 'lent') > cadence(shadow, 'moyen'), cadence(shadow, 'moyen') > cadence(shadow, 'vif'), cadence(shadow, 'non')]).toEqual([true, true, 0])
+  })
   it('chaque round annonce ce qui est prévu, à toutes les durées', () => {
     for (const s of SEANCES) for (const m of [20, 30, 45] as const) for (const p of sessionFor(defaultState(), '2026-12-23', m, s.id).steps) {
       for (let r = 1; r <= p.n; r++) expect(annoncesDe(p, r)).toEqual(p.rounds?.[r - 1].ann ?? [])

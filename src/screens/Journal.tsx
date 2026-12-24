@@ -79,7 +79,7 @@ export default function JournalForm({ params }: { params: string[] }) {
           <div style={{ fontWeight: 600, marginTop: 4 }}>Ta priorité pendant 14 jours</div>
           <div className="small ink2">
             {geste && GRADED.includes(geste)
-              ? `Tes prochaines séances maison ajoutent des séries ciblées sur ${GESTES[geste].n.toLowerCase()}, avec la consigne du coach affichée.`
+              ? `Tes prochaines séances maison travaillent ce geste : ${GESTES[geste].n.toLowerCase()}, avec la consigne du coach affichée.`
               : 'La consigne du coach s\'affiche sur l\'accueil. Choisis un geste pour que les séances l\'intègrent aussi.'}
           </div>
         </div>
