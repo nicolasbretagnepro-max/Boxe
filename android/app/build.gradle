@@ -11,8 +11,8 @@ android {
         applicationId 'app.boxe.seances'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     signingConfigs {
         if (cle) boxe {
@@ -22,7 +22,12 @@ android {
             keyPassword System.getenv('BOXE_CLE_MDP')
         }
     }
+    testOptions { unitTests { includeAndroidResources = true } }
     buildTypes { release { if (cle) signingConfig signingConfigs.boxe } }
 }
 
-dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

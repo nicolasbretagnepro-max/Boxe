@@ -50,7 +50,9 @@ Structure :
 ```bash
 export ANDROID_HOME=…            # SDK Android, plateforme 36
 export BOXE_CLE=…/boxe.jks BOXE_CLE_MDP=…
-cd android && gradle :app:assembleRelease   # app/build/outputs/apk/release/app-release.apk
+cd android
+gradle :app:testReleaseUnitTest  # ouvre l'app sur Android 7, 11, 14 et 16 simulés : à passer avant tout envoi
+gradle :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
 - La clé de signature n'est jamais dans le dépôt. Sans elle, impossible de mettre à jour une APK déjà installée : il faut la désinstaller. Pour une nouvelle version, augmente `versionCode`.
