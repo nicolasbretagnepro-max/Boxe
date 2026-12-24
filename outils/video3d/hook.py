@@ -1,6 +1,6 @@
 """Crochet avant (3), droitier. Temps en secondes à vitesse réelle, impact à 0.65."""
 from motion import *
-IMP=.65; END=1.2
+IMP=.65; END=1.2; MAIN='L'; PIEDP='l'; DESCENTE=.08; COUPS=[(.27,.60,'L','C')]
 k=K; LAT=.03
 T=dict(
  # appuis : position de l'avant-pied (fixe : on pivote dessus), orientation, hauteur du talon
