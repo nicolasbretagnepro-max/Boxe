@@ -7,6 +7,7 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
  'undeux':('Jab, direct','12'),'c112':('Jab, jab, direct','112'),'c121':('Jab, direct, jab','121'),'c123':('Jab, direct, crochet','123'),'c1632':('Jab, uppercut,|crochet, direct','1632'),
  'jabpivot':('Jab,|puis pivot','1'),'c12piv':('Jab, direct,|puis pivot','12'),
  'esquive':('Esquive|à gauche',''),'esquive_droite':('Esquive|à droite',''),'retrait':('Retrait',''),'blocage':('Blocage',''),'parade':('Parade',''),'rouler':('Rouler',''),'epaule':('Touche épaule',''),
+ 'bloccorps':('Blocage|au corps',''),'flexion':('Flexion',''),'oblique':('Pas|oblique',''),'c12cote':('Jab, direct,|pas de côté','12'),'shadow':('Shadow',''),
  'c34':('Crochet avant,|crochet arrière','34'),'c1234':('Jab, direct,|deux crochets','1234'),'c1232':('Jab, direct,|crochet, direct','1232'),'c232':('Direct, crochet,|direct','232'),'c632':('Uppercut, crochet,|direct','632'),
  'c12c':('Jab, direct|au corps','12'),'c33':('Crochet au corps,|crochet au visage','33'),'c123c':('Jab, direct,|crochet au corps','123'),'c13':('Jab, crochet|même main','13'),'jabav':('Jab en|avançant','1'),
  'corps4':('Crochet arrière|au corps','4'),'corps6':('Uppercut arrière|au corps','6'),
