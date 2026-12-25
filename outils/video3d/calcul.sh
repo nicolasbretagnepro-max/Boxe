@@ -6,6 +6,7 @@ for c in "$@"; do
   read -r nom affiche < <(awk -v c="$c" '$1==c{print $2,$3}' gestes.txt); [ -n "$nom" ] || { echo "ECHEC $c : absent de gestes.txt"; R=1; continue; }
   V=verif3d.py; grep -qE '^([^#"]*; *)?(from (gym|appui) |import gym)' $c.py && V=verif_gym.py
   $P -W ignore $V $c > journal/verif_$c.txt 2>&1; grep -q -- "-> 0 alerte" journal/verif_$c.txt || { echo "ECHEC $c : contrôle du mouvement"; grep -E "ALERTE|Error" journal/verif_$c.txt; R=1; continue; }
+  $P -W ignore verif_rupture.py $c > journal/rupture_$c.txt 2>&1; grep -q '^OK' journal/rupture_$c.txt || { echo "ECHEC $c : une articulation saute"; tail -1 journal/rupture_$c.txt; R=1; continue; }
   # GANT=1 : la main de garde a changé (motion.COUDE_MIN). Images déjà calculées ici : ne refait que celles où le gant bouge ; sinon tout le geste.
   unset REFAIRE; if [ -n "$GANT" ]; then if [ -f sim_$c.pkl ] && ls out/F_$c/0*.png > /dev/null 2>&1; then touch sim_$c.pkl; export REFAIRE=gant; else rm -f sim_$c.pkl; fi; fi
   [ -f sim_$c.pkl ] && [ sim_$c.pkl -nt $c.py ] || $P sim.py $c > journal/sim_$c.txt 2>&1 || { echo "ECHEC $c : tissu"; tail -3 journal/sim_$c.txt; R=1; continue; }
