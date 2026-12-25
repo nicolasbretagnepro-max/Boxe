@@ -6,6 +6,7 @@ const R = (mot: string, txt: string, demo?: string | null, ann?: string[]): Roun
 /**
  * Le programme : une seule nouveauté par séance, travaillée en 6 situations d'une minute
  * (sur place, avant et arrière, sur le côté, avec une défense, à l'annonce, enchaînée), puis en shadow à thème.
+ * Au niveau 6, plus de geste nouveau : une intention, face à un adversaire précis.
  * À faire relire par un coach.
  */
 const PROGRAMME: Seance[] = [
@@ -430,6 +431,215 @@ const PROGRAMME: Seance[] = [
       R('Libre et relâché', 'Libre : ne frappe jamais deux fois pareil.'),
     ] },
   },
+  {
+    id: 103, name: '', short: 'Au foie', sub: 'Le crochet au corps', focus: ['body3'],
+    pourquoi: 'Le foie est à portée de ton crochet avant : un coup qui coupe le souffle et fait baisser les coudes.',
+    goal: 'tes genoux descendent avant le coup, ta main droite reste à la joue, et tu remontes aussitôt.',
+    points: ['Les genoux descendent d’abord, puis la hanche tourne', 'La main droite reste à la joue, le regard reste devant'],
+    prepa: [R('Descends, remonte, bouge', 'Fléchis un peu, remonte, fais deux pas. Dos droit.', 'pas'), R('Crochets légers en bougeant', 'Des crochets au visage, tout doux, un pas entre chaque.', 'hook3')],
+    geste: { t: 'Le crochet au corps', coupe: 1, rounds: [
+      R('Descends, tourne, remonte', 'Lentement : les genoux, la hanche, puis le poing au corps.', 'body3'),
+      R('Un pas, puis au corps', 'Entre d’un petit pas, pose-toi, descends et frappe.', 'body3'),
+      R('En bas, puis sors', 'Crochet au corps, remonte en garde, un pas de côté.', 'body3'),
+      R('Bloque, puis au corps', 'Son crochet tombe sur ton gant, le tien part en bas.', 'block'),
+      R('De loin, de près', 'Jab de loin. Au foie quand il est tout près.', 'body3', ['jab', 'foie', 'recule']),
+      R('1-2, puis au corps', 'Le 1-2 fait monter ses mains, le crochet passe dessous.', 'body3'),
+    ] },
+    suite: { t: 'En bas, puis en haut', g: 'body3', rounds: [
+      R('Corps, puis tête, lentement', 'Deux crochets de la même main : au corps, puis au visage.'),
+      R('Les jambes lancent', 'Sans pause : tu remontes, et le second crochet part.'),
+      R('1-2 ou au foie', 'Écoute, frappe à la bonne hauteur, puis sors.', null, ['undeux', 'foie', 'sors']),
+    ] },
+    shadow: { t: 'Shadow : l’ouvrir par le bas', cue: 'Touche en bas, puis remonte en garde', rounds: [
+      R('Fais descendre ses coudes', 'Un coup au corps toutes les deux attaques, puis le visage.'),
+      R('Ses mains sont hautes', 'Passe sous ses coudes, puis change de place.', null, ['foie', 'undeux', 'sors']),
+      R('Il répond', 'Après ton coup au corps, défends-toi tout de suite.', null, ['foie', 'soncrochetd', 'sonjab']),
+      R('Libre et relâché', 'Libre : en bas, en haut, jamais deux fois pareil.'),
+    ] },
+  },
+  {
+    id: 104, name: '', short: '3-4', sub: 'Le crochet arrière', focus: ['hook4'],
+    pourquoi: 'Ton crochet de la main droite : un coup court, de près, quand le premier a ouvert le passage.',
+    goal: 'ton talon arrière tourne avec le coup, ta main gauche reste à la joue et tu finis en équilibre.',
+    points: ['Le talon arrière et le buste tournent, le bras suit, très court', 'La main gauche est revenue à la joue avant que le crochet parte'],
+    prepa: [R('1-2 léger en bougeant', 'Des 1-2 tout doux, une sortie à chaque fois.', 'undeux'), R('Le talon arrière tourne', 'Sans frapper : talon, hanche, puis l’épaule droite passe devant.', 'hook4')],
+    geste: { t: 'Le crochet arrière', coupe: 1, rounds: [
+      R('Sur place, lentement', 'Talon, hanche, puis le bras plié. Le poing s’arrête devant toi.', 'hook4'),
+      R('Un pas, un crochet', 'Entre d’un petit pas : ce coup ne touche que de près.', 'hook4'),
+      R('3-4, lentement', 'Le crochet avant charge la hanche, le crochet arrière part.', 'hook4'),
+      R('Dessous, puis crochet arrière', 'Passe sous son crochet avant : tu ressors à droite, déjà chargé.', 'roll'),
+      R('Jab ou 3-4', 'Jab de loin, 3-4 de près, puis bouge.', 'hook4', ['jab', 'c34', 'recule']),
+      R('3-4, puis sors', 'Deux crochets courts, les mains reviennent, un pas de côté.', 'hook4'),
+    ] },
+    suite: { t: 'Enchaîner de près', g: 'hook4', rounds: [
+      R('1-2-3-4, lentement', 'Une demi-seconde entre chaque coup. Reste en équilibre.', 'hook4'),
+      R('Uppercut avant, crochet arrière', 'La gauche monte entre ses gants, la droite passe sur le côté.', 'upper5'),
+      R('De loin, de près', '1-2 de loin, 3-4 de près. Puis sors.', null, ['undeux', 'c34', 'sors']),
+    ] },
+    shadow: { t: 'Shadow : rester court', cue: 'Deux coups courts, puis une sortie', rounds: [
+      R('Rapproche-toi au jab', 'Jab pour entrer, un ou deux crochets, un pas pour sortir.'),
+      R('Il se couvre', 'Passe sur les côtés ou monte au milieu. Puis sors.', null, ['c34', 'uppercut', 'sors']),
+      R('Il répond de près', 'Défends-toi, puis tes deux crochets.', null, ['soncrochetd', 'c34', 'sonjab']),
+      R('Libre et relâché', 'Libre : de loin, puis de près, sans rester collé.'),
+    ] },
+  },
+  {
+    id: 105, name: '', short: 'Dedans', sub: 'L’esquive intérieure', focus: ['slipin'],
+    pourquoi: 'Passer entre ses bras pour répondre de tout près. Plus risqué que l’autre esquive, donc tu réponds aussitôt.',
+    goal: 'sur son jab, ta tête sort à gauche, ta main droite reste à la joue et ton crochet part aussitôt.',
+    points: ['La tête passe à gauche de son jab, juste assez, genoux fléchis', 'La main droite reste à la joue : son direct peut suivre'],
+    prepa: [R('Esquives légères', 'Une à droite, une à gauche, un pas entre chaque.', 'esquive'), R('Crochets légers', 'Crochet avant tout doux : c’est la hanche qui tourne.', 'hook3')],
+    geste: { t: 'Passer entre ses bras', coupe: 1, rounds: [
+      R('À gauche, lentement', 'Contre son jab : épaules vers la gauche, main droite à la joue.', 'slipin'),
+      R('Un pas, une esquive', 'Avance d’un petit pas en même temps que l’esquive.', 'slipin'),
+      R('Esquive, puis crochet', 'La hanche est chargée : ton crochet avant part de là.', 'slipin'),
+      R('Esquive, puis au corps', 'La même esquive, mais ton crochet touche en bas.', 'body3'),
+      R('Esquive à l’annonce', 'Son jab : esquive et crochet. Son crochet : bloque.', 'slipin', ['sonjabi', 'soncrochet', 'recule']),
+      R('Jab, esquive, crochet', 'Tu jabes, il jabe aussi : esquive, réponds, puis sors.', 'slipin'),
+    ] },
+    suite: { t: 'Dehors ou dedans', g: 'slipin', rounds: [
+      R('Une fois dehors', 'Contre son jab : à droite, puis ton direct.', 'contre2'),
+      R('Une fois dedans', 'Contre son jab : à gauche, puis ton crochet.', 'slipin'),
+      R('Le côté à l’annonce', 'À droite : ton direct. À gauche : ton crochet. Puis bouge.', null, ['esqd', 'esqg3', 'recule']),
+    ] },
+    shadow: { t: 'Shadow : entrer sur son jab', cue: 'Esquive, touche, ressors', rounds: [
+      R('Attire son jab', 'Reste à sa portée, esquive son jab, réponds, ressors.'),
+      R('Il jabe beaucoup', 'Son jab : passe dedans. Sinon, c’est toi qui jabes.', null, ['sonjabi', 'jab', 'sors']),
+      R('Il mélange', 'Son jab ou son crochet : la bonne défense, puis ta réponse.', null, ['sonjabi', 'soncrochetd', 'sors']),
+      R('Libre et relâché', 'Libre : entre derrière ton jab, ou sur le sien.'),
+    ] },
+  },
+  {
+    id: 106, name: '', short: 'Épaule', sub: 'La touche épaule', focus: ['shoulder'],
+    pourquoi: 'Son direct glisse sur ton épaule, et le tien part pendant que son bras est encore loin.',
+    goal: 'ton épaule monte, ton menton reste caché et ton direct part dès que son coup a glissé.',
+    points: ['L’épaule gauche monte au menton, le buste tourne vers la droite', 'La main droite reste à la joue : l’épaule n’arrête pas son crochet'],
+    prepa: [R('1-2 léger en bougeant', 'Des 1-2 tout doux, jamais au même endroit.', 'undeux'), R('Poids devant, poids derrière', 'En garde, passe ton poids sur la jambe arrière, puis reviens.', 'retrait')],
+    geste: { t: 'Laisser glisser', coupe: 1, rounds: [
+      R('Tourne l’épaule, lentement', 'Poids derrière, épaule gauche haute, menton caché.', 'shoulder'),
+      R('Un pas, puis l’épaule', 'Bouge, pose-toi, laisse glisser son direct.', 'shoulder'),
+      R('L’épaule, puis direct', 'Ton buste revient et lance le direct, d’un seul mouvement.', 'shoulder'),
+      R('Parade, puis l’épaule', 'Il fait 1-2 : dévie son jab, laisse glisser son direct.', 'parry'),
+      R('L’épaule à l’annonce', 'Son direct : l’épaule. Son crochet : bloque.', 'shoulder', ['sondirecte', 'soncrochet', 'avance']),
+      R('1-2, l’épaule, direct', 'Attaque, laisse glisser sa réponse, frappe encore, puis sors.', 'shoulder'),
+    ] },
+    suite: { t: 'Après l’épaule', g: 'shoulder', rounds: [
+      R('L’épaule, direct, crochet', 'Le direct charge la hanche, ton crochet avant suit.', 'shoulder'),
+      R('L’épaule, direct, pivot', 'Frappe, puis tourne : tu n’es plus en face.', 'pivot'),
+      R('Choisis ta défense', 'Direct, jab ou crochet : une défense, une réponse.', null, ['sondirecte', 'sonjab2', 'soncrochet3']),
+    ] },
+    shadow: { t: 'Shadow : répondre au direct', cue: 'Son direct glisse, le tien part', rounds: [
+      R('Laisse-le venir', 'Reste à sa portée, laisse glisser, réponds, ressors.'),
+      R('Il cherche son direct', 'L’épaule, ou un pas en arrière. Sinon, c’est toi qui attaques.', null, ['sondirecte', 'avance', 'undeux']),
+      R('Il mélange ses coups', 'Une attaque, une défense, une réponse. Puis change de place.', null, ['sondirecte', 'sonjab2', 'soncrochet3']),
+      R('Libre et relâché', 'Libre : une attaque, une défense, et tu varies.'),
+    ] },
+  },
+  /* ---------- Niveau 6 : boxer. Aucun geste nouveau : une intention, face à un adversaire précis ---------- */
+  {
+    id: 201, name: '', short: 'Il avance', sub: 'Contre celui qui avance', intention: 'Arrêter celui qui avance', focus: ['jabrec', 'pivot'],
+    pourquoi: 'Reculer tout droit, c’est finir dans les cordes. Tu le freines, puis tu tournes.',
+    goal: 'il avance tout le round et tu ne fais jamais plus de deux pas en arrière de suite.',
+    points: ['Deux pas en arrière au plus, puis un pas de côté ou un pivot', 'Ton jab part pendant que tu recules'],
+    prepa: [R('Recule, puis tourne', 'Deux petits pas en arrière, un pivot. Mains hautes.', 'pivot'), R('Jab léger en reculant', 'Le pied arrière et le jab partent ensemble.', 'jabrec')],
+    geste: { t: 'Le freiner, puis tourner', coupe: 1, rounds: [
+      R('Jab en reculant, pivot', 'Un jab pour le freiner, un pivot pour ne plus être en face.', 'jabrec'),
+      R('Deux pas, puis côté', 'Jamais trois pas en arrière : au deuxième, sors de côté.', 'lateral'),
+      R('Arrête-le net', 'Il avance : pose-toi, place un 1-2, puis tourne.', 'undeux'),
+      R('Bloque, réponds, tourne', 'Il est déjà là : gants aux tempes, un crochet, un pivot.', 'block'),
+      R('Il fonce sur toi', 'Écoute : freine-le, frappe ou tourne.', 'jabrec', ['freine', 'undeux', 'pivot']),
+      R('Reprends le centre', 'Après chaque pivot, c’est toi qui avances au jab.', 'jabav'),
+    ] },
+    suite: { t: 'Frapper, puis tourner', g: 'c12piv', rounds: [
+      R('1-2, puis pivot', 'Les mains reviennent d’abord, puis tu tournes.', 'c12piv'),
+      R('Crochet, puis pivot', 'Le crochet avant te lance déjà dans le sens du pivot.', 'hook3'),
+      R('Frappe, tourne, recommence', 'À l’annonce, sans jamais rester en face.', null, ['c12piv', 'freine', 'crochet']),
+    ] },
+    shadow: { t: 'Shadow : il avance sans arrêt', cue: 'Freine, tourne, reprends le centre', rounds: [
+      R('Garde-le à distance', 'Des jabs en reculant, un pivot avant d’être coincé.'),
+      R('Il presse', 'Freine-le ou tourne, puis réponds.', null, ['freine', 'pivot', 'undeux']),
+      R('Il frappe en avançant', 'Défends-toi, touche, puis tourne.', null, ['soncrochet3', 'sonjab2', 'pivot']),
+      R('Libre et relâché', 'Libre : il avance toujours, c’est toi qui choisis où aller.'),
+    ] },
+  },
+  {
+    id: 202, name: '', short: 'Plus grand', sub: 'Contre un plus grand', intention: 'Toucher un plus grand que toi', focus: ['djab', 'jabcorps'],
+    pourquoi: 'De loin, c’est lui qui touche. Tu entres vite, tu frappes, tu ressors.',
+    goal: 'tu entres derrière ton jab ou après une esquive, et tu ne t’arrêtes jamais à mi-distance.',
+    points: ['Hors de portée ou tout près, jamais entre les deux', 'Tu entres derrière un jab, et ta tête bouge'],
+    prepa: [R('Dedans, dehors', 'Un petit pas pour entrer, un pour ressortir. Mains hautes.', 'pas'), R('Jab et petite esquive', 'Un jab léger, une petite esquive, un pas.', 'esquive')],
+    geste: { t: 'Franchir la distance', coupe: 1, rounds: [
+      R('Double jab pour entrer', 'Le premier jab l’occupe, le second te fait entrer.', 'djab'),
+      R('1-1-2, puis sors', 'Deux jabs, un direct, et tu ressors d’un pas.', 'c112'),
+      R('Esquive, puis entre', 'Son long jab passe à côté : avance avec ton direct.', 'contre2'),
+      R('Touche-le au corps', 'Un jab en haut, puis descends et frappe au corps.', 'jabcorps'),
+      R('Entre à l’annonce', 'Entre au double jab, esquive s’il jabe, avance s’il recule.', 'djab', ['djab', 'esqd', 'recule']),
+      R('De près, puis dehors', 'Entre au jab, deux coups courts, et ressors aussitôt.', 'hook3'),
+    ] },
+    suite: { t: 'En bas, puis en haut', g: 'jabcorps', rounds: [
+      R('Jab au corps, direct', 'Le jab fait descendre ses mains, le direct touche en haut.', 'jabcorps'),
+      R('Direct au corps, crochet', 'Le direct en bas, puis ton crochet avant au visage.', 'body3'),
+      R('Hauteur à l’annonce', 'En haut, en bas, puis sors.', null, ['corps', 'undeux', 'sors']),
+    ] },
+    shadow: { t: 'Shadow : il est plus grand', cue: 'Dehors ou tout près, jamais entre les deux', rounds: [
+      R('Choisis ton moment', 'Tourne hors de sa portée, entre quand tu le décides.'),
+      R('Il te tient au jab', 'Dévie et réponds, ou entre avant lui.', null, ['sonjab2', 'entre', 'recule']),
+      R('Tu es entré', 'De près : court, au corps, puis ressors.', null, ['corps', 'crochet', 'sors']),
+      R('Libre et relâché', 'Libre : change ta façon d’entrer à chaque fois.'),
+    ] },
+  },
+  {
+    id: 203, name: '', short: 'Rythme', sub: 'Changer de rythme', intention: 'Changer de rythme', focus: ['feinte2', 'c1632'],
+    pourquoi: 'Toujours à la même vitesse, il te lit. Tu changes d’un coup, et il est en retard.',
+    goal: 'la différence est nette entre tes passages calmes et tes accélérations, et tes épaules restent basses.',
+    points: ['Longtemps calme, vif très peu : trois coups, puis tu redescends', 'Les épaules restent basses quand tu accélères'],
+    prepa: [R('Calme, puis un peu vif', 'Des pas et des jabs : dix secondes calmes, trois plus vives.', 'jab'), R('Jabs et faux jabs', 'Un vrai, un faux, en te déplaçant. Tout doux.', 'feinte2')],
+    geste: { t: 'Calme, vif, surprise', coupe: 1, rounds: [
+      R('Un lent, deux vifs', 'Un jab lent, puis deux jabs rapides. Bouge entre les séries.', 'djab'),
+      R('Jab, attends, direct', 'Une petite pause après le jab : le direct part quand il se relâche.', 'direct'),
+      R('Feinte, puis accélère', 'Montre le jab, attends, puis ton 1-2 part d’un coup.', 'feinte2'),
+      R('1-2-3, deux vitesses', 'Un 1-2-3 tranquille, puis le même en vitesse.', 'c123'),
+      R('Vitesse à l’annonce', '« Vite » : trois coups rapides. « Calme » : des petits pas.', 'c123', ['vite', 'calme', 'feinte']),
+      R('1-6-3-2, sans forcer', 'Jab, uppercut arrière, crochet, direct. Lentement, puis plus vite.', 'c1632'),
+    ] },
+    suite: { t: 'Le 1-6-3-2', g: 'c1632', rounds: [
+      R('Un coup à la fois', 'Une demi-seconde entre chaque coup. Reste en équilibre.', 'c1632'),
+      R('Deux lents, deux vifs', 'Jab et uppercut tranquilles, crochet et direct rapides.', 'c1632'),
+      R('1-6-3-2, puis sors', 'Les mains reviennent, puis un pivot ou un pas de côté.', 'c1632'),
+    ] },
+    shadow: { t: 'Shadow : changer de vitesse', cue: 'Calme, vif, puis calme', rounds: [
+      R('Endors-le', 'Un jab tranquille, toujours pareil. Puis accélère d’un coup.'),
+      R('Accélère, redescends', 'Trois coups rapides, ou des petits pas.', null, ['vite', 'calme', 'undeux']),
+      R('Il veut accélérer', 'Il attaque : défends, réponds, puis ralentis tout.', null, ['sonjab2', 'soncrochetd', 'calme']),
+      R('Libre et relâché', 'Libre : jamais plus de dix secondes à la même vitesse.'),
+    ] },
+  },
+  {
+    id: 204, name: '', short: 'Cordes', sub: 'Dos aux cordes', intention: 'Sortir des cordes', focus: ['block', 'pivot'],
+    pourquoi: 'Coincé, tu te protèges, tu réponds et tu tournes : c’est lui qui se retrouve à ta place.',
+    goal: 'tu ne restes jamais plus de trois secondes dos au mur, et tu sors sur le côté, mains hautes.',
+    points: ['Protège-toi, réponds court, puis tourne', 'Tu sors sur le côté, jamais droit sur lui'],
+    prepa: [R('Repère ton mur', 'Un mur à deux pas derrière toi : ce sont tes cordes. Bouge devant.', 'lateral'), R('Pivots tranquilles', 'Deux petits pas, un pivot, mains hautes.', 'pivot')],
+    geste: { t: 'Sortir du coin', coupe: 1, rounds: [
+      R('Recule, pivote, sors', 'Recule vers ton mur sans le toucher, pivote : tu es sorti.', 'pivot'),
+      R('Sors de côté', 'Près de ton mur : deux pas de côté, puis reprends le centre.', 'lateral'),
+      R('Bloque, puis pivote', 'Gants aux tempes, coudes serrés, puis tourne.', 'block'),
+      R('Dessous, puis dehors', 'Passe sous son crochet et continue du même côté.', 'roll'),
+      R('Coincé à l’annonce', 'Défends-toi, réponds, ou pivote. Ne reste pas là.', 'block', ['soncrochet3', 'sonjab2', 'pivot']),
+      R('Réponds court, sors', 'Un crochet, un direct, puis un pivot.', 'hook3'),
+    ] },
+    suite: { t: 'L’enfermer à ton tour', g: 'lateral', rounds: [
+      R('Coupe-lui la route', 'Il part sur un côté : un pas du même côté, reste en face.', 'lateral'),
+      R('Avance derrière ton jab', 'Des petits pas et des jabs, sans te précipiter.', 'jabav'),
+      R('C’est lui, le coincé', 'Frappe en haut, en bas, puis change d’angle.', null, ['corps', 'undeux', 'sors']),
+    ] },
+    shadow: { t: 'Shadow : ne reste pas coincé', cue: 'Protège, réponds, tourne', rounds: [
+      R('Au mur, puis au centre', 'Recule vers ton mur, sors, reprends le centre. Recommence.'),
+      R('Il t’enferme', 'Défends-toi, puis tourne pour sortir.', null, ['soncrochetd', 'sonjab', 'pivot']),
+      R('Échangez vos places', 'Sors en pivotant, puis c’est toi qui attaques.', null, ['pivot', 'undeux', 'corps']),
+      R('Libre et relâché', 'Libre : choisis où tu boxes, au centre ou près du mur.'),
+    ] },
+  },
 ]
 
 /** Les 6 niveaux, tous ouverts : l'app en conseille un, tu choisis. À faire relire par un coach. */
@@ -438,8 +648,8 @@ export const LEVELS: Level[] = [
   { id: 2, name: 'Les directs', sub: 'Direct, 1-2, et sortir', seances: [5, 6, 13, 4], gestes: ['direct', 'undeux', 'c112', 'c12pas', 'c121', 'parade2', 'pivot', 'jabrec', 'jabpivot', 'c12piv'], passage: 'tu places un 1-2 et tu n’es plus en face juste après, pendant tout un round.' },
   { id: 3, name: 'Ne pas être touché', sub: 'Blocage, esquives, corps', seances: [9, 10, 14, 7], gestes: ['block', 'esquive', 'jabcorps'], passage: 'quand la voix annonce un coup, ta défense part sans réfléchir et tu réponds.' },
   { id: 4, name: 'De près', sub: 'Crochet, 1-2-3, uppercuts', seances: [11, 12, 15, 16], gestes: ['hook3', 'c123', 'roll', 'roll32', 'upper5', 'upper6'], passage: 'tu entres, tu places trois coups et tu ressors en équilibre.' },
-  { id: 5, name: 'Répondre', sub: 'Feinter, éviter, riposter', seances: [101], gestes: ['feinte2', 'retrait', 'contre2', 'contre3'], passage: 'chacune de tes défenses est suivie d’une réponse, même quand tu es surpris.' },
-  { id: 6, name: 'Boxer', sub: 'Une intention par round', seances: [], gestes: [], passage: 'C’est ton coach qui valide ce niveau, face à un partenaire.' },
+  { id: 5, name: 'Répondre', sub: 'Feinter, éviter, riposter', seances: [101, 103, 104, 105, 106], gestes: ['feinte2', 'retrait', 'contre2', 'contre3', 'body3', 'hook4', 'slipin', 'shoulder'], passage: 'chacune de tes défenses est suivie d’une réponse, même quand tu es surpris.' },
+  { id: 6, name: 'Boxer', sub: 'Une situation de combat par séance', seances: [201, 202, 203, 204], gestes: ['c1632'], passage: 'C’est ton coach qui valide ce niveau, face à un partenaire.' },
 ]
 export const niveauDe = (id: number): Level => LEVELS.find(l => l.seances.includes(id)) ?? LEVELS[0]
 
