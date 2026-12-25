@@ -11,3 +11,9 @@ Constat : les 80 vidéos en ligne montrent des gestes justes. Il manquait surtou
 7. **Dans l'app** : chaque round montre l'enchaînement qu'il demande ; contrôles complets avant chaque publication.
 
 Une vidéo part en ligne après : mesures du mouvement sans alerte, contrôle du tissu, planche regardée, vidéo finale regardée.
+
+**État au 25/12/2026 : les sept points sont faits et en ligne.** 36 vidéos ajoutées, 6 refaites, 116 au total.
+
+Reste ouvert :
+- Blocage au corps, flexion, pas oblique, crochet arrière et uppercut arrière au corps ne sont que dans « Réviser » : le coach dira s'ils entrent dans les séances, et à quel niveau.
+- Chiffres absents sur « Pas de côté, deux jabs » et « Assis, jabs légers ».
