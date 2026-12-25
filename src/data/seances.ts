@@ -661,7 +661,7 @@ export const RETIREES: Record<number, string> = { 8: 'Bilan du niveau', 102: 'En
 
 /** Tous les gestes qu'une séance fait travailler */
 /** Enchaînements montrés au niveau 6 : pas un geste nouveau, seulement des gestes déjà appris, mis bout à bout */
-export const ENCHAINE: Record<string, string[]> = { jabc2: ['jabcorps', 'direct'], c23corps: ['body3', 'hook3'] }
+export const ENCHAINE: Record<string, string[]> = { jabc2: ['jabcorps', 'direct'], c23corps: ['c12corps', 'hook3'] }
 
 export const gestesDe = (s: Seance): string[] =>
   [...new Set([...s.focus, ...[...s.geste.rounds, ...s.suite.rounds].flatMap(r => r.demo ?? []), s.suite.g])]
