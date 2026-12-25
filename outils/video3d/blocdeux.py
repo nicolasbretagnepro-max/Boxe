@@ -6,7 +6,7 @@ GD=np.array(jab.T['rw'](0),float); a,b,c,d=.42+D2,.66+D2,.90+D2,1.24+D2
 q=lambda y,p=.55:tenue((0,0,0),y,a,b,c,d,END,part=p); z=lambda y:tenue(0.,y,a,b,c,d,END)
 choc=lambda y,w_:{0:0.,.50+D2:0.,.70+D2:y,.76+D2:w_,.90+D2:y,1.24+D2:0.,END:0.}
 T=enchaine([(blocage,0,dict(jusque=1.10,fondu=.36))],END)
-AJ=dict(lw=q(tuple(np.array([.165,.015,-.045])-G)),le=q((.0,.45,0)),lb=q((.2,-.45,0)),pz=choc(-.030,-.040),w=choc(-.03,-.06),tho=choc(8,14),pel=choc(4,8),tll=choc(-3,-6),tlf=z(3),hyaw=choc(-2,-3),lcp=z(8),lce=z(9))
+AJ=dict(lw=q(tuple(np.array([.165,.15,-.045])-G)),le=q((.0,.30,0)),lb=q((.2,-.45,0)),pz=choc(-.030,-.040),w=choc(-.03,-.06),tho=choc(3,6),pel=choc(4,8),tll=choc(-3,-6),tlf=z(3),hyaw=choc(-2,-3),lcp=z(8),lce=z(9))
 for n,v in AJ.items():
     f,g=T[n],K(v); T[n]=(lambda f,g:lambda t:np.asarray(f(t),float)+np.asarray(g(t),float) if np.ndim(f(t)) else float(f(t))+float(g(t)))(f,g)
 VERT=[(.42,.88,('brasR','epauleR')),(.62,.88,('buste',)),(.42+D2,.88+D2,('brasL','epauleL')),(.62+D2,.88+D2,('buste',))]
