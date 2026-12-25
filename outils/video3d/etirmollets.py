@@ -1,6 +1,6 @@
 """Étirement du mollet : mains au mur, un pied recule, la jambe se tend et le talon descend au sol. Le bassin avance, corps droit. Puis l'autre jambe."""
 from gym import *; mains('_ouvertes')
-END=5.4; LIBRE=1; COUPS=[]; MAIN='R'; IMP=2.6; AZ=-68; RALENTI=1.; MIROIR=(2.70,3.40); FENETRE=(0,END); CONTACT=1; YM=-.60; ta,tb,tc,td=.20,.95,4.00,4.80; Y_=.47
+END=5.4; LIBRE=1; COUPS=[]; MAIN='R'; IMP=2.6; AZ=-106; RALENTI=1.; MIROIR=(2.70,3.40); FENETRE=(0,END); CONTACT=1; YM=-.60; ta,tb,tc,td=.20,.95,4.00,4.80; Y_=.47
 RY=K({0:0,ta+.05:0,tb-.03:Y_,tb:Y_,tc:Y_,tc+.05:Y_,td-.05:0,END:0}); RZ_=K({0:0,ta:0,(ta+tb)/2:.055,tb:0,tc:0,(tc+td)/2:.060,td:0,END:0})
 RH=K({0:.004,tb-.05:.080,tb:.085,1.35:.075,2.05:.004,3.75:.004,tc:.040,td-.1:.02,td:.004,END:.004}); PZ=K({0:Z0-.020,ta:Z0-.030,tb:Z0-.115,2.05:Z0-.092,2.7:Z0-.104,3.4:Z0-.104,tc:Z0-.105,td:Z0-.030,END:Z0-.020}); CY=K({0:-.045,ta:-.05,tb:.050,2.05:-.020,2.70:-.055,3.40:-.055,tc:.03,td:-.05,END:-.045}); TL=K({0:4,tb:12,2.05:15,2.7:16,3.4:16,tc:13,td:4,END:4})
 VERT=[(ta,tb,('piedR','cuisseR')),(1.35,3.55,('piedR',))]
