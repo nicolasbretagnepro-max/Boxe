@@ -15,7 +15,7 @@ Web app perso (PWA) pour progresser en boxe anglaise : séances guidées à la m
 - **Me filmer** : en option, hors des séances ; une minute de shadow à comparer avec ta première vidéo. Les vidéos restent dans le téléphone.
 - **Retour du club** : la correction du coach devient la priorité des séances suivantes.
 - **Départ** : 5 questions facultatives (niveau, club, matériel, durée, gênes) ; les exercices physiques s'adaptent aux réponses.
-- **Progrès** : 6 niveaux, tous ouverts ; un geste dit « Acquis » à 2 dates différentes est acquis, puis revient en révision (3, 7, 14, 30, puis 60 jours).
+- **Progrès** : 24 séances en 6 niveaux, tous ouverts ; le niveau 6 ne travaille plus un geste mais une situation (il avance, il est plus grand, le rythme, les cordes) ; un geste dit « Acquis » à 2 dates différentes est acquis, puis revient en révision (3, 7, 14, 30, puis 60 jours).
 - **Prépa sparring** : un seul objectif et les séances jusqu'au jour J.
 
 Les données sont dans le navigateur du téléphone (localStorage + IndexedDB pour les vidéos). Réglages › Exporter crée une sauvegarde JSON.
@@ -42,6 +42,22 @@ Structure :
 1. Dépose `nom.mp4` (H.264, muette, en boucle, moins de 2 Mo) et `nom.jpg` (une image de la vidéo) dans `public/videos`. Garde le nom de l'ancienne pour la remplacer, sinon change la clé du geste dans `src/data/videos.ts`.
 2. Vidéo à trois vues dans la même image (9:16 ; corps en haut, pieds en bas à gauche, dessus en bas à droite) : ajoute `vues: true` à son entrée. Le lecteur affiche alors le bouton « Vue ».
 3. Contrôle le recadrage sur `#/lab/vues` (change `src` dans `src/anim/Lab.tsx`), puis lance `npm test` et `npm run verif`.
+
+## App Android (APK)
+
+`android/` contient une petite app qui ouvre le site dans Chrome (Trusted Web Activity). Elle se met à jour toute seule avec le site : on ne la refabrique que pour changer son nom, son icône ou son adresse.
+
+```bash
+export ANDROID_HOME=…            # SDK Android, plateforme 36
+export BOXE_CLE=…/boxe.jks BOXE_CLE_MDP=…
+cd android
+gradle :app:testReleaseUnitTest  # ouvre l'app sur Android 7, 11, 14 et 16 simulés : à passer avant tout envoi
+gradle :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
+```
+
+- L'icône se refait avec `python icone.py` dans `outils/video3d` : site et app Android d'un coup.
+- La clé de signature n'est jamais dans le dépôt. Sans elle, impossible de mettre à jour une APK déjà installée : il faut la désinstaller. Pour une nouvelle version, augmente `versionCode`.
+- Pour masquer la barre d'adresse, `android/assetlinks.json` doit être servi à `https://nicolasbretagnepro-max.github.io/.well-known/assetlinks.json`, donc depuis un dépôt `nicolasbretagnepro-max.github.io` (avec un fichier `.nojekyll`).
 
 ## Mise en ligne
 

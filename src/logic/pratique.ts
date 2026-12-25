@@ -10,6 +10,11 @@ import type { AppState, Avis, Draft, GesteProgress, SessionLog } from './state'
 /* ---------- À quoi on reconnaît un geste réussi ---------- */
 
 export const REUSSI_SI: Record<string, string> = {
+  body3: 'les genoux descendent avant le coup, et la main droite reste à la joue.',
+  hook4: 'le talon arrière tourne, et tu finis en équilibre.',
+  slipin: 'la main droite reste à la joue, et le crochet part aussitôt.',
+  shoulder: 'le menton est caché, et le direct part dans le même mouvement.',
+  c1632: 'tu finis en équilibre, les deux mains revenues.',
   garde: 'poings aux pommettes, pieds sur deux rails.',
   pas: "l'écart de tes pieds n'a pas changé.",
   lateral: 'face au même mur, les pieds ne se croisent pas.',

@@ -63,6 +63,9 @@ export function suiteDe(state: AppState, id: number, avis?: Avis): 'ok' | 'redo'
   return avis === 'acquis' || n >= (avis === 'revoir' ? MAX : CONSEILLES) ? 'ok' : 'redo'
 }
 
+/** Les gestes à reprendre dans une séance. Une intention ne valide aucun geste : la refaire n'y changerait rien. */
+const aReprendre = (state: AppState, s: Pick<Seance, 'focus' | 'intention'>) => (s.intention ? [] : s.focus.filter(g => state.gestes[g]?.status === 'learning'))
+
 /**
  * La première séance qui n'est pas faite. Une fois le programme fini, on entretient : d'abord la séance
  * qui contient le plus de gestes à reprendre, puis celle qui n'a pas été faite depuis le plus longtemps.
@@ -70,14 +73,14 @@ export function suiteDe(state: AppState, id: number, avis?: Avis): 'ok' | 'redo'
 export function nextSeance(state: AppState): Seance {
   const todo = SEANCES.find(s => !passee(state, s.id))
   if (todo) return todo
-  const weak = (s: Seance) => s.focus.filter(g => state.gestes[g]?.status === 'learning').length
+  const weak = (s: Seance) => aReprendre(state, s).length
   const last = (s: Seance) => state.sessions.reduce((a, x) => (x.seanceId === s.id && x.date > a ? x.date : a), '')
   return [...SEANCES].sort((a, b) => weak(b) - weak(a) || (last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0))[0]
 }
 
 /** Pourquoi cette séance, en une phrase */
-export function raison(state: AppState, s: Pick<Seance, 'id' | 'focus' | 'pourquoi'>): string {
-  if (levelDone(state)) return s.focus.some(g => state.gestes[g]?.status === 'learning') ? 'Un geste de cette séance est à revoir.' : 'Pour entretenir : c’est celle que tu n’as pas faite depuis le plus longtemps.'
+export function raison(state: AppState, s: Pick<Seance, 'id' | 'focus' | 'pourquoi' | 'intention'>): string {
+  if (levelDone(state)) return aReprendre(state, s).length ? 'Un geste de cette séance est à revoir.' : 'Pour entretenir : c’est celle que tu n’as pas faite depuis le plus longtemps.'
   if (state.seances[s.id] !== 'redo') return s.pourquoi
   return passages(state, s.id) < CONSEILLES ? 'Encore une fois : c’est au deuxième passage que le geste s’installe.' : 'Une dernière fois : il te manquait un détail. Tu peux aussi passer à la suite.'
 }
@@ -176,7 +179,7 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   else steps.push({ b: E, t: 'Corde', w: cardio, n: 1, r: 0, pk: 'echauf', g: 'corde', cue: 'Commence doucement. Trop dur : saute sans la corde, en mimant', list: CORDE })
   const mob = MOBILITES[tour % MOBILITES.length], mobList = ph ? adapteMobilite(mob.list, ph) : mob.list
   steps.push({ b: E, t: 'Mobilité', w: court ? 90 : 120, n: 1, r: 0, pk: 'echauf', g: 'mobil', cue: mobList.join() === mob.list.join() ? mob.cue : 'Délie tout, sans forcer', list: mobList })
-  steps.push({ b: E, t: 'En garde, tout léger', w: 60, n: 2, r: 0, pk: 'echauf', g: seance.focus[0], cue: 'Deux minutes sans forcer pour préparer le geste du jour', list: [], rounds: seance.prepa })
+  steps.push({ b: E, t: 'En garde, tout léger', w: 60, n: 2, r: 0, pk: 'echauf', g: seance.focus[0], cue: `Deux minutes sans forcer pour préparer ${seance.intention ? 'la situation' : 'le geste'} du jour`, list: [], rounds: seance.prepa })
 
   if (long && o.revoir && GESTES[o.revoir]) steps.push({
     b: 'Révision', t: GESTES[o.revoir].n, w: 60, n: 2, r: 30, pk: 'repeter', g: o.revoir, cue: 'Le geste de la séance d’avant', list: GESTES[o.revoir].how.slice(0, 2),
@@ -185,7 +188,7 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
 
   /* ---------- Le geste du jour ---------- */
   const G = seance.geste, rounds = court ? G.rounds.filter((_, k) => k !== G.coupe) : G.rounds
-  steps.push({ b: 'Le geste du jour', t: G.t, w: 60, n: rounds.length, r: 30, pk: 'repeter', g: seance.focus[0], cue: seance.points[0], list: [...seance.points], rounds })
+  steps.push({ b: seance.intention ? 'La situation du jour' : 'Le geste du jour', t: G.t, w: 60, n: rounds.length, r: 30, pk: 'repeter', g: seance.focus[0], cue: seance.points[0], list: [...seance.points], rounds })
   if (long) steps.push({ b: 'Pour aller plus loin', t: seance.suite.t, w: 60, n: 3, r: 30, pk: 'repeter', g: seance.suite.g, cue: GESTES[seance.suite.g].how[0], list: GESTES[seance.suite.g].how.slice(0, 2), rounds: seance.suite.rounds })
 
   /* ---------- La correction du coach ---------- */

@@ -10,6 +10,7 @@ def ajoute(im):
     if len(tampon)>MAX: E.stdin.write(tampon.pop(0).tobytes())
 for i,k in enumerate(P):
     im=TI.pose(ouvre(k),TT[i]); ajoute(im)
+    if 0<i+1<n and TT[i+1]<TT[i] and i+1 not in p.get('fondu',[]): tampon,_=raccord(tampon,np.asarray(TI.pose(ouvre(P[i+1]),TT[i+1])),4)   # même raccord entre le passage rapide et le ralenti
     if i+1 in p.get('fondu',[]):   # retour au départ en fondu (0,3 s)
         s=TI.pose(ouvre(P[(i+1)%n]),TT[(i+1)%n]); [ajoute(Image.blend(im,s,q/8)) for q in range(1,8)]
 tampon,rc=raccord(tampon,debut); [E.stdin.write(a.tobytes()) for a in tampon]   # raccord de la boucle : le short retrouve ses plis de départ

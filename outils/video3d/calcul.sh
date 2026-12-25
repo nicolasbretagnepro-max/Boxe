@@ -4,7 +4,7 @@
 cd "$(dirname "$0")"; P=${ATELIER_ENV:-$HOME/atelier3d-env}/bin/python; mkdir -p out journal; R=0
 for c in "$@"; do
   read -r nom affiche < <(awk -v c="$c" '$1==c{print $2,$3}' gestes.txt); [ -n "$nom" ] || { echo "ECHEC $c : absent de gestes.txt"; R=1; continue; }
-  V=verif3d.py; grep -qE '^from (gym|appui) |^import gym' $c.py && V=verif_gym.py
+  V=verif3d.py; grep -qE '^([^#"]*; *)?(from (gym|appui) |import gym)' $c.py && V=verif_gym.py
   $P -W ignore $V $c > journal/verif_$c.txt 2>&1; grep -q -- "-> 0 alerte" journal/verif_$c.txt || { echo "ECHEC $c : contrôle du mouvement"; grep -E "ALERTE|Error" journal/verif_$c.txt; R=1; continue; }
   # GANT=1 : la main de garde a changé (motion.COUDE_MIN). Images déjà calculées ici : ne refait que celles où le gant bouge ; sinon tout le geste.
   unset REFAIRE; if [ -n "$GANT" ]; then if [ -f sim_$c.pkl ] && ls out/F_$c/0*.png > /dev/null 2>&1; then touch sim_$c.pkl; export REFAIRE=gant; else rm -f sim_$c.pkl; fi; fi

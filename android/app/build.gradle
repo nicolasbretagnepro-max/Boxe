@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+// Clé de signature : jamais dans le dépôt. BOXE_CLE = chemin du fichier, BOXE_CLE_MDP = mot de passe.
+def cle = System.getenv('BOXE_CLE')
+
+android {
+    namespace 'app.boxe.seances'
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+    defaultConfig {
+        applicationId 'app.boxe.seances'
+        minSdk 24
+        targetSdk 36
+        versionCode 4
+        versionName '1.3'
+    }
+    signingConfigs {
+        if (cle) boxe {
+            storeFile file(cle)
+            storePassword System.getenv('BOXE_CLE_MDP')
+            keyAlias 'boxe'
+            keyPassword System.getenv('BOXE_CLE_MDP')
+        }
+    }
+    testOptions { unitTests { includeAndroidResources = true } }
+    buildTypes { release { if (cle) signingConfig signingConfigs.boxe } }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

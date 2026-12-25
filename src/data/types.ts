@@ -58,6 +58,8 @@ export interface Seance {
   pourquoi: string
   /** gestes travaillés ; le premier est le geste du jour, celui de la question de fin */
   focus: string[]
+  /** niveau 6 : pas de geste nouveau, une intention. La question de fin porte sur elle, et ne change l'état d'aucun geste */
+  intention?: string
   /** à quoi on reconnaît que le geste est acquis */
   goal: string
   /** les deux repères du geste, dits pendant la préparation */

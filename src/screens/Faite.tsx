@@ -14,10 +14,10 @@ import { Icon } from '../ui/common'
 export default function Faite({ log, t, minutes }: { log: SessionLog; t: string; minutes: number }) {
   const { state } = useStore()
   const q = SEANCES.find(s => s.id === log.seanceId)
-  const revu = q && state.gestes[q.focus[0]]?.nextReview
+  const revu = q && !q.intention && state.gestes[q.focus[0]]?.nextReview
   const n = pratiques(state, t.slice(0, 7))
   const suite = log.arret ? 'Tu as bien fait d’arrêter. La même séance reste proposée, quand la douleur est passée.'
-    : [log.avis && q && `${GESTES[q.focus[0]].n} : ${log.avis === 'acquis' && etatGeste(state.gestes[q.focus[0]]) < 3 ? 'une première fois acquis' : bas(AVIS.find(x => x[0] === log.avis)![1])}.`, log.avis && revu && revu > t && `On le revoit ${dansJours(diffDays(revu, t))}.`].filter(Boolean).join(' ')
+    : [log.avis && q && `${q.intention ?? GESTES[q.focus[0]].n} : ${!q.intention && log.avis === 'acquis' && etatGeste(state.gestes[q.focus[0]]) < 3 ? 'une première fois acquis' : bas(AVIS.find(x => x[0] === log.avis)![1])}.`, log.avis && revu && revu > t && `On le revoit ${dansJours(diffDays(revu, t))}.`].filter(Boolean).join(' ')
 
   return (
     <>
