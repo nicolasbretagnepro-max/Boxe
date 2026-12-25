@@ -57,7 +57,7 @@ export default function Reglages() {
       <h2>Pendant la séance</h2>
       <div className="grid2">
         <button className="seg" aria-pressed={s.voice} onClick={() => set({ voice: !s.voice })}>Voix {s.voice ? 'activée' : 'coupée'}</button>
-        <button className="seg" aria-pressed={s.snd} onClick={() => set({ snd: !s.snd })}>Bips {s.snd ? 'activés' : 'coupés'}</button>
+        <button className="seg" aria-pressed={s.snd} onClick={() => set({ snd: !s.snd })}>Sons {s.snd ? 'activés' : 'coupés'}</button>
       </div>
 
       <div className="col">

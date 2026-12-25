@@ -85,7 +85,7 @@ export default function Apercu({ params }: { params: string[] }) {
           : <button className="btn ghost" onClick={() => passer(true)}>Je la maîtrise déjà : passer</button>
       )}
       {attendMedecin(state) ? <a className="btn" href="#/today">Avis médical d'abord</a> : isToday ? (
-        <div style={{ position: 'sticky', bottom: 16 }}><button className="btn" onClick={start}>{Icon.play}Commencer la séance</button></div>
+        <div className="s-go"><button className="btn big" onClick={start}>{Icon.play}Commencer la séance</button></div>
       ) : (
         <p className="small mute">Aperçu : le contenu exact sera ajusté le jour même (priorité du coach, exercices physiques).</p>
       )}

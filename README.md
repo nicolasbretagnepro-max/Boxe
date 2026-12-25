@@ -7,7 +7,7 @@ Web app perso (PWA) pour progresser en boxe anglaise : séances guidées à la m
 - **Aujourd'hui** : une séance conseillée (20, 30 ou 45 min) avec sa raison, la priorité donnée par le coach, le geste à revoir.
 - **Pendant l'effort** : la démonstration du geste, le chrono, une consigne de 5 mots au plus et le bouton « Ça fait mal ».
 - **Échauffement** : au moins 5 minutes, dont 2 rounds légers en mouvement qui préparent le geste du jour.
-- **Séance guidée** : échauffement, geste du jour (6 rounds d'une minute, une situation différente à chaque fois), shadow à thème, physique, retour au calme. Chrono, voix, bips, démos et annonces : rien à compter ni à noter pendant l'effort. L'écran reste allumé, et une séance interrompue reprend à la bonne étape.
+- **Séance guidée** : échauffement, geste du jour (6 rounds d'une minute, une situation différente à chaque fois), shadow à thème, physique, retour au calme. Chrono, voix, cloche, démos et annonces : rien à compter ni à noter pendant l'effort. L'écran reste allumé, et une séance interrompue reprend à la bonne étape.
 - **Fin de séance** : une seule question, facultative, sur le geste du jour (« À revoir », « Ça vient », « Acquis »).
 - **5 minutes** : quatre exercices courts sur un geste, sans matériel.
 - **Réviser** : un geste en 4 minutes (de mémoire, revoir, réparer, mélanger, choisir la date suivante).

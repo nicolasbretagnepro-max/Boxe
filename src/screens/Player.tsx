@@ -366,7 +366,7 @@ export default function Player() {
         {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
         {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()}{Icon.chev}</a>}
         <div className="row wrapf" style={{ gap: 8 }}>
-          <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
+          <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Sons {opt.snd ? 'oui' : 'non'}</button>
         </div>
       </div>
     </details>
