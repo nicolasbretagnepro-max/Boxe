@@ -13,12 +13,11 @@ import { Picture } from './Biblio'
 export default function Parcours() {
   const { state } = useStore()
   const t = today(), next = nextSeance(state)
-  const now = levelDone(state) ? 5 : niveauDe(next.id).id
+  const now = levelDone(state) ? 6 : niveauDe(next.id).id
   const n = pratiques(state, t.slice(0, 7))
   const niv = (g: string) => gesteLevel(state.gestes, state.sessions, g)
 
   const resume = (l: Level) => {
-    if (!l.gestes.length) return l.sub
     const ok = l.gestes.filter(g => niv(g) === 3).length
     return ok ? `${ok} geste${ok > 1 ? 's' : ''} sur ${l.gestes.length} acquis` : l.sub
   }
@@ -62,8 +61,8 @@ export default function Parcours() {
                 </a>
               ))}
             </div>}
-            {!l.gestes.length && <>
-              <p className="ink2" style={{ margin: 0 }}>Seul, fais 3 rounds avec une intention par round : mesurer au jab, entrer et sortir, puis répondre. La technique passe au second plan.</p>
+            {l.id === 6 && <>
+              <p className="ink2" style={{ margin: 0 }}>Ici, presque plus de geste nouveau : chaque séance pose un problème de combat à résoudre avec ce que tu sais déjà. Tu peux aussi composer la tienne.</p>
               <div className="links">
                 <a href="#/libre"><span className="grow">Séance libre avec tes coups</span>{Icon.right}</a>
                 {state.settings.club && <a href="#/sparring"><span className="grow">Préparer un sparring</span>{Icon.right}</a>}

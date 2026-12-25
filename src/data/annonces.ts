@@ -19,6 +19,7 @@ export const ANNONCES: Record<string, { mot: string; aide: string; dit?: string 
   c112: { mot: '1-1-2 !', aide: 'Deux jabs, puis le direct', dit: 'Un, un, deux !' },
   feinte: { mot: 'Feinte !', aide: 'Un début de jab, puis le direct' },
   corps: { mot: 'Au corps !', aide: 'Fléchis les genoux, puis jab au corps' },
+  foie: { mot: 'Au foie !', aide: 'Fléchis les genoux, puis crochet avant au corps' },
   pare: { mot: 'Pare !', aide: 'Petite tape du gant droit, puis ton jab' },
   pare2: { mot: 'Pare !', aide: 'Petite tape du gant droit, puis ton direct' },
   bloque: { mot: 'Bloque !', aide: 'Gant à la tempe, puis ton jab' },
@@ -34,9 +35,12 @@ export const ANNONCES: Record<string, { mot: string; aide: string; dit?: string 
   soncrochet3: { mot: 'Son crochet !', aide: 'Gant à la tempe, puis ton crochet' },
   soncrochetd: { mot: 'Son crochet !', aide: 'Passe dessous, puis réponds' },
   sonjabe: { mot: 'Son jab !', aide: 'Esquive à droite, puis retour en garde' },
+  sonjabi: { mot: 'Son jab !', aide: 'Esquive à gauche, puis ton crochet avant' },
+  sondirecte: { mot: 'Son direct !', aide: 'Épaule haute, puis ton direct' },
   sondirect: { mot: 'Son direct !', aide: 'Esquive à gauche, puis retour en garde' },
   crochet: { mot: 'Crochet !', aide: 'La hanche lance, la main droite reste à la joue' },
   c123: { mot: '1-2-3 !', aide: 'Puis les deux mains reviennent', dit: 'Un, deux, trois !' },
+  c34: { mot: '3-4 !', aide: 'Crochet avant, puis crochet arrière', dit: 'Trois, quatre !' },
   c12pas: { mot: '1-2, recule !', aide: 'Mains revenues, puis un pas arrière', dit: 'Un, deux, recule !' },
   c12cote: { mot: '1-2, côté !', aide: 'Mains revenues, puis un pas de côté', dit: 'Un, deux, de côté !' },
   c12piv: { mot: '1-2, pivote !', aide: 'Mains revenues, puis pivot', dit: 'Un, deux, pivote !' },
@@ -44,6 +48,9 @@ export const ANNONCES: Record<string, { mot: string; aide: string; dit?: string 
   dessous: { mot: 'Dessous !', aide: 'Un U avec la tête, puis retour en garde' },
   retrait: { mot: 'Retrait !', aide: 'Poids derrière, puis ton direct' },
   sors: { mot: 'Sors !', aide: 'Change de place, garde haute' },
+  // changer de rythme
+  vite: { mot: 'Vite !', aide: 'Trois coups rapides, puis redescends' },
+  calme: { mot: 'Calme !', aide: 'Des petits pas, souffle' },
 }
 
 /** Séance libre : ce qu'on peut cocher. [annonces, geste qui dit où tu en es, nom] */
@@ -60,6 +67,8 @@ export const LIBRE: { k: string; a: string[]; g: string; nom: string }[] = [
   { k: 'c12piv', a: ['c12piv'], g: 'c12piv', nom: '1-2, pivot' },
   { k: 'esquive', a: ['esqd', 'esqg'], g: 'esquive', nom: 'Esquives' },
   { k: 'hook3', a: ['crochet'], g: 'hook3', nom: 'Crochet avant' },
+  { k: 'body3', a: ['foie'], g: 'body3', nom: 'Crochet au corps' },
+  { k: 'hook4', a: ['c34'], g: 'hook4', nom: '3-4' },
   { k: 'c123', a: ['c123'], g: 'c123', nom: '1-2-3' },
   { k: 'roll', a: ['dessous'], g: 'roll', nom: 'Passer dessous' },
   { k: 'jabcorps', a: ['corps'], g: 'jabcorps', nom: 'Jab au corps' },

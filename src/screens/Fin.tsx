@@ -27,14 +27,15 @@ export default function Fin() {
   const { seance: q, steps } = sessionFor(state, pos.date, pos.minutes, pos.seanceId)
   const minutes = Math.max(1, Math.round(pos.worked / 60))
   // une séance reprise plus tard compte le jour où elle est finie
-  const day = today(), g = q.focus[0]
+  const day = today(), g = q.focus[0], titre = q.intention ?? GESTES[g].n
   const mois = pratiques(state, day.slice(0, 7)) + 1
 
   const apres = (s: AppState): AppState => {
     const gestes = { ...s.gestes }
     // travaillé, sans avis donné : le geste apparaît dans tes gestes, rien n'est validé à ta place
     for (const x of q.focus) if (!gestes[x]) gestes[x] = { status: 'learning' }
-    if (avis) gestes[g] = donnerAvis(s.gestes[g], avis, day)
+    // une intention n'est pas un geste : la réponse décide seulement si on refait la séance
+    if (avis && !q.intention) gestes[g] = donnerAvis(s.gestes[g], avis, day)
     const etape = steps.find(x => x.tag === 'priorite' && x.et)?.g
     return {
       ...s, gestes, pos: undefined,
@@ -56,11 +57,11 @@ export default function Fin() {
 
       <section className="col" style={{ gap: 12 }}>
         <div>
-          <h2 style={{ margin: 0 }}>{GESTES[g].n} : tu en es où ?</h2>
+          <h2 style={{ margin: 0 }}>{titre} : tu en es où ?</h2>
           <p className="ink2" style={{ margin: '4px 0 0' }}>Acquis, c’est quand {q.goal}</p>
         </div>
-        <Choix3 nom={GESTES[g].n} avis={avis} onChange={setAvis} />
-        <div className="small ink2" role="status">{avis ? `${suiteGeste(futur.gestes[g])} ${annonce}` : `Facultatif. ${annonce}`}</div>
+        <Choix3 nom={titre} avis={avis} onChange={setAvis} />
+        <div className="small ink2" role="status">{avis ? `${q.intention ? 'C’est noté.' : suiteGeste(futur.gestes[g])} ${annonce}` : `Facultatif. ${annonce}`}</div>
       </section>
 
       <button className="btn big" onClick={() => { update(apres); go('today') }}>Enregistrer et terminer</button>

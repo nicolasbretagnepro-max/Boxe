@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom">Boxe</string>
+    <string name="adresse" translatable="false">https://nicolasbretagnepro-max.github.io/Boxe/</string>
+    <string name="lien_site" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://nicolasbretagnepro-max.github.io\"}}]</string>
+    <color name="fond">#07060F</color>
+    <style name="Boxe" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:statusBarColor">@color/fond</item>
+        <item name="android:navigationBarColor">@color/fond</item>
+    </style>
+</resources>

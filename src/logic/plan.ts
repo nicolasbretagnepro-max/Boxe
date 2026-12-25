@@ -8,7 +8,7 @@ import { libreSteps, miniSteps, notionOf } from './pratique'
 import type { AppState, Draft } from './state'
 
 export interface TodayPlan {
-  seance: Titre & { before?: Seance['before'] }
+  seance: Titre & Pick<Seance, 'before' | 'intention'>
   steps: Step[]
   priority: Priority | null
   noLegs: boolean

@@ -21,7 +21,7 @@ Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'é
 ## Règles de l'app à garder
 
 - Une séance se joue sans rien noter, compter ni filmer. À la fin, une seule question facultative sur le geste du jour : « À revoir », « Ça vient » ou « Acquis ». « Acquis » à 2 dates différentes = geste acquis. Sans réponse, rien n'est validé à sa place.
-- Pas d'exercice de garde fixe : la garde se travaille en bougeant. Une séance (`src/data/seances.ts`) = 2 rounds légers, 6 situations d'une minute sur un seul geste nouveau, 4 rounds de shadow dont le dernier libre et sans annonce. Un round = un mot de 5 mots au plus et une consigne de 80 caractères au plus.
+- Pas d'exercice de garde fixe : la garde se travaille en bougeant. Une séance (`src/data/seances.ts`) = 2 rounds légers, 6 situations d'une minute sur un seul geste nouveau, 4 rounds de shadow dont le dernier libre et sans annonce. Au niveau 6, pas de geste nouveau : une `intention` face à un adversaire précis ; la question de fin porte sur elle et ne change l'état d'aucun geste. Un round = un mot de 5 mots au plus et une consigne de 80 caractères au plus.
 - Une séance se refait une fois, trois au plus, puis la suivante est proposée ; « Passer à la séance suivante » reste toujours possible.
 - Se filmer est une option (`#/filmer`), jamais une étape.
 - Rien n'est verrouillé, rien ne culpabilise : pas de série ni d'objectif à tenir, seulement les pratiques du mois.
