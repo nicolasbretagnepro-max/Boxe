@@ -78,3 +78,15 @@ planchecourte planche-courte 1.0
 serviette serviette 2.5
 marcherapide marche-rapide .45
 marcheavar marche-avant-arriere .33
+c34 c34 1.08
+c1234 c1234 1.31
+c1232 c1232 1.80
+c232 c232 .96
+c632 c632 .64
+c12c c12-corps 1.04
+c33 c33 .70
+c123c c123-corps 1.55
+c13 c13 1.20
+jabav jab-avant .55
+corps4 corps4 .62
+corps6 corps6 .64

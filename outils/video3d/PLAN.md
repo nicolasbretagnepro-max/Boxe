@@ -1,0 +1,12 @@
+# Plan de la repasse
+
+Constat : les 80 vidéos en ligne montrent des gestes justes. Il manquait surtout des enchaînements que les séances demandent, quelques gestes de base et une démonstration du shadow.
+
+1. **Enchaînements demandés par les rounds** : 3-4, 1-2-3-4, 1-2-3-2, 2-3-2, 6-3-2, 1-3, 1-2 au corps, 1-2-3 au corps, crochet au corps puis au visage, jab en avançant.
+2. **Défendre puis répondre** : blocage, retrait, touche épaule, esquive intérieure, parade, chacun suivi de son coup.
+3. **Gestes absents** : blocage au corps avec le coude, flexion sous le coup, crochet arrière et uppercut arrière au corps, pas oblique, démonstration de shadow.
+4. **Échauffement et retour au calme** : cou, petits cercles d'épaules, pas chassés, étirements de l'avant-bras, de la poitrine et de l'arrière des cuisses.
+5. **Vidéos à rendre plus lisibles** : crochet arrière et esquive intérieure (angle), garde (points clés allumés), dos rond, woodchop.
+6. **Dans l'app** : chaque round montre l'enchaînement qu'il demande ; contrôles complets avant chaque publication.
+
+Une vidéo part en ligne après : mesures du mouvement sans alerte, contrôle du tissu, planche regardée, vidéo finale regardée.

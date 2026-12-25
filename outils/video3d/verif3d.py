@@ -48,7 +48,7 @@ for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
     else:
         r(tag+' : coude plié (°)',round(e_),(64 if ty=='U' else 70)<=e_<=112); f_=o['W'+S]-o['E'+S]; f_=f_/np.linalg.norm(f_); inc=np.degrees(np.arcsin(f_[2]))
         if ty=='C': r(tag+' : avant-bras à plat (°)',round(inc),abs(inc)<(28 if corps_ else 14)); r(tag+' : coude sous le poing (cm)',((z-o['E'+S][2])*100).round(1),-6<(z-o['E'+S][2])*100<(24 if corps_ else 11))
-        else: r(tag+' : avant-bras vertical (°)',round(inc),inc>50); pass
+        else: r(tag+' : avant-bras vertical (°)',round(inc),inc>(32 if corps_ else 50))   # au corps, l'avant-bras monte en biais (Boxing Canada, § 3.10)
     AD=getattr(m,'adv',None)
     if AD and m.COUPS:   # avec un adversaire : le poing touche sa cible (centre du gant au crâne 15 cm, au flanc 23,5 cm), sans traverser un gant
         from duo import tete,degagement; a_=AD(imp); f_=O[at(imp)]['fist'+S]
@@ -59,10 +59,10 @@ for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
         if not(AD and m.COUPS): r(tag+' : poing face à la cible (cm)',(o['fist'+S][0]*100).round(1),abs(o['fist'+S][0])<(.14 if corps_ else .075))
         lar=np.abs(np.array([(Rz(-R[k_][0].get('A',0))@(O[k_]['W'+S]-O[k_]['head']))[0] for k_ in range(at(t0),at(imp)+1)])).max(); r(tag+' : détour du poignet sur le côté (cm)',(lar*100).round(1),lar<.33)
     if ty!='U': r(tag+' : hauteur du poing (m)',z.round(2),(1.00<z<1.26) if corps_ else 1.50<z<1.64)
-    else: r(tag+' : hauteur du poing (m)',z.round(2),1.44<z<1.66)
+    else: r(tag+' : hauteur du poing (m)',z.round(2),(1.02<z<1.24) if corps_ else 1.44<z<1.66)
     F=A('fist'+S); v=np.linalg.norm(np.gradient(F,.01,axis=0),axis=1)
     if ty=='D' and corps_: r(tag+" : bras à l'horizontale, épaule-poing (cm)",((o['S'+S][2]-z)*100).round(1),abs(o['S'+S][2]-z)<.10)
-    if ty=='U': r(tag+' : montée du poing (cm)',((z-F[at(t0):at(imp)+1,2].min())*100).round(1),z-F[at(t0):at(imp)+1,2].min()>.18)
+    if ty=='U': r(tag+' : montée du poing (cm)',((z-F[at(t0):at(imp)+1,2].min())*100).round(1),z-F[at(t0):at(imp)+1,2].min()>(.13 if corps_ else .18))
     g=np.linalg.norm(o['fist'+X]-o['head']); r(tag+' : autre gant à la joue (cm)',(g*100).round(1),g<.24)
     if ty!='D': e=0
     w=F[at(t0):at(imp)+1]; q=w-w[0]; u=q[-1]/np.linalg.norm(q[-1]); e=np.linalg.norm(q-np.outer(q@u,u),axis=1).max(); 
