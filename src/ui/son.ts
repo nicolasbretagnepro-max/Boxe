@@ -22,7 +22,7 @@ export function say(on: boolean, t: string) {
   if (!on) return
   try {
     speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(t)
+    const u = new SpeechSynthesisUtterance(t.replace(/\u00a0/g, ' '))
     u.lang = 'fr-FR'; u.rate = 1.05
     speechSynthesis.speak(u)
   } catch { /* ignore */ }
