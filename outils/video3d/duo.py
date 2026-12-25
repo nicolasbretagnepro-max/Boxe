@@ -11,24 +11,35 @@ def place(o,a,T):
         elif isinstance(x,np.ndarray) and x.shape==(3,): q[n]=x+T
     q['mf']={s:v+T for s,v in q['mf'].items()}; return q
 RIP=.150   # riposte : du centre du gant au centre de la tête, au contact
-def adversaire(clip,dec,but,imp,main,recul=.155,haut=0.,cote=0.,retouche=None,temps=None,face=None):
+def adversaire(clip,dec,but,imp,main,recul=.155,haut=0.,cote=0.,retouche=None,temps=None,face=None,reel=None):
     """but : point visé (repère du boxeur) ; recul : du centre du gant au centre de la tête. retouche : {piste:{t:écart}} en temps de l'adversaire ; temps : {t:temps de l'adversaire}, pour un coup arrêté ou retenu ;
-    face=(point, instant) : place l'adversaire pour que la riposte arrive sur son visage."""
-    m=importlib.import_module(clip) if isinstance(clip,str) else clip; R_={n:K(q) for n,q in(retouche or {}).items()}
-    def brut(t):
-        if not R_: return m.pose(t)[1]
+    face=(point, instant) : place l'adversaire pour que la riposte arrive sur son visage ;
+    reel : {piste:{t:écart}} dans le temps du geste (un pas en arrière pendant que son coup revient, par exemple)."""
+    m=importlib.import_module(clip) if isinstance(clip,str) else clip; R_={n:K(q) for n,q in(retouche or {}).items()}; V_={n:K(q) for n,q in(reel or {}).items()}
+    def brut(t,tr=0.):
+        if not R_ and not V_: return m.pose(t)[1]
         P=dict(m.raw(t)); P.update(px=0,py=0,upmix=.6)
         for n,f in R_.items(): P[n]=np.asarray(P[n],float)+np.asarray(f(t))
+        for n,f in V_.items(): P[n]=np.asarray(P[n],float)+np.asarray(f(tr))
         return balanced(P)[1]
     o=m.pose(imp)[1]; f=Rz(180)@o['fist'+main]; T=np.array([but[0]+cote-f[0],but[1]-recul-f[1],0.])
     H=K(temps) if temps else (lambda t:t-dec)
     ta=lambda t:float(min(max(H(t),0),m.END))
     if face:
-        A=place(brut(ta(face[1])),180,(0,0,0)); h=tete(A); T=np.array([face[0][0]-h[0],face[0][1]-RIP-h[1],0.])
-    def adv(t): return place(brut(ta(t)),180,T)
+        A=place(brut(ta(face[1]),face[1]),180,(0,0,0)); h=tete(A); T=np.array([face[0][0]-h[0],face[0][1]-RIP-h[1],0.])
+    def adv(t): return place(brut(ta(t),t),180,T)
     adv.temps=ta; adv.nom=clip if isinstance(clip,str) else clip.__name__
     adv.T=T; adv.dz=float(o['fist'+main][2]-but[2]); adv.brut=brut; adv.dec=dec; adv.fin=m.END; return adv
 O0=resout(corps({},1.),0)[1]; VISAGE=tete(O0)
+def pas_adv(*L):
+    """pas de l'adversaire dans le temps du geste, pour reel : [(pied, début, fin, recul)] ; recul > 0 : il s'éloigne"""
+    d={}
+    for s_ in 'lr':
+        Y,Z={0:0.},{0:0.}; y=0.
+        for p,a,b,r_ in sorted(L,key=lambda q:q[1]):
+            if p==s_: Y[a]=y; y+=r_; Y[b]=y; Z[a]=0.; Z[(a+b)/2]=.012; Z[b]=0.
+        Y[9.]=y; Z[9.]=0.; d[s_+'fy']=Y; d[s_+'fz']=Z
+    return d
 def defense(END,**p): return corps({n:K(q) for n,q in p.items()},END)
 def tenue(v0,v1,a,b,c,d,END,m=None,part=.55):
     """v0, puis v1 atteint en b (départ a), tenu jusqu'à c, retour en d"""
