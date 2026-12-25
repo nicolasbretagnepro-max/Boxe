@@ -18,8 +18,15 @@ def encode(dst,crf=21): return subprocess.Popen(['ffmpeg','-y','-v','error','-f'
 def lit(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout,np.uint8).reshape(-1,H,L,3)
 if __name__=='__main__':
     plein='--plein' in sys.argv   # l'adversaire finit plus loin : 7 images de fondu en plus, comme pour les pivots
-    for p in [x for x in sys.argv[1:] if x!='--plein']:
+    milieu=[int(x[9:]) for x in sys.argv if x.startswith('--milieu=')]   # --milieu=<image> : raccorde aussi la reprise au ralenti, qui commence à cette image
+    for p in [x for x in sys.argv[1:] if x[:2]!='--']:
         A=lit(p)
+        if milieu:
+            m=milieu[0]; f,n=raccord(list(A[m-MAX:m]),A[m]); nom=os.path.basename(p)
+            if not n: print(f'{nom:28s} milieu inchangé (écart {ecart(A[m-1],A[m]):.0f})'); continue
+            t=os.path.join(os.path.dirname(p),'.m_'+nom); E=encode(t,18); E.stdin.write(A[:m-MAX].tobytes()); [E.stdin.write(x.tobytes()) for x in f]; E.stdin.write(A[m:].tobytes()); E.stdin.close(); assert E.wait()==0
+            B=lit(t); assert len(B)==len(A); perte=max(float(np.abs(B[k].astype(np.int16)-A[k]).mean()) for k in list(range(0,m-MAX,20))+list(range(m,len(A),20))); assert perte<1.5,(nom,perte)
+            s=os.path.getsize; print(f'{nom:28s} milieu {ecart(A[m-1],A[m]):.0f} -> {ecart(B[m-1],B[m]):.0f} sur {n} images, fin {ecart(B[-1],B[0]):.0f}, perte {perte:.2f}/255, {s(p)/1e6:.2f} -> {s(t)/1e6:.2f} Mo'); os.replace(t,p); continue
         if plein:
             t=p[:-4]+'.r.mp4'; E=encode(t,18); E.stdin.write(A.tobytes()); [E.stdin.write(np.rint(A[-1]*(1-q/8)+A[0]*(q/8.)).astype(np.uint8).tobytes()) for q in range(1,8)]; E.stdin.close(); assert E.wait()==0; os.replace(t,p); print(os.path.basename(p),'fondu plein'); continue
         fin,n=raccord(list(A[-MAX:]),A[0]); nom=os.path.basename(p); av=ecart(A[-1],A[0])
