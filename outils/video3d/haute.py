@@ -2,11 +2,11 @@
 from appui import *; mains('_ouvertes')
 END=3.2; LIBRE=1; TENDUS=[(0,'LR'),(.8,'L'),(2.4,'R')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=.8; AZ=-62; RALENTI=1.; FENETRE=(0,END)
 HM,MX,MY=.078,.235,.02; U=K({0:0,.15:0,.70:1,.95:1,1.50:0,1.60:0}); VERT=[(.15,1.50,('centre','brasL')),(1.75,3.10,('centre','brasR'))]
-W0=np.array([-MX,MY,HM]); W1=np.array([.095,.030,.498]); H0=main_plat(-1); H1=repere((.80,.02,.60),(.35,-.15,-1))
+W0=np.array([-MX,MY,HM]); W1=np.array([.095,.030,.498]); H0=main_plat(-1); H1=repere((.80,.02,.60),(.35,-.15,-1)); HM_=repere((.15,-.10,-1.),(0,-1.,.10)); s_=lambda x:(lambda y:y*y*(3-2*y))(min(1.,max(0.,x)))   # HM_ : main relâchée dans l'axe de l'avant-bras, entre le sol et l'épaule
 def P_(u,s):
     """s : bras qui se lève ('r' ou 'l')"""
     Pm=np.array([-1.,1,1]); m=lambda G:np.diag(Pm)@G@np.diag([-1.,1,1])
-    arc=W0*(1-u)+W1*u+np.array([-.05,0,.0])*np.sin(np.pi*u); g=mix(H0,H1,u); o_='l' if s=='r' else 'r'
+    arc=W0*(1-u)+W1*u+np.array([-.05,0,.0])*np.sin(np.pi*u); g=mix(mix(H0,HM_,s_(u/.45)),H1,s_((u-.25)/.75)); o_='l' if s=='r' else 'r'
     if s=='l': arc=arc*Pm; g=m(g)
     a=1 if o_=='l' else -1; e={'l':(.8,-.35,-1.),'r':(-.8,-.35,-1.)}
     return base(**{s+'ww':arc,s+'gh':g,o_+'ww':np.array([a*MX,MY,HM]),o_+'gh':main_plat(a),'le':e['l'],'re':e['r'],'lb':(.3,1.,.6),'rb':(-.3,1.,.6),'hpitch':66.,'lfx':.20,'rfx':-.20})

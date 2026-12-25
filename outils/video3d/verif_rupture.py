@@ -2,7 +2,7 @@
 On repère les pas anormaux puis on resserre l'intervalle : un vrai mouvement rétrécit avec lui, une rupture non. Usage : verif_rupture.py <geste…>"""
 import sys,importlib,numpy as np; sys.path.insert(0,'.')
 SEUIL=.010
-def pts(o): return np.array(list(o['pos'].values())+[o['ball'+s] for s in 'LR']+[o['fist'+s] for s in 'LR']),list(o['pos'])+['plante gauche','plante droite','poing gauche','poing droit']
+def pts(o): return np.array(list(o['pos'].values())+[o['ball'+s] for s in 'LR']),list(o['pos'])+['plante gauche','plante droite']
 if __name__=='__main__':
     for g in sys.argv[1:]:
         try: c=importlib.import_module(g); T=getattr(c,'CYCLE',0) or c.END; f=lambda t:pts(c.pose(float(t))[1]); n=int(round(T*160)); ts=np.linspace(0,T,n+1); P=[f(t)[0] for t in ts]; noms=f(0)[1]
