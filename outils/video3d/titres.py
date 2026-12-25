@@ -17,7 +17,7 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
  'corps2':('Direct|au corps','2'),'demisquat':('Demi-squat',''),'chaisemur':('Chaise|contre le mur',''),'planchecourte':('Planche courte',''),'serviette':('Tirage|de serviette',''),'marcherapide':('Marche rapide',''),'marcheavar':('Marche avant,|arrière','')}
 police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
 class Titre:
-    """images : quelques images du geste, pour poser le titre du côté où le corps ne passe pas"""
+    """images : quelques images du geste, pour poser le titre du côté où le corps ne passe pas ; TITRE_Y dans un geste : décale un titre sur une ligne, en pixels"""
     def __init__(s,c,images,ligne=False,petit=False,maxi=46):
         nom,s.ch=TITRES[c]; clip=importlib.import_module(c); s.duo=ligne or hasattr(clip,'adv'); s.F=police(66 if s.duo else 80 if petit else 104); s.ec=24 if s.duo else 26 if petit else 44; s.il=35 if petit else 48; f=police(33 if petit else 46); L=285; s.lignes=['']; s.coups=getattr(clip,'COUPS',[]) if s.ch else []
         if s.duo: nom=nom.replace('|',' '); L=999   # avec adversaire : tout sur une ligne, au-dessus des têtes
@@ -33,8 +33,8 @@ class Titre:
             s.dx=int(sum(s.pas)+s.ec*len(s.ch)+8) if s.ch else 0; s.taille=maxi; f=s.f=police(maxi)
             while s.dx+f.getlength(s.lignes[0])>LARGE and s.taille>34: s.taille-=1; f=s.f=police(s.taille)
             s.w=s.dx+int(f.getlength(s.lignes[0])); s.hn=0; s.h=58 if maxi==46 else int(1+(46-s.taille)*.6+f.getbbox(s.lignes[0])[3]); s.long=s.w>LARGE
-        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=((14 if maxi==46 else 4) if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+3,max(0,x0-3):x0+s.w+4]>60).mean())
-        s.y=y0; s.gene=(z(M),z(720-M-s.w)); s.droite=False; s.x=M   # toujours à gauche : à droite, le bouton « Vue » le cacherait
+        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=((14 if maxi==46 else 4) if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+3,max(0,x0-3):x0+s.w+18]>60).mean())
+        s.y=y0+(getattr(clip,'TITRE_Y',0) if s.duo else 0); s.gene=(z(M),z(720-M-s.w)); s.droite=False; s.x=M   # toujours à gauche : à droite, le bouton « Vue » le cacherait
         if ligne or petit: return
         assert not (s.duo and s.long),f'{c} : titre trop long'
         if not s.duo and s.gene[0]>.002:   # le corps frôle le titre : tout sur une ligne au-dessus de la tête si ça tient, sinon en plus petit

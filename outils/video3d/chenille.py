@@ -1,6 +1,6 @@
 """Chenille : debout, on pose les mains, elles avancent une par une jusqu'à la planche, puis elles reviennent. Jambes presque tendues."""
 from appui import *; mains('_ouvertes')
-END=6.7; LIBRE=1; TENDUS=[(1.3,'LR'),(3.35,'LR'),(5.4,'LR')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.1; AZ=-66; RALENTI=1.; MIROIR=(3.20,3.48); FENETRE=(0,END)
+END=6.7; LIBRE=1; TENDUS=[(1.3,'LR'),(3.35,'LR'),(5.4,'LR')]; SOL=1; RECULE=.14; CONTACT=1; COUPS=[]; MAIN='R'; IMP=3.1; AZ=-66; RALENTI=1.; MIROIR=(3.20,3.48); FENETRE=(0,END)
 VERT=[(.25,1.15,('cuisseL','cuisseR')),(1.25,5.40,('centre','buste','epauleL','epauleR')),(5.45,6.4,('cuisseL','cuisseR','centre'))]
 HM,MX,FX=.078,.225,.125; S0,S1=.44,1.44; n=['py','pz','tlf','plf','hpitch','lfz','lfp','lcp']
 def pied(s): u=np.clip((s-.55)/(S1-.55),0,1); return 66.*u**.8,.025*min(1,u*3)
@@ -29,7 +29,7 @@ def raw(t):
     elif t>=te: P.update(zip(n,map(float,G(t)))); P.update(rfz=P['lfz'],rfp=P['lfp'],rcp=P['lcp'])
     else: s=float(SM(t)); Q=cor(_f(s),s); [Q.pop(k,0) for k in('lkd','rkd')]; P.update(Q)
     P.update({k:_d[k] for k in('lw','rw','le','re','lb','rb') if k in _d}); [P.pop(k,0) for k in('lww','rww','lgh','rgh')]
-    c=float(C_(t)); o=solve(P)
+    c=float(C_(t)); P['lce']=P['rce']=_d['lce']*(1-c); o=solve(P)   # l'épaule passe en douceur du port debout à l'appui
     if t1<t<te: yl,yr=main('l',t),main('r',t); P['px']=.018*np.tanh(((yr[1]-yl[1]))/.03)
     for s,sg in(('l',1),('r',-1)):
         y,z=main(s,t); W=o['W'+s.upper()]; H=o['G'+s.upper()][1]; P[s+'ww']=W*(1-c)+np.array([sg*MX,-y,HM+z])*c+np.array([sg*.03,-.08,0])*np.sin(np.pi*c); P[s+'gh']=mix(H,main_plat(sg)@Rx(-120*z),c); P[s+'e']=tuple(np.array(_d[s+'e'])*(1-c)+np.array((sg*.8,-.35,-1.))*c)

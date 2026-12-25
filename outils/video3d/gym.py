@@ -72,3 +72,11 @@ def plafond(P,S,marge=.006,doux=.004):
     for _ in range(4):
         P,o=resoutl(P); h,a=o['hip'+S],o['an'+S]; zm=a[2]+np.sqrt(max((LJ-marge)**2-((h-a)[:2]**2).sum(),.01)); e=h[2]-zm; P['pz']-=doux*np.logaddexp(0,e/doux)
     return resoutl(P)
+def colle(raw,AN,PI,TA,T2,duree=.10):
+    """raccorde la trajectoire du pied en l'air à sa position exacte au moment où il quitte le sol et où il s'y repose (sinon il saute de plusieurs centimètres, visible au ralenti).
+    À appeler après raw : AN,PI=colle(raw,AN,PI,TA,T2). Pied gauche : appui centré sur 0, en l'air entre TA et T2-TA."""
+    E=[]
+    for u in(TA-1e-6,T2-TA+1e-6):
+        P,o=resoutl(raw(u)); D=Rz(-P['lfa'])@o['D']['foot.L']; E.append((o['anL']-AN(u),np.degrees(np.arctan2(D[2,1],D[1,1]))-PI(u)))
+    s=lambda x:(lambda y:1-y*y*(3-2*y))(np.clip(x/duree,0,1)); a=lambda u:s(u%T2-TA); b=lambda u:s(T2-TA-u%T2)
+    return (lambda u:AN(u)+E[0][0]*a(u)+E[1][0]*b(u)),(lambda u:PI(u)+E[0][1]*a(u)+E[1][1]*b(u))

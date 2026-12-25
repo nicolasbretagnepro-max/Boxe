@@ -30,7 +30,7 @@ def cadre_dessus():
     B=[]
     for t in np.arange(0,END+.001,.03):
         o=clip.pose(t)[1]; X=np.array(list(o['pos'].values())+[o['fistL'],o['fistR']]+([ADV(t)[k] for k in('fistL','fistR','ER','EL')]+[ADV(t)['pos']['head']] if ADV else [])); Q_=[] if ADV else [q for q in tenus(o,t) if len(q)<30]; X=np.concatenate([X]+Q_); k=6/(6-X[:,2]); B+=[(X[:,0]*k).min(),(X[:,0]*k).max()],[(X[:,1]*k).min(),(X[:,1]*k).max()]
-    B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+(.48 if ADV or getattr(clip,'SOL',0) or getattr(clip,'LIBRE',0) else .36); m[1]+=.08 if ADV else .045   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations
+    B=np.array(B).reshape(-1,2,2); a,b=B[:,:,0].min(0),B[:,:,1].max(0); m=(a+b)/2; d=b-a+(.48 if ADV or getattr(clip,'SOL',0) or getattr(clip,'LIBRE',0) else .36); m[1]+=(.08 if ADV else .045)+getattr(clip,'RECULE',0)   # .32 : gants et épaisseur du corps ; décalage : le dos dépasse des articulations ; RECULE dans un geste : quelques centimètres de plus derrière
     return (float(m[0]),float(m[1]),6),float(min(140,6*36/max(d[0]*458/357,d[1])))
 ADV=getattr(clip,'adv',None)
 def cadre_duo(cote):

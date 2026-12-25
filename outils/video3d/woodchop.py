@@ -1,7 +1,7 @@
 """Woodchop : l'haltère descend en diagonale, de l'épaule droite à la hanche gauche. Tout tourne ensemble : pied arrière, bassin, buste."""
 from gym import *; mains('_ouvertes')
 END=2.8; LIBRE=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.0; AZ=-22; RALENTI=1.; FENETRE=(0,END)
-U=K({0:0,.20:0,1.0:1,1.20:1,2.35:0,END:0}); VERT=[(.20,.80,('piedR','cuisseR')),(.30,1.10,('centre','buste')),(1.30,2.30,('centre','buste'))]
+U=K({0:0,.20:0,1.0:1,1.20:1,2.35:0,END:0}); VERT=[(.20,.80,('piedR','cuisseR')),(.30,2.30,('centre','buste'))]
 def raw(t):
     u=float(U(t)); g=lambda a,b:a+(b-a)*u
     return dict(DEB,lfx=.225,rfx=-.225,lfa=g(2.,-14.),rfa=g(20.,-30.),rfh=g(.004,.085),lfh=g(.045,.004),pz=g(Z0-.060,Z0-.135),plf=g(3,13),tlf=g(3,24),tll=g(3,-5),pel=g(22,-34),tho=g(42,-52),hyaw=g(28,-40),hpitch=g(-2,18),cx=g(-.055,.060),cy=g(.080,.070),lcp=8.,rcp=8.,lce=g(10,0),rce=g(10,0),_u=u)

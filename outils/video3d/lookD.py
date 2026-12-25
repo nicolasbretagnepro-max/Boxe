@@ -1,6 +1,6 @@
 """Futuriste pour n'importe quel geste : chaque côté du corps peut s'allumer, coup par coup."""
 from lookW import *
-CAN=['piedL','piedR','cuisseL','cuisseR','centre','buste','epauleL','epauleR','brasL','brasR']
+CAN=['piedL','piedR','cuisseL','cuisseR','centre','buste','epauleL','epauleR','brasL','brasR','ventre']   # ventre : la paroi avant seulement, du pubis aux côtes (centre = tout le bassin, fesses comprises)
 def canal(n):
     S=n[-1] if n.endswith(('.L','.R')) else ''
     if n.startswith(('foot','toe','lowerleg')): return 'pied'+S
@@ -14,6 +14,9 @@ def poids(part):
     for i,n in enumerate(names):
         c=canal(n)
         if c: g[:,CAN.index(c)]+=q['w'][:,i]
+    if part=='body':   # le short reste noir : le bord du vert y était déchiqueté
+        v=q['v']; e=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1)); tr=g[:,CAN.index('centre')]+g[:,CAN.index('buste')]+g[:,CAN.index('cuisseL')]+g[:,CAN.index('cuisseR')]
+        g[:,CAN.index('ventre')]=np.clip(tr,0,1)*e(v[:,2],J('spine05')[2]-.02,J('spine05')[2]+.05)*e(-v[:,2],-J('spine02')[2]-.08,-J('spine02')[2]+.01)*e(-v[:,1],-.005,.05)
     return g
 def activation2(clip,ts):
     """Vague pied -> bassin -> buste -> bras, calculée d'après la course réelle de chaque zone. COUPS=[(départ, impact, main[, type[, pied pousseur]])]"""
@@ -34,9 +37,15 @@ def activation2(clip,ts):
     for a,b,S in PO:      # déplacements : la jambe qui pousse, pendant qu'elle pousse
         if clip.COUPS and any(a<q_[1]+.05 and b>q_[0]-.05 for q_ in clip.COUPS): continue   # déjà montré par le coup
         x=r(tt-a-.02,.015)*r(b-tt,.020); met('pied'+S,x); met('cuisse'+S,x)
-    for a,b,Z in getattr(clip,'VERT',[]):   # défenses : zones données, avec leur moment
-        if getattr(clip,'CYCLE',0): continue
-        for c_ in Z: met(c_,r(tt-a-.02,.015)*r(b-tt,.020))
+    if not getattr(clip,'CYCLE',0):   # défenses et exercices : zones données, avec leur moment. Deux moments presque collés (moins de 0,12 s) n'en font qu'un : sinon la zone clignote
+        W_={}
+        for a,b,Z in getattr(clip,'VERT',[]): [W_.setdefault(c_,[]).append([a,b]) for c_ in Z]
+        for c_,I in W_.items():
+            J=[]
+            for a,b in sorted(I):
+                if J and a<=J[-1][1]+.12: J[-1][1]=max(J[-1][1],b)
+                else: J.append([a,b])
+            for a,b in J: met(c_,r(tt-a-.02,.015)*r(b-tt,.020))
     if getattr(clip,'CYCLE',0):   # geste répété : une zone allumée à la fin d'un tour et au début du suivant ne s'éteint pas entre les deux
         N=clip.CYCLE; V_={}
         for a,b,Z in getattr(clip,'VERT',[]): [V_.setdefault(c_,[]).append([a,b]) for c_ in Z]

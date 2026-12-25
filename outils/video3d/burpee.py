@@ -1,15 +1,15 @@
 """Burpee sans pompe : mains au sol, les pieds partent en arrière en sautant, corps droit, les pieds reviennent, on se relève."""
 from appui import *; mains('_ouvertes')
-END=4.0; LIBRE=1; TENDUS=[(1.0,'LR'),(1.6,'LR'),(2.4,'LR')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.75; AZ=-64; RALENTI=1.; MIROIR=(1.45,1.85); FENETRE=(0,END)
+END=4.0; LIBRE=1; VENTRE=1; TENDUS=[(1.0,'LR'),(1.6,'LR'),(2.4,'LR')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.75; AZ=-64; RALENTI=1.; MIROIR=(1.45,1.85); FENETRE=(0,END)
 VERT=[(.15,.80,('cuisseL','cuisseR')),(.95,2.35,('centre','buste')),(2.75,3.80,('cuisseL','cuisseR'))]
-HM,MX,MY=.078,.235,-.42; YP=-.20   # mains posées devant ; pieds de face, près des mains au retour
+HM,MX,MY=.078,.235,-.42; YP=.05   # mains posées devant ; pieds de face, près des mains au retour
 FX=.13
 def bras_sol(P): P.update(lww=np.array([MX,MY,HM]),rww=np.array([-MX,MY,HM]),lgh=main_plat(1),rgh=main_plat(-1),le=(.8,-.35,-1.),re=(-.8,-.35,-1.),lb=(.3,1.,.6),rb=(-.3,1.,.6)); return P
 # planche haute : mains sous les épaules
 _pl=droit(bras_sol(base(hpitch=66.,lfx=FX,rfx=-FX,py=.62+MY,lfy=YB+MY,rfy=YB+MY)),.635,sy=MY+.015); YA=_pl['lfy']
 # accroupi, mains au sol : talons décollés, dos penché, bras tendus
 def acc(v): py,pz,tl=v; return bras_sol(dict(DEB,lfx=FX,rfx=-FX,lfy=YP+.14,rfy=YP+.14,lfa=-8.,rfa=8.,lfz=.018,rfz=.018,lfp=38.,rfp=38.,px=0.,py=py,pz=pz,tlf=tl,plf=tl-12,hpitch=38.,lcp=8.,rcp=8.,lce=0.,rce=0.))
-def f_(v): o=solve(acc(v)); S=(o['SL']+o['SR'])/2; return [S[1]-(MY+.10),S[2]-.628,(o['kneeL']-108)/100]
+def f_(v): o=solve(acc(v)); S=(o['SL']+o['SR'])/2; return [S[1]-(MY+.04),S[2]-.638,(o['kneeL']-118)/100]
 _a=acc(least_squares(f_,[.12,.50,62.],x_scale=[.1,.1,10],xtol=1e-7).x)
 _d=resoutl(dict(DEB,lfx=FX,rfx=-FX,lfy=YP+.14,rfy=YP+.14,lfp=0.,rfp=0.,cy=YP+.225))[0]
 n=['py','pz','tlf','plf','hpitch','lfy','lfz','lfp','lcp']

@@ -502,12 +502,22 @@ const essais = {
       await va(p, 'carnet'); await controle(p, 'carnet, séance libre'); await p.context().close()
     }
   },
-  /* Sans réseau dès la deuxième ouverture : l'app s'ouvre et une séance se joue */
+  /* Mémoire du téléphone : une vignette refaite s'actualise ; sans réseau dès la deuxième ouverture, l'app s'ouvre et une séance se joue */
   async horsligne(b) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(5000)
     await p.goto(URL)
     // l'APK n'a jamais de réseau : ses fichiers sont servis par l'app, sans mise en cache
-    if (!ANDROID) { await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600); await c.setOffline(true) }
+    if (!ANDROID) {
+    await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600)
+    // une vignette refaite garde son nom : celle du téléphone doit se remplacer toute seule
+    const [avant, apres] = await p.evaluate(async () => {
+      const u = './videos/jab.jpg', lit = async () => (await (await fetch(u)).blob()).size
+      for (const k of await caches.keys()) await (await caches.open(k)).put(u, new Response('vieille'))
+      const a = await lit(); await new Promise(r => setTimeout(r, 500)); return [a, await lit()]
+    })
+    if (avant !== 7 || apres < 1000) ko('hors ligne', `vignette refaite : l'ancienne reste en mémoire (${avant} puis ${apres} octets)`)
+    await c.setOffline(true)
+    }
     await p.reload(); await p.waitForTimeout(500)
     if (!await y(p, 'text=Tu as déjà boxé')) return ko('hors ligne', 'page blanche sans réseau après une seule ouverture')
     await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1'] || '{"v":1,"conv":2}'); e.settings = { ...e.settings, depart: true }; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload()
