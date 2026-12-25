@@ -106,3 +106,11 @@ chasses pas-chasses .3
 etiravantbras etirement-avant-bras 2.0
 etirpoitrine etirement-poitrine 2.8
 etirischios etirement-cuisses 2.8
+jabct jab-corps-visage .60
+jabc2 jab-corps-direct 1.22
+c23b direct-corps-crochet 1.23
+bloc3c blocage-crochet-corps 1.24
+bloc5 blocage-uppercut 1.17
+int3c interieure-crochet-corps 1.18
+roll4 rouler-crochet-arriere 1.22
+roll6 rouler-uppercut 1.16
