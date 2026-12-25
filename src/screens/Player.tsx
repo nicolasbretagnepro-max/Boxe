@@ -215,7 +215,7 @@ export default function Player() {
   const shadow = p.pk === 'situation'
   // un exercice peut changer de démonstration à chaque round
   const gDemo = round?.demo ?? p.demo ?? p.g
-  const animKey = hasAnim(gDemo) ? gDemo! : p.sch ? SCH2ANIM[p.sch] : undefined
+  const animKey = [gDemo, p.g].find(hasAnim) ?? (p.sch ? SCH2ANIM[p.sch] : undefined)
   const demo = <Demo key={gDemo} g={gDemo}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   const annonces = annoncesDe(p, upcoming).length > 0
   const call = annonces && cadence(p, opt.calls) && t.call ? ANNONCES[t.call] : null

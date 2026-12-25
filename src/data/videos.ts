@@ -14,6 +14,7 @@ const GARDE = V('garde', 'Garde', 'Vue sous tous les angles : talon arrière dé
 const PAS = V('pas', 'Avant / arrière', 'La jambe en vert pousse, l’autre pied se pose en premier. Tracé au sol : les pieds au départ')
 const LATERAL = V('lateral', 'Latéral', 'La jambe en vert pousse, l’autre pied se pose en premier. L’écart des pieds reste le même')
 const JAB = V('jab', 'Jab', 'Le pied arrière pousse, le pied avant avance avec le poing, l’épaule monte au menton')
+const JABAV = V('jab-avant', 'Jab en avançant', 'Le poing part, le pied avant se pose à l’impact, le pied arrière suit : même écart qu’au départ')
 const JABREC = V('jabrec', 'En reculant', 'Le pied arrière recule et le jab part en même temps ; le pied avant revient avec le poing')
 const DJAB = V('djab', 'Double jab', 'Un jab court, un jab complet, un petit pas à chaque fois')
 const DIRECT = V('direct', 'Direct', 'Le talon arrière tourne, puis la hanche, puis le bras')
@@ -30,7 +31,7 @@ export const VIDEOS: Record<string, Video[]> = {
   lateral: [LATERAL],
   carre: [V('carre', 'Le carré', 'Avant, gauche, arrière, droite : toujours face au même mur, l’écart des pieds reste le même')],
   jab: [JAB],
-  jabav: [JAB],
+  jabav: [JABAV],
   jabrec: [JABREC],
   djab: [DJAB],
   direct: [DIRECT],
@@ -66,6 +67,17 @@ export const VIDEOS: Record<string, Video[]> = {
   roll32: [V('rouler32', 'Rouler, 3, 2', 'Sous son crochet arrière, de droite à gauche, puis crochet avant et direct')],
   c1632: [V('c1632', '1-6-3-2', 'Jab, uppercut arrière, crochet avant, direct : une hanche après l’autre')],
   hook4: [V('crochet4', 'Crochet arrière', 'Le talon arrière tourne, l’épaule passe devant, le coude à hauteur du poing')],
+  c13: [V('c13', '1-3', 'La même main : le jab l’occupe devant, le crochet passe sur le côté')],
+  c34: [V('c34', '3-4', 'Le crochet avant charge la hanche droite, le crochet arrière la libère')],
+  c1234: [V('c1234', '1-2-3-4', 'Deux coups longs, deux coups courts : chaque rotation charge la suivante')],
+  c1232: [V('c1232', '1-2-3-2', 'Après le crochet, la hanche droite repart et relance le direct')],
+  c232: [V('c232', '2-3-2', 'La hanche va d’un côté, revient, repart : direct, crochet avant, direct')],
+  c632: [V('c632', '6-3-2', 'Par en dessous, sur le côté, puis tout droit')],
+  c33: [V('c33', 'Corps, puis tête', 'La même main : tu remontes, et les jambes lancent le second crochet')],
+  c12corps: [V('c12-corps', 'Jab, direct au corps', 'Jab au visage, puis les genoux descendent et le direct touche au ventre')],
+  c123corps: [V('c123-corps', '1-2, crochet au corps', 'Le 1-2 fait monter ses mains, les genoux descendent, le crochet passe dessous')],
+  body4: [V('corps4', 'Crochet arrière au corps', 'Les genoux descendent, puis le talon et la hanche droite tournent, bras plié')],
+  body6: [V('corps6', 'Uppercut au corps', 'Les genoux descendent, puis la hanche droite pousse et le poing monte dans le ventre')],
   upper5: [V('uppercut5', 'Uppercut avant', 'Le poids sur la jambe avant, elle pousse, le poing monte, paume vers toi')],
 }
 /* ---------- Échauffement, corde et renfo ---------- */
