@@ -15,7 +15,7 @@ Web app perso (PWA) pour progresser en boxe anglaise : séances guidées à la m
 - **Me filmer** : en option, hors des séances ; une minute de shadow à comparer avec ta première vidéo. Les vidéos restent dans le téléphone.
 - **Retour du club** : la correction du coach devient la priorité des séances suivantes.
 - **Départ** : 5 questions facultatives (niveau, club, matériel, durée, gênes) ; les exercices physiques s'adaptent aux réponses.
-- **Progrès** : 6 niveaux, tous ouverts ; un geste dit « Acquis » à 2 dates différentes est acquis, puis revient en révision (3, 7, 14, 30, puis 60 jours).
+- **Progrès** : 24 séances en 6 niveaux, tous ouverts ; le niveau 6 ne travaille plus un geste mais une situation (il avance, il est plus grand, le rythme, les cordes) ; un geste dit « Acquis » à 2 dates différentes est acquis, puis revient en révision (3, 7, 14, 30, puis 60 jours).
 - **Prépa sparring** : un seul objectif et les séances jusqu'au jour J.
 
 Les données sont dans le navigateur du téléphone (localStorage + IndexedDB pour les vidéos). Réglages › Exporter crée une sauvegarde JSON.

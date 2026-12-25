@@ -135,7 +135,7 @@ const p1 = async (p, t) => { await p.click(`.choix:has-text("${t}")`); await p.w
 async function nomDe(p, id) { await va(p, `apercu/30/${jour}/${id}`); const t = await p.locator('h1').innerText(); await va(p, 'today'); return t }
 
 /** Le programme, dans l'ordre où l'accueil le propose */
-const ORDRE = [1, 2, 3, 5, 6, 13, 4, 9, 10, 14, 7, 11, 12, 15, 16, 101]
+const ORDRE = [1, 2, 3, 5, 6, 13, 4, 9, 10, 14, 7, 11, 12, 15, 16, 101, 103, 104, 105, 106, 201, 202, 203, 204]
 const VEILLE = h => { const e = JSON.parse(localStorage['boxe-app-v1']); e.sessions.forEach(x => { x.date = h }); localStorage['boxe-app-v1'] = JSON.stringify(e) }
 /** Joue 8 séances de suite à partir de la place « debut » : deux moitiés jouées en même temps */
 async function suite(b, debut) {
@@ -149,10 +149,13 @@ async function suite(b, debut) {
       await p.waitForTimeout(100); await controle(p, `bilan ${n}`)
       if (await y(p, '.avis') !== 1 || await y(p, '.avis button') !== 3) ko('niveau', `le bilan de la séance ${n} pose plus d’une question`)
       if (await y(p, '.avis [aria-pressed=true]')) ko('niveau', 'une réponse est cochée d’avance au bilan')
+      const gestesAvant = Object.values((await p.etat()).gestes).map(x => JSON.stringify(x))
       await p.click('.avis button:has-text("Acquis")'); await p.waitForTimeout(60); await controle(p, `bilan ${n}, réponse donnée`)
       await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(150)
       const s = await p.etat()
       if (s.seances[n] !== 'ok' || s.pos || s.sessions.at(-1).avis !== 'acquis') ko('niveau', `la séance ${n} n'est pas enregistrée`)
+      // niveau 6 : la réponse porte sur une intention, aucun geste n'est validé à sa place
+      if (n > 200 && Object.values(s.gestes).some(x => x.status === 'acquired' && x.validatedAt === jour && !gestesAvant.includes(JSON.stringify(x)))) ko('niveau', `la séance ${n} valide un geste`)
       // l'accueil dit que c'est fait ; le lendemain, il propose la suite
       await controle(p, `accueil, séance ${n} faite`)
       if (!await y(p, "text=C'est fait pour aujourd'hui") || await y(p, 'text=Démarrer')) ko('niveau', "l'accueil ne change pas après la séance")
@@ -165,9 +168,10 @@ const essais = {
   /* Toutes les séances, dans l'ordre, depuis l'accueil : « Acquis » propose la suivante */
   async niveau(b) { await suite(b, 0) },
   async niveau2(b) { await suite(b, 8) },
+  async niveau3(b) { await suite(b, 16) },
   /* Sans rien toucher, sur un petit téléphone en thème clair */
   async seul(b) {
-    for (const [n, m] of [[1, 20], [4, 45], [7, 30], [9, 20], [101, 45]]) {
+    for (const [n, m] of [[1, 20], [4, 45], [7, 30], [9, 20], [101, 45], [203, 45], [204, 20]]) {
       const p = await page(b, { clair: true }, { width: 360, height: 640 })
       await va(p, `apercu/${m}/${jour}/${n}`); await controle(p, `aperçu ${n}`)
       await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
