@@ -10,6 +10,17 @@ export type Niveau = 'jamais' | 'mois' | 'an' | 'reprise'
 /** gêne physique déclarée : l'exercice à risque est remplacé (data/physique.ts) */
 export type Gene = 'poignet' | 'epaule' | 'coude' | 'genou' | 'mollet' | 'dos' | 'coeur'
 
+/** Rappels par notification (app Android seulement) */
+export interface Rappel {
+  /** aucun ; la séance notée dans « Tu reviens quand ? » ; les mêmes jours chaque semaine */
+  mode: 'non' | 'note' | 'jours'
+  /** jours habituels, JS (0 = dimanche) */
+  jours: number[]
+  heure: string
+  /** à l'heure, 30 minutes avant, ou la veille à 19 h */
+  quand: 'pile' | 'avant' | 'veille'
+}
+
 export interface Settings {
   /** questionnaire de départ fait ou passé */
   depart: boolean
@@ -23,6 +34,9 @@ export interface Settings {
   minutes: 20 | 30 | 45
   snd: boolean
   voice: boolean
+  /** vibrations : au toucher et en séance, en séance seulement, ou aucune */
+  vib: 'tout' | 'seance' | 'non'
+  rappel: Rappel
   calls: Rythme
   /** corde à sauter disponible ; sinon, cardio sans corde */
   corde: boolean
@@ -102,7 +116,7 @@ export interface AppState {
   club: ClubLog[]
   sparring: { date?: string; objectif?: string }
   /** prochaine séance prévue */
-  rdv?: { date: string; time?: string }
+  rdv?: { date: string; time?: string; /** jour d'où la séance a été reportée depuis la notification */ de?: string }
   /** séance en cours, pour reprendre après une interruption */
   pos?: Draft
 }
@@ -111,7 +125,7 @@ export const defaultState = (): AppState => ({
   v: 1,
   conv: 2,
   // sans réponse au questionnaire : rien de supposé, ni club, ni matériel, et un physique léger
-  settings: { depart: false, club: false, clubDays: [], carnet: false, minutes: 30, snd: true, voice: true, calls: 'lent', corde: false, halteres: false, doux: true, genes: [], avisMedical: false, pompes: 0 },
+  settings: { depart: false, club: false, clubDays: [], carnet: false, minutes: 30, snd: true, voice: true, vib: 'tout', rappel: { mode: 'non', jours: [], heure: '18:30', quand: 'avant' }, calls: 'lent', corde: false, halteres: false, doux: true, genes: [], avisMedical: false, pompes: 0 },
   seances: {},
   gestes: {},
   sessions: [],

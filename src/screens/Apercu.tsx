@@ -1,7 +1,7 @@
 import { GESTES } from '../data/gestes'
 import { totalSeconds } from '../logic/coach'
 import { fmtLong, today } from '../logic/dates'
-import { sessionFor } from '../logic/plan'
+import { materiel, sessionFor } from '../logic/plan'
 import { canReplace, notionOf } from '../logic/pratique'
 import { attendMedecin } from '../logic/state'
 import { back, go, useStore } from '../store'
@@ -14,7 +14,8 @@ export default function Apercu({ params }: { params: string[] }) {
   const { state, update } = useStore()
   const t = today()
   const minutes = ([20, 30, 45].includes(+params[0]) ? +params[0] : state.settings.minutes) as 20 | 30 | 45
-  const date = params[1] || t
+  // une notification d'hier ouvre la séance d'aujourd'hui
+  const date = params[1] > t ? params[1] : t
   const sid = params[2] ? +params[2] : undefined
   const plan = sessionFor(state, date, minutes, sid)
   const q = plan.seance
@@ -34,8 +35,7 @@ export default function Apercu({ params }: { params: string[] }) {
 
   const pic = q.focus.map(notionOf).find(Boolean)
   const cle = GESTES[q.focus[0]].n.replace(/^(Le |La |Les |L’)/, '').replace(/^./, c => c.toUpperCase())
-  const exos = plan.steps.flatMap(p => p.list)
-  const materiel = [plan.steps.some(p => p.g === 'corde') && 'Corde', exos.some(x => /haltère/.test(x)) && 'Haltères', exos.some(x => /une chaise/.test(x)) && 'Chaise', exos.some(x => /une table/.test(x)) && 'Table'].filter(Boolean).join(', ') || 'Rien'
+  const besoin = materiel(plan.steps).join(', ') || 'Rien'
   const repere = (v: string, l: string) => <div><b className="num" style={v.length > 7 ? { fontSize: 20 } : undefined}>{v}</b><span>{l}</span></div>
 
   return (
@@ -52,7 +52,7 @@ export default function Apercu({ params }: { params: string[] }) {
       <div className="reperes">
         {repere(`${Math.round(totalSeconds(plan.steps) / 60)} min`, `${plan.steps.length} étapes`)}
         {repere(cle, q.intention ? 'geste clé' : 'geste du jour')}
-        {repere(materiel, 'à prévoir')}
+        {repere(besoin, 'à prévoir')}
       </div>
       {plan.noLegs && <div className="chip amber" style={{ alignSelf: 'flex-start' }}>Club demain : pas de jambes</div>}
       {plan.steps.some(s => s.g === 'corde' || s.g === 'cardio') && <ChoixCorde />}

@@ -54,7 +54,7 @@ public class AccueilTest {
     /** La promesse faite à l'utilisateur : l'app ne peut rien envoyer. */
     @Test public void pasDAccesInternet() throws Exception {
         PackageInfo i = RuntimeEnvironment.getApplication().getPackageManager().getPackageInfo("app.boxe.autonome", PackageManager.GET_PERMISSIONS);
-        assertEquals(Arrays.asList(Manifest.permission.CAMERA), Arrays.asList(i.requestedPermissions));
+        assertEquals(Arrays.asList(Manifest.permission.CAMERA, "android.permission.POST_NOTIFICATIONS", Manifest.permission.RECEIVE_BOOT_COMPLETED), Arrays.asList(i.requestedPermissions));
     }
 
     @Test public void lePremierEcranEstComplet() throws Exception {
@@ -75,7 +75,7 @@ public class AccueilTest {
         String v = null;
         int mp4 = 0;
         for (String x : videos) if (x.endsWith(".mp4")) { v = x; mp4++; }
-        assertTrue("vidéos absentes : " + mp4, mp4 >= 53);
+        assertTrue("vidéos absentes : " + mp4, mp4 >= 133);
         String u = "https://" + Contenu.HOTE + "/videos/" + v;
         WebResourceResponse r = lire(u, null);
         assertEquals("video/mp4", r.getMimeType());
@@ -105,8 +105,9 @@ public class AccueilTest {
         assertEquals("", a.new Pont().reprend());
         a.new Pont().garde("{\"v\":1,\"mot\":\"garde levée\"}");
         assertEquals("{\"v\":1,\"mot\":\"garde levée\"}", Robolectric.buildActivity(Accueil.class).setup().get().new Pont().reprend());
-        assertEquals("2.1", a.new Pont().version());
+        assertEquals("2.2", a.new Pont().version());
         a.new Pont().vibre();
+        a.new Pont().touche();
     }
 
     @Test public void ecranAllumePendantLEffort() {

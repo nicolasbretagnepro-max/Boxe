@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,11 +40,14 @@ import java.nio.charset.StandardCharsets;
 
 /** Le seul écran de l'app : il affiche les fichiers embarqués et prête au contenu ce que le téléphone sait faire. */
 public class Accueil extends Activity {
-    static final int CHOISIR = 1, ENREGISTRER = 2, CAMERA = 3, CAMERA_PUIS_FILMER = 4;
+    static final int CHOISIR = 1, ENREGISTRER = 2, CAMERA = 3, CAMERA_PUIS_FILMER = 4, NOTIFIER = 5;
+    /** l'app est à l'écran : un rappel n'a rien à ajouter */
+    static boolean visible;
 
     WebView page;
     private Voix voix;
     private Copie copie;
+    private Rappels rappels;
     /** réponses attendues par le contenu : fichier choisi, caméra */
     private ValueCallback<Uri[]> choix;
     private PermissionRequest demande;
@@ -56,6 +60,7 @@ public class Accueil extends Activity {
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         voix = new Voix(this);
         copie = new Copie(getFilesDir());
+        rappels = new Rappels(this);
 
         page = new WebView(this);
         page.setBackgroundColor(getColor(R.color.fond));
@@ -90,7 +95,7 @@ public class Accueil extends Activity {
         page.requestFocus();
 
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::retour);
-        page.loadUrl(depart(avant == null ? null : avant.getString("page")));
+        page.loadUrl(depart(avant == null ? adresse(getIntent()) : avant.getString("page")));
     }
 
     /** L'icône de démarrage reste affichée jusqu'au premier écran, au lieu d'un fond vide ; jamais plus d'une seconde et demie. */
@@ -107,6 +112,30 @@ public class Accueil extends Activity {
 
     /** Android a fermé l'app en arrière-plan : on rouvre au même écran. */
     static String depart(String page) { return page != null && page.startsWith(Contenu.DEPART) ? page : Contenu.DEPART; }
+
+    /** Écran demandé par une notification, ou rien. D'autres apps peuvent ouvrir celle-ci : seule une adresse interne est acceptée. */
+    static String lien(Intent i) {
+        String l = i == null ? null : i.getStringExtra(Rappels.LIEN);
+        return l != null && l.matches("[a-z]+(/[0-9-]+)*") ? "#/" + l : null;
+    }
+    private static String adresse(Intent i) { return lien(i) == null ? null : Contenu.DEPART + lien(i); }
+
+    /** L'app était déjà ouverte derrière : on va au bon écran sans la relancer. */
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (lien(i) != null) page.evaluateJavascript("location.hash='" + lien(i) + "'", null);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        visible = true;
+        rappels.efface();
+    }
+
+    @Override protected void onPause() {
+        visible = false;
+        super.onPause();
+    }
 
     @Override protected void onSaveInstanceState(Bundle b) {
         super.onSaveInstanceState(b);
@@ -176,6 +205,7 @@ public class Accueil extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] quoi, int[] reponses) {
+        if (code == NOTIFIER) page.evaluateJavascript("dispatchEvent(new Event('boxe-permis'))", null);
         boolean oui = camera();
         if (code == CAMERA && demande != null) {
             if (oui) demande.grant(new String[] {PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else demande.deny();
@@ -184,6 +214,25 @@ public class Accueil extends Activity {
         if (code == CAMERA_PUIS_FILMER) {
             if (oui) filme();
             else { message("Caméra refusée. Pour l'autoriser : réglages du téléphone, Applications, Boxe 2, Autorisations."); repond(null); }
+        }
+    }
+
+    /**
+     * Demande le droit d'afficher les notifications. Après deux refus, Android ne pose plus la question :
+     * on ouvre alors ses réglages, mais seulement si l'utilisateur a touché le bouton prévu pour ça.
+     */
+    private void demandeNotifications(boolean reglages) {
+        String droit = "android.permission.POST_NOTIFICATIONS";
+        android.content.SharedPreferences p = getPreferences(MODE_PRIVATE);
+        boolean posable = Build.VERSION.SDK_INT >= 33 && checkSelfPermission(droit) != PackageManager.PERMISSION_GRANTED
+            && (!p.getBoolean("demande", false) || shouldShowRequestPermissionRationale(droit));
+        if (posable) {
+            p.edit().putBoolean("demande", true).apply();
+            requestPermissions(new String[] {droit}, NOTIFIER);
+        } else if (reglages) {
+            Intent i = Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+            try { startActivity(i); } catch (ActivityNotFoundException e) { message("Réglages du téléphone, Applications, Boxe 2, Notifications."); }
         }
     }
 
@@ -261,6 +310,12 @@ public class Accueil extends Activity {
         @JavascriptInterface public void vibre() {
             runOnUiThread(() -> page.performHapticFeedback(Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS));
         }
+        /** Vibration légère, au toucher d'un bouton. */
+        @JavascriptInterface public void touche() { runOnUiThread(() -> page.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)); }
+        @JavascriptInterface public void rappels(String json) { runOnUiThread(() -> rappels.programme(json)); }
+        @JavascriptInterface public String reports() { return rappels.reports(); }
+        @JavascriptInterface public boolean notifiable() { return rappels.permis(); }
+        @JavascriptInterface public void autorise(boolean reglages) { runOnUiThread(() -> demandeNotifications(reglages)); }
         @JavascriptInterface public void garde(String json) { copie.garde(json); }
         @JavascriptInterface public String reprend() { return copie.reprend(); }
         @JavascriptInterface public void enregistre(String nom, String texte) {

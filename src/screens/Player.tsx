@@ -115,12 +115,12 @@ export default function Player() {
         const x = cur.list[m.k]
         if (m.k > t.item) {
           Object.assign(t, { item: m.k, place: m.place, demi: false, lb: -1 })
-          change(opt.snd); say(opt.voice, (m.place ? 'Ensuite : ' : '') + x)
-        } else if (t.place && !m.place) { Object.assign(t, { place: false, lb: -1 }); cloche(opt.snd) }
+          change(opt.snd); vibre(); say(opt.voice, (m.place ? 'Ensuite : ' : '') + x)
+        } else if (t.place && !m.place) { Object.assign(t, { place: false, lb: -1 }); cloche(opt.snd); vibre() }
         else if (!m.place && !t.demi && m.reste <= m.duree / 2) {
           t.demi = true
           const autre = moitie(x)
-          if (autre) { change(opt.snd); say(opt.voice, autre) }
+          if (autre) { change(opt.snd); vibre(); say(opt.voice, autre) }
         }
       }
       // un rappel à mi-temps : l'écran est loin, la voix prend le relais. Pendant les annonces elle parle déjà : seule la consigne du coach passe

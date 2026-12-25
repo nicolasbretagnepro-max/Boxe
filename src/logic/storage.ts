@@ -49,7 +49,7 @@ export function normalize(raw: unknown): AppState {
   return {
     ...d,
     ...r,
-    settings: { ...d.settings, ...(r.settings ?? {}) },
+    settings: { ...d.settings, ...(r.settings ?? {}), rappel: { ...d.settings.rappel, ...(r.settings?.rappel ?? {}) } },
     seances: r.seances ?? {},
     gestes: r.gestes ?? {},
     sessions: Array.isArray(r.sessions) ? r.sessions : [],

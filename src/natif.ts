@@ -11,6 +11,16 @@ export interface Natif {
   ecranAllume(oui: boolean): void
   /** vibration courte du système : aucune permission, et muette si le téléphone est réglé ainsi */
   vibre?(): void
+  /** vibration légère, au toucher d'un bouton */
+  touche?(): void
+  /** remplace tous les rappels programmés (liste d'Alerte, src/logic/rappels.ts) */
+  rappels?(json: string): void
+  /** reports choisis dans une notification depuis la dernière lecture (liste de Report), ou chaîne vide */
+  reports?(): string
+  /** les notifications sont-elles autorisées ? */
+  notifiable?(): boolean
+  /** demande l'autorisation ; si le téléphone ne pose plus la question, ouvre ses réglages (`reglages`). La réponse arrive par l'événement « boxe-permis » */
+  autorise?(reglages: boolean): void
   /** copie des données dans un fichier de l'app, écrite à chaque changement */
   garde(json: string): void
   /** dernière copie, ou chaîne vide */
@@ -24,6 +34,8 @@ declare global {
 }
 
 export const natif: Natif | undefined = typeof window === 'undefined' ? undefined : window.BoxeNatif
+/** Les rappels demandent l'app Android : un site ne peut pas en programmer sans serveur */
+export const rappelsPossibles = !!natif?.rappels
 
 /** Bouton Retour du téléphone. true : c'est fait ici ; false : l'app passe en arrière-plan. */
 export function retour(): boolean {

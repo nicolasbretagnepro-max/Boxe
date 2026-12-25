@@ -13,8 +13,8 @@ android {
         applicationId 'app.boxe.autonome'
         minSdk 24
         targetSdk 36
-        versionCode 6
-        versionName '2.1'
+        versionCode 7
+        versionName '2.2'
     }
     signingConfigs {
         if (cle) boxe {
@@ -27,7 +27,7 @@ android {
     sourceSets { main { assets.srcDirs = [contenu] } }
     // lues par morceaux : elles restent telles quelles dans l'APK
     androidResources { noCompress 'mp4', 'jpg', 'woff2' }
-    testOptions { unitTests { includeAndroidResources = true } }
+    testOptions { unitTests { includeAndroidResources = true; all { maxParallelForks = 2 } } }
     buildTypes { release { if (cle) signingConfig signingConfigs.boxe } }
 }
 

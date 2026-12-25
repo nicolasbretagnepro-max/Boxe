@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { defaultState, type Settings } from '../logic/state'
 import { askPersist, avantConversion, exportFile, importFile, telecharge } from '../logic/storage'
-import { natif } from '../natif'
+import { natif, rappelsPossibles } from '../natif'
 import { back, go, useStore } from '../store'
 import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import { avecGenes, bascule, GENES, Jours } from '../ui/Profil'
+import { ReglageRappels } from '../ui/Rappels'
+import { regleVib, touche, vibre } from '../ui/son'
 import { applyUpdate, checkUpdate } from '../ui/Update'
 import { Icon } from '../ui/common'
 
@@ -61,10 +63,23 @@ export default function Reglages() {
       </div>
 
       <div className="col">
+        <span style={{ fontWeight: 600 }}>Vibrations</span>
+        <div className="segm petit" role="group" aria-label="Vibrations">
+          {([['tout', 'Partout'], ['seance', 'En séance'], ['non', 'Aucune']] as const).map(([k, nom]) => <button key={k} aria-pressed={s.vib === k} onClick={() => { set({ vib: k }); regleVib(k); if (k === 'tout') touche(); if (k === 'seance') vibre() }}>{nom}</button>)}
+        </div>
+        <span className="xs mute">{{ tout: 'Légère quand tu touches un bouton, nette à chaque début, changement de mouvement et fin.', seance: "Nette à chaque début, changement de mouvement et fin : tu le sens sans regarder l'écran.", non: "L'app ne vibre jamais." }[s.vib]}</span>
+      </div>
+
+      <div className="col">
         <span style={{ fontWeight: 600 }}>Annonces pendant le shadow</span>
         <Rythme />
         <span className="xs mute">L'app annonce ce que fait ton adversaire ou le coup à lancer. Tu réagis.</span>
       </div>
+
+      {rappelsPossibles && <>
+        <h2>Rappels</h2>
+        <ReglageRappels club={s.club} />
+      </>}
 
       <h2>Échauffement et renfo</h2>
       <div className="col">

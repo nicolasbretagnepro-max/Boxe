@@ -92,7 +92,7 @@ const faux = () => {
   Object.defineProperty(navigator, 'wakeLock', { value: undefined }); Object.defineProperty(navigator, 'serviceWorker', { value: undefined })
   window.__tel = { allume: false, fichiers: [] }
   window.BoxeNatif = {
-    version: () => '2.1', vibre() { __tel.vibre = (__tel.vibre || 0) + 1 }, dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
+    version: () => '2.2', vibre() { __tel.vibre = (__tel.vibre || 0) + 1 }, dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
     // les essais écrivent leurs données dans le navigateur : la copie ne sert que dans l'essai « android »
     garde: s => { if (sessionStorage.copie) sessionStorage.copie = s }, reprend: () => sessionStorage.copie || '',
     enregistre: (nom, texte) => __tel.fichiers.push([nom, texte]),

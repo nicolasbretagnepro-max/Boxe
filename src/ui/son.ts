@@ -1,3 +1,4 @@
+import type { Settings } from '../logic/state'
 import { natif } from '../natif'
 
 /** Sons, voix, vibrations et écran allumé pendant l'effort */
@@ -29,11 +30,24 @@ export const change = (on: boolean) => joue(on, () => { onde(660, 0, 0.16, 0.3);
 /** Une note : la suite se prépare */
 export const note = (on: boolean) => joue(on, () => onde(660, 0, 0.25, 0.25))
 
-/** Vibration courte, réservée aux moments qui comptent : départ et fin d'un round, séance enregistrée */
+let vib: Settings['vib'] = 'tout'
+export const regleVib = (v: Settings['vib']) => { vib = v }
+/** Vibration nette, réservée aux moments qui comptent : départ et fin d'un round, changement de mouvement, séance enregistrée */
 export function vibre() {
+  if (vib === 'non') return
   if (natif) { natif.vibre?.(); return }
   try { navigator.vibrate?.(35) } catch { /* pas de vibration */ }
 }
+
+/** Vibration légère, quand un bouton important est touché */
+export function touche() {
+  if (vib !== 'tout') return
+  if (natif) { natif.touche?.(); return }
+  try { navigator.vibrate?.(12) } catch { /* pas de vibration */ }
+}
+/** Un seul écouteur pour tous les boutons d'action. Au clic, pas à l'appui : faire défiler l'écran ne vibre pas. */
+export const BOUTONS = '.btn, .s-pause, .s-side, .s-round, .hero-min, .choix, .mini5'
+if (typeof document !== 'undefined') document.addEventListener('click', e => { if ((e.target as Element | null)?.closest?.(BOUTONS)) touche() }, true)
 
 export function say(on: boolean, t: string) {
   if (!on) return
