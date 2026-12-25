@@ -14,7 +14,7 @@ def poids(part):
     for i,n in enumerate(names):
         c=canal(n)
         if c: g[:,CAN.index(c)]+=q['w'][:,i]
-    if part in('body','shorts'):
+    if part=='body':   # le short reste noir : le bord du vert y était déchiqueté
         v=q['v']; e=lambda x,a,b:(lambda u:u*u*(3-2*u))(np.clip((x-a)/(b-a),0,1)); tr=g[:,CAN.index('centre')]+g[:,CAN.index('buste')]+g[:,CAN.index('cuisseL')]+g[:,CAN.index('cuisseR')]
         g[:,CAN.index('ventre')]=np.clip(tr,0,1)*e(v[:,2],J('spine05')[2]-.02,J('spine05')[2]+.05)*e(-v[:,2],-J('spine02')[2]-.08,-J('spine02')[2]+.01)*e(-v[:,1],-.005,.05)
     return g
