@@ -32,6 +32,12 @@ async function controle(p, ou) {
       if (b.height < 36 && !e.closest('.vid')) pb.push(`« ${nom} » trop petit (${Math.round(b.height)} px)`)
       if (e.scrollWidth > e.clientWidth + 2 && e.tagName === 'BUTTON') pb.push(`« ${nom} » : texte coupé`)
     }
+    // un titre ou un chiffre ne sort pas de sa place : une boîte écrasée laisse le texte dépasser dans la marge
+    for (const e of [...document.querySelectorAll('h1, h2, .num')].filter(vu)) {
+      const t = document.createRange(); t.selectNodeContents(e)
+      const de = t.getBoundingClientRect().right - e.getBoundingClientRect().right
+      if (de > 2) pb.push(`« ${e.innerText.slice(0, 30)} » dépasse de ${Math.round(de)} px`)
+    }
     // le bouton principal d'une séance se voit sans défiler
     const s = document.querySelector('.sess')
     if (s) {
