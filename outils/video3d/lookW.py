@@ -17,6 +17,11 @@ def nacre(name,c,rough=.3,metal=.5,coat=.5):
     return m
 VIEW=dict(F=('AgX','AgX - Punchy',.45),R=('Standard','None',-.1),N=('AgX','AgX - Medium High Contrast',.55))
 DIV=dict(F=(8,7,18),R=(246,232,204),N=(240,234,222))
+def appui_sol(clip,S,o0):
+    """pose qui donne l'empreinte du pied S : celle du départ s'il est au sol, sinon celle où il se pose (genoux, talons-fesses, marche : le pied est en l'air au départ)"""
+    h=lambda o:o['ball'+S][2]+max(0,o['heel'+S][2]-.02)
+    if min(o0['ball'+S][2],o0['heel'+S][2])<.035: return o0
+    o=min((clip.pose(t)[1] for t in np.arange(0,clip.END,.01)),key=h); return o if o['ball'+S][2]<.025 else o0
 def buildW(sc,clipname,clip,k):
     vt,lk,ex=VIEW[k]; sc.view_settings.view_transform=vt; sc.view_settings.look=lk; sc.view_settings.exposure=ex; L=lin
     if k=='F':
@@ -68,5 +73,5 @@ def buildW(sc,clipname,clip,k):
             br=[n for n in nt.nodes if n.type=='TEX_BRICK'][0]; nt.links.new(br.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=float(os.environ.get('GRILLE',.30))
     for p in('body','boots','sole'): attr_rest(F.o[p],C['parts'][p]['v'])
     attr_rest(F.sh,subdiv_rest(C['parts']['shorts']['v'],C['parts']['shorts']['f'],0,0)); o0=clip.pose(0)[1]
-    for S in getattr(clip,'EMPREINTES','LR'): ribbon('empreinte'+S,sole_outline(S,o0),.009,trace)   # EMPREINTES='R' : l'autre pied ne touche jamais le sol
+    for S in getattr(clip,'EMPREINTES','LR'): ribbon('empreinte'+S,sole_outline(S,appui_sol(clip,S,o0)),.009,trace)   # EMPREINTES='R' : l'autre pied ne touche jamais le sol
     return F
