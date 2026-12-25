@@ -3,7 +3,7 @@ import { today } from '../logic/dates'
 import { uid } from '../logic/state'
 import { saveTake } from '../logic/videos'
 import { back, useStore } from '../store'
-import { audio, beep, hush, say, wake } from '../ui/son'
+import { audio, cloche, hush, say, wake } from '../ui/son'
 import { fmt, Icon } from '../ui/common'
 import { canRecord, useCamera } from '../ui/useCamera'
 import VideoPanel from '../ui/VideoPanel'
@@ -42,8 +42,8 @@ export default function Filmer() {
     if (!fin) return
     const id = setInterval(() => {
       if (performance.now() < fin.at) { tick(x => x + 1); return }
-      if (fin.ph === 'round') { beep(snd, 520, 0.15, 2); say(voice, 'Terminé.'); termine(); return }
-      beep(snd, 880, 0.5); camRef.current.start(); setFin({ ph: 'round', at: performance.now() + ROUND * 1000 })
+      if (fin.ph === 'round') { cloche(snd, 2); say(voice, 'Terminé.'); termine(); return }
+      cloche(snd); camRef.current.start(); setFin({ ph: 'round', at: performance.now() + ROUND * 1000 })
     }, 200)
     return () => clearInterval(id)
   }, [fin]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -73,7 +73,7 @@ export default function Filmer() {
   }
   return (
     <div className="wrap full">
-      <button className="back" onClick={() => back()}>‹ Retour</button>
+      <button className="back" onClick={() => back()}>{Icon.left}Retour</button>
       <h1>Me filmer</h1>
       <p className="ink2" style={{ margin: 0 }}>Facultatif, quand tu as deux minutes. Une minute de shadow suffit pour voir ce que tu ne sens pas.</p>
       <ol className="s-keys">

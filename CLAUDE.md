@@ -25,6 +25,7 @@ Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'é
 - Une séance se refait une fois, trois au plus, puis la suivante est proposée ; « Passer à la séance suivante » reste toujours possible.
 - Se filmer est une option (`#/filmer`), jamais une étape.
 - Rien n'est verrouillé, rien ne culpabilise : pas de série ni d'objectif à tenir, seulement les pratiques du mois.
+- Un mouvement d'échauffement, de renfo ou d'étirement dure de 25 à 45 secondes, a son propre chrono et ne se compte pas ; « change de … à la moitié » dans sa consigne fait parler la voix au bon moment. Pas deux fois le même mouvement dans le cardio sans corde.
 - Un exercice physique ajouté dans `src/data/physique.ts` a sa règle (gênes, matériel, intensité) dans `REGLES`.
 - Un champ ajouté à l'état a une valeur par défaut, et les anciennes données passent par `convertir` (`src/logic/storage.ts`).
 

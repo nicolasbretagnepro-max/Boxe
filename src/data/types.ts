@@ -29,6 +29,8 @@ export interface Step {
   cue: string
   /** repères à lire avant de commencer ; mouvements montrés un par un pour l'échauffement, le physique et les étirements */
   list: string[]
+  /** entre deux mouvements de la liste : secondes pour s'installer, comprises dans `w` */
+  tr?: number
   /** une situation différente à chaque round */
   rounds?: Round[]
   /** schéma (clé de SCHEMAS) */

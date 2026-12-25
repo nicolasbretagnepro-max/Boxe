@@ -9,6 +9,7 @@ import { uid, type AppState, type Avis, type Draft, type GesteProgress } from '.
 import { go, useStore } from '../store'
 import Choix3 from '../ui/Choix3'
 import { Icon } from '../ui/common'
+import { vibre } from '../ui/son'
 
 /** Ce que change ta réponse pour le geste, en une phrase */
 const suiteGeste = (p: GesteProgress): string =>
@@ -49,10 +50,16 @@ export default function Fin() {
   return (
     <div className="wrap full">
       <button className="s-quit" onClick={() => go('play')}>{Icon.left}Retour à la séance</button>
-      <div>
-        <div className="eyebrow">{fmtLong(pos.date)}, {bas(q.name)}</div>
-        <h1 style={{ fontSize: 52, lineHeight: 1 }}>Séance terminée</h1>
-        <p className="ink2" style={{ margin: '8px 0 0' }}>{minutes} min de travail. {mois} pratique{mois > 1 ? 's' : ''} ce mois-ci.</p>
+      <div className="bravo">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle className="rond" cx="32" cy="32" r="27" transform="rotate(-90 32 32)" /><path className="coche" d="M20 33l9 9 16-19" /></svg>
+        <div>
+          <h1>Séance terminée</h1>
+          <div className="eyebrow" style={{ marginTop: 4 }}>{fmtLong(pos.date)}, {bas(q.name)}</div>
+        </div>
+      </div>
+      <div className="chiffres">
+        <div><span className="num">{minutes}</span>min de travail</div>
+        <div><span className="num">{mois}</span>pratique{mois > 1 ? 's' : ''} ce mois-ci</div>
       </div>
 
       <section className="col" style={{ gap: 12 }}>
@@ -64,7 +71,7 @@ export default function Fin() {
         <div className="small ink2" role="status">{avis ? `${q.intention ? 'C’est noté.' : suiteGeste(futur.gestes[g])} ${annonce}` : `Facultatif. ${annonce}`}</div>
       </section>
 
-      <button className="btn big" onClick={() => { update(apres); go('today') }}>Enregistrer et terminer</button>
+      <button className="btn big" onClick={() => { vibre(); update(apres); go('today') }}>Enregistrer et terminer</button>
       <button className="btn ghost" onClick={() => go('today')}>Finir plus tard</button>
       <div className="links"><a href="#/filmer"><span className="grow">Me filmer une minute<span className="small mute" style={{ display: 'block', fontWeight: 400 }}>Facultatif, si tu as un peu de temps</span></span>{Icon.right}</a></div>
     </div>

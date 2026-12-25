@@ -11,7 +11,7 @@ import Choix3 from '../ui/Choix3'
 import Demo from '../ui/Demo'
 import Douleur, { BoutonMal } from '../ui/Douleur'
 import Medecin from '../ui/Medecin'
-import { audio, beep, hush, say, wake } from '../ui/son'
+import { audio, cloche, hush, note, say, tic, vibre, wake } from '../ui/son'
 import { fmt, Icon } from '../ui/common'
 
 type Phase = 'froid' | 'revoir' | 'casse' | 'reparer' | 'melange' | 'date'
@@ -44,7 +44,7 @@ export default function Reviser({ k }: { k: string }) {
   }, [ph])
   useEffect(() => { wake(true); return () => { wake(false); hush() } }, [])
 
-  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">‹ Retour</a><Medecin /></div>
+  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">{Icon.left}Retour</a><Medecin /></div>
   if (!g) return <div className="wrap full"><h1>Geste introuvable</h1><a className="btn" href="#/biblio">Tous les gestes</a></div>
 
   const nom = n?.name ?? GESTES[g].n
@@ -157,7 +157,7 @@ function Minute({ g, titre, mot, dit, annonces, pause, onMal, onFin, children }:
   const [stop, setStop] = useState(false)
   const arret = stop || pause
   const fin = useRef(onFin); fin.current = onFin
-  useEffect(() => { beep(snd, 880, 0.5); say(voice, dit) /* une seule fois, au départ */ }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { cloche(snd); vibre(); say(voice, dit) /* une seule fois, au départ */ }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (arret) { hush(); return }
     const t = T.current, fini = performance.now() + t.left * 1000
@@ -168,12 +168,12 @@ function Minute({ g, titre, mot, dit, annonces, pause, onMal, onFin, children }:
       if (annonces?.length && t.left <= t.at && t.left > 4) {
         t.call = tire(annonces, t.call)
         const a = ANNONCES[t.call]
-        if (voice) say(true, a.dit ?? a.mot); else beep(snd, 740, 0.12)
+        if (voice) say(true, a.dit ?? a.mot); else note(snd)
         t.at = t.left - gap * (0.8 + Math.random() * 0.4)
       }
       const s = Math.ceil(t.left)
-      if (s <= 3 && s > 0 && s !== t.lb) { t.lb = s; beep(snd, 1000, 0.08) }
-      if (t.left <= 0) { clearInterval(id); beep(snd, 520, 0.15, 2); fin.current() } else tick(x => x + 1)
+      if (s <= 3 && s > 0 && s !== t.lb) { t.lb = s; tic(snd) }
+      if (t.left <= 0) { clearInterval(id); cloche(snd, 2); vibre(); fin.current() } else tick(x => x + 1)
     }, 200)
     return () => clearInterval(id)
   }, [arret]) // eslint-disable-line react-hooks/exhaustive-deps

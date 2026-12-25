@@ -105,7 +105,8 @@ public class AccueilTest {
         assertEquals("", a.new Pont().reprend());
         a.new Pont().garde("{\"v\":1,\"mot\":\"garde levée\"}");
         assertEquals("{\"v\":1,\"mot\":\"garde levée\"}", Robolectric.buildActivity(Accueil.class).setup().get().new Pont().reprend());
-        assertEquals("2.0", a.new Pont().version());
+        assertEquals("2.1", a.new Pont().version());
+        a.new Pont().vibre();
     }
 
     @Test public void ecranAllumePendantLEffort() {

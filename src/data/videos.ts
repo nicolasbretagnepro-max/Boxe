@@ -119,10 +119,10 @@ export const EXOS: [RegExp, Video][] = [
   [/^Burpees/, BURPEE], [/^Pompes .*(table|chaise)/, POMPES_CHAISE], [/^Pompes :/, POMPES],
   [/^Planche latérale/, LATERALE], [/^Planche haute/, HAUTE], [/^Planche :/, PLANCHE],
   [/^Rowing/, ROWING], [/^Woodchop/, WOODCHOP], [/^Fente arrière/, FENTE], [/^Goblet/, GOBLET], [/^Pont/, PONT],
-  [/^(10 squats|Squats lents)/, SQUAT], [/^Montées de genoux/, GENOUX], [/^Talons-fesses/, TALONS],
-  [/^Chevilles/, CHEVILLES], [/^Hanches : 10/, HANCHES], [/^(Bras|Épaules) : 10/, BRAS], [/^Buste/, BUSTE],
+  [/^Squats lents/, SQUAT], [/^Montées de genoux/, GENOUX], [/^Talons-fesses/, TALONS],
+  [/^Chevilles/, CHEVILLES], [/^Hanches : grands cercles/, HANCHES], [/^Bras|^Épaules : petits/, BRAS], [/^Buste/, BUSTE],
   [/^Chenille/, CHENILLE], [/^Fente et rotation/, FENTEROT], [/^Dos rond/, DOSROND], [/^Balancements/, BALANCE],
-  [/^Demi-squats|^10 demi-squats/, DEMI], [/^Chaise contre/, MUR], [/^Planche courte/, COURTE], [/^Tirage/, SERVIETTE], [/^Marche rapide/, RAPIDE], [/^Marche active : deux pas/, AVAR],
+  [/^Demi-squats/, DEMI], [/^Chaise contre/, MUR], [/^Planche courte/, COURTE], [/^Tirage/, SERVIETTE], [/^Marche rapide/, RAPIDE], [/^Marche active : deux pas/, AVAR],
   [/^Marche active.*sur place/, MARCHE], [/^Poignets/, POIGNETS], [/^Respire/, RESPIRE], [/^Épaules : un bras/, ETIR_EPAULES], [/^Hanches : grand pas/, ETIR_HANCHES], [/^Mollets/, ETIR_MOLLETS],
   [/^Rebonds en garde/, REBONDS], [/^Rebonds simples/, CORDE], [/boxer skip/i, SKIP], [/^Pas (chassés|de côté lents)/, LATERAL],
 ]

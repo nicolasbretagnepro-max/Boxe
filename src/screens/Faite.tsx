@@ -53,7 +53,7 @@ function Rdv({ t, minutes }: { t: string; minutes: number }) {
   const [jour, setJour] = useState(actif?.date ?? propose(state, t))
   const [h, setH] = useState(state.rdv?.time ?? '')
   const next = nextSeance(state)
-  const lien = <a className="link rdv-lien" href={`#/apercu/${minutes}`}>{levelDone(state) ? 'Entretien' : next.name}, {bas(next.sub)} ›</a>
+  const lien = <a className="link rdv-lien" href={`#/apercu/${minutes}`}>{levelDone(state) ? 'Entretien' : next.name}, {bas(next.sub)}{Icon.chev}</a>
 
   if (actif && !edit) {
     return (

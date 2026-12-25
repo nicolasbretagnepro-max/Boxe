@@ -7,6 +7,7 @@ import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import { avecGenes, bascule, GENES, Jours } from '../ui/Profil'
 import { applyUpdate, checkUpdate } from '../ui/Update'
+import { Icon } from '../ui/common'
 
 export default function Reglages() {
   const { state, update, replace } = useStore()
@@ -34,7 +35,7 @@ export default function Reglages() {
 
   return (
     <div className="wrap full">
-      <button className="back" onClick={() => back()}>‹ Retour</button>
+      <button className="back" onClick={() => back()}>{Icon.left}Retour</button>
       <h1>Réglages</h1>
 
       <h2>Ton profil</h2>

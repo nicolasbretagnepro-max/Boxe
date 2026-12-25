@@ -8,6 +8,7 @@ import { attendMedecin } from '../logic/state'
 import { go, useStore } from '../store'
 import Medecin from '../ui/Medecin'
 import { Icon, TabBar } from '../ui/common'
+import Duree from '../ui/Duree'
 import { faiteLe, rdvTexte } from '../logic/rdv'
 import { Picture } from './Biblio'
 import Faite from './Faite'
@@ -65,7 +66,7 @@ export default function Today() {
       )}
 
       {faite ? <Faite key={faite.id} log={faite} t={t} minutes={minutes} /> : <section className="hero">
-        {pic && <Picture n={pic} cls="" />}
+        {pic && <Picture n={pic} cls="" anime />}
         <div className="hero-txt">
           <a href={`#/apercu/${minutes}`} className="hero-title">
             <span style={{ fontWeight: 600 }}>{levelDone(state) ? 'Entretien' : s.name}</span>
@@ -76,9 +77,7 @@ export default function Today() {
           {prio && <div className="hero-coach"><b>Ton coach :</b> « {prio.text} »{tip ? ` ${tip.replace(/\.$/, '')}.` : ''}</div>}
           <div className="row">
             <button className="btn big" onClick={start}>{Icon.play}Démarrer</button>
-            <select className="hero-min" aria-label="Durée de la séance" value={minutes} onChange={e => setMinutes(+e.target.value as 20 | 30 | 45)}>
-              {[20, 30, 45].map(m => <option key={m} value={m}>{m} min</option>)}
-            </select>
+            <Duree value={minutes} onChange={setMinutes} />
           </div>
           {!levelDone(state) && passages(state, s.id) > 0 && <button className="link hero-link" style={{ minHeight: 44 }} onClick={suivante}>Passer à la séance suivante{Icon.chev}</button>}
         </div>

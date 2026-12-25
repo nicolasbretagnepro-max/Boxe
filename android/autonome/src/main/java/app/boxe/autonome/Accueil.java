@@ -11,9 +11,12 @@ import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -45,6 +48,8 @@ public class Accueil extends Activity {
     private ValueCallback<Uri[]> choix;
     private PermissionRequest demande;
     private String aEnregistrer;
+    /** le premier écran est prêt */
+    boolean chargee;
 
     @Override protected void onCreate(Bundle avant) {
         super.onCreate(avant);
@@ -79,12 +84,25 @@ public class Accueil extends Activity {
             });
         }
         setContentView(cadre);
+        attendsLePremierEcran(cadre);
         // sans le focus, l'écran web garde la demande de caméra en attente, sans rien dire
         page.setFocusableInTouchMode(true);
         page.requestFocus();
 
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::retour);
         page.loadUrl(depart(avant == null ? null : avant.getString("page")));
+    }
+
+    /** L'icône de démarrage reste affichée jusqu'au premier écran, au lieu d'un fond vide ; jamais plus d'une seconde et demie. */
+    private void attendsLePremierEcran(View cadre) {
+        long limite = SystemClock.uptimeMillis() + 1500;
+        cadre.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (!chargee && SystemClock.uptimeMillis() < limite) return false;
+                cadre.getViewTreeObserver().removeOnPreDrawListener(this);
+                return true;
+            }
+        });
     }
 
     /** Android a fermé l'app en arrière-plan : on rouvre au même écran. */
@@ -185,6 +203,8 @@ public class Accueil extends Activity {
             return contenu.lire(q.getUrl(), morceau);
         }
 
+        @Override public void onPageFinished(WebView v, String adresse) { chargee = true; v.invalidate(); }
+
         /** Rien d'autre que le contenu de l'app ne s'ouvre ici. */
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) { return !Contenu.HOTE.equals(q.getUrl().getHost()); }
 
@@ -236,6 +256,10 @@ public class Accueil extends Activity {
                 if (oui) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
+        }
+        /** Vibration du système : aucune permission à demander, et rien si le téléphone les a coupées. */
+        @JavascriptInterface public void vibre() {
+            runOnUiThread(() -> page.performHapticFeedback(Build.VERSION.SDK_INT >= 30 ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.LONG_PRESS));
         }
         @JavascriptInterface public void garde(String json) { copie.garde(json); }
         @JavascriptInterface public String reprend() { return copie.reprend(); }

@@ -9,6 +9,8 @@ export interface Natif {
   dis(texte: string): void
   tais(): void
   ecranAllume(oui: boolean): void
+  /** vibration courte du système : aucune permission, et muette si le téléphone est réglé ainsi */
+  vibre?(): void
   /** copie des données dans un fichier de l'app, écrite à chaque changement */
   garde(json: string): void
   /** dernière copie, ou chaîne vide */
@@ -27,6 +29,8 @@ export const natif: Natif | undefined = typeof window === 'undefined' ? undefine
 export function retour(): boolean {
   const grand = document.querySelector<HTMLElement>('.demo-stage.grand > .demo-big, .demo-stage.grand .demo-big')
   if (grand) { grand.click(); return true }
+  const feuille = document.querySelector<HTMLElement>('.sheet [data-ferme]')
+  if (feuille) { feuille.click(); return true }
   if (/^(#\/?(today)?)?$/.test(location.hash)) {
     // premières questions : revenir à la question d'avant
     const b = document.querySelector<HTMLElement>('main button.back')

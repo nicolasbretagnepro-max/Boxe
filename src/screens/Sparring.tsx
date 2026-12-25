@@ -3,6 +3,7 @@ import { SPARRING_OBJECTIFS } from '../data/seances'
 import { allClub } from '../logic/coach'
 import { addDays, diffDays, fmtLong, today } from '../logic/dates'
 import { back, useStore } from '../store'
+import { Icon } from '../ui/common'
 
 export default function Sparring() {
   const { state, update } = useStore()
@@ -17,7 +18,7 @@ export default function Sparring() {
 
   return (
     <div className="wrap full">
-      <button className="back" onClick={() => back()}>‹ Retour</button>
+      <button className="back" onClick={() => back()}>{Icon.left}Retour</button>
       <div>
         <div className="eyebrow">Prépa sparring</div>
         <h1>{sp.date && !edit ? (diffDays(sp.date, t) === 0 ? 'Jour J' : 'J-' + diffDays(sp.date, t)) : 'Prochain sparring'}</h1>

@@ -8,7 +8,7 @@ import { VIDEOS } from '../data/videos'
 import { addDays, weekStart } from './dates'
 import {
   allClub, buildSession, currentPriority, donnerAvis, dueReviews, etatGeste, nextSeance, palierOf, pratiques, raison,
-  restAfter, suiteDe, totalSeconds,
+  defile, moitie, moment, MOUV, PLACE, resteSecondes, restAfter, suiteDe, totalSeconds,
 } from './coach'
 import { attendMedecin, debutant, defaultState as vierge, type AppState, type ClubLog, type GesteProgress, type SessionLog } from './state'
 import { sessionFor } from './plan'
@@ -390,10 +390,39 @@ describe('les cinq blocs d\'une séance', () => {
   })
   it('le physique dure 30 secondes par exercice, et change à chaque séance', () => {
     const l = CIRCUITS.map((_, tour) => buildSession(SEANCES[0], { minutes: 30, priority: null, noLegs: false, tour }).find(x => x.pk === 'renfo')!)
-    for (const x of l) { expect([x.w, x.n]).toEqual([120, 2]); expect(x.list.join()).not.toContain('@pompes') }
+    for (const x of l) { expect([x.w, x.n]).toEqual([4 * MOUV + 3 * PLACE, 2]); expect(x.list.join()).not.toContain('@pompes') }
     expect(new Set(l.map(x => x.list.join())).size).toBe(CIRCUITS.length)
     for (const c of [...CIRCUITS, HAUT]) expect(c.join(), c[0]).toMatch(/jabs/)
     POMPES.forEach((x, pompes) => expect(JSON.stringify(buildSession(SEANCES[0], { minutes: 30, priority: null, noLegs: false, pompes }))).toContain(x.txt))
+  })
+  it('un mouvement dure de 25 à 45 secondes, sans compter, et le cardio ne se répète pas', () => {
+    for (const s of ALL) for (const minutes of MIN) for (const corde of [true, false]) for (const tour of [0, 1, 2]) for (const x of buildSession(s, { minutes, priority: p, noLegs: false, corde, tour }).filter(defile)) {
+      const { duree } = moment(x, x.w), ici = `${s.sub}, ${x.t}, ${minutes} min`
+      expect(duree, ici).toBeGreaterThanOrEqual(25); expect(duree, ici).toBeLessThanOrEqual(45)
+      if (x.pk === 'echauf') expect(x.list.join(), ici).not.toMatch(/×|\d/)
+      if (x.g === 'cardio' || x.t === 'Mobilité') expect(new Set(x.list.map(y => y.split(/ :|,/)[0])).size, ici).toBe(x.list.length)
+      // deux côtés à travailler : au moins 12 secondes de chaque
+      for (const y of x.list) if (/change de/.test(y)) { expect(moitie(y), y).toMatch(/^Change de/); expect(duree / 2, ici).toBeGreaterThanOrEqual(12) }
+    }
+  })
+  it('chaque mouvement a son chrono, et le temps de s’installer avant le suivant', () => {
+    const x = { ...buildSession(SEANCES[0], { minutes: 30, priority: null, noLegs: false }).find(y => y.pk === 'renfo')! }
+    expect(moment(x, x.w)).toEqual({ k: 0, place: false, duree: 30, reste: 30 })
+    expect(moment(x, x.w - 29)).toMatchObject({ k: 0, place: false, reste: 1 })
+    expect(moment(x, x.w - 30)).toMatchObject({ k: 1, place: true, reste: PLACE })
+    expect(moment(x, x.w - 38)).toMatchObject({ k: 1, place: false, reste: 30 })
+    expect(moment(x, 0.5)).toMatchObject({ k: 3, place: false }); expect(moment(x, -9).k).toBe(3)
+    let avant = -1; for (let t = 0; t <= x.w; t += 0.2) { const m = moment(x, x.w - t); expect(m.k).toBeGreaterThanOrEqual(avant); expect(m.reste).toBeGreaterThan(0); avant = m.k }
+  })
+  it('le temps restant part de la durée annoncée et finit à zéro', () => {
+    const l = buildSession(SEANCES[0], { minutes: 30, priority: null, noLegs: false })
+    expect(resteSecondes(l, 0, 'idle', 1, l[0].w)).toBe(totalSeconds(l))
+    let avant = totalSeconds(l)
+    l.forEach((x, i) => { for (let r = 1; r <= x.n; r++) {
+      const a = resteSecondes(l, i, 'work', r, x.w); expect(a, x.t).toBeLessThanOrEqual(avant); avant = resteSecondes(l, i, 'work', r, 0)
+      if (r < x.n && x.r) expect(resteSecondes(l, i, 'rest', r, x.r)).toBe(avant)
+    } })
+    expect(avant).toBe(0)
   })
   it('chaque étape a un titre unique, et rien ne parle de se filmer, de compter ou de noter', () => {
     for (const s of ALL) for (const minutes of MIN) {

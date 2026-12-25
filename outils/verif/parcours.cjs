@@ -83,7 +83,7 @@ const faux = () => {
   Object.defineProperty(navigator, 'wakeLock', { value: undefined }); Object.defineProperty(navigator, 'serviceWorker', { value: undefined })
   window.__tel = { allume: false, fichiers: [] }
   window.BoxeNatif = {
-    version: () => '2.0', dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
+    version: () => '2.1', vibre() { __tel.vibre = (__tel.vibre || 0) + 1 }, dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
     // les essais écrivent leurs données dans le navigateur : la copie ne sert que dans l'essai « android »
     garde: s => { if (sessionStorage.copie) sessionStorage.copie = s }, reprend: () => sessionStorage.copie || '',
     enregistre: (nom, texte) => __tel.fichiers.push([nom, texte]),
@@ -92,7 +92,7 @@ const faux = () => {
 
 /** neuf = true : première ouverture, sans réponse au questionnaire */
 async function page(b, etat = {}, vue = { width: 390, height: 844 }) {
-  const c = await b.newContext({ viewport: vue, locale: 'fr-FR', permissions: ['camera'], colorScheme: etat.clair ? 'light' : 'dark' })
+  const c = await b.newContext({ viewport: vue, locale: 'fr-FR', permissions: ['camera'], reducedMotion: etat.anime ? 'no-preference' : 'reduce', colorScheme: etat.clair ? 'light' : 'dark' })
   const p = await c.newPage()
   p.setDefaultTimeout(5000)
   p.on('pageerror', e => ko('erreur', e.message))
@@ -117,12 +117,12 @@ const y = (p, s) => p.locator(s).count()
 
 const fini = p => p.evaluate(() => location.hash === '#/fin')
 /** Un appui de plus : finit le round, ou commence le suivant */
-const pas = async (p, ms = 70) => { for (const c of ['[aria-label="Finir le round"]', 'button:text-is("Commencer")']) if (await y(p, c)) { await p.click(c); break } await p.waitForTimeout(ms) }
+const pas = async (p, ms = 70) => { for (const c of ['.s-suite', 'button:text-is("Commencer")']) if (await y(p, c)) { await p.click(c); break } await p.waitForTimeout(ms) }
 
 /** Joue la séance ouverte jusqu'au bilan. seul = true : on ne touche à rien, l'app avance seule. Rend les titres vus. */
 async function joue(p, nom, seul) {
   const vus = []
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 260; i++) {
     if (await fini(p)) return vus
     const h = await p.locator('h1').first().innerText()
     if (vus.at(-1) !== h) vus.push(h)
@@ -139,8 +139,8 @@ async function joue(p, nom, seul) {
       await p.waitForTimeout(60); exos++
       if (await y(p, '.demo-stage.grand') || await p.locator('h1').first().innerText() !== h) ko(nom, `« ${quoi} » : on ne revient pas à la séance`)
     }
-    if (await y(p, '[aria-label="Finir le round"]') || (seul && await y(p, '[role=timer]'))) {
-      if (seul) await p.evaluate(() => { __avance += 400000 }); else await p.click('[aria-label="Finir le round"]')
+    if (await y(p, '.s-suite') || (seul && await y(p, '[role=timer]'))) {
+      if (seul) await p.evaluate(() => { __avance += 400000 }); else await p.click('.s-suite')
     } else if (await y(p, 'button:text-is("Commencer")')) await p.click('button:text-is("Commencer")')
     else { ko(`${nom} › ${h}`, 'écran sans suite'); return vus }
     await p.waitForTimeout(seul ? 260 : 70)
@@ -524,6 +524,49 @@ const essais = {
     await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, ANDROID ? 'séance de l’APK' : 'séance hors ligne', false)
     if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau'); await c.close()
   },
+  /* Échauffement et physique : un chrono par mouvement, un changement de côté annoncé, le temps de s'installer */
+  async mouvements(b) {
+    const p = await page(b, { anime: true })
+    const avance = async s => { await p.evaluate(ms => { __avance += ms }, s * 1000); await p.waitForTimeout(280) }
+    const chrono = async () => { const [m, s] = (await p.locator('[role=timer]').innerText()).split(':'); return +m * 60 + +s }
+    const mot = () => p.locator('.s-mot').innerText().then(x => x.replace(/\s+/g, ' ')), dit = () => p.evaluate(() => __dit.at(-1))
+    await p.click('text=Démarrer'); await p.waitForTimeout(150); await p.click('text=Sans corde')
+    if (!await y(p, 'text=/4 mouvements de 30 secondes/')) ko('mouvements', 'la durée d’un mouvement n’est pas annoncée')
+    await p.click('button:text-is("Commencer")'); await p.waitForTimeout(250)
+    if (await chrono() > 30) ko('mouvements', `le chrono montre toute l'étape (${await chrono()} s), pas le mouvement en cours`)
+    const un = await mot(); await avance(31); const deux = await mot()
+    if (un === deux || !(await dit()).startsWith(deux.slice(0, 6))) ko('mouvements', 'le mouvement suivant ne s’enchaîne pas, ou la voix ne le dit pas')
+    await p.click('.s-suite'); await p.waitForTimeout(260)
+    if (await mot() === deux || await chrono() < 29) ko('mouvements', 'le bouton suivant ne passe pas au mouvement d’après')
+    if (!await y(p, 'text=/^Ensuite : /')) ko('mouvements', 'la suite n’est pas annoncée')
+    // un mouvement à deux côtés
+    for (let i = 0; i < 20 && !/change de/.test(await p.locator('.sess').innerText().catch(() => '')); i++) await pas(p, 260)
+    while (!await y(p, '.sess.effort')) await pas(p, 260)
+    for (let i = 0; i < 6 && !/change de/i.test(await p.locator('.s-geste').innerText()); i++) await pas(p, 260)
+    await avance(13); if (!/^Change de/.test(await dit())) ko('mouvements', `la voix ne dit pas de changer de côté (« ${await dit()} »)`)
+    // physique : huit secondes pour s'installer
+    for (let i = 0; i < 90 && !/^Physique/.test(await p.locator('h1').first().innerText()); i++) await pas(p, 60)
+    while (!await y(p, '.sess.effort')) await pas(p, 200)
+    await avance(31); if (!await y(p, 'text=Installe-toi') || await chrono() > 8) ko('mouvements', 'pas de temps pour s’installer entre deux exercices')
+    await controle(p, 'physique, installation'); await avance(8.2)
+    if (await y(p, 'text=Installe-toi') || await chrono() < 28) ko('mouvements', 'l’exercice ne démarre pas après l’installation')
+    await p.context().close()
+  },
+  /* Mise en forme : la même sur un grand écran que sur un petit, et les panneaux se ferment */
+  async forme(b) {
+    for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+      const p = await page(b, {}, vue), ici = `${vue.width} × ${vue.height}`
+      await va(p, 'libre'); if (await p.evaluate(() => getComputedStyle(document.querySelector('.libre')).gridTemplateColumns.split(' ').length) !== 2) ko('forme', `séance libre sur une colonne (${ici})`)
+      await va(p, 'carnet'); if (await p.evaluate(() => document.querySelector('.legende i')?.getBoundingClientRect().height) !== 14) ko('forme', `légende du carnet déformée (${ici})`)
+      // la tête du boxeur est en haut de l'affiche : elle ne doit pas sortir du cadre
+      await va(p, 'today'); if (await p.evaluate(() => { const i = document.querySelector('.hero .pic :is(img, video)').getBoundingClientRect(), c = document.querySelector('.hero .pic').getBoundingClientRect(); return (c.top - i.top) / i.height }) > 0.04) ko('forme', `la tête est coupée sur l'accueil (${ici})`)
+      await p.click('.hero-min'); await p.waitForTimeout(80); await controle(p, `durée (${ici})`)
+      await p.click('.sheet .choix:has-text("45 min")'); if (await y(p, '.sheet') || !/45/.test(await p.locator('.hero-min').innerText())) ko('forme', 'la durée choisie n’est pas prise')
+      await p.click('.hero-min'); await p.keyboard.press('Escape'); await p.waitForTimeout(60); if (await y(p, '.sheet')) ko('forme', 'Échap ne ferme pas le choix de la durée')
+      if (ANDROID) { await p.click('.hero-min'); if (!await p.evaluate(() => boxeRetour()) || await y(p, '.sheet')) ko('forme', 'Retour ne ferme pas le choix de la durée') }
+      await p.context().close()
+    }
+  },
   /* Lecteur à trois vues, et les 6 niveaux ouverts */
   async vues(b) {
     for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
@@ -562,7 +605,7 @@ const essais = {
     // réglages : textes de l'app, export
     await va(p, 'reglages'); await controle(p, 'APK, réglages')
     const txt = await p.locator('.wrap').innerText()
-    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.0/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
+    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.1/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
     await p.click('text=Exporter une sauvegarde')
     const f = await p.evaluate(() => __tel.fichiers[0])
     if (!f || !/^boxe-sauvegarde-.*\.json$/.test(f[0]) || JSON.parse(f[1]).sessions.length !== 1) ko('android', 'export incomplet')

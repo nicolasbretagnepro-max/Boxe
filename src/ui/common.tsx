@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { schemaSvg } from '../data/schemas'
 import type { Step } from '../data/types'
+import { defile, moment } from '../logic/coach'
 import type { ClubLog, SessionLog } from '../logic/state'
 
 export const fmt = (s: number) => {
@@ -9,14 +10,15 @@ export const fmt = (s: number) => {
 }
 /** « 2 minutes », « 1 min 30 », « 45 secondes » */
 export const durText = (s: number) => (s < 60 ? `${s} secondes` : s % 60 ? `${Math.floor(s / 60)} min ${s % 60}` : s === 60 ? '1 minute' : `${s / 60} minutes`)
-export const stepDur = (p: Step) => (p.n > 1 ? p.n + ' × ' : '') + fmt(p.w)
+/** « 6 × 1:00 » ; pour des mouvements qui s'enchaînent, la durée de chacun : « 4 × 0:30 » */
+export const stepDur = (p: Step) => { const n = defile(p) ? p.list.length * p.n : p.n; return (n > 1 ? n + ' × ' : '') + fmt(defile(p) ? Math.floor(moment(p, p.w).duree) : p.w) }
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
 export const Icon = {
   home: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>,
   cal: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
-  path: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M4 20h4v-6h4V9h4V4h4" /></svg>,
-  book: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19V5" /><path d="M9 7h6" /></svg>,
+  path: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M5 20v-6M12 20V10M19 20V4" /></svg>,
+  book: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M12 7v13M12 7a4 4 0 0 0-4-3H3v13h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6V4h-5a4 4 0 0 0-4 3z" /></svg>,
   note: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><path d="M5 4h14v16H5z" /><path d="M9 9h6M9 13h6M9 17h3" /></svg>,
   gear: <svg viewBox="0 0 24 24" aria-hidden="true" {...P}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>,
   play: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M7 4l13 8-13 8z" /></svg>,
@@ -26,6 +28,7 @@ export const Icon = {
   plus: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><path d="M12 5v14M5 12h14" /></svg>,
   expand: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>,
   chev: <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
+  bas: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" {...P}><path d="M6 9l6 6 6-6" /></svg>,
   left: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M15 5l-7 7 7 7" /></svg>,
   right: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
   close: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>,
@@ -40,7 +43,7 @@ export function TabBar({ cur }: { cur: string }) {
   return (
     <nav className="tabs" aria-label="Navigation">
       {tabs.map(([k, l, i]) => (
-        <a key={k} href={'#/' + k} aria-current={cur === k ? 'page' : undefined}>{i}{l}</a>
+        <a key={k} href={'#/' + k} aria-current={cur === k ? 'page' : undefined}><span className="tab-ic">{i}</span>{l}</a>
       ))}
     </nav>
   )
@@ -68,7 +71,7 @@ export function Header({ eyebrow, title, backTo, right }: { eyebrow?: string; ti
     <>
       {(backTo || right) && (
         <div className="row between">
-          {backTo ? <a className="back" href={'#/' + backTo}>‹ Retour</a> : <span />}
+          {backTo ? <a className="back" href={'#/' + backTo}>{Icon.left}Retour</a> : <span />}
           {right}
         </div>
       )}

@@ -7,6 +7,7 @@ import { importFile } from '../logic/storage'
 import { attendMedecin, type Niveau, type Settings } from '../logic/state'
 import { go, useStore } from '../store'
 import { Icon } from '../ui/common'
+import { DUREES } from '../ui/Duree'
 import { avecGenes, bascule, GENES, Jours } from '../ui/Profil'
 import { Picture } from './Biblio'
 
@@ -75,10 +76,10 @@ export default function Depart() {
     ].filter((x): x is string => !!x)
     return (
       <div className="wrap full">
-        <button className="back" onClick={() => setK(FIN - 1)}>‹ Retour</button>
+        <button className="back" onClick={() => setK(FIN - 1)}>{Icon.left}Retour</button>
         <h1>{premier ? 'Ta première séance est prête' : 'Ta prochaine séance est prête'}</h1>
         <section className="hero">
-          {pic && <Picture n={pic} cls="" />}
+          {pic && <Picture n={pic} cls="" anime />}
           <div className="hero-txt">
             <div><b>{plan.seance.name}, {f.minutes} min</b><h2>{plan.seance.sub}</h2></div>
             {premier ? <button className="btn big" onClick={() => enregistre('play')}>{Icon.play}Commencer</button> : <button className="btn big" onClick={() => enregistre('today')}>Enregistrer</button>}
@@ -103,7 +104,7 @@ export default function Depart() {
       {choix('Haltères', s.halteres, () => repond({ halteres: !s.halteres, corde: s.corde }))}
       {choix('Rien du tout', dit('corde') && !s.corde && !s.halteres, () => choisit({ corde: false, halteres: false }))}
     </>,
-    ([[20, 'La même, en plus court'], [30, 'La séance complète'], [45, 'Avec une révision et un second exercice']] as const).map(([n, aide]) => choix(`${n} min`, dit('minutes') && s.minutes === n, () => choisit({ minutes: n }), aide)),
+    DUREES.map(([n, aide]) => choix(`${n} min`, dit('minutes') && s.minutes === n, () => choisit({ minutes: n }), aide)),
     <>
       {GENES.map(([g, nom]) => choix(nom, s.genes.includes(g), () => repond(avecGenes(bascule(s.genes, g), s))))}
       {choix('Rien de tout ça', dit('genes') && !s.genes.length, () => choisit(avecGenes([], s)))}
@@ -114,10 +115,11 @@ export default function Depart() {
   return (
     <div className="wrap full" key={k}>
       <div className="row between">
-        {k > 0 ? <button className="back" onClick={() => setK(k - 1)}>‹ Retour</button> : premier ? <b>Question 1 sur {FIN}</b> : <a className="back" href="#/reglages">‹ Retour</a>}
+        {k > 0 ? <button className="back" onClick={() => setK(k - 1)}>{Icon.left}Retour</button> : premier ? <b>Question 1 sur {FIN}</b> : <a className="back" href="#/reglages">{Icon.left}Retour</a>}
         {k > 0 && <b>Question {k + 1} sur {FIN}</b>}
         <button className="link" style={{ minHeight: 44 }} onClick={passe}>Passer</button>
       </div>
+      <div className="s-segs" style={{ marginTop: -8 }} aria-hidden="true">{QUESTIONS.map((x, j) => <i key={x[0]} className={j <= k ? 'on' : ''} />)}</div>
       <div><h1>{QUESTIONS[k][0]}</h1><p className="ink2" style={{ margin: '6px 0 0' }}>{QUESTIONS[k][1]}</p></div>
       <div className="col" style={{ gap: 10 }}>{corps[k]}</div>
       {continuer && <button className="btn big" onClick={passe}>Continuer</button>}

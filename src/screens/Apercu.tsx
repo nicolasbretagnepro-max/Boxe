@@ -34,7 +34,7 @@ export default function Apercu({ params }: { params: string[] }) {
   return (
     <div className="wrap full">
       <div className="row between">
-        <button className="back" onClick={() => back()}>‹ Retour</button>
+        <button className="back" onClick={() => back()}>{Icon.left}Retour</button>
         <span className="small mute">{fmtLong(date)}</span>
       </div>
       <div>
@@ -52,7 +52,7 @@ export default function Apercu({ params }: { params: string[] }) {
 
       <p className="small ink2" style={{ margin: 0 }}>Une douleur, un vertige ? Arrête l'exercice et repose-toi. Tu peux passer n'importe quelle étape.</p>
 
-      {q.before && <div className="card tight small"><b>Avant de commencer :</b> {q.before[0]} <a className="link" href={`#/geste/${q.before[1]}`}>Voir la fiche ›</a></div>}
+      {q.before && <div className="card tight small"><b>Avant de commencer :</b> {q.before[0]} <a className="link" href={`#/geste/${q.before[1]}`}>Voir la fiche{Icon.chev}</a></div>}
 
       <div className="col" style={{ gap: 6 }}>
         {plan.steps.map((p, i) => {
@@ -71,7 +71,7 @@ export default function Apercu({ params }: { params: string[] }) {
                 <div className="dbody">
                   <p><b>{p.cue}</b></p>
                   {p.rounds ? <ol className="clean">{p.rounds.map(x => <li key={x.mot}><b>{x.mot}.</b> {x.txt}</li>)}</ol> : <Exos list={p.list} simple />}
-                  {p.g && <a className="link" href={`#/geste/${p.g}`}>Fiche du geste ›</a>}
+                  {p.g && <a className="link" href={`#/geste/${p.g}`}>Fiche du geste{Icon.chev}</a>}
                 </div>
               </details>
             </div>
