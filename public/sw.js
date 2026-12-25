@@ -1,9 +1,9 @@
 // Cache simple : l'app marche sans réseau une fois ouverte une première fois.
-const CACHE = 'boxe-v5'
+const CACHE = 'boxe-v6'
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
-    await c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])
+    await c.addAll(['./', './index.html', './manifest.webmanifest', './garde-192.png'])
     // le code de l'app a été chargé avant ce cache : sans lui, la première coupure de réseau donnerait une page blanche
     const page = await (await c.match('./index.html')).text()
     await c.addAll([...page.matchAll(/(?:src|href)="(\.?\/?[^":]*assets\/[^"]+)"/g)].map(x => x[1]))
