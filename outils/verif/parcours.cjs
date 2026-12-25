@@ -119,6 +119,13 @@ async function joue(p, nom, seul) {
       await p.waitForTimeout(60); exos++
       if (await y(p, '.demo-stage.grand') || await p.locator('h1').first().innerText() !== h) ko(nom, `« ${quoi} » : on ne revient pas à la séance`)
     }
+    // avant un shadow, l'exemple s'ouvre en grand et se referme au même endroit
+    if (!seul && await y(p, '.exemple')) {
+      await p.click('.exemple'); await p.waitForTimeout(80); await controle(p, `${nom} › exemple de shadow`)
+      await p.waitForSelector(/hors ligne/.test(nom) ? 'text=La vidéo ne se charge pas' : '.demo-stage.grand video', { timeout: 3000 }).catch(() => ko(nom, "l'exemple de shadow ne s'ouvre pas"))
+      await p.click('[aria-label="Fermer la vidéo"]'); await p.waitForTimeout(60)
+      if (await y(p, '.demo-stage.grand') || await p.locator('h1').first().innerText() !== h) ko(nom, "exemple de shadow : on ne revient pas à la séance")
+    }
     if (await y(p, '[aria-label="Finir le round"]') || (seul && await y(p, '[role=timer]'))) {
       if (seul) await p.evaluate(() => { __avance += 400000 }); else await p.click('[aria-label="Finir le round"]')
     } else if (await y(p, 'button:text-is("Commencer")')) await p.click('button:text-is("Commencer")')

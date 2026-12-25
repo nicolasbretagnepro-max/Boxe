@@ -46,8 +46,18 @@ export const CIRCUITS: string[][] = [
 /** Veille du club : ni jambes ni burpees */
 export const HAUT = [PASJABS, P, ASSISJABS, PLANCHE]
 
-/** Une minute et demie à deux minutes pour redescendre, 30 secondes par position */
-export const CALME = ['Respire : inspire par le nez, souffle lentement par la bouche', 'Épaules : un bras devant la poitrine, puis l’autre', 'Hanches : grand pas en avant, bassin vers le bas, change de jambe', 'Mollets : mains au mur, talon arrière au sol, change de jambe']
+const RESPIRE = 'Respire : inspire par le nez, souffle lentement par la bouche'
+const EPAULES = 'Épaules : un bras devant la poitrine, puis l’autre'
+const HANCHES = 'Hanches : grand pas en avant, bassin vers le bas, change de jambe'
+const MOLLETS = 'Mollets : mains au mur, talon arrière au sol, change de jambe'
+const CUISSES = 'Arrière des cuisses : talon devant, jambe tendue, penche-toi dos plat, change de jambe'
+const POITRINE = 'Poitrine : mains jointes dans le dos, recule les épaules sans te cambrer'
+const AVANTBRAS = 'Avant-bras : bras tendu, l’autre main ramène les doigts vers toi, change de bras'
+/** Une à trois minutes pour redescendre, 30 secondes par position environ ; les étirements changent d'une séance à l'autre */
+export const CALMES: string[][] = [
+  [RESPIRE, EPAULES, HANCHES, MOLLETS],
+  [RESPIRE, CUISSES, POITRINE, AVANTBRAS],
+]
 
 /* ---------- Adapter au corps et au matériel ---------- */
 
@@ -86,6 +96,13 @@ const REGLES: Record<string, Regle> = {
   [SQUATS]: { jambes: true, non: ['genou'] },
   [DEMI]: { jambes: true },
   [MUR]: { jambes: true, non: ['genou'] },
+  // retour au calme : une zone sensible ne s'étire pas, on en étire une autre
+  [EPAULES]: { non: ['epaule'] },
+  [HANCHES]: { non: ['genou'] },
+  [MOLLETS]: { non: ['mollet'] },
+  [CUISSES]: { non: ['dos', 'mollet'], sinon: [HANCHES] },
+  [POITRINE]: { non: ['epaule'], sinon: [MOLLETS] },
+  [AVANTBRAS]: { non: ['poignet', 'coude'], sinon: [EPAULES] },
 }
 const convient = (x: string, p: Physique, jambes: boolean): boolean => {
   const r = REGLES[x]
@@ -102,9 +119,11 @@ export function adapte(list: string[], p: Physique, jambes = true): string[] {
 }
 
 const TOUR = 'Buste : 10 rotations, bras relâchés'
+/** Lent et sans grand cercle vers l'arrière : convient à tout le monde, chacun va jusqu'où il veut */
+const COU = 'Cou × 3, tout doux : regarde à gauche, à droite, puis penche la tête de chaque côté'
 export const MOBILITES: { cue: string; list: string[] }[] = [
   { cue: 'Délie tout, sans forcer', list: ['Chevilles : 10 rotations par pied', 'Hanches : 10 cercles', 'Bras : 10 grands cercles avant, 10 arrière', TOUR, 'Poignets : 10 rotations', '10 squats lents'] },
-  { cue: 'Au sol, puis debout', list: ['Chenille × 5 : debout, mains au sol, avance en planche, reviens', 'Fente et rotation × 5 par côté : tourne le buste vers la jambe avant', 'Dos rond, dos creux × 8 : à quatre pattes, lentement', 'Chevilles et poignets : 10 rotations', 'Bras : 10 grands cercles avant, 10 arrière'] },
+  { cue: 'Le cou, le sol, puis debout', list: [COU, 'Chenille × 5 : debout, mains au sol, avance en planche, reviens', 'Fente et rotation × 5 par côté : tourne le buste vers la jambe avant', 'Dos rond, dos creux × 8 : à quatre pattes, lentement', 'Chevilles et poignets : 10 rotations', 'Bras : 10 grands cercles avant, 10 arrière'] },
   { cue: 'Toujours en mouvement', list: ['Montées de genoux × 20, sans courir', 'Talons-fesses × 20', 'Balancements de jambe × 10 par côté, une main au mur', 'Buste : 10 rotations en garde', 'Épaules : 10 petits cercles, 10 grands', 'Chevilles et poignets : 10 rotations'] },
 ]
 /** Début du mouvement → gênes qui l'écartent, et ce qui le remplace */

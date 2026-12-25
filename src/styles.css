@@ -409,6 +409,7 @@ details.plain summary::after { margin-left: 4px }
 .rev-geste { font-size: min(20vw, 84px); line-height: .95; text-align: center; text-wrap: balance }
 .li { display: flex; align-items: center; gap: 14px; min-height: 68px; border-radius: 18px; background: var(--card); padding: 10px 14px; text-decoration: none; text-align: left; width: 100% }
 .li .s-round { width: 48px; height: 48px }
+button.li { border: 0; color: inherit; font: inherit; cursor: pointer }
 .li b, .li .ink2 { display: block } .li .ink2 { font-size: 15px }
 @media (max-height: 700px) { .gestetxt .etat { margin-top: 2px }
 .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--ink2) }

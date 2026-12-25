@@ -10,12 +10,12 @@ import {
   allClub, buildSession, currentPriority, donnerAvis, dueReviews, etatGeste, nextSeance, palierOf, pratiques, raison,
   restAfter, suiteDe, totalSeconds,
 } from './coach'
-import { attendMedecin, debutant, defaultState as vierge, type AppState, type ClubLog, type GesteProgress, type SessionLog } from './state'
+import { type Gene, attendMedecin, debutant, defaultState as vierge, type AppState, type ClubLog, type GesteProgress, type SessionLog } from './state'
 import { sessionFor } from './plan'
 import { notionOf } from './pratique'
 import { convertir, load, normalize } from './storage'
 import { byDate, comparePair, type VideoRec } from './videos'
-import { adapte, adapteMobilite, CIRCUITS, HAUT, MOBILITES, POMPES, type Physique } from '../data/physique'
+import { adapte, adapteMobilite, CALMES, CIRCUITS, HAUT, MOBILITES, POMPES, type Physique } from '../data/physique'
 
 /** Un boxeur inscrit en club, équipé, avec les notes de Claude */
 const defaultState = (): AppState => {
@@ -345,6 +345,15 @@ describe('exercices adaptés au corps et au matériel', () => {
         if (!jambes) expect(r.join()).not.toMatch(/squat|Chaise contre|Fente|Burpee|jacks/i)
       }
       for (const m of MOBILITES) for (const g of p.genes) for (const x of adapteMobilite(m.list, p)) expect(x, g).not.toMatch(INTERDITS[g])
+    }
+  })
+  it('retour au calme : une zone sensible ne s\'étire pas, et il reste toujours la respiration', () => {
+    const NON: Partial<Record<Gene, RegExp>> = { epaule: /^Épaules|^Poitrine/, poignet: /^Avant-bras/, coude: /^Avant-bras/, mollet: /^Mollets|^Arrière/, dos: /^Arrière/, genou: /^Hanches/ }
+    const cles = Object.keys(NON) as Gene[]
+    for (const l of CALMES) for (const a of cles) for (const b of cles) {
+      const r = adapte(l, ph({ genes: [...new Set([a, b])] }))
+      expect(r[0]).toBe(l[0]); expect(new Set(r).size).toBe(r.length); expect(r.length, `${a} ${b}`).toBeGreaterThanOrEqual(2)
+      for (const x of r) for (const g of [a, b]) expect(x, g).not.toMatch(NON[g]!)
     }
   })
   it('mollet ou genou sensible : ni corde ni sauts à l\'échauffement, à durée égale', () => {
