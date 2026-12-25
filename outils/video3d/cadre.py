@@ -1,0 +1,42 @@
+"""Contrôle du cadrage : cadre.py <gestes...>. Tout le corps doit rester dans les trois vues, à chaque instant. Image témoin au moment clé : w/cadre_<geste>.png"""
+import os; os.makedirs('w',exist_ok=True)
+import sys,subprocess,os
+if len(sys.argv)>2:
+    for c in sys.argv[1:]: subprocess.run([sys.executable,'-W','ignore','cadre.py',c])
+    sys.exit()
+c=sys.argv[1]; os.makedirs(f'out/F_{c}',exist_ok=True); sauv=None; from filmF import *; from PIL import ImageDraw
+def proj(cam_,w,h,X):
+    p,l,z=cam_; p=np.array(p,float); d=nz(np.array(l,float)-p)
+    if abs(d[2])>.999: R=np.array([[-1,0,0],[0,-1,0],[0,0,-1.]])   # vue de dessus, tournée de 180°
+    else: rx=nz(np.cross(d,[0,0,1])); R=np.array([rx,np.cross(rx,d),d])
+    q=(X-p)@R.T; f=z/36*h; return np.c_[w/2+q[:,0]/q[:,2]*f,h/2-q[:,1]/q[:,2]*f]
+nz=lambda v:v/np.linalg.norm(v); al=0; PZ=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; PA=[ADV(t) for t in np.arange(0,END+.001,.03)] if ADV else [None]*len(PZ)
+def corps_(o): return np.concatenate([np.array([o['fist'+S] for S in 'LR']),np.array([o['pos'][k] for k in o['pos']]),[o['pos']['head']+np.array([0,0,.20])]])
+for v,(w,h) in dict(corps=(720,816),pieds=(357,458),dessus=(357,458)).items():
+    if v=='corps' and V['corps'] is None: continue
+    cam_=V[v] if v!='dessus' else (V[v][0],(V[v][0][0],V[v][0][1],0),V[v][1]); B=[]
+    for o,a_ in zip(PZ,PA):
+        X=corps_(o)
+        if a_ is not None and v=='corps': X=np.concatenate([X,corps_(a_)])
+        if a_ is not None and v=='dessus': X=np.concatenate([X,[a_['fistL'],a_['fistR']]])
+        if v=='pieds': X=np.array([o['pos'][k] for k in o['pos'] if k.startswith(('foot','toe'))]) if getattr(clip,'SOL',0) else X[X[:,2]<.13]
+        q=proj(cam_,w,h,X); B.append([q[:,0].min(),q[:,1].min(),q[:,0].max(),q[:,1].max()])
+    B=np.array(B); m=(B[:,0].min(),B[:,1].min(),w-B[:,2].max(),h-B[:,3].max()); r=.045*h; ok=min(m)>r; al+=not ok
+    print('OK    ' if ok else 'ALERTE',c,v,'marges mini gauche, haut, droite, bas (px) :',[int(x) for x in m],'minimum',int(r))
+sc=reset(); sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_cavity=True
+M=dict(body=flat('b',(.55,.56,.6)),eye=flat('e',(.9,.9,.9)),boots=flat('bt',(.08,.08,.1)),sole=flat('so',(.95,.95,.95)),shorts=flat('s',(.1,.12,.2)),gloveL=flat('gl',(.85,.25,.02)),gloveR=flat('gr',(.05,.2,.7)),cuff=flat('c',(.9,.9,.9)),strap=flat('st',(.1,.1,.1)))
+F=Fighter(M,sub=0); mesh('sol',[(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)],flat('g',(.3,.31,.33)))
+c1=cam(sc,(0,-5,1),(0,0,1),80); c2=cam(sc,*V['pieds']); c3=cam(sc,(0,0,1),(0,0,0),80); c3.location=V['dessus'][0]; c3.rotation_euler=(0,0,np.pi); c3.data.lens=V['dessus'][1]
+if ADV:
+    N=dict(body=flat('b2',(.26,.20,.36)),eye=flat('e2',(.9,.9,.9)),boots=flat('bt2',(.05,.05,.08)),sole=flat('so2',(.5,.5,.6)),shorts=flat('s2',(.05,.05,.10)),gloveL=flat('gl2',(.9,.1,.5)),gloveR=flat('gr2',(.9,.1,.5)),cuff=flat('c2',(.5,.5,.6)),strap=flat('st2',(.1,.1,.1))); F2=Fighter(N,sub=0)
+OB=None
+if hasattr(clip,'objet'): from objets import objets; OB=objets(sc,clip)
+A=activation2(clip,np.arange(0,END+.001,.02)); T_=[float(x) for x in os.environ['TT'].split(',')] if 'TT' in os.environ else [0]+[float(x) for x in np.linspace(max(0,clip.IMP-.28),clip.IMP,4)]+[min(END,clip.IMP+.25)]; S_=Image.new('RGB',(len(T_)*360,640))
+for j,t in enumerate(T_):
+    F.set(clip.pose(t)[1]); OB and OB(clip.pose(t)[1],t); ADV and F2.set(ADV(t)); im=Image.new('RGB',(720,1280),(20,20,30)); p,l,z=V['corps'] or orbite(0); aim(c1,p,l); c1.data.lens=z
+    for q,(w,h),pos in((c1,(720,816),(0,0)),(c2,(357,458),(0,822)),(c3,(357,458),(363,822))):
+        if ADV:
+            for ob in [*F2.o.values(),*F2.g.values()]: ob.hide_render=q is c2
+        sc.camera=q; sc.render.resolution_x,sc.render.resolution_y=w,h; sc.render.filepath=f'/tmp/cd_{c}{os.getpid()}.png'; bpy.ops.render.render(write_still=True); im.paste(Image.open(f'/tmp/cd_{c}{os.getpid()}.png').convert('RGB'),pos)
+    S_.paste(im.resize((360,640)),(j*360,0)); a=A[int(round(t/.02))]; ImageDraw.Draw(S_).text((j*360+8,8),f'{c} t={t:.2f} '+' '.join(n for n,x in zip(CAN,a) if x>.4),fill=(180,255,80))
+S_.save(f'w/cadre_{c}'+os.environ.get('SUF','')+'.png'); print(c,'images du plan :',len(set(plan)),'| durée',round(len(plan)/24,1),'s')

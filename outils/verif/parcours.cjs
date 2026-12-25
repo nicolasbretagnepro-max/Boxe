@@ -11,7 +11,7 @@ try { pw = require('playwright') } catch { pw = require(path.join(execSync('npm 
 const PORT = 4321, URL = `http://127.0.0.1:${PORT}/`
 /** problème → écrans touchés */
 const ERREURS = new Map()
-let ecrans = 0
+let ecrans = 0, exos = 0
 const ko = (ou, quoi) => ERREURS.set(quoi, [...(ERREURS.get(quoi) || []), ou])
 const hier = new Date(Date.now() - 864e5 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const jour = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
@@ -25,7 +25,7 @@ async function controle(p, ou) {
     const cible = [...document.querySelectorAll('button, a, summary, select')].filter(vu)
     if (document.documentElement.scrollWidth > innerWidth) pb.push('déborde en largeur')
     if (/\b(undefined|NaN|null)\b|\[object/.test(txt)) pb.push('texte technique visible')
-    if (!cible.some(e => /Quitter|Passer toutes les questions|Retour|Réviser|Progrès|Aujourd|Fermer la caméra|Annuler/.test(e.innerText + (e.getAttribute('aria-label') || '')))) pb.push('aucune sortie')
+    if (!cible.some(e => /Quitter|Fermer la vidéo|Passer toutes les questions|Retour|Réviser|Progrès|Aujourd|Fermer la caméra|Annuler/.test(e.innerText + (e.getAttribute('aria-label') || '')))) pb.push('aucune sortie')
     for (const e of cible) {
       const b = e.getBoundingClientRect(), nom = (e.getAttribute('aria-label') || e.innerText || '').replace(/\s+/g, ' ').slice(0, 40)
       if (!nom) pb.push('bouton sans nom')
@@ -38,6 +38,21 @@ async function controle(p, ou) {
       const g = [...s.querySelectorAll('.btn.big, .s-pause, .nt button, .choix')].filter(vu).filter(e => !e.closest('details')).pop()
       if (!g) pb.push('aucun bouton principal')
       else if (g.getBoundingClientRect().bottom > innerHeight + 1) pb.push('bouton principal hors écran')
+    }
+    // une vidéo montrée est entière et sans déformation (720 × 1280)
+    for (const v of document.querySelectorAll('.demo video')) {
+      const b = v.getBoundingClientRect()
+      if (getComputedStyle(v).objectFit === 'fill' && Math.abs(b.height / b.width - 16 / 9) > 0.03) pb.push(`vidéo déformée (${Math.round(b.width)} × ${Math.round(b.height)})`)
+    }
+    // les boutons de la vidéo restent au bord : ils ne cachent ni une tête ni un pied
+    for (const e of document.querySelectorAll('.demo-stage:not(.grand) :is(.demo-slow, .demo-big)')) {
+      const b = e.getBoundingClientRect(), c = e.closest('.demo-stage').getBoundingClientRect()
+      if (b.bottom - c.top > 46 && c.bottom - b.top > 46) pb.push(`bouton « ${(e.getAttribute('aria-label') || e.innerText).slice(0, 20)} » posé sur le mouvement`)
+    }
+    for (const e of document.querySelectorAll('.fiche-stage > .s-round')) {
+      const b = e.getBoundingClientRect(), c = e.parentElement.getBoundingClientRect()
+      if (Math.min(b.right - c.left, c.right - b.left) > 42) pb.push(`flèche « ${e.getAttribute('aria-label')} » posée sur le mouvement`)
+      if (b.width < 44 || b.height < 44) pb.push(`flèche « ${e.getAttribute('aria-label')} » trop petite`)
     }
     // pendant l'effort : consigne de 5 mots au plus, geste visible, « Ça fait mal » à portée, rien de coupé
     const f = document.querySelector('.sess.effort')
@@ -94,6 +109,16 @@ async function joue(p, nom, seul) {
     await controle(p, `${nom} › ${h}`)
     // jamais de note, de compte ni de caméra pendant la séance
     if (/sur 10|réussis? sur|combien|film|caméra|critère/i.test(await p.locator('.sess').innerText().catch(() => ''))) ko(nom, `la séance demande une note ou une vidéo (${h})`)
+    // toucher un exercice montre son mouvement en grand, puis on revient au même endroit
+    if (!seul && await y(p, '.exo:visible')) {
+      const e = p.locator('.exo:visible').nth(i % await y(p, '.exo:visible')), quoi = await e.innerText()
+      await e.click(); await p.waitForTimeout(80); await controle(p, `${nom} › vidéo « ${quoi} »`)
+      // sans réseau, un message le dit et on ressort de la même façon
+      await p.waitForSelector(/hors ligne/.test(nom) ? 'text=La vidéo ne se charge pas' : '.demo-stage.grand video', { timeout: 3000 }).catch(() => ko(nom, `« ${quoi} » : la vidéo ne s'ouvre pas`))
+      if (i % 2) await p.click('[aria-label="Fermer la vidéo"]'); else await p.keyboard.press('Escape')
+      await p.waitForTimeout(60); exos++
+      if (await y(p, '.demo-stage.grand') || await p.locator('h1').first().innerText() !== h) ko(nom, `« ${quoi} » : on ne revient pas à la séance`)
+    }
     if (await y(p, '[aria-label="Finir le round"]') || (seul && await y(p, '[role=timer]'))) {
       if (seul) await p.evaluate(() => { __avance += 400000 }); else await p.click('[aria-label="Finir le round"]')
     } else if (await y(p, 'button:text-is("Commencer")')) await p.click('button:text-is("Commencer")')
@@ -179,6 +204,16 @@ const essais = {
       const v = await p.evaluate(async () => { const s = document.querySelector('.demo video')?.src; return s ? (await fetch(s, { method: 'HEAD' })).headers.get('content-type') : 'ok' })
       if (!/video|ok/.test(v || '')) ko(k, 'vidéo introuvable')
     }
+    // la vidéo s'agrandit à tout l'écran, se réduit par le bouton ou Échap, et rend la fiche telle quelle
+    await va(p, 'biblio/hook3'); const avant = await p.locator('.demo video').boundingBox()
+    for (const sortie of ['bouton', 'Échap']) {
+      await p.click('[aria-label="Agrandir la vidéo"]'); await controle(p, 'vidéo agrandie')
+      const g = await p.locator('.demo video').boundingBox()
+      if (g.x !== 0 || g.y !== 0 || g.width < 360 || g.height < 640) ko('vidéo agrandie', "n'occupe pas tout l'écran")
+      if (sortie === 'bouton') await p.click('[aria-label="Réduire la vidéo"]'); else await p.keyboard.press('Escape')
+      const r = await p.locator('.demo video').boundingBox()
+      if (r.height !== avant.height) ko('vidéo agrandie', `ne se réduit pas (${sortie})`)
+    }
     for (const k of l.filter((_, i) => i % 5 === 0)) {
       await va(p, k); await p.click("text=M'entraîner 5 min"); await p.waitForTimeout(150); await joue(p, `5 min ${k}`, false)
       await p.waitForTimeout(80); await controle(p, `5 min ${k}, fin`); await p.click('text=Enregistrer et terminer'); await p.waitForTimeout(100)
@@ -243,6 +278,7 @@ const essais = {
       let txt = await p.locator('.wrap').innerText()
       if (/\bcoach|\bcours|sparring|club|à la carte/i.test(txt)) ko('départ', 'le club ou une séance trop avancée s’affiche chez un débutant sans club')
       await va(p, 'carnet'); await controle(p, 'carnet vide'); if (/Un peu trop raide|Club|Noter un cours/.test(await p.locator('.wrap').innerText())) ko('départ', 'les notes de Nico sont visibles')
+      await va(p, 'geste/esq4'); if (/ton exercice du/i.test(await p.locator('.wrap').innerText())) ko('départ', 'la fiche du contre au corps parle du cours de Nico')
       // refaire : club, gênes ; puis première séance adaptée
       await va(p, 'reglages'); await controle(p, 'réglages'); await p.click('text=Refaire les 5 questions'); await p.waitForTimeout(100); await controle(p, 'refaire les questions')
       await p.click('text=Quelques mois'); await p.click('.choix:has-text("Oui")'); await p.click('.pick:text-is("Mar")'); await controle(p, 'jours de club'); await p.click('text=Continuer')
@@ -444,6 +480,7 @@ const essais = {
       const pos = []; for (const v of ['corps', 'pieds', 'dessus']) { const r = await p.evaluate(() => { const c = document.querySelector('.vues').getBoundingClientRect(), d = document.querySelector('.cad').getBoundingClientRect(), v = document.querySelector('.vues video').getBoundingClientRect(); return { ok: d.width > 150 && d.bottom <= c.bottom + 1 && d.right <= c.right + 1, cle: [Math.round(v.left - d.left), Math.round(v.top - d.top)].join() } }); if (!r.ok) ko('vues', `vue ${v} mal cadrée`); pos.push(r.cle); await p.click(`text=Vue : ${v}`) }
       if (new Set(pos).size !== 3) ko('vues', 'les trois vues montrent la même chose')
       await p.click('text=Ralenti'); await p.waitForTimeout(100); if (await p.evaluate(() => document.querySelector('video').playbackRate) !== 0.5) ko('vues', 'le ralenti ne s’applique pas')
+      await p.click('text=Mains'); await p.click('text=Vue : corps'); if (!await y(p, 'text=Vue : mains')) ko('vues', 'le gros plan des mains est annoncé comme une vue des pieds')
       await va(p, 'parcours'); if (await y(p, '.lvl') !== 6) ko('vues', 'les 6 niveaux ne sont pas affichés')
       await p.evaluate(() => document.querySelectorAll('.lvl:not([open]) > summary').forEach(e => e.click()))
       await p.waitForTimeout(100); await controle(p, 'progrès, tout ouvert'); await p.context().close()
@@ -457,6 +494,7 @@ const essais = {
   const b = await pw.chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
   await Promise.all(Object.entries(essais).filter(([k]) => !process.argv[2] || k === process.argv[2]).map(async ([k, f]) => { try { await f(b); console.log('✓', k) } catch (e) { ko(k, e.message.split('\n')[0]) } }))
   srv.removeAllListeners('exit'); await b.close(); srv.kill()
+  if (!process.argv[2] && !exos) ko('exercices', 'aucune vidéo d’exercice ouverte')
   console.log(`${ecrans} écrans contrôlés, ${ERREURS.size} problème(s)`)
   for (const [quoi, ou] of ERREURS) { const l = [...new Set(ou)]; console.log(` ✗ ${quoi} (${l.length}) : ${l.slice(0, 5).join(' ; ')}`) }
   process.exit(ERREURS.size ? 1 : 0)

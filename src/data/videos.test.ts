@@ -1,8 +1,12 @@
+// @ts-ignore : module de Node, présent quand les tests tournent
+import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { GESTES } from './gestes'
 import { NOTIONS } from './notions'
+import type { Gene } from '../logic/state'
+import { type Physique, adapte, adapteMobilite, avecPompes, CALME, CIRCUITS, CORDE, HAUT, MOBILITES, POMPES, SANS_CORDE, SANS_SAUT } from './physique'
 import { gestesDe, SEANCES } from './seances'
-import { VIDEOS } from './videos'
+import { EXO_VIDEOS, EXOS, VIDEOS } from './videos'
 
 const files = Object.keys(import.meta.glob('../../public/videos/*')).map(f => f.split('/').pop())
 
@@ -11,4 +15,25 @@ test('chaque vidéo et son image existent, et chaque clé correspond à un geste
     expect(GESTES[k] || NOTIONS.some(n => n.key === k) || SEANCES.some(s => gestesDe(s).includes(k)), k).toBeTruthy()
     for (const v of list) for (const ext of ['mp4', 'jpg']) expect(files).toContain(`${v.src}.${ext}`)
   }
+})
+
+/** Images par seconde, lues dans l'en-tête du fichier : 24 au nouveau format (trois vues), 30 à l'ancien */
+const cadence = (src: string) => {
+  const b = readFileSync(`public/videos/${src}.mp4`), i = b.indexOf('mdhd'); expect(i, src).toBeGreaterThan(0)
+  return b.readUInt32BE(i + 16) / 512
+}
+test('une vidéo est annoncée à trois vues seulement si son fichier est au nouveau format', () => {
+  const toutes = [...Object.values(VIDEOS).flat(), ...EXO_VIDEOS]
+  expect(toutes.filter(v => cadence(v.src) !== (v.vues ? 24 : 30)).map(v => v.src)).toEqual([])
+})
+
+/** Toutes les consignes qui peuvent s'afficher, remplaçants compris : chaque gêne seule, avec et sans haltères, débutant ou non */
+const GENES: Gene[] = ['poignet', 'epaule', 'coude', 'genou', 'mollet', 'dos', 'coeur']
+const PROFILS: Physique[] = [[], ...GENES.map(g => [g]), GENES].flatMap(genes => [true, false].flatMap(halteres => [true, false].map(doux => ({ genes, halteres, doux }))))
+test('chaque exercice de l’échauffement et du renfo a sa vidéo, et chaque vidéo son fichier', () => {
+  for (const v of EXO_VIDEOS) for (const ext of ['mp4', 'jpg']) expect(files).toContain(`${v.src}.${ext}`)
+  const tous = [...HAUT, ...CALME, ...CORDE, ...SANS_SAUT, ...SANS_CORDE.flat(),
+    ...PROFILS.flatMap(p => [...[...CIRCUITS, HAUT].flatMap(c => [...adapte(c, p), ...adapte(c, p, false)]), ...MOBILITES.flatMap(m => adapteMobilite(m.list, p))])]
+  const dits = POMPES.flatMap((_, niveau) => avecPompes(tous, niveau))
+  expect([...new Set(dits)].filter(x => !EXOS.some(([r]) => r.test(x)))).toEqual([])
 })

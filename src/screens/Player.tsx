@@ -14,7 +14,8 @@ import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import Medecin from '../ui/Medecin'
 import Douleur, { BoutonMal } from '../ui/Douleur'
 import { audio, beep, hush, say, wake } from '../ui/son'
-import { videosOf } from '../data/videos'
+import { exoDe, videosOf } from '../data/videos'
+import Exos from '../ui/Exos'
 
 type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'done'
 
@@ -24,6 +25,12 @@ const TECHNIQUE = ['ralentir', 'repeter', 'bouger', 'situation']
 /** Mouvements montrés un par un, au fil du temps : pas besoin de revenir au téléphone */
 const defile = (p: Step) => !p.rounds && p.list.length > 1 && ['echauf', 'renfo', 'calme'].includes(p.pk)
 const rang = (p: Step, left: number, dur: number) => Math.max(0, Math.min(p.list.length - 1, Math.floor(((dur - left) / dur) * p.list.length)))
+
+/** « Rowing, change de bras à la moitié : un genou… » → le nom à lire de loin, puis le reste */
+const decoupe = (x: string): [string, string | undefined] => {
+  const [, nom, a, b] = x.match(/^(.*?)(?:, (change de [^:]*)| (× [^:]*))?(?: : .*)?$/) ?? [, x]
+  return [nom!, [a ?? b, x.split(/ : (.*)/)[1]].filter(Boolean).map(y => y!.replace(/^./, c => c.toUpperCase())).join('. ') || undefined]
+}
 
 /** Dans une liste : la phrase du coach, ou ce qui dit que c'est réussi */
 const NOTE = /^(Coach|C.est bon si)/
@@ -252,7 +259,21 @@ export default function Player() {
     </>)
     // un mouvement à la fois
     const item = defile(p) ? p.list[rang(p, t.left, t.dur)] : ''
-    const [nom, detail] = item ? item.split(/ : (.*)/) : [round?.mot ?? p.cue, round?.txt]
+    const [nom, detail] = item ? decoupe(item) : [round?.mot ?? p.cue, round?.txt]
+    // l'exercice en cours se voit en grand, comme un geste
+    const film = item ? exoDe(item) : undefined
+    if (film) return screen('effort', <>
+      {top}
+      <Demo key={item} video={film}><div className="grow" /></Demo>
+      <div className="s-geste">
+        <h1 className="sr">{p.t}</h1>
+        <div className="num s-time" role="timer">{fmt(t.left)}</div>
+        <div className="num s-mot">{nom}</div>
+        {detail && <div className="s-sous">{detail}</div>}
+        <div className="small mute">{roundLabel && roundLabel + ', '}{roundLabel ? 'exercice ' : ''}{rang(p, t.left, t.dur) + 1} sur {p.list.length}</div>
+      </div>
+      {ctl}
+    </>)
     return screen('effort', <>
       {top}
       <div className="s-mid">
@@ -296,7 +317,7 @@ export default function Player() {
       <h1 style={{ fontSize: titre.length > 26 ? 36 : titre.length > 16 ? 40 : 46, lineHeight: 1 }}>{titre}</h1>
     </div>
     {defile(p) && <p className="ink2" style={{ margin: 0 }}>{p.cue}</p>}
-    {keys.length > 1 ? <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol> : <p style={{ margin: 0, fontSize: 18 }}>{keys[0]}</p>}
+    {defile(p) ? <Exos list={keys} /> : keys.length > 1 ? <ol className="s-keys">{keys.map(x => <li key={x}><span>{x}</span></li>)}</ol> : <p style={{ margin: 0, fontSize: 18 }}>{keys[0]}</p>}
     {notes.length > 0 && <div className="s-count col" style={{ gap: 6 }}>{notes.map(x => { const [a, b] = x.split(/ : (.*)/); return <div key={x}><b>{a} :</b> {b}</div> })}</div>}
     {!repos && round && <div className="s-count"><b>{p.n > 1 ? 'Premier round : ' : ''}{round.mot}.</b> {round.txt}</div>}
     {(p.g === 'corde' || p.g === 'cardio') && <ChoixCorde />}

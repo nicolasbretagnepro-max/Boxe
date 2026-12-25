@@ -1,0 +1,9 @@
+out/
+w/
+sim_*.pkl
+__pycache__/
+sources/
+char.pkl
+journal/
+mains.pkl
+mains_ouvertes.pkl

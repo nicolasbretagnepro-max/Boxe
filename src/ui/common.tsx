@@ -24,6 +24,7 @@ export const Icon = {
   prev: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>,
   next: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>,
   plus: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><path d="M12 5v14M5 12h14" /></svg>,
+  expand: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" /></svg>,
   chev: <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
   left: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M15 5l-7 7 7 7" /></svg>,
   right: <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" {...P}><path d="M9 5l7 7-7 7" /></svg>,
@@ -32,7 +33,6 @@ export const Icon = {
   search: <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" {...P}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>,
   voice: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11" /></svg>,
   mute: <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...P}><path d="M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" /></svg>,
-  lock: <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" {...P}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
 }
 
 export function TabBar({ cur }: { cur: string }) {

@@ -174,16 +174,35 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .pic .a-lbl, .pic .a-view, .pic .a-focus { display: none }
 .pic.mini { width: 48px; height: 48px; border-radius: 12px; flex: none }
 .pic.mini img { width: 210%; left: -52%; transform: translateY(-18%) }
+/* affiches des vidéos à trois vues : le corps est en haut de l'image */
+.pic.neuf img { transform: translateY(-1.5%) }
+.pic.neuf.mini img { transform: translateY(-4%) }
 
 /* vidéo du geste */
 .demo { display: flex; flex-direction: column; gap: 8px }
 .demo-stage { position: relative; background: #05070a; border-radius: 20px; overflow: hidden }
 .demo-vid { display: block; width: 100%; position: relative }
 .demo-vid video { display: block; width: 100%; height: min(42vh, 380px); object-fit: contain }
-.demo-bts { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px }
-.demo-slow { min-height: 44px; padding: 0 16px; border-radius: 12px; background: #231f42e6; font-weight: 600; font-size: 14px }
-.demo-slow[aria-pressed='true'] { background: var(--ink); color: var(--bg) }
-.demo-pick { gap: 6px }
+/* un bouton par angle : le poing à l'impact reste visible */
+.demo-bts { position: absolute; right: 3px; top: 1px; bottom: 1px; display: flex; flex-direction: column; align-items: flex-end; gap: 0; pointer-events: none }
+.demo-bts > * { pointer-events: auto } .demo-bts > :last-child { margin-top: auto }
+/* bouton fin à l'écran, zone de toucher de 44 px : il ne cache ni une tête ni un pied */
+.demo-slow { min-height: 44px; padding: 0 12px; border: 7px solid transparent; background-clip: padding-box; border-radius: 17px; background-color: #231f42e6; font-weight: 600; font-size: 13px }
+.demo-slow[aria-pressed='true'] { background-color: var(--ink); color: var(--bg) }
+/* en bas à gauche : le nom du mouvement est écrit en haut à gauche de l'image */
+.demo-big { position: absolute; left: 3px; bottom: 1px; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 7px solid transparent; background-clip: padding-box; border-radius: 17px; background-color: #231f42e6; font-weight: 600; font-size: 14px }
+/* tout l'écran : les boutons restent sous le pouce, hors de l'encoche */
+.demo-stage.grand { position: fixed; inset: 0; z-index: 30; border-radius: 0; display: grid; place-items: center; touch-action: none }
+.demo-stage.grand .demo-vid { position: static; height: auto }
+.demo-stage.grand .demo-vid video, .sess .demo-stage.grand .demo-vid video { height: 100vh; height: 100dvh }
+.demo-stage.grand > .demo-big { left: auto; bottom: auto; right: 3px; top: calc(6px + env(safe-area-inset-top)); padding: 0 12px 0 6px; font-size: 13px }
+.demo-stage.grand > .demo-bts { top: calc(50px + env(safe-area-inset-top)) } .demo-stage.grand > .demo-bts > :last-child { margin-top: 0 }
+.demo-pick { gap: 6px; overflow-x: auto; margin: 0 -18px; padding: 4px 18px; scrollbar-width: none }
+.demo-pick .pick { flex: none; white-space: nowrap }
+.demo-titre { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 40px 20px calc(18px + env(safe-area-inset-bottom)); font-size: 17px; font-weight: 600; text-align: center; background: linear-gradient(transparent, #05070a 60%); pointer-events: none }
+.exos:not(.s-keys) { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px }
+.exo { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left }
+.exo i { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--card2); color: var(--lime) }
 
 /* ---------- Séance ---------- */
 .sess { min-height: 100vh; min-height: 100dvh; max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px }
@@ -242,8 +261,9 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .fiche { min-height: 100vh; min-height: 100dvh; padding-top: calc(8px + env(safe-area-inset-top)); padding-bottom: calc(22px + env(safe-area-inset-bottom)); gap: 12px }
 .fiche h1 { font-size: 38px }
 .fiche-stage { position: relative; touch-action: pan-y }
-.fiche-stage > .s-round { position: absolute; top: calc(min(42vh, 380px) / 2 - 26px); width: 52px; height: 52px; background: #231f42e6; z-index: 1 }
-.fiche-stage > .prev { left: 10px } .fiche-stage > .next { right: 10px }
+/* flèches collées aux bords : rond de 34 px, zone de toucher de 48 px, le mannequin reste visible */
+.fiche-stage > .s-round { position: absolute; top: calc(min(42vh, 380px) / 2 - 24px); width: 48px; height: 48px; border: 7px solid transparent; background: #231f42e6; background-clip: padding-box; z-index: 1 }
+.fiche-stage > .prev { left: -7px } .fiche-stage > .next { right: -7px }
 .strip { position: relative; display: flex; gap: 6px; overflow-x: auto; margin: 0 -18px; padding: 4px 18px; scrollbar-width: none }
 .strip::-webkit-scrollbar { display: none }
 .strip button { flex: none; border-radius: 14px; padding: 2px; border: 2px solid transparent }
@@ -363,7 +383,7 @@ details.plain summary::after { margin-left: 4px }
 .effort .demo, .effort .anim { flex: 1 1 0; min-height: 130px; margin: 0 -20px; border-radius: 0 }
 .effort .demo-stage { flex: 1 1 0; min-height: 0; border-radius: 0; background: #05070a }
 .effort .demo-vid { position: absolute; inset: 0; height: 100% }
-.effort .demo-pick { padding: 0 20px }
+.effort .demo-pick { margin: 0; padding: 0 20px }
 .effort .anim { display: flex; flex-direction: column } .effort .anim-stage { flex: 1; min-height: 0 } .effort .anim-stage svg { height: 100%; max-height: none } .effort .anim-dots, .effort .anim-bar { display: none }
 .s-geste { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px }
 .s-geste .s-time { font-size: min(24vw, 13vh, 104px) }
@@ -375,11 +395,11 @@ details.plain summary::after { margin-left: 4px }
 /* vidéo à trois vues : une seule image, recadrée */
 .vues { position: relative; container-type: size; overflow: hidden; height: min(42vh, 380px); width: 100% }
 .effort .vues { height: 100% } .sess:not(.effort) .vues { height: min(36vh, 340px) }
-.vues .cad { position: absolute; overflow: hidden; --w: min(100cqw, calc(100cqh * .8824)); width: var(--w); height: calc(var(--w) * 1.1333); left: calc((100cqw - var(--w)) / 2); top: 0; -webkit-mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 12% 88%, #0000) }
-.vues .cad video { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.775); max-width: none; object-fit: fill }
+.vues .cad { position: absolute; overflow: hidden; --w: min(100cqw, calc(100cqh * .8824)); width: var(--w); height: calc(var(--w) * 1.1333); left: calc((100cqw - var(--w)) / 2); top: 0; -webkit-mask: linear-gradient(90deg, #0000, #000 3% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 3% 88%, #0000) }
+.vues .cad video, .sess .demo-vid .vues .cad video { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.775); max-width: none; object-fit: fill }
 .vues[data-vue='1'] .cad, .vues[data-vue='2'] .cad { --w: min(100cqw, calc(100cqh * .7829)); height: calc(var(--w) * 1.277) }
-.vues[data-vue='1'] video, .vues[data-vue='2'] video { width: calc(var(--w) * 2.0168); height: calc(var(--w) * 3.58); top: calc(var(--w) * -2.3025) }
-.vues[data-vue='2'] video { left: calc(var(--w) * -1.0168) }
+.vues[data-vue='1'] .cad video, .vues[data-vue='2'] .cad video, .sess .demo-vid .vues[data-vue='1'] .cad video, .sess .demo-vid .vues[data-vue='2'] .cad video { width: calc(var(--w) * 2.0168); height: calc(var(--w) * 3.58); top: calc(var(--w) * -2.3025) }
+.vues[data-vue='2'] .cad video, .sess .demo-vid .vues[data-vue='2'] .cad video { left: calc(var(--w) * -1.0168) }
 
 /* « Ça fait mal » */
 .sheet { position: fixed; inset: 0; z-index: 30; background: #000c; display: flex; align-items: flex-end; justify-content: center }

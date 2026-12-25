@@ -1,0 +1,50 @@
+"""Simulation du short : 150 images/s de mouvement réel -> sim_<clip>.pkl (sommets par instant).
+MIROIR=(a,b) dans un geste : pause au point bas. Le short se simule en deux fois, de debout vers cette pause (l'aller, puis le retour à l'envers),
+et on passe de l'un à l'autre pendant la pause : sinon le tissu remonté sur les cuisses reste froissé une fois debout."""
+import sys,time,os; from scene import *; import importlib
+cl=sys.argv[1]; clip=importlib.import_module(cl); FPS=150; WARM=.7; TAIL=.35; SENS=sys.argv[2] if len(sys.argv)>2 else ''; MI=getattr(clip,'MIROIR',None)
+if MI and not SENS:
+    import subprocess,pickle; P=[subprocess.Popen([sys.executable,'-W','ignore',sys.argv[0],cl,s]) for s in('aller','retour')]; assert not any([p.wait() for p in P]),'simulation'
+    A,R=[pickle.load(open(f'sim_{cl}_{s}.pkl','rb')) for s in('aller','retour')]; n=int((clip.END+TAIL)*FPS)+1; e=int(clip.END*FPS); out=[]
+    for i in range(n):
+        t=min(i,e)/FPS; u=np.clip((t-MI[0])/(MI[1]-MI[0]),0,1); u=u*u*(3-2*u); a=A['v'][min(i,len(A['v'])-1)]; b=R['v'][min(max(e-i,0),len(R['v'])-1)]; out.append(a if u==0 else b if u==1 else a*(1-u)+b*u)
+    pickle.dump(dict(fps=FPS,v=np.array(out,np.float32),f=A['f']),open(f'sim_{cl}.pkl','wb')); [os.remove(f'sim_{cl}_{s}.pkl') for s in('aller','retour')]; print('sim aller et retour',len(out)); sys.exit()
+FIN=clip.END if not SENS else MI[1]+.05 if SENS=='aller' else clip.END-MI[0]+.05
+n=int((WARM+FIN+(0 if SENS else TAIL))*FPS)+(1 if SENS else 0); ts=[min(max(i/FPS-WARM,0),clip.END) for i in range(n)]
+if SENS=='retour': ts=[clip.END-t for t in ts]
+if getattr(clip,'CYCLE',0) and not SENS: ts=[(i/FPS-WARM)%clip.CYCLE for i in range(n)]   # geste répété : le tissu arrive déjà en mouvement
+poses={}
+for t in ts:
+    k=round(t,5)
+    if k not in poses: poses[k]=clip.pose(t)[1]
+def pc2(path,frames):
+    import struct
+    a=np.asarray(frames,np.float32)
+    with open(path,'wb') as f: f.write(b'POINTCACHE2\0'+struct.pack('<iiffi',1,a.shape[1],1.,1.,a.shape[0])); a.tofile(f)
+sc=reset(); sc.render.fps=FPS; sc.frame_start=1; sc.frame_end=n; sc.gravity=(0,0,-9.81)
+bp=C['parts']['body']; sh=C['parts']['shorts']
+bodyV={k:skin(o,'body') for k,o in poses.items()}; shV={k:skin(o,'shorts') for k,o in poses.items()}
+# collisionneur : bassin et cuisses seulement
+zr=bp['v'][:,2]; keep=(zr>.45)&(zr<1.25)&(np.abs(bp['v'][:,0])<.36); m=-np.ones(len(zr),int); m[keep]=np.arange(keep.sum())
+bf=[[m[i] for i in f] for f in bp['f'] if all(keep[i] for i in f)]
+NOM=cl+('_'+SENS if SENS else ''); D0=round(ts[0],5); pc2(f'/tmp/b_{NOM}.pc2',[bodyV[round(t,5)][keep] for t in ts]); pc2(f'/tmp/s_{NOM}.pc2',[shV[round(t,5)] for t in ts])
+B=mesh('corps',bodyV[D0][keep],bf); S=mesh('short',shV[D0],sh['f'])
+def cache(o,p):
+    c=o.modifiers.new('c','MESH_CACHE'); c.cache_format='PC2'; c.filepath=p; c.frame_start=1; c.play_mode='SCENE'; c.interpolation='NONE'; c.forward_axis='POS_Y'; c.up_axis='POS_Z'
+cache(B,f'/tmp/b_{NOM}.pc2'); cache(S,f'/tmp/s_{NOM}.pc2')
+co=B.modifiers.new('col','COLLISION'); B.collision.thickness_outer=.006; B.collision.cloth_friction=4
+g=S.vertex_groups.new(name='pin'); h=sh['h']
+for i,x in enumerate(h): g.add([i],float(np.clip(1-(x-.10)/.10,0,1)),'REPLACE')
+S.modifiers.new('sub','SUBSURF').levels=1
+c=S.modifiers.new('cl','CLOTH'); q=c.settings; q.quality=7; q.mass=.22; q.vertex_group_mass='pin'; q.tension_stiffness=12;q.compression_stiffness=12;q.shear_stiffness=4;q.bending_stiffness=.12; q.air_damping=1.5; q.tension_damping=8;q.compression_damping=8;q.shear_damping=8
+c.collision_settings.collision_quality=3; c.collision_settings.distance_min=.006; c.collision_settings.use_self_collision=False
+c.point_cache.frame_start=1; c.point_cache.frame_end=n
+t0=time.time(); out=[]
+for f in range(1,n+1):
+    sc.frame_set(f); e=S.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); a=np.empty(len(e.vertices)*3,np.float32); e.vertices.foreach_get('co',a); out.append(a.reshape(-1,3))
+    if f==1: faces=[tuple(p.vertices) for p in e.polygons]
+out=np.array(out)[int(WARM*FPS):]
+# hauteur et côté par sommet (pour la ceinture et les bandes), subdivisés comme le maillage
+
+import pickle; pickle.dump(dict(fps=FPS,v=out.astype(np.float32),f=faces),open(f'sim_{NOM}.pkl','wb'))
+print('sim',round(time.time()-t0,1),'s',out.shape,'mouvement max par image',np.abs(np.diff(out,axis=0)).max())
