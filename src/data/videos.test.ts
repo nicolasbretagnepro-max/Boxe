@@ -6,7 +6,7 @@ import { NOTIONS } from './notions'
 import type { Gene } from '../logic/state'
 import { type Physique, adapte, adapteMobilite, avecPompes, CALME, CIRCUITS, CORDE, HAUT, MOBILITES, POMPES, SANS_CORDE, SANS_SAUT } from './physique'
 import { gestesDe, SEANCES } from './seances'
-import { EXO_VIDEOS, EXOS, VIDEOS } from './videos'
+import { EXO_VIDEOS, EXOS, VIDEOS, videosOf } from './videos'
 
 const files = Object.keys(import.meta.glob('../../public/videos/*')).map(f => f.split('/').pop())
 
@@ -17,14 +17,14 @@ test('chaque vidéo et son image existent, et chaque clé correspond à un geste
   }
 })
 
-/** Images par seconde, lues dans l'en-tête du fichier : 24 au nouveau format (trois vues), 30 à l'ancien */
+/** Images par seconde, lues dans l'en-tête du fichier : 24 pour les vidéos à trois vues, le seul format que le lecteur recadre bien */
 const cadence = (src: string) => {
   const b = readFileSync(`public/videos/${src}.mp4`), i = b.indexOf('mdhd'); expect(i, src).toBeGreaterThan(0)
   return b.readUInt32BE(i + 16) / 512
 }
-test('une vidéo est annoncée à trois vues seulement si son fichier est au nouveau format', () => {
+test('toutes les vidéos sont au format à trois vues', () => {
   const toutes = [...Object.values(VIDEOS).flat(), ...EXO_VIDEOS]
-  expect(toutes.filter(v => cadence(v.src) !== (v.vues ? 24 : 30)).map(v => v.src)).toEqual([])
+  expect(toutes.filter(v => cadence(v.src) !== 24).map(v => v.src)).toEqual([])
 })
 
 /** Toutes les consignes qui peuvent s'afficher, remplaçants compris : chaque gêne seule, avec et sans haltères, débutant ou non */
@@ -36,4 +36,9 @@ test('chaque exercice de l’échauffement et du renfo a sa vidéo, et chaque vi
     ...PROFILS.flatMap(p => [...[...CIRCUITS, HAUT].flatMap(c => [...adapte(c, p), ...adapte(c, p, false)]), ...MOBILITES.flatMap(m => adapteMobilite(m.list, p))])]
   const dits = POMPES.flatMap((_, niveau) => avecPompes(tous, niveau))
   expect([...new Set(dits)].filter(x => !EXOS.some(([r]) => r.test(x)))).toEqual([])
+})
+
+test('chaque geste, chaque notion et chaque séance a sa vidéo', () => {
+  const cles = [...Object.keys(GESTES).filter(k => k !== 'shadow' && k !== 'test'), ...NOTIONS.map(n => n.key), ...SEANCES.flatMap(gestesDe)]
+  expect([...new Set(cles)].filter(k => !videosOf(k).length)).toEqual([])
 })

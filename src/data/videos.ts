@@ -4,18 +4,10 @@ export type Video = {
   nom: string
   t: string
   /** vidéo à trois vues dans la même image (corps en haut, pieds en bas à gauche, dessus en bas à droite) : le lecteur affiche un bouton pour changer de vue. « mains » : la petite vue de gauche montre la main de près au lieu des pieds */
-  vues?: true | 'mains'
+  vues: true | 'mains'
 }
-/** Encore à l'ancien format (une seule vue), en attendant leur nouvelle version */
-const ANCIENNES = new Set(''.split(' '))
 const MAINS = new Set(['poignets'])
-const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: MAINS.has(src) ? 'mains' as const : true as const }) })
-
-/** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('etirement-mollets'.split(' '))
-const pret = (v: Video) => !ATTENTE.has(v.src)
-/** La vidéo faite pour ce geste ; en attendant, celles qui s'en approchent */
-const ou = (v: Video, ...sinon: Video[]) => (pret(v) ? [v] : sinon)
+const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, vues: MAINS.has(src) ? 'mains' : true })
 
 // Chaque vidéo : vitesse réelle, puis ralenti. Corps entier en haut, pieds et vue de dessus en bas, en vert ce qui travaille.
 const GARDE = V('garde', 'Garde', 'Vue sous tous les angles : talon arrière décollé, coudes près des côtes, menton rentré')
@@ -36,7 +28,7 @@ export const VIDEOS: Record<string, Video[]> = {
   garde: [GARDE],
   pas: [PAS],
   lateral: [LATERAL],
-  carre: ou(V('carre', 'Le carré', 'Avant, gauche, arrière, droite : toujours face au même mur, l’écart des pieds reste le même'), PAS, LATERAL),
+  carre: [V('carre', 'Le carré', 'Avant, gauche, arrière, droite : toujours face au même mur, l’écart des pieds reste le même')],
   jab: [JAB],
   jabav: [JAB],
   jabrec: [JABREC],
@@ -55,11 +47,11 @@ export const VIDEOS: Record<string, Video[]> = {
   c121: [V('c121', '1-2-1', 'Le dernier jab part en même temps que le pied arrière recule')],
   parade2: [V('parade2', 'Parade, direct', 'La même main dévie son jab, puis passe par-dessus son bras')],
   feinte2: [V('feinte2', 'Feinte, direct', 'Il avance la main pour parer : le direct passe dans l’ouverture')],
-  contre2: ou(V('contre2', 'Esquive, direct', 'Son jab passe à ta gauche : le pied arrière pousse et le direct part par-dessus son bras'), ESQD, DIRECT),
-  contre3: ou(V('contre3', 'Esquive, crochet', 'Son direct passe à ta droite : la hanche avant repart et emmène le crochet'), ESQG, HOOK3),
+  contre2: [V('contre2', 'Esquive, direct', 'Son jab passe à ta gauche : le pied arrière pousse et le direct part par-dessus son bras')],
+  contre3: [V('contre3', 'Esquive, crochet', 'Son direct passe à ta droite : la hanche avant repart et emmène le crochet')],
   upper6: [V('uppercut', 'Uppercut arrière', 'Les genoux fléchissent, la hanche arrière monte, le poing suit, paume vers toi')],
   slipout: [ESQG, ESQD],
-  slipin: ou(V('esquive-interieure', 'Esquive intérieure', 'Contre son jab : la tête passe à gauche, entre ses deux bras, la main droite reste à la joue'), ESQG, ESQD),
+  slipin: [V('esquive-interieure', 'Esquive intérieure', 'Contre son jab : la tête passe à gauche, entre ses deux bras, la main droite reste à la joue')],
   block: [V('blocage', 'Blocage', 'Contre son crochet avant : le gant colle à la tempe, le buste absorbe')],
   parry: [V('parade', 'Parade', 'Contre son jab : une petite tape du gant droit, de droite à gauche')],
   roll: [V('rouler', 'Rouler', 'Sous son crochet avant : la tête dessine un U de gauche à droite')],
@@ -139,10 +131,9 @@ Object.assign(VIDEOS, {
   mobil: [CHEVILLES, HANCHES, POIGNETS, BRAS, BUSTE, SQUAT, CHENILLE, FENTEROT, DOSROND, BALANCE],
   renfo: [SQUATJABS, SAUTSJABS, PASJABS, ASSISJABS, BURPEE, POMPES_CHAISE, POMPES, PLANCHE, ROWING, FENTE, LATERALE, WOODCHOP, GOBLET, HAUTE, PONT],
 })
-for (const k in VIDEOS) VIDEOS[k] = VIDEOS[k].filter(pret)
 
 /** La vidéo d'un exercice d'échauffement ou de renfo, d'après le texte de sa consigne */
-export const exoDe = (x: string): Video | undefined => { const v = EXOS.find(([r]) => r.test(x))?.[1]; return v && pret(v) ? v : undefined }
+export const exoDe = (x: string): Video | undefined => EXOS.find(([r]) => r.test(x))?.[1]
 /** Toutes les vidéos d'exercice, pour les tests */
-export const EXO_VIDEOS = EXOS.map(e => e[1]).filter(pret)
+export const EXO_VIDEOS = EXOS.map(e => e[1])
 export const videosOf = (k?: string | null): Video[] => (k ? VIDEOS[k] ?? [] : [])
