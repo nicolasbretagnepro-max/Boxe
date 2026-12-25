@@ -1,6 +1,8 @@
 """Simulation du short : 150 images/s de mouvement réel -> sim_<clip>.pkl (sommets par instant).
 MIROIR=(a,b) dans un geste : pause au point bas. Le short se simule en deux fois, de debout vers cette pause (l'aller, puis le retour à l'envers),
-et on passe de l'un à l'autre pendant la pause : sinon le tissu remonté sur les cuisses reste froissé une fois debout."""
+et on passe de l'un à l'autre pendant la pause : sinon le tissu remonté sur les cuisses reste froissé une fois debout.
+DEBOUT=s dans un geste : le boxeur part de debout et prend sa position de départ en s secondes, avec un sol sous lui. Sans cela, un short calculé directement
+sur un corps très plié (assis) commence dans le ventre et les cuisses, puis tombe du mauvais côté."""
 import sys,time,os; from scene import *; import importlib
 cl=sys.argv[1]; clip=importlib.import_module(cl); FPS=150; WARM=.7; TAIL=.35; SENS=sys.argv[2] if len(sys.argv)>2 else ''; MI=getattr(clip,'MIROIR',None)
 if MI and not SENS:
@@ -13,10 +15,15 @@ FIN=clip.END if not SENS else MI[1]+.05 if SENS=='aller' else clip.END-MI[0]+.05
 n=int((WARM+FIN+(0 if SENS else TAIL))*FPS)+(1 if SENS else 0); ts=[min(max(i/FPS-WARM,0),clip.END) for i in range(n)]
 if SENS=='retour': ts=[clip.END-t for t in ts]
 if getattr(clip,'CYCLE',0) and not SENS: ts=[(i/FPS-WARM)%clip.CYCLE for i in range(n)]   # geste répété : le tissu arrive déjà en mouvement
+LEV=getattr(clip,'DEBOUT',0) if not SENS else 0
+if LEV:
+    from motion import solve; from gym import DEB; P0=dict(clip.pose(0)[0]); L_=int(LEV*FPS); ts=[-2+i/L_ for i in range(L_)]+ts; n+=L_
+    def leve(t):
+        u=t+2; u=u*u*(3-2*u); return solve({k:(v if k not in DEB and k not in('px','py') else (np.asarray(DEB.get(k,0.),float)*(1-u)+np.asarray(v,float)*u if np.ndim(v) else DEB.get(k,0.)*(1-u)+v*u)) for k,v in P0.items()})
 poses={}
 for t in ts:
     k=round(t,5)
-    if k not in poses: poses[k]=clip.pose(t)[1]
+    if k not in poses: poses[k]=leve(t) if LEV and t<0 else clip.pose(t)[1]
 def pc2(path,frames):
     import struct
     a=np.asarray(frames,np.float32)
@@ -33,6 +40,8 @@ def cache(o,p):
     c=o.modifiers.new('c','MESH_CACHE'); c.cache_format='PC2'; c.filepath=p; c.frame_start=1; c.play_mode='SCENE'; c.interpolation='NONE'; c.forward_axis='POS_Y'; c.up_axis='POS_Z'
 cache(B,f'/tmp/b_{NOM}.pc2'); cache(S,f'/tmp/s_{NOM}.pc2')
 co=B.modifiers.new('col','COLLISION'); B.collision.thickness_outer=.006; B.collision.cloth_friction=4
+if LEV:   # le sol
+    F_=mesh('sol',np.array([[-2,-2,-.003],[2,-2,-.003],[2,2,-.003],[-2,2,-.003]],float),[[0,1,2,3]]); F_.modifiers.new('col','COLLISION'); F_.collision.thickness_outer=.003; F_.collision.cloth_friction=8
 g=S.vertex_groups.new(name='pin'); h=sh['h']
 for i,x in enumerate(h): g.add([i],float(np.clip(1-(x-.10)/.10,0,1)),'REPLACE')
 S.modifiers.new('sub','SUBSURF').levels=1
@@ -43,7 +52,7 @@ t0=time.time(); out=[]
 for f in range(1,n+1):
     sc.frame_set(f); e=S.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); a=np.empty(len(e.vertices)*3,np.float32); e.vertices.foreach_get('co',a); out.append(a.reshape(-1,3))
     if f==1: faces=[tuple(p.vertices) for p in e.polygons]
-out=np.array(out)[int(WARM*FPS):]
+out=np.array(out)[int(WARM*FPS)+(L_ if LEV else 0):]
 # hauteur et côté par sommet (pour la ceinture et les bandes), subdivisés comme le maillage
 
 import pickle; pickle.dump(dict(fps=FPS,v=out.astype(np.float32),f=faces),open(f'sim_{NOM}.pkl','wb'))
