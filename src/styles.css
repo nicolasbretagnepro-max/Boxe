@@ -445,10 +445,48 @@ button.li { border: 0; color: inherit; font: inherit; cursor: pointer }
 .chiffres > div { background: var(--card); border-radius: 16px; padding: 10px 14px; line-height: 1.25; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink2) }
 .chiffres .num { font-size: 38px; line-height: 1; color: var(--ink) }
 
-/* ---------- Mouvement : 100 à 250 ms, jamais pour faire attendre ---------- */
-.btn, .choix, .seg, .pick, .mini5, .li, .gestecard, .s-pause, .s-side, .s-round, .s-mal, .hero-min, .card.hl, .links a, .path a, .grow4, .rdv-jours button, .segm button, .cats button, .filters button, .strip button { transition: transform .12s ease-out, background-color .15s, border-color .15s, color .15s }
-.btn:active:not(:disabled), .choix:active, .seg:active, .pick:active, .mini5:active, .li:active, .gestecard:active, .s-mal:active, .hero-min:active, .card.hl:active, .path a:active, .rdv-jours button:active { transform: scale(.97) }
-.s-pause:active, .s-side:active, .s-round:active { transform: scale(.92) }
+/* ---------- Fiche de séance : l'affiche ---------- */
+.affiche { padding-top: 0; gap: 16px }
+.af-haut { position: relative; height: min(56vh, 470px); margin: 0 -18px -6px; padding: calc(14px + env(safe-area-inset-top)) 18px 0; display: flex; flex-direction: column }
+.af-haut { background: #020204 }
+/* le nom et les numéros du coup sont dans la vidéo, en haut à gauche : ils se lisent sous la barre */
+.af-haut > .pic { position: absolute; inset: calc(56px + env(safe-area-inset-top)) 0 0; background: none }
+.af-haut > .pic :is(img, video) { width: 100%; left: 0; transform: none }
+.af-haut::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, var(--bg) 94%); pointer-events: none }
+.af-haut > .row, .af-haut > h1 { position: relative; z-index: 1 }
+.af-haut h1 { margin-top: auto; font-size: 60px; line-height: .92; max-width: 330px; text-wrap: balance }
+.af-haut h1.long { font-size: 48px }
+.af-haut .chip { background: var(--card); min-height: 34px; padding: 5px 14px; font-size: 14px }
+.back.rond { width: 48px; margin: 0; justify-content: center; border-radius: 14px; background: var(--card2); color: var(--ink); border: 0 }
+.reperes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.reperes > div { background: var(--card); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 2px }
+.reperes .num { font-size: 28px } .reperes span { font-size: 13px; letter-spacing: -.01em; color: var(--mute) }
+.prog { display: flex; flex-direction: column; gap: 8px }
+.prog > h2 { font-size: 28px; margin: 4px 0 2px }
+.prog summary { gap: 12px; padding: 8px 16px 8px 8px; min-height: 76px }
+.prog summary > img { flex: none; width: 60px; height: 60px; border-radius: 14px; object-fit: cover; object-position: 50% 14%; background: #020305 }
+.prog summary .grow { min-width: 0; line-height: 1.3 } .prog summary .grow > * { display: block } .prog summary b { font-size: 17px }
+.prog summary .grow > span { font-size: 14px; font-weight: 400; color: var(--mute) } .prog summary .grow > .chip { display: inline-block; color: var(--violet); font-weight: 600; margin-top: 4px }
+.prog summary > .num { font-size: 24px; white-space: nowrap }
+.prog summary::after { margin: -4px 0 0 2px }
+.prog details[open] summary::after { margin-top: 4px }
+.prog-etape { padding: 2px 0 14px } .prog-etape > div { padding: 0 16px; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 15px }
+.prog-etape > div > b { flex: 1 0 100% } .prog-etape > div > .ink2 { flex: 1; min-width: 0 }
+.prog-etape > .link, .prog-etape > .clean { margin: 4px 16px 0 }
+.vigs { list-style: none; margin: 8px 0 0; padding: 0 16px 0 8px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none } .vigs::-webkit-scrollbar { display: none }
+.vigs li { flex: none; width: 136px; font-size: 14px; line-height: 1.3 } .vigs b, .vigs span { display: block } .vigs span { color: var(--ink2); font-size: 13px; margin-top: 2px }
+.vigs button { display: block; position: relative; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #020305; margin-bottom: 6px }
+.vigs img { display: block; width: 136px; height: 146px; object-fit: cover; object-position: 50% 0 }
+.vigs i { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #07060fcc; color: var(--ink) } .vigs i svg { width: 14px }
+@media (max-height: 700px) { .af-haut { height: 320px } .af-haut h1 { font-size: 48px } .af-haut h1.long { font-size: 40px } }
+
+/* ---------- Mouvement : 100 à 250 ms, jamais pour faire attendre ----------
+   Ressort : un bouton s'enfonce sous le doigt, puis rebondit un peu plus grand quand on le lâche */
+.btn, .choix, .seg, .pick, .mini5, .li, .gestecard, .s-pause, .s-side, .s-round, .s-mal, .hero-min, .card.hl, .links a, .path a, .grow4, .rdv-jours button, .segm button, .cats button, .filters button, .strip button, .vigs button, .back.rond { transition: transform .38s cubic-bezier(.3, 2.8, .5, 1), background-color .15s, border-color .15s, color .15s }
+.btn:active:not(:disabled), .hero-min:active, .seg:active, .pick:active, .segm button:active, .rdv-jours button:active, .vigs button:active, .back.rond:active { transform: scale(.94); transition: transform .07s ease-out }
+/* une grande carte bouge moins : même distance sous le doigt */
+.choix:active, .mini5:active, .li:active, .gestecard:active, .s-mal:active, .card.hl:active, .path a:active { transform: scale(.975); transition: transform .07s ease-out }
+.s-pause:active, .s-side:active, .s-round:active { transform: scale(.9); transition: transform .07s ease-out }
 .links a:active, .grow4:active { opacity: .6 }
 @media (prefers-reduced-motion: no-preference) {
   /* un écran arrive en douceur ; la barre du bas, elle, ne bouge pas */
