@@ -120,3 +120,14 @@ c54 uppercut-crochet 1.12
 c16 c16 1.04
 cb12 corps-12 1.67
 c12b1 c12-jab-corps 1.46
+par12 parade-12 1.51
+par11 parade-double-jab 1.61
+par1c parade-jab-corps 1.16
+bloc12 blocage-12 1.54
+blocdeux blocage-deux .78
+c12esq c12-esquive 1.52
+rouldeux rouler-deux .74
+bloc123 blocage-123 1.90
+c123b c123-blocage 1.31
+c12bloc c12-blocage-jab .95
+c123r c123-rouler 1.94
