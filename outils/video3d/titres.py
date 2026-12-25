@@ -10,7 +10,7 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
  'parade2':('Parade,|puis direct','2'),'feinte2':('Feinte,|puis direct','2'),'rouler32':('Rouler, puis|crochet, direct','32'),'esq21':('Esquive, pivot,|crochet au corps','4'),
  'corde':('Corde :|rebond simple',''),'skip':('Boxer skip',''),'genoux':('Montées|de genoux',''),'talons':('Talons-fesses',''),'rebonds':('Rebonds|en garde',''),
  'chevilles':('Chevilles',''),'hanches':('Cercles|de hanches',''),'bras':('Cercles de bras',''),'buste':('Rotations|du buste',''),'squat':('Squat',''),'chenille':('Chenille',''),'fenterot':('Fente|et rotation',''),'dosrond':('Dos rond,|dos creux',''),'balance':('Balancements|de jambe',''),
- 'trot':('Petit trot',''),'squatjabs':('Squat,|deux jabs','11'),'sautsjabs':('Jumping jacks,|deux jabs','11'),'pasjabs':('Pas de côté,|deux jabs',''),'assisjabs':('Assis,|jabs légers',''),'pompeslentes':('Pompe lente',''),
+ 'trot':('Petit trot',''),'squatjabs':('Squat,|deux jabs','11'),'sautsjabs':('Jumping|jacks','11'),'pasjabs':('Pas de côté,|deux jabs',''),'assisjabs':('Assis,|jabs légers',''),'pompeslentes':('Pompe lente',''),
  'burpee':('Burpee',''),'pompes':('Pompes',''),'pompeschaise':('Pompes|sur chaise',''),'planche':('Planche',''),'haute':('Planche haute',''),'laterale':('Planche latérale',''),'rowing':('Rowing',''),'woodchop':('Woodchop',''),'fente':('Fente arrière',''),'goblet':('Goblet squat',''),'pont':('Pont',''),
  'contre2':('Esquive à droite,|direct','2'),'contre3':('Esquive à gauche,|crochet','3'),'esquive_int':('Esquive|intérieure',''),'carre':('Le carré',''),
  'marche':('Marche active',''),'poignets':('Poignets',''),'respire':('Respiration',''),'etirepaules':('Étirement|de l’épaule',''),'etirhanches':('Étirement|de la hanche',''),'etirmollets':('Étirement|du mollet',''),
@@ -33,7 +33,7 @@ class Titre:
             s.dx=int(sum(s.pas)+s.ec*len(s.ch)+8) if s.ch else 0; s.taille=maxi; f=s.f=police(maxi)
             while s.dx+f.getlength(s.lignes[0])>LARGE and s.taille>34: s.taille-=1; f=s.f=police(s.taille)
             s.w=s.dx+int(f.getlength(s.lignes[0])); s.hn=0; s.h=58 if maxi==46 else int(1+(46-s.taille)*.6+f.getbbox(s.lignes[0])[3]); s.long=s.w>LARGE
-        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=((14 if maxi==46 else 4) if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+10,max(0,x0-6):x0+s.w+12]>60).mean())
+        G=np.max([np.asarray(i.convert('L'),float) for i in images],0); y0,M=((14 if maxi==46 else 4) if s.duo else 18 if petit else 26),28; z=lambda x0:float((G[y0:y0+s.h+3,max(0,x0-3):x0+s.w+4]>60).mean())
         s.y=y0; s.gene=(z(M),z(720-M-s.w)); s.droite=False; s.x=M   # toujours à gauche : à droite, le bouton « Vue » le cacherait
         if ligne or petit: return
         assert not (s.duo and s.long),f'{c} : titre trop long'
