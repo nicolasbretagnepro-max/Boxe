@@ -659,10 +659,10 @@ export const SEANCES: Seance[] = LEVELS.flatMap(l => l.seances.flatMap((id, k) =
 /** Séances retirées du programme : leur nom reste lisible dans le carnet */
 export const RETIREES: Record<number, string> = { 8: 'Bilan du niveau', 102: 'Entrer, toucher, sortir' }
 
-/** Tous les gestes qu'une séance fait travailler */
-/** Enchaînements montrés au niveau 6 : pas un geste nouveau, seulement des gestes déjà appris, mis bout à bout */
+/** Enchaînements montrés au niveau 6 : pas un geste nouveau, seulement des gestes déjà travaillés, mis bout à bout */
 export const ENCHAINE: Record<string, string[]> = { jabc2: ['jabcorps', 'direct'], c23corps: ['c12corps', 'hook3'] }
 
+/** Tous les gestes qu'une séance fait travailler */
 export const gestesDe = (s: Seance): string[] =>
   [...new Set([...s.focus, ...[...s.geste.rounds, ...s.suite.rounds].flatMap(r => r.demo ?? []), s.suite.g])]
 

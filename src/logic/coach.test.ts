@@ -82,9 +82,14 @@ describe('contenu', () => {
   })
   it('niveau 6 : une intention par séance, jamais un geste jamais vu avant, sauf le 1-6-3-2', () => {
     const vus = LEVELS.slice(0, 5).flatMap(l => l.gestes)
+    // Un enchaînement du niveau 6 : chacun de ses gestes a été travaillé dans une séance des niveaux 1 à 5
+    const montres = SEANCES.filter(s => !s.intention).flatMap(gestesDe)
     for (const s of SEANCES) {
       expect(!!s.intention, s.sub).toBe(LEVELS[5].seances.includes(s.id))
-      if (s.intention) for (const g of gestesDe(s)) if (g !== 'c1632') for (const x of ENCHAINE[g] ?? [g]) expect(vus, `${s.sub} ${g}`).toContain(x)
+      if (s.intention) for (const g of gestesDe(s)) if (g !== 'c1632') {
+        if (ENCHAINE[g]) for (const x of ENCHAINE[g]) expect(montres, `${s.sub} ${g}`).toContain(x)
+        else expect(vus, `${s.sub} ${g}`).toContain(g)
+      }
       const b = buildSession(s, { minutes: 30, priority: null, noLegs: false }).map(x => x.b)
       expect(b.includes('La situation du jour'), s.sub).toBe(!!s.intention)
     }
