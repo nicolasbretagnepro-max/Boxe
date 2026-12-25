@@ -114,3 +114,9 @@ bloc5 blocage-uppercut 1.17
 int3c interieure-crochet-corps 1.18
 roll4 rouler-crochet-arriere 1.22
 roll6 rouler-uppercut 1.16
+recpiv reculer-pivot 1.28
+c3piv crochet-pivot .66
+c54 uppercut-crochet 1.12
+c16 c16 1.04
+cb12 corps-12 1.67
+c12b1 c12-jab-corps 1.46
