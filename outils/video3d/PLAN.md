@@ -18,7 +18,7 @@ Constat : les 80 vidéos en ligne montrent des gestes justes. Il manquait surtou
 
 Une vidéo part en ligne après : mesures du mouvement sans alerte, contrôle du tissu, planche regardée, vidéo finale regardée.
 
-**État au 25/12/2026 : les sept points sont faits et en ligne.** 36 vidéos ajoutées, 6 refaites, 116 au total.
+**État au 25/12/2026 : tous les points sont faits et en ligne.** 53 vidéos ajoutées, 133 au total. Esquive à droite et esquive à droite puis direct refaites une seconde fois : la tête sort de 20 cm au lieu de 13 et son jab passe à côté (`verif_esquive.py`). `verif_rupture.py` passe sur les 133 gestes.
 
 Reste ouvert :
 - Blocage au corps, flexion, pas oblique, crochet arrière et uppercut arrière au corps ne sont que dans « Réviser » : le coach dira s'ils entrent dans les séances, et à quel niveau.
