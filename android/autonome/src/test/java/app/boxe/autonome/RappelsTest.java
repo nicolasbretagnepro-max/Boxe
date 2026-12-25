@@ -140,6 +140,12 @@ public class RappelsTest {
         for (String l : new String[] {"https://example.com", "x';alert(1);'", "../x", ""}) assertNull(l, Accueil.lien(new Intent().putExtra(Rappels.LIEN, l)));
     }
 
+    /** la réponse du système à la demande en cours ; tant qu'elle n'est pas arrivée, Android refuse d'en poser une autre */
+    private static void repond(Accueil a) {
+        org.robolectric.util.ReflectionHelpers.setField(android.app.Activity.class, a, "mHasCurrentPermissionsRequest", false);
+        a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
+    }
+
     @Config(sdk = {34, 36})
     @Test public void demandeLeDroitPuisOuvreLesReglages() {
         Accueil a = Robolectric.buildActivity(Accueil.class).setup().get();
@@ -148,22 +154,27 @@ public class RappelsTest {
         for (int k = 0; k < 2; k++) {
             a.new Pont().autorise(false); shadowOf(Looper.getMainLooper()).idle();
             assertEquals(demande, shadowOf(a).getNextStartedActivity().getAction());
+            repond(a);
+            assertNull(shadowOf(a).getNextStartedActivity());
         }
         // Android ne pose plus la question : activer un rappel ne fait pas sortir de l'app, le bouton « Autoriser » si
         shadowOf(c.getSystemService(NotificationManager.class)).setNotificationsEnabled(false);
-        a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
+        a.new Pont().autorise(false); shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(demande, shadowOf(a).getNextStartedActivity().getAction());
+        repond(a);
         assertNull(shadowOf(a).getNextStartedActivity());
         a.new Pont().autorise(true); shadowOf(Looper.getMainLooper()).idle();
         assertEquals(demande, shadowOf(a).getNextStartedActivity().getAction());
-        a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
+        repond(a);
         assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(a).getNextStartedActivity().getAction());
         // premier refus donné à la main, puis second : l'utilisateur vient de répondre, on n'insiste pas
         org.robolectric.shadows.ShadowPackageManager pm = shadowOf(c.getPackageManager());
         for (boolean avant : new boolean[] {false, true}) {
             pm.setShouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS", avant);
-            a.new Pont().autorise(true); shadowOf(Looper.getMainLooper()).idle(); shadowOf(a).getNextStartedActivity();
+            a.new Pont().autorise(true); shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(demande, shadowOf(a).getNextStartedActivity().getAction());
             pm.setShouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS", !avant);
-            a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
+            repond(a);
             assertNull(shadowOf(a).getNextStartedActivity());
         }
     }
