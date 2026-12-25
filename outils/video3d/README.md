@@ -15,6 +15,7 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
     ./brouillon.sh jab           # brouillon gris, à montrer
     python sim.py jab            # tissu du short, 1 à 2 min ; à refaire si le geste change
     python cadre.py jab          # cadrage et allumage, avant le calcul long
+    python titre_avant.py jab    # le titre tient et aucun poing ne passe devant, 30 s ; « frôle » ou une erreur = titre à raccourcir dans titres.py
     python filmF.py jab          # images finales, environ 8 s chacune, reprise possible
     python final.py jab jab .55 ../../public/videos
 
