@@ -9,4 +9,4 @@ def cible(u): return HM+.525-.279*u
 _f=pistes((0,.25,.5,.75,1.),lambda u:droit(dict(P_(u),lfp=fp(u),rfp=fp(u),py=_h['py'],pz=_h['pz']-.18*u,tlf=_h['tlf']),cible(u),yb=Y0))
 def raw(t): u=float(U(t)); P=P_(u); P.update(_f(u),lfy=Y0,rfy=Y0,lfp=fp(u),rfp=fp(u)); return P
 def pose(t): P=raw(t); return P,solve(P)
-def objet(o,t): return dict(chaise=(0.,-.168,HA,.47,'devant'))
+def objet(o,t): return dict(chaise=(0.,-.168,HA,.47,1))
