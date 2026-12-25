@@ -59,6 +59,20 @@ gradle :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 - La clé de signature n'est jamais dans le dépôt. Sans elle, impossible de mettre à jour une APK déjà installée : il faut la désinstaller. Pour une nouvelle version, augmente `versionCode`.
 - Pour masquer la barre d'adresse, `android/assetlinks.json` doit être servi à `https://nicolasbretagnepro-max.github.io/.well-known/assetlinks.json`, donc depuis un dépôt `nicolasbretagnepro-max.github.io` (avec un fichier `.nojekyll`).
 
+### App autonome (`android/autonome`)
+
+Deuxième app, « Boxe 2 » (`app.boxe.autonome`) : écrans, vidéos et polices sont dans l'APK, sans adresse web et sans permission Internet. Elle vit à côté de la première et garde ses propres données.
+
+```bash
+npm run build:android            # contenu de l'APK, dans dist-android
+npm run verif:android            # joue tout ce contenu avec un faux pont Android
+cd android && gradle :autonome:testReleaseUnitTest :autonome:assembleRelease
+```
+
+- `src/natif.ts` est le pont : voix, écran allumé, sauvegarde, bouton Retour. Sur le site, `natif` est absent et rien ne change.
+- Une nouvelle séance, une vidéo ou une note de club n'arrive dans cette app qu'avec une nouvelle APK : augmente `versionCode`, reconstruis, installe par-dessus.
+- Ne change jamais `Contenu.HOTE` ni `applicationId` : les données y sont attachées.
+
 ## Mise en ligne
 
 Chaque push sur `main` lance les tests, construit et publie sur GitHub Pages (`.github/workflows/deploy.yml`).

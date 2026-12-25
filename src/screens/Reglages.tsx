@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { defaultState, type Settings } from '../logic/state'
 import { askPersist, avantConversion, exportFile, importFile, telecharge } from '../logic/storage'
+import { natif } from '../natif'
 import { back, go, useStore } from '../store'
 import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
@@ -99,8 +100,8 @@ export default function Reglages() {
 
       <h2>Tes données</h2>
       <div className="card small ink2">
-        Tout reste sur ce téléphone. {persisted ? 'Le navigateur garde tes données de façon durable.' : 'Installe l\'app sur l\'écran d\'accueil pour que le navigateur ne les efface pas.'}
-        {!persisted && <div><button className="link" onClick={async () => setPersisted(await askPersist())}>Demander un stockage durable</button></div>}
+        {natif ? "Tout reste dans l'app, sur ce téléphone. La désinstaller efface tout : exporte une sauvegarde avant." : <>Tout reste sur ce téléphone. {persisted ? 'Le navigateur garde tes données de façon durable.' : 'Installe l\'app sur l\'écran d\'accueil pour que le navigateur ne les efface pas.'}</>}
+        {!natif && !persisted && <div><button className="link" onClick={async () => setPersisted(await askPersist())}>Demander un stockage durable</button></div>}
       </div>
       <button className="btn ghost" onClick={() => exportFile(state)}>Exporter une sauvegarde</button>
       {avant && <button className="btn ghost" onClick={() => telecharge(avant, 'boxe-avant-mise-a-jour')}>Exporter les données d'avant la mise à jour</button>}
@@ -108,18 +109,19 @@ export default function Reglages() {
         Restaurer une sauvegarde
         <input type="file" accept="application/json,.json" hidden onChange={e => onImport(e.target.files?.[0])} />
       </label>
-      <p className="xs mute" style={{ margin: 0 }}>Les vidéos de test ne sont pas dans la sauvegarde : elles restent dans le téléphone.</p>
+      <p className="xs mute" style={{ margin: 0 }}>{natif ? "Tes vidéos filmées ne sont pas dans la sauvegarde : désinstaller l'app les efface." : 'Les vidéos de test ne sont pas dans la sauvegarde : elles restent dans le téléphone.'}</p>
       {msg && <div className="card tight small">{msg}</div>}
       <button className="btn ghost" style={{ color: 'var(--rose)' }} onClick={() => { if (confirm('Tout effacer ? Ta progression, ton journal et tes réglages seront perdus.')) { const d = defaultState(); replace({ ...d, settings: { ...d.settings, carnet: s.carnet } }); go('today') } }}>Tout réinitialiser</button>
 
       <h2>Version</h2>
       <div className="card tight row between small">
-        <span className="mute">Version du {__BUILD__}</span>
-        <button className="link" style={{ minHeight: 36 }} onClick={async () => { const v = await checkUpdate(); if (v) applyUpdate(); else setMsg('Tu as déjà la dernière version.') }}>Vérifier</button>
+        <span className="mute">{natif ? `App ${natif.version()}, contenu du` : 'Version du'} {__BUILD__}</span>
+        {!natif && <button className="link" style={{ minHeight: 36 }} onClick={async () => { const v = await checkUpdate(); if (v) applyUpdate(); else setMsg('Tu as déjà la dernière version.') }}>Vérifier</button>}
       </div>
+      {natif && <p className="small ink2" style={{ margin: 0 }}>Cette app n'a pas accès à Internet. Pour la mettre à jour, installe le nouveau fichier APK par-dessus : tes données restent.</p>}
 
-      <h2>Installer l'app</h2>
-      <p className="small ink2" style={{ margin: 0 }}>Dans Chrome sur Android : menu ⋮ › <b>Ajouter à l'écran d'accueil</b> › Installer. L'app s'ouvre alors en plein écran et marche sans réseau.</p>
+      {!natif && <><h2>Installer l'app</h2>
+      <p className="small ink2" style={{ margin: 0 }}>Dans Chrome sur Android : menu ⋮ › <b>Ajouter à l'écran d'accueil</b> › Installer. L'app s'ouvre alors en plein écran et marche sans réseau.</p></>}
     </div>
   )
 }

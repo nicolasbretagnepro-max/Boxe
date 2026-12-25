@@ -1,4 +1,5 @@
 import { addDays, today } from './dates'
+import { natif } from '../natif'
 import { defaultState, type AppState, type GesteProgress } from './state'
 
 const KEY = 'boxe-app-v1'
@@ -60,7 +61,8 @@ export function normalize(raw: unknown): AppState {
 export function load(): AppState {
   let s: string | null = null
   try {
-    s = localStorage.getItem(KEY)
+    // Android : la copie de l'app est écrite tout de suite, le navigateur interne attend quelques secondes
+    s = natif?.reprend() || localStorage.getItem(KEY)
     if (!s) return defaultState()
     const raw = JSON.parse(s)
     if (!(raw?.conv >= 2) && !localStorage.getItem(AVANT)) localStorage.setItem(AVANT, s)
@@ -77,6 +79,7 @@ export const avantConversion = (): string | null => {
 }
 
 export function save(state: AppState) {
+  natif?.garde(JSON.stringify(state))
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
@@ -98,10 +101,12 @@ export async function askPersist(): Promise<boolean> {
 export const exportFile = (state: AppState) => telecharge(JSON.stringify(state, null, 2), 'boxe-sauvegarde')
 
 export function telecharge(texte: string, nom: string) {
+  const fichier = `${nom}-${new Date().toISOString().slice(0, 10)}.json`
+  if (natif) { natif.enregistre(fichier, texte); return }
   const blob = new Blob([texte], { type: 'application/json' })
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = `${nom}-${new Date().toISOString().slice(0, 10)}.json`
+  a.download = fichier
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }

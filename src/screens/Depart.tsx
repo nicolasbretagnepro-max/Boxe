@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { today } from '../logic/dates'
 import { sessionFor } from '../logic/plan'
 import { notionOf } from '../logic/pratique'
+import { natif } from '../natif'
+import { importFile } from '../logic/storage'
 import { attendMedecin, type Niveau, type Settings } from '../logic/state'
 import { go, useStore } from '../store'
 import { Icon } from '../ui/common'
@@ -25,7 +27,8 @@ const FIN = QUESTIONS.length
 
 /** Première ouverture : 5 questions, toutes facultatives. Modifiable ensuite dans les réglages. */
 export default function Depart() {
-  const { state, update } = useStore()
+  const { state, update, replace } = useStore()
+  const [msg, setMsg] = useState('')
   const premier = !state.settings.depart
   const [k, setK] = useState(0)
   /** réponses choisies pendant ce passage : une question passée garde le réglage d'avant */
@@ -47,6 +50,10 @@ export default function Depart() {
     go(vers)
   }
   const plan = sessionFor(futur, today())
+  const restaure = async (f?: File) => {
+    if (!f) return
+    try { replace(await importFile(f)); go('today') } catch { setMsg("Ce fichier n'est pas une sauvegarde de l'app.") }
+  }
 
   // cœur ou malaise : l'accueil affiche l'avis médical à la place de la séance
   const passe = () => (k === FIN - 1 && attendMedecin(futur) ? enregistre('today') : suite())
@@ -115,6 +122,12 @@ export default function Depart() {
       <div className="col" style={{ gap: 10 }}>{corps[k]}</div>
       {continuer && <button className="btn big" onClick={passe}>Continuer</button>}
       {k === 0 && premier && <button className="btn ghost" onClick={() => setK(FIN)}>Passer toutes les questions</button>}
+      {/* app Android autonome : elle part de zéro, la progression du site s'y reprend avec une sauvegarde */}
+      {k === 0 && premier && natif && <label className="btn ghost filebtn">
+        Reprendre ma progression
+        <input type="file" accept="application/json,.json" className="sr" onChange={e => { restaure(e.target.files?.[0]); e.target.value = '' }} />
+      </label>}
+      {k === 0 && premier && natif && <p className="xs mute" style={{ margin: 0 }} role="status">{msg || "Avec le fichier de sauvegarde exporté depuis l'ancienne app : Réglages › Exporter une sauvegarde."}</p>}
     </div>
   )
 }

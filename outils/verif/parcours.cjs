@@ -8,7 +8,10 @@ const racine = path.join(__dirname, '../..')
 let pw
 try { pw = require('playwright') } catch { pw = require(path.join(execSync('npm root -g').toString().trim(), 'playwright')) }
 
-const PORT = 4321, URL = `http://127.0.0.1:${PORT}/`
+/** npm run verif:android : joue le contenu de l'APK, avec un faux pont Android et sans réseau ni voix de navigateur, comme dans l'app */
+const ANDROID = process.argv.includes('--android')
+const SEUL = process.argv.slice(2).find(x => !x.startsWith('--'))
+const PORT = ANDROID ? 4322 : 4321, URL = `http://127.0.0.1:${PORT}/`
 /** problème → écrans touchés */
 const ERREURS = new Map()
 let ecrans = 0, exos = 0
@@ -74,6 +77,19 @@ async function controle(p, ou) {
 /** Réglages d'un boxeur en club, équipé, avec les notes de Claude : ce que l'app supposait avant le questionnaire */
 const NICO = { depart: true, club: true, clubDays: [4], carnet: true, corde: true, halteres: true, doux: false, pompes: 1 }
 
+/** Le téléphone vu par le contenu : les fonctions de Pont (Accueil.java), et ce qui manque à l'écran web d'Android */
+const faux = () => {
+  delete window.speechSynthesis; delete window.SpeechSynthesisUtterance
+  Object.defineProperty(navigator, 'wakeLock', { value: undefined }); Object.defineProperty(navigator, 'serviceWorker', { value: undefined })
+  window.__tel = { allume: false, fichiers: [] }
+  window.BoxeNatif = {
+    version: () => '2.0', dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
+    // les essais écrivent leurs données dans le navigateur : la copie ne sert que dans l'essai « android »
+    garde: s => { if (sessionStorage.copie) sessionStorage.copie = s }, reprend: () => sessionStorage.copie || '',
+    enregistre: (nom, texte) => __tel.fichiers.push([nom, texte]),
+  }
+}
+
 /** neuf = true : première ouverture, sans réponse au questionnaire */
 async function page(b, etat = {}, vue = { width: 390, height: 844 }) {
   const c = await b.newContext({ viewport: vue, locale: 'fr-FR', permissions: ['camera'], colorScheme: etat.clair ? 'light' : 'dark' })
@@ -81,8 +97,12 @@ async function page(b, etat = {}, vue = { width: 390, height: 844 }) {
   p.setDefaultTimeout(5000)
   p.on('pageerror', e => ko('erreur', e.message))
   p.on('console', m => { if (m.type() === 'error') ko('console', m.text().slice(0, 160)) })
+  if (ANDROID) {
+    await c.route(u => u.hostname !== '127.0.0.1', r => { ko('réseau', 'l’app appelle ' + r.request().url()); r.abort() })
+    await p.addInitScript(faux)
+  }
   await p.addInitScript(() => {
-    window.__dit = []; speechSynthesis.speak = u => window.__dit.push(u.text)
+    window.__dit = []; if (window.BoxeNatif) BoxeNatif.dis = t => window.__dit.push(t); else speechSynthesis.speak = u => window.__dit.push(u.text)
     // horloge accélérée : on avance le temps au lieu d'attendre
     window.__avance = 0; const o = performance.now.bind(performance); performance.now = () => o() + window.__avance
   })
@@ -485,11 +505,13 @@ const essais = {
   /* Sans réseau dès la deuxième ouverture : l'app s'ouvre et une séance se joue */
   async horsligne(b) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(5000)
-    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600)
-    await c.setOffline(true); await p.reload(); await p.waitForTimeout(500)
+    await p.goto(URL)
+    // l'APK n'a jamais de réseau : ses fichiers sont servis par l'app, sans mise en cache
+    if (!ANDROID) { await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600); await c.setOffline(true) }
+    await p.reload(); await p.waitForTimeout(500)
     if (!await y(p, 'text=Tu as déjà boxé')) return ko('hors ligne', 'page blanche sans réseau après une seule ouverture')
     await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1'] || '{"v":1,"conv":2}'); e.settings = { ...e.settings, depart: true }; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload()
-    await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, 'séance hors ligne', false)
+    await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, ANDROID ? 'séance de l’APK' : 'séance hors ligne', false)
     if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau'); await c.close()
   },
   /* Lecteur à trois vues, et les 6 niveaux ouverts */
@@ -505,15 +527,66 @@ const essais = {
       await p.waitForTimeout(100); await controle(p, 'progrès, tout ouvert'); await p.context().close()
     }
   },
+  /* App Android : sauvegarde, voix, écran allumé, bouton Retour. Sur le site, rien de tout ça ne doit apparaître. */
+  async android(b) {
+    if (!ANDROID) {
+      const p = await page(b, { neuf: true })
+      if (await y(p, 'text=Reprendre ma progression')) ko('android', 'le site propose la reprise réservée à l’APK')
+      await va(p, 'reglages'); if (!await y(p, 'text=Installer l\'app') || !await y(p, 'text=Vérifier')) ko('android', 'réglages du site incomplets')
+      return p.context().close()
+    }
+    const retour = p => p.evaluate(() => boxeRetour()).then(async r => { await p.waitForTimeout(150); return r })
+    const h = p => p.evaluate(() => location.hash)
+    const p = await page(b, { neuf: true }), fichier = e => ({ name: 'boxe-sauvegarde.json', mimeType: 'application/octet-stream', buffer: Buffer.from(e) })
+    // questions : Retour revient à la question d'avant, puis sort de l'app
+    await controle(p, 'APK, première question'); await p.click('button:text-is("Passer")'); await p.waitForTimeout(60)
+    if (!await retour(p) || !await y(p, 'text=Tu as déjà boxé ?')) ko('android', 'Retour ne revient pas à la question d’avant')
+    if (await retour(p)) ko('android', 'Retour ne quitte pas l’app à la première question')
+    // reprendre sa progression
+    await p.setInputFiles('.filebtn input', fichier('bonjour')); await p.waitForTimeout(100)
+    if (!await y(p, "text=n'est pas une sauvegarde")) ko('android', 'mauvais fichier accepté sans message')
+    const moi = { v: 1, conv: 2, settings: { ...NICO, voice: true, snd: true }, sessions: [{ id: 'a', date: hier, seanceId: 1, minutes: 30, completed: true, reps: {} }], seances: {}, gestes: {}, club: [], sparring: {} }
+    await p.setInputFiles('.filebtn input', fichier(JSON.stringify(moi))); await p.waitForTimeout(200)
+    if (!await y(p, 'text=Démarrer') || (await p.etat()).sessions.length !== 1) ko('android', 'la progression n’est pas reprise')
+    await controle(p, 'APK, accueil repris')
+    // réglages : textes de l'app, export
+    await va(p, 'reglages'); await controle(p, 'APK, réglages')
+    const txt = await p.locator('.wrap').innerText()
+    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.0/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
+    await p.click('text=Exporter une sauvegarde')
+    const f = await p.evaluate(() => __tel.fichiers[0])
+    if (!f || !/^boxe-sauvegarde-.*\.json$/.test(f[0]) || JSON.parse(f[1]).sessions.length !== 1) ko('android', 'export incomplet')
+    if (!await retour(p) || await h(p) === '#/reglages') ko('android', 'Retour ne ferme pas les réglages')
+    // séance : voix et écran allumé, puis tout s'arrête en sortant
+    await va(p, 'today'); await p.click('text=Démarrer'); await p.waitForTimeout(150)
+    for (let i = 0; i < 6 && !await p.evaluate(() => __tel.allume); i++) await pas(p, 120)
+    if (!await p.evaluate(() => __tel.allume)) ko('android', 'l’écran peut s’éteindre pendant l’effort')
+    if (!await p.evaluate(() => __dit.length)) ko('android', 'aucune annonce vocale')
+    if (await y(p, '[aria-label="Agrandir la vidéo"]')) {
+      await p.click('[aria-label="Agrandir la vidéo"]'); await p.waitForTimeout(80)
+      if (!await retour(p) || await y(p, '.demo-stage.grand') || await h(p) !== '#/play') ko('android', 'Retour quitte la séance au lieu de réduire la vidéo')
+    } else ko('android', 'pas de vidéo à agrandir')
+    await retour(p); if (await h(p) === '#/play') ko('android', 'Retour ne sort pas de la séance')
+    if (await p.evaluate(() => __tel.allume)) ko('android', 'l’écran reste allumé après la séance')
+    // l'app fermée trop vite : le navigateur n'a rien écrit, la copie du téléphone suffit
+    const avant = await p.etat()
+    await p.evaluate(e => { sessionStorage.copie = JSON.stringify(e); localStorage.clear() }, avant); await p.goto('about:blank'); await p.goto(URL); await p.waitForTimeout(200)
+    if (!await y(p, 'text=Reprendre') && !await y(p, 'text=Démarrer')) ko('android', 'données perdues après une fermeture brutale')
+    if ((await p.etat()).sessions.length !== 1) ko('android', 'copie du téléphone non relue')
+    await p.context().close()
+  },
 }
 
+// les icônes de l'onglet et de l'écran d'accueil n'existent que sur le site
+if (ANDROID) delete essais.icones
+
 ;(async () => {
-  const srv = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: racine })
+  const srv = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', ...(ANDROID ? ['--outDir', 'dist-android'] : []), '--host', '127.0.0.1'], { cwd: racine })
   await new Promise((ok, non) => { srv.stdout.on('data', d => /Local/.test(d) && ok()); srv.on('exit', () => non(Error('le serveur local ne démarre pas'))) })
   const b = await pw.chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
-  await Promise.all(Object.entries(essais).filter(([k]) => !process.argv[2] || k === process.argv[2]).map(async ([k, f]) => { try { await f(b); console.log('✓', k) } catch (e) { ko(k, e.message.split('\n')[0]) } }))
+  await Promise.all(Object.entries(essais).filter(([k]) => !SEUL || k === SEUL).map(async ([k, f]) => { try { await f(b); console.log('✓', k) } catch (e) { ko(k, e.message.split('\n')[0]) } }))
   srv.removeAllListeners('exit'); await b.close(); srv.kill()
-  if (!process.argv[2] && !exos) ko('exercices', 'aucune vidéo d’exercice ouverte')
+  if (!SEUL && !exos) ko('exercices', 'aucune vidéo d’exercice ouverte')
   console.log(`${ecrans} écrans contrôlés, ${ERREURS.size} problème(s)`)
   for (const [quoi, ou] of ERREURS) { const l = [...new Set(ou)]; console.log(` ✗ ${quoi} (${l.length}) : ${l.slice(0, 5).join(' ; ')}`) }
   process.exit(ERREURS.size ? 1 : 0)

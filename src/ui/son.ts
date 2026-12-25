@@ -1,3 +1,5 @@
+import { natif } from '../natif'
+
 /** Sons, voix et écran allumé pendant l'effort */
 let ac: AudioContext | null = null
 export const audio = () => {
@@ -20,6 +22,7 @@ export function beep(on: boolean, f: number, d: number, n = 1) {
 }
 export function say(on: boolean, t: string) {
   if (!on) return
+  if (natif) { natif.dis(t); return }
   try {
     speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(t)
@@ -27,9 +30,10 @@ export function say(on: boolean, t: string) {
     speechSynthesis.speak(u)
   } catch { /* ignore */ }
 }
-export const hush = () => { try { speechSynthesis.cancel() } catch { /* pas de voix */ } }
+export const hush = () => { if (natif) { natif.tais(); return } try { speechSynthesis.cancel() } catch { /* pas de voix */ } }
 let lock: WakeLockSentinel | null = null
 export async function wake(on: boolean) {
+  if (natif) { natif.ecranAllume(on); return }
   try {
     if (on && !lock) {
       const l = await navigator.wakeLock.request('screen')

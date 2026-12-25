@@ -1,6 +1,7 @@
 /.gradle
 /build
 /app/build
+/autonome/build
 local.properties
 *.jks
 *.keystore
