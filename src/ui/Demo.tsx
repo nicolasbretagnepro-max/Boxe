@@ -59,7 +59,7 @@ export default function Demo({ g, video, children, note, lent, liste, titre, onC
         </button>
         <button className="demo-big" aria-label={onClose ? 'Fermer la vidéo' : grand ? 'Réduire la vidéo' : 'Agrandir la vidéo'} onClick={() => (onClose ? onClose() : setGrand(!grand))}>{grand ? <>{Icon.left}{onClose ? 'Fermer' : 'Réduire'}</> : Icon.expand}</button>
         <div className="demo-bts">
-          {cadre && <button className="demo-slow" onClick={() => setVue((vue + 1) % VUES.length)}>Vue : {vue === 1 && v.vues === 'mains' ? 'mains' : VUES[vue]}</button>}
+          {cadre && <button className="demo-slow" onClick={() => setVue((vue + 1) % VUES.length)}>Vue : {vue === 1 && typeof v.vues === 'string' ? v.vues : VUES[vue]}</button>}
           <button className="demo-slow" aria-pressed={slow} onClick={() => setSlow(!slow)}>Ralenti</button>
         </div>
         {titre && <p className="demo-titre">{titre}</p>}
