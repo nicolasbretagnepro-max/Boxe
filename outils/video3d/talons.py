@@ -12,4 +12,5 @@ def pied(P,s,u):
 def raw(t):
     g=BRAS(t); P=dict(DEB,pz=Z0+.040+z_(t),plf=5.,tlf=6.,hpitch=8.,cx=CX(t),cy=-.012,pel=3.*g,tho=-3.*g,pll=1.5*g,tll=-1.*g,lcp=12.,rcp=12.,lce=6.,rce=6.,lw=(.125,.215,-.130+.012*g),rw=(-.125,.215,-.130-.012*g),le=(.35,.2,-1),re=(-.35,.2,-1),lb=(.8,.6,.1),rb=(-.8,.6,.1))
     pied(P,'l',t); pied(P,'r',t-T); return P
+AN,PI=colle(raw,AN,PI,TA,T2)
 def pose(t): return resoutl(raw(t))

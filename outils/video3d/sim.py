@@ -2,7 +2,8 @@
 MIROIR=(a,b) dans un geste : pause au point bas. Le short se simule en deux fois, de debout vers cette pause (l'aller, puis le retour à l'envers),
 et on passe de l'un à l'autre pendant la pause : sinon le tissu remonté sur les cuisses reste froissé une fois debout.
 DEBOUT=s dans un geste : le boxeur part de debout et prend sa position de départ en s secondes, avec un sol sous lui. Sans cela, un short calculé directement
-sur un corps très plié (assis) commence dans le ventre et les cuisses, puis tombe du mauvais côté."""
+sur un corps très plié (assis) commence dans le ventre et les cuisses, puis tombe du mauvais côté.
+VENTRE=1 dans un geste : hanches pliées à plus de 80°, le ventre ne pince plus le tissu."""
 import sys,time,os; from scene import *; import importlib
 cl=sys.argv[1]; clip=importlib.import_module(cl); FPS=150; WARM=.7; TAIL=.35; SENS=sys.argv[2] if len(sys.argv)>2 else ''; MI=getattr(clip,'MIROIR',None)
 if MI and not SENS:
@@ -31,6 +32,11 @@ def pc2(path,frames):
 sc=reset(); sc.render.fps=FPS; sc.frame_start=1; sc.frame_end=n; sc.gravity=(0,0,-9.81)
 bp=C['parts']['body']; sh=C['parts']['shorts']
 bodyV={k:skin(o,'body') for k,o in poses.items()}; shV={k:skin(o,'shorts') for k,o in poses.items()}
+if getattr(clip,'VENTRE',0):   # hanches très pliées : le ventre du collisionneur se creuse avec la flexion (0 à 80°, tout à 120°), sinon il pince le tissu contre la cuisse et le fait passer à travers
+    r=bp['v']; lis=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); w_=lis((r[:,2]-.90)/.07)*lis((.02-r[:,1])/.06)*(np.abs(r[:,0])<.24); C['parts']['creux']=dict(bp,v=r+np.c_[0*w_,w_*.11,0*w_])
+    for k,o in poses.items():
+        H_=(o['hipL']+o['hipR'])/2; T_=(o['SL']+o['SR'])/2-H_; K_=o['knL']-o['hipL']; f_=180-np.degrees(np.arccos(np.clip(T_@K_/np.linalg.norm(T_)/np.linalg.norm(K_),-1,1))); p_=float(lis((f_-80)/40))
+        if p_>0: bodyV[k]=bodyV[k]*(1-p_)+skin(o,'creux')*p_
 # collisionneur : bassin et cuisses seulement
 zr=bp['v'][:,2]; keep=(zr>.45)&(zr<1.25)&(np.abs(bp['v'][:,0])<.36); m=-np.ones(len(zr),int); m[keep]=np.arange(keep.sum())
 bf=[[m[i] for i in f] for f in bp['f'] if all(keep[i] for i in f)]
