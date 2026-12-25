@@ -197,6 +197,21 @@ const essais = {
     const n = []; for (const m of [20, 30, 45]) { await va(p, `apercu/${m}/${jour}/6`); await controle(p, `aperçu ${m} min`); n.push(await y(p, '.steprow')) }
     if (!(n[0] <= n[1] && n[1] < n[2])) ko('avancer', 'la version longue n’ajoute rien : ' + n.join())
   },
+  /* L'icône : chaque fichier annoncé existe, à la taille annoncée ; iPhone et Android reçoivent un carré plein */
+  async icones(b) {
+    const p = await page(b)
+    const l = await p.evaluate(async () => {
+      const m = await (await fetch(document.querySelector('[rel=manifest]').href)).json()
+      const f = [...m.icons.map(i => ({ src: i.src, t: +i.sizes.split('x')[0], plein: i.purpose === 'maskable' })), { src: document.querySelector('[rel=icon]').getAttribute('href'), t: 96 }, { src: document.querySelector('[rel=apple-touch-icon]').getAttribute('href'), t: 180, plein: true }]
+      return Promise.all(f.map(async x => {
+        const i = new Image(); i.src = x.src; await i.decode().catch(() => {})
+        const c = new OffscreenCanvas(1, 1).getContext('2d'); if (i.naturalWidth) c.drawImage(i, 0, 0)
+        return { ...x, w: i.naturalWidth, h: i.naturalHeight, coin: c.getImageData(0, 0, 1, 1).data[3] }
+      }))
+    })
+    if (l.length !== 5) ko('icônes', `${l.length} icônes au lieu de 5`)
+    for (const x of l) if (x.w !== x.t || x.h !== x.t || (x.coin === 255) !== !!x.plein) ko('icônes', `${x.src} : ${x.w} × ${x.h}, coin ${x.coin}`)
+  },
   /* Chaque fiche, ses onglets, et ses 5 minutes */
   async gestes(b) {
     const p = await page(b, {}, { width: 360, height: 640 })
