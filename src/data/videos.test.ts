@@ -44,7 +44,8 @@ test('chaque geste, chaque notion et chaque séance a sa vidéo', () => {
 })
 
 /** Début du round → l'enchaînement qu'il annonce : la vidéo doit montrer celui-là, pas seulement le coup du jour */
-const NOMME: [RegExp, string][] = [[/^1-2-3-4/, 'c1234'], [/^(Jab ou )?3-4/, 'c34'], [/^Uppercut, (puis )?crochet/, 'c632'], [/^Jab, puis crochet/, 'c13'], [/^Jab, direct au corps/, 'c12corps'], [/^1-2, puis au corps/, 'c123corps'], [/^Corps, puis tête, lentement/, 'c33']]
+const NOMME: [RegExp, string][] = [[/^1-2-3-4/, 'c1234'], [/^(Jab ou )?3-4/, 'c34'], [/^Uppercut, (puis )?crochet/, 'c632'], [/^Jab, puis crochet/, 'c13'], [/^Jab, direct au corps/, 'c12corps'], [/^1-2, puis au corps/, 'c123corps'], [/^Corps, puis tête, lentement/, 'c33'],
+  [/^Corps, puis tête$/, 'jabct'], [/^Jab au corps, direct/, 'jabc2'], [/^Direct au corps, crochet/, 'c23corps'], [/^Bloque, puis au corps/, 'bloc3c'], [/^Bloque, puis uppercut/, 'bloc5'], [/^Bloque, puis crochet/, 'bloc3'], [/^Esquive, puis au corps/, 'int3c'], [/^Dessous, puis crochet arrière/, 'roll4'], [/^Dessous, uppercut droit/, 'roll6']]
 test('un round qui nomme un enchaînement montre cet enchaînement', () => {
   for (const [r, k] of NOMME) {
     const l = SEANCES.flatMap(s => [...s.geste.rounds, ...s.suite.rounds]).filter(x => r.test(x.mot))
