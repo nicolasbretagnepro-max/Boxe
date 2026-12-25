@@ -42,9 +42,10 @@ hz=A('head')[:,2]; r('la tête reste à la même hauteur (cm)',(np.ptp(hz)*100).
 for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
     PP=(ty[1] if len(ty)>1 else getattr(m,'PIEDP','r'))+'fh'; ty=ty[0] if ty else 'D'; corps_='B' in ty; ty=ty[0]
     court=i_ in getattr(m,'COURT',[])
+    dx_=((O[at(imp)]['ballL']+O[at(imp)]['ballR'])-(O[0]['ballL']+O[0]['ballR']))[0]/2   # pas de côté : l'adversaire imaginaire est toujours en face
     o=O[at(imp)]; P=R[at(imp)][0]; X='R' if S=='L' else 'L'; F=A('fist'+S); v=np.linalg.norm(np.gradient(F,.01,axis=0),axis=1); tag=f"coup {S} à {imp}"
     z=o['fist'+S][2]; e_=o['elb'+S]
-    if ty=='D': r(tag+' : bras tendu (°)',round(e_),(100<=e_<=150) if court else 162<=e_<=175); r(tag+' : poing sur la ligne du milieu (cm)',(o['fist'+S][0]*100).round(1),abs(o['fist'+S][0])<.10)
+    if ty=='D': r(tag+' : bras tendu (°)',round(e_),(100<=e_<=150) if court else 162<=e_<=175); r(tag+' : poing sur la ligne du milieu (cm)',((o['fist'+S][0]-dx_)*100).round(1),abs(o['fist'+S][0]-dx_)<.10)
     else:
         r(tag+' : coude plié (°)',round(e_),(64 if ty=='U' else 70)<=e_<=112); f_=o['W'+S]-o['E'+S]; f_=f_/np.linalg.norm(f_); inc=np.degrees(np.arcsin(f_[2]))
         if ty=='C': r(tag+' : avant-bras à plat (°)',round(inc),abs(inc)<(28 if corps_ else 14)); r(tag+' : coude sous le poing (cm)',((z-o['E'+S][2])*100).round(1),-6<(z-o['E'+S][2])*100<(24 if corps_ else 11))
@@ -56,7 +57,7 @@ for i_,(t0,imp,S,*ty) in enumerate(m.COUPS):
         else: q_=np.linalg.norm((f_-tete(a_))[:2])*100; r(tag+' : du poing à son visage (cm)',round(float(q_),1),11<q_<18)
         g_=[degagement(AD(t_),m.pose(t_)[1]) for t_ in np.arange(imp-.12,imp+.061,.02)]; q_=min(min(v['gantG'],v['gantD']) for v in g_); r(tag+' : passe entre ses gants (cm, négatif = contact)',round(float(q_),1),q_>-1)
     if ty!='D':
-        if not(AD and m.COUPS): r(tag+' : poing face à la cible (cm)',(o['fist'+S][0]*100).round(1),abs(o['fist'+S][0])<(.14 if corps_ else .075))
+        if not(AD and m.COUPS): r(tag+' : poing face à la cible (cm)',((o['fist'+S][0]-dx_)*100).round(1),abs(o['fist'+S][0]-dx_)<(.14 if corps_ else .075))
         lar=np.abs(np.array([(Rz(-R[k_][0].get('A',0))@(O[k_]['W'+S]-O[k_]['head']))[0] for k_ in range(at(t0),at(imp)+1)])).max(); r(tag+' : détour du poignet sur le côté (cm)',(lar*100).round(1),lar<.33)
     if ty!='U': r(tag+' : hauteur du poing (m)',z.round(2),(1.00<z<1.26) if corps_ else 1.50<z<1.64)
     else: r(tag+' : hauteur du poing (m)',z.round(2),(1.02<z<1.24) if corps_ else 1.44<z<1.66)
@@ -74,8 +75,11 @@ if getattr(m,'adv',None):
     from duo import degagement
     g_=[(degagement(m.adv(t_),o_) if 0 else degagement(o_,m.adv(t_)),t_) for t_,o_ in zip(ts[::2],O[::2])]; k_=min(g_,key=lambda q:q[0]['tete']); r('son coup passe à côté de la tête (cm, instant)',(round(float(k_[0]['tete']),1),float(k_[1])),k_[0]['tete']>1)
     if getattr(m,'EPAULE',0):   # touche épaule : son gant glisse sur l'épaule gauche, sans s'enfoncer
-        from motion import skin; g=[(np.linalg.norm(skin(o_,'body')-m.adv(t_)['fistR'],axis=1).min()*100-7.5,t_) for t_,o_ in zip(ts,O) if abs(t_-m.IMP)<.09]; e_=min(g); r('son gant touche mon épaule (cm)',(round(float(e_[0]),1),round(float(e_[1]),2)),-1.5<e_[0]<1); r('durée de la glissade sur mon épaule (s)',round(sum(x<1.8 for x,_ in g)*.01,2),sum(x<1.8 for x,_ in g)>=5)
+        from motion import skin; g=[(np.linalg.norm(skin(o_,'body')-m.adv(t_)['fistR'],axis=1).min()*100-7.5,t_) for t_,o_ in zip(ts,O) if abs(t_-getattr(m,'T_EPAULE',m.IMP))<.09]; e_=min(g); r('son gant touche mon épaule (cm)',(round(float(e_[0]),1),round(float(e_[1]),2)),-1.5<e_[0]<1); r('durée de la glissade sur mon épaule (s)',round(sum(x<1.8 for x,_ in g)*.01,2),sum(x<1.8 for x,_ in g)>=5)
     ct=getattr(m,'CONTACT',None); k_=min(g_,key=lambda q:min(q[0]['gantG'],q[0]['gantD'])); q_=float(min(k_[0]['gantG'],k_[0]['gantD'])); r('son bras contre mes gants (cm, négatif = contact'+(' voulu' if ct else '')+')',(round(q_,1),float(k_[1])),(-3<q_<2) if ct else q_>-1)
 if getattr(m,'TOUCHE',None):   # parade : mon gant touche vraiment le sien, du début à la fin de la tape
     a_,b_,t0_,t1_=m.TOUCHE; g=[np.linalg.norm(o_['fist'+a_]-m.adv(t_)['fist'+b_])*100 for t_,o_ in zip(ts,O) if t0_-1e-6<=t_<=t1_+1e-6]; r('mon gant touche le sien (cm entre les centres, 14 = contact)',(round(min(g),1),round(max(g),1)),12.5<min(g) and max(g)<15.5)
+if getattr(m,'COUDE',None):   # blocage du corps : son gant s'arrête sur mon coude ou mon avant-bras (12 cm entre le centre du gant et l'axe du bras = contact), jamais dans les côtes
+    from duo import seg; a_,b_,t0_,t1_=m.COUDE; I_=[(t_,o_) for t_,o_ in zip(ts,O) if t0_-.06<=t_<=t1_+1e-6]; g=[seg(m.adv(t_)['fist'+b_],o_['E'+a_],o_['W'+a_])*100 for t_,o_ in I_ if t_>=t0_-1e-6]; r('son gant sur mon coude (cm, 12 = contact)',(round(min(g),1),round(max(g),1)),10.8<min(g) and max(g)<13.5)
+    W_=B['w']; tr=np.where(sum(W_[:,i] for i,n in enumerate(names) if n.startswith(('spine','pelvis','breast')))>.6)[0]; p_=min(np.linalg.norm(skin(o_,'body')[tr]-m.adv(t_)['fist'+b_],axis=1).min() for t_,o_ in I_[::2])*100; r('son gant ne touche pas les côtes (cm)',round(float(p_),1),p_>7.5)
 print(c,'->',bad,'alerte(s)')

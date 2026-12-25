@@ -5,7 +5,7 @@ U=K({0:0,.20:0,1.0:1,1.20:1,2.35:0,END:0}); VERT=[(.20,.80,('piedR','cuisseR')),
 def raw(t):
     u=float(U(t)); g=lambda a,b:a+(b-a)*u
     return dict(DEB,lfx=.225,rfx=-.225,lfa=g(2.,-14.),rfa=g(20.,-30.),rfh=g(.004,.085),lfh=g(.045,.004),pz=g(Z0-.060,Z0-.135),plf=g(3,13),tlf=g(3,24),tll=g(3,-5),pel=g(22,-34),tho=g(42,-52),hyaw=g(28,-40),hpitch=g(-2,18),cx=g(-.055,.060),cy=g(.080,.070),lcp=8.,rcp=8.,lce=g(10,0),rce=g(10,0),_u=u)
-_M=lambda u:(np.array([-.235,-.175,1.595])*(1-u)+np.array([.285,-.090,.850])*u+np.array([.03,-.20,.02])*np.sin(np.pi*u))
+_M=lambda u:(np.array([-.300,-.120,1.720])*(1-u)+np.array([.285,-.090,.850])*u+np.array([.03,-.20,.02])*np.sin(np.pi*u))
 def pose(t):
     P=raw(t); u=P.pop('_u'); c=_M(u); a=np.radians(-34+80*u)      # axe de l'haltère : suit les épaules
     ax=nz(np.array([np.cos(a),np.sin(a),.0])); d=nz(np.array([-.32+.55*u,-.80,.70-1.35*u])); d=nz(d-ax*(d@ax))
