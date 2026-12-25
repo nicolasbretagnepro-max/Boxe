@@ -60,3 +60,7 @@ Les angles viennent d'extraits d'études et de guides d'entraîneurs, pas d'une 
 ## Reflet au sol
 
 Sous certains angles, la lampe violette se reflète dans le sol et fait une lueur claire au bord de l'image (gestes avec adversaire). `final.py` la retire tout seul : `halo.py` calcule le sol vide avec et sans cette lampe (moins d'une minute, une fois par geste), `sansreflet.py` enlève l'écart aux seuls pixels du sol.
+
+## Un adversaire qui bouge
+
+`adversaire(..., reel=pas_adv((pied, début, fin, recul), …))` lui fait faire un vrai pas dans le temps du geste (recul > 0 : il s'éloigne). Pour deux coups adverses, écrire un petit module (`adv34.py`, `advroul.py`) avec `rejoue`, qui arrête un coup sur un gant puis le ramène par le même chemin. Dans les deux cas, mettre `ADVSIM=1` dans le geste : `filmF.py` simule alors son short sur son mouvement entier.
