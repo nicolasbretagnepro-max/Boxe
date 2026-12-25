@@ -37,6 +37,7 @@ Python 3.13 avec `bpy==5.3.1 numpy scipy scikit-image pillow`, plus `ffmpeg`. La
 - `motion.py` : moteur (appuis fixes, équilibre, jambes, buste, bras). `hook.py` : le geste, en courbes de temps. `fit.py` : règle le bras pour que le poing suive l'arc voulu (réécrit `hook.py`).
 - `audit.py`, `vit.py`, `controle.py` : mesures (talon, pivot, bassin, buste, coude, vitesse du poing, contacts, pieds qui glissent).
 - `prev.py` : planches rapides, avant tout rendu long.
+- `mains_croix.py <geste> <t…>` : pour un geste où les mains nues se touchent, mesure si elles se traversent (1 à 2 mm = contact ; au-delà, reprendre la prise).
 - `sim.py hook` → `sim_hook.pkl` : tissu du short (environ 1 min). À relancer dès que `hook.py` ou `char.py` change.
 - `lookA.py` (ring réaliste), `lookB.py` (décryptage, retenu), `lookC.py` (planche illustrée), `lookV.py` (déclinaisons du décryptage : V1 boxeur réel, V2 studio clair) ; `film.py` : les montages. `lookW.py` et `stillW.py` : ambiances futuriste (F), rétro (R), naturelle (N) en images fixes, par exemple `python stillW.py R .42,.654 1.5 24`.
 
