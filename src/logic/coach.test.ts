@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ALL, MIN } from './fixtures'
-import { LEVELS, SEANCES } from '../data/seances'
+import { gestesDe, LEVELS, SEANCES } from '../data/seances'
 import { NOTIONS } from '../data/notions'
 import { GESTES, GRADED, MOTS } from '../data/gestes'
 import { ANNONCES } from '../data/annonces'
@@ -38,8 +38,8 @@ describe('dates', () => {
 
 describe('contenu', () => {
   const rounds = (s: (typeof SEANCES)[number]) => [...s.prepa, ...s.geste.rounds, ...s.suite.rounds, ...s.shadow.rounds]
-  it('16 séances, une seule structure : 2 rounds légers, 6 situations, 3 pour aller plus loin, 4 de shadow', () => {
-    expect(SEANCES).toHaveLength(16)
+  it('24 séances, une seule structure : 2 rounds légers, 6 situations, 3 pour aller plus loin, 4 de shadow', () => {
+    expect(SEANCES).toHaveLength(24)
     for (const s of SEANCES) {
       expect([s.prepa.length, s.geste.rounds.length, s.suite.rounds.length, s.shadow.rounds.length], s.sub).toEqual([2, 6, 3, 4])
       for (const g of [...s.focus, s.suite.g]) { expect(GESTES[g], g).toBeTruthy(); expect(GRADED, g).toContain(g) }
@@ -80,10 +80,19 @@ describe('contenu', () => {
     for (const id of [5, 6, 13, 4]) expect(dit(id)).not.toMatch(/crochet|esquive|uppercut|dessous/i)
     expect(dit(5)).not.toMatch(/1-2/)
   })
+  it('niveau 6 : une intention par séance, jamais un geste jamais vu avant, sauf le 1-6-3-2', () => {
+    const vus = LEVELS.slice(0, 5).flatMap(l => l.gestes)
+    for (const s of SEANCES) {
+      expect(!!s.intention, s.sub).toBe(LEVELS[5].seances.includes(s.id))
+      if (s.intention) for (const g of gestesDe(s)) if (g !== 'c1632') expect(vus, `${s.sub} ${g}`).toContain(g)
+      const b = buildSession(s, { minutes: 30, priority: null, noLegs: false }).map(x => x.b)
+      expect(b.includes('La situation du jour'), s.sub).toBe(!!s.intention)
+    }
+  })
   it('chaque séance appartient à un seul niveau, et chaque geste d\'un niveau se suit', () => {
     expect(LEVELS).toHaveLength(6)
     const ids = LEVELS.flatMap(l => l.seances)
-    expect(new Set(ids).size).toBe(16)
+    expect(new Set(ids).size).toBe(24)
     expect(ids).toEqual(SEANCES.map(s => s.id))
     const gestes = LEVELS.flatMap(l => l.gestes)
     expect(new Set(gestes).size).toBe(gestes.length)
@@ -364,7 +373,7 @@ describe('les cinq blocs d\'une séance', () => {
   })
   it('six situations en 30 minutes, cinq en 20, et le shadow garde son round libre', () => {
     for (const s of ALL) for (const minutes of MIN) for (const priority of [null, p]) {
-      const steps = buildSession(s, { minutes, priority, noLegs: false }), geste = steps.find(x => x.b === 'Le geste du jour')!, sh = steps.find(x => x.pk === 'situation')!
+      const steps = buildSession(s, { minutes, priority, noLegs: false }), geste = steps.find(x => x.pk === 'repeter')!, sh = steps.find(x => x.pk === 'situation')!
       expect(geste.n).toBe(minutes === 20 ? 5 : 6)
       expect(sh.n).toBe(minutes === 20 ? 2 : priority ? 3 : 4)
       expect(sh.rounds!.at(-1)!.mot).toMatch(/^Libre/)
@@ -416,11 +425,17 @@ describe('les cinq blocs d\'une séance', () => {
 
 describe('fin du niveau et entretien', () => {
   const done = () => { const s = defaultState(); for (const q of SEANCES) s.seances[q.id] = 'ok'; return s }
+  it('un geste à revoir ramène sa séance, jamais celle d’une intention, qui tournerait en boucle', () => {
+    const s = defaultState()
+    s.seances = Object.fromEntries(SEANCES.map(q => [q.id, 'ok' as const]))
+    s.gestes = { c1632: { status: 'learning' }, jabrec: { status: 'learning' } }
+    expect(nextSeance(s).intention).toBeUndefined()
+  })
   it('fait tourner toutes les séances', () => {
     const s = done()
     const vues: number[] = []
     let d = '2027-03-01'
-    for (let k = 0; k < 16; k++) { const q = nextSeance(s); vues.push(q.id); s.sessions.push(sess(d, { seanceId: q.id })); d = addDays(d, 3) }
+    for (let k = 0; k < SEANCES.length; k++) { const q = nextSeance(s); vues.push(q.id); s.sessions.push(sess(d, { seanceId: q.id })); d = addDays(d, 3) }
     expect(vues).toEqual(SEANCES.map(q => q.id))
     expect(nextSeance(s).id).toBe(1)
   })
