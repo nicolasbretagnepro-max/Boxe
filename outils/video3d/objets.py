@@ -15,7 +15,7 @@ def objets(sc,clip):
         H['hal']=[[tube(sc,f'barre{i}',2,.014,B_,6)]+[tube(sc,f'disque{i}{k}',2,.046,N,10) for k in(0,1)]+[tube(sc,f'lisere{i}{k}',2,.0475,F,10) for k in(0,1)] for i in range(len(q['halteres']))]
     if 'chaise' in q:   # assise, quatre pieds et dossier sur le côté
         x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; av_=-1 if not av or q['chaise'][4]>0 else 1;   # 5e valeur : 1 dossier devant, -1 dossier derrière
-        N=neon('chaise',(.05,.045,.11),0); F=neon('liseretC',(.10,.95,.80),1.2)
+        N=neon('chaise',(.20,.165,.46),.16); F=neon('liseretC',(.10,.95,.80),1.2)   # violet de la grille, un peu éclairé : en noir, on ne voyait que le liseré
         def boite(nom,c,d,m,b=.012):
             bpy.ops.mesh.primitive_cube_add(size=1,location=c); e=bpy.context.object; e.name=nom; e.scale=d; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); w=e.modifiers.new('b','BEVEL'); w.width=b; w.segments=3; e.data.materials.append(m)
             for f in e.data.polygons: f.use_smooth=True

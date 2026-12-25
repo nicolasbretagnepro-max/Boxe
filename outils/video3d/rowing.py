@@ -1,6 +1,6 @@
 """Rowing à un bras : genou et main sur une chaise, dos plat, le coude monte le long du corps, l'haltère vient à la hanche."""
 from gym import *; mains('_gauche')
-END=2.6; LIBRE=1; TENDUS=[(0,'L'),(.6,'L'),(1.2,'L')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.05; AZ=-62; RALENTI=1.; FENETRE=(0,END); HA=.45; CH=(.130,-.02,HA,.43)
+END=2.6; LIBRE=1; EMPREINTES='R'; TENDUS=[(0,'L'),(.6,'L'),(1.2,'L')]; SOL=1; CONTACT=1; COUPS=[]; MAIN='R'; IMP=1.05; AZ=-62; RALENTI=1.; FENETRE=(0,END); HA=.45; CH=(.130,-.02,HA,.43)
 U=K({0:0,.20:0,.95:1,1.20:1,2.25:0,END:0}); VERT=[(.20,1.20,('brasR','epauleR','buste')),(1.25,2.20,('brasR','buste'))]
 FD=Rx(128.); GM=repere((-.05,-1,-.10),(0,-.1,1)); S0=None
 def raw(t):
