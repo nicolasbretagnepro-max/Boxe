@@ -18,7 +18,8 @@ TITRES={'garde':('Garde',''),'pas':('Pas avant,|pas arrière',''),'lateral':('Pa
  'trot':('Petit trot',''),'squatjabs':('Squat,|deux jabs','11'),'sautsjabs':('Jumping|jacks','11'),'pasjabs':('Pas de côté,|deux jabs',''),'assisjabs':('Assis,|jabs légers',''),'pompeslentes':('Pompe lente',''),
  'burpee':('Burpee',''),'pompes':('Pompes',''),'pompeschaise':('Pompes|sur chaise',''),'planche':('Planche',''),'haute':('Planche haute',''),'laterale':('Planche latérale',''),'rowing':('Rowing',''),'woodchop':('Woodchop',''),'fente':('Fente arrière',''),'goblet':('Goblet squat',''),'pont':('Pont',''),
  'contre2':('Esquive à droite,|direct','2'),'contre3':('Esquive à gauche,|crochet','3'),'esquive_int':('Esquive|intérieure',''),'carre':('Le carré',''),
- 'marche':('Marche active',''),'poignets':('Poignets',''),'respire':('Respiration',''),'etirepaules':('Étirement|de l’épaule',''),'etirhanches':('Étirement|de la hanche',''),'etirmollets':('Étirement|du mollet',''),
+ 'marche':('Marche active',''),'poignets':('Poignets',''),'respire':('Respiration',''),'etirepaules':('Étirement|de l’épaule',''),'etirhanches':('Étirement|de la hanche',''),'etirmollets':('Étirement|du mollet',''),'cou':('Cou,|en douceur',''),'roulepaules':('Petits cercles|d’épaules',''),'chasses':('Pas chassés',''),
+ 'etiravantbras':('Étirement|des avant-bras',''),'etirpoitrine':('Étirement|de la poitrine',''),'etirischios':('Étirement arrière|des cuisses',''),
  'corps2':('Direct|au corps','2'),'demisquat':('Demi-squat',''),'chaisemur':('Chaise|contre le mur',''),'planchecourte':('Planche courte',''),'serviette':('Tirage|de serviette',''),'marcherapide':('Marche rapide',''),'marcheavar':('Marche avant,|arrière','')}
 police=lambda n:ImageFont.truetype(f'{ICI}/titre.ttf',n)
 class Titre:

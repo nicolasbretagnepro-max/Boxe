@@ -100,3 +100,9 @@ flexion flexion .74
 oblique oblique .46
 c12cote c12-cote 1.42
 shadow shadow 3.05
+cou cou 1.1
+roulepaules cercles-epaules .8
+chasses pas-chasses .3
+etiravantbras etirement-avant-bras 2.0
+etirpoitrine etirement-poitrine 2.8
+etirischios etirement-cuisses 2.8
