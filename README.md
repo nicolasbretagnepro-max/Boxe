@@ -55,6 +55,7 @@ gradle :app:testReleaseUnitTest  # ouvre l'app sur Android 7, 11, 14 et 16 simul
 gradle :app:assembleRelease      # app/build/outputs/apk/release/app-release.apk
 ```
 
+- L'icône se refait avec `python icone.py` dans `outils/video3d` : site et app Android d'un coup.
 - La clé de signature n'est jamais dans le dépôt. Sans elle, impossible de mettre à jour une APK déjà installée : il faut la désinstaller. Pour une nouvelle version, augmente `versionCode`.
 - Pour masquer la barre d'adresse, `android/assetlinks.json` doit être servi à `https://nicolasbretagnepro-max.github.io/.well-known/assetlinks.json`, donc depuis un dépôt `nicolasbretagnepro-max.github.io` (avec un fichier `.nojekyll`).
 
