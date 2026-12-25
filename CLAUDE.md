@@ -26,6 +26,9 @@ Si un point est ambigu (côté de l'esquive, main utilisée), demande avant d'é
 - Se filmer est une option (`#/filmer`), jamais une étape.
 - Rien n'est verrouillé, rien ne culpabilise : pas de série ni d'objectif à tenir, seulement les pratiques du mois.
 - Un mouvement d'échauffement, de renfo ou d'étirement dure de 25 à 45 secondes, a son propre chrono et ne se compte pas ; « change de … à la moitié » dans sa consigne fait parler la voix au bon moment. Pas deux fois le même mouvement dans le cardio sans corde.
+- La fiche de séance (`#/apercu`) dit ce qu'on va faire, en images, dans « Au programme ». Pas de graphique ni de note d'effort.
+- Rappels (`src/logic/rappels.ts`, app Android seulement) : coupés au départ, un seul par séance, jamais de relance, rien si la séance est faite, rien les jours de club pour les jours habituels. Aucun texte qui presse ou qui compte les absences. Le site, sans serveur, n'en propose pas et le dit.
+- Une vibration a un sens : légère au toucher d'un bouton d'action, nette au départ, au changement de mouvement et à la fin. Elle passe par `vibre()` ou `touche()` (`src/ui/son.ts`), qui suivent le réglage.
 - Un exercice physique ajouté dans `src/data/physique.ts` a sa règle (gênes, matériel, intensité) dans `REGLES`.
 - Un champ ajouté à l'état a une valeur par défaut, et les anciennes données passent par `convertir` (`src/logic/storage.ts`).
 

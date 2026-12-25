@@ -4,7 +4,7 @@ import { natif } from '../natif'
 import { useStore } from '../store'
 import { Jours } from './Profil'
 
-const QUAND: [Rappel['quand'], string][] = [['pile', "À l'heure"], ['avant', '30 min avant'], ['veille', 'La veille, 19 h']]
+const QUAND: [Rappel['quand'], string][] = [['pile', "À l'heure"], ['avant', '30 min avant'], ['veille', 'La veille']]
 
 /** Notifications autorisées par le téléphone ? Suit la réponse à la demande, et un changement fait dans ses réglages */
 function usePermis(): boolean {
@@ -24,7 +24,7 @@ export function Permis() {
   return (
     <div className="card hl tight small col" style={{ gap: 8 }} role="status">
       <span><b>Ton téléphone bloque les notifications de l'app.</b> Sans elles, aucun rappel ne s'affiche.</span>
-      <button className="btn sm" onClick={() => natif?.autorise?.(true)}>Autoriser les notifications</button>
+      <button className="btn ghost sm" onClick={() => natif?.autorise?.(true)}>Autoriser les notifications</button>
     </div>
   )
 }
@@ -75,7 +75,7 @@ export function ReglageRappels({ club }: { club: boolean }) {
       {r.mode !== 'non' && <>
         <span style={{ fontWeight: 600 }}>Quand te prévenir</span>
         <Quand />
-        <span className="small mute">{r.mode === 'jours' && !r.jours.length ? 'Choisis au moins un jour.' : `Un seul rappel par séance, sans relance. Rien si ta séance est déjà faite${r.mode === 'jours' ? `${club ? ', ni les jours de club' : ''}. Au bout d'un mois sans ouvrir l'app, les rappels s'arrêtent` : ''}.`}</span>
+        <span className="small mute">{r.mode === 'jours' && !r.jours.length ? 'Choisis au moins un jour.' : `${r.quand === 'veille' ? 'La veille à 19 h. ' : ''}Un seul rappel par séance, sans relance. Rien si ta séance est déjà faite${r.mode === 'jours' ? `${club ? ', ni les jours de club' : ''}. Au bout d'un mois sans ouvrir l'app, les rappels s'arrêtent` : ''}.`}</span>
       </>}
     </div>
   )

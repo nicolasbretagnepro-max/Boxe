@@ -70,6 +70,8 @@ cd android && gradle :autonome:testReleaseUnitTest :autonome:assembleRelease
 ```
 
 - `src/natif.ts` est le pont : voix, écran allumé, sauvegarde, bouton Retour. Sur le site, `natif` est absent et rien ne change.
+- Rappels : `src/logic/rappels.ts` calcule la liste (un mois), `Rappels.java` la garde, règle une alarme inexacte sur le prochain et l'affiche ; `Reveil.java` reçoit l'alarme, les boutons de la notification et le redémarrage du téléphone.
+- `Voix.java` demande à la musique d'une autre app de baisser pendant une phrase.
 - Une nouvelle séance, une vidéo ou une note de club n'arrive dans cette app qu'avec une nouvelle APK : augmente `versionCode`, reconstruis, installe par-dessus.
 - Ne change jamais `Contenu.HOTE` ni `applicationId` : les données y sont attachées.
 

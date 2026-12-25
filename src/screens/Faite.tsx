@@ -86,7 +86,7 @@ function Rdv({ t, minutes }: { t: string; minutes: number }) {
           </button>
         ))}
       </div>
-      <label className="row between field" style={{ flexDirection: 'row' }}><span style={{ fontWeight: 600 }}>Heure <span className="mute" style={{ fontWeight: 400 }}>(facultatif)</span></span>
+      <label className="row between field" style={{ flexDirection: 'row' }}><span style={{ fontWeight: 600 }}>Heure{!avec && <span className="mute" style={{ fontWeight: 400 }}> (facultatif)</span>}</span>
         <input type="time" value={h} onChange={e => setH(e.target.value)} style={{ width: 'auto' }} />
       </label>
       {rappelsPossibles && (rappel.mode === 'jours'

@@ -96,6 +96,9 @@ const faux = () => {
     // les essais écrivent leurs données dans le navigateur : la copie ne sert que dans l'essai « android »
     garde: s => { if (sessionStorage.copie) sessionStorage.copie = s }, reprend: () => sessionStorage.copie || '',
     enregistre: (nom, texte) => __tel.fichiers.push([nom, texte]),
+    touche() { __tel.touche = (__tel.touche || 0) + 1 }, rappels: s => { __tel.rappels = JSON.parse(s) },
+    reports: () => { const r = sessionStorage.reports || ''; sessionStorage.removeItem('reports'); return r },
+    notifiable: () => !!sessionStorage.permis, autorise: o => { __tel.demandes = [...(__tel.demandes || []), o] },
   }
 }
 
@@ -230,7 +233,7 @@ const essais = {
     await p.click('text=Passer à la séance suivante'); await p.waitForTimeout(100); await controle(p, 'accueil, séance suivante')
     if ((await p.etat()).seances[2] !== 'ok' || await y(p, 'text=Passer à la séance suivante')) ko('avancer', 'le passage à la suite ne marche pas')
     // les trois durées annoncent bien plus ou moins d'étapes
-    const n = []; for (const m of [20, 30, 45]) { await va(p, `apercu/${m}/${jour}/6`); await controle(p, `aperçu ${m} min`); n.push(await y(p, '.steprow')) }
+    const n = []; for (const m of [20, 30, 45]) { await va(p, `apercu/${m}/${jour}/6`); await controle(p, `aperçu ${m} min`); n.push(await y(p, '.prog-etape')) }
     if (!(n[0] <= n[1] && n[1] < n[2])) ko('avancer', 'la version longue n’ajoute rien : ' + n.join())
   },
   /* L'icône : chaque fichier annoncé existe, à la taille annoncée ; iPhone et Android reçoivent un carré plein */
@@ -554,7 +557,7 @@ const essais = {
     if (un === deux || !(await dit()).startsWith(deux.slice(0, 6))) ko('mouvements', 'le mouvement suivant ne s’enchaîne pas, ou la voix ne le dit pas')
     await p.click('.s-suite'); await p.waitForTimeout(260)
     if (await mot() === deux || await chrono() < 29) ko('mouvements', 'le bouton suivant ne passe pas au mouvement d’après')
-    if (!await y(p, 'text=/^Ensuite : /')) ko('mouvements', 'la suite n’est pas annoncée')
+    if (!await y(p, 'text=/^Ensuite\\s: /')) ko('mouvements', 'la suite n’est pas annoncée')
     // un mouvement à deux côtés
     for (let i = 0; i < 20 && !/change de/.test(await p.locator('.sess').innerText().catch(() => '')); i++) await pas(p, 260)
     while (!await y(p, '.sess.effort')) await pas(p, 260)
@@ -596,6 +599,92 @@ const essais = {
       await p.waitForTimeout(100); await controle(p, 'progrès, tout ouvert'); await p.context().close()
     }
   },
+  /* La fiche de séance : « Au programme », dont les durées font le total, et chaque mouvement en image */
+  async fiche(b) {
+    const ids = [1, 2, 3, 5, 6, 13, 4, 9, 10, 14, 7, 11, 12, 15, 16, 101, 103, 104, 105, 106, 201, 202, 203, 204]
+    await Promise.all([[390, 844, 0], [360, 640, 1]].map(async ([width, height, reste]) => {
+      const p = await page(b, {}, { width, height })
+      for (const [k, id] of ids.entries()) for (const m of [20, 30, 45]) {
+        if ((k + m / 5) % 2 !== reste && m !== 30) continue
+        const ou = `fiche ${id} (${m} min)`
+        await va(p, `apercu/${m}/${jour}/${id}`)
+        const l = await p.evaluate(() => ({
+          total: parseInt(document.querySelector('.reperes .num').innerText), blocs: [...document.querySelectorAll('.prog summary > .num')].map(e => parseInt(e.innerText)),
+          ouverts: [...document.querySelectorAll('.prog details[open] summary b')].map(e => e.innerText), sans: [...document.querySelectorAll('.prog-etape')].filter(e => e.querySelector('.vigs li:not(:has(img))')).length,
+          titre: (r => r.right <= innerWidth - 8 && r.left >= 8)(document.querySelector('.af-haut h1').getBoundingClientRect()),
+        }))
+        if (l.blocs.length < 5) ko(ou, 'des étapes manquent au programme')
+        // les pauses entre deux blocs et l'arrondi : quatre minutes d'écart au plus
+        if (Math.abs(l.blocs.reduce((a, x) => a + x, 0) - l.total) > 4) ko(ou, `les durées du programme (${l.blocs.join(' + ')}) ne font pas le total (${l.total})`)
+        if (l.ouverts.length !== 1 || !/du jour$/.test(l.ouverts[0])) ko(ou, 'le geste du jour n’est pas ouvert au départ')
+        if (l.sans) ko(ou, 'un mouvement n’a pas d’image')
+        if (!l.titre) ko(ou, 'titre hors du cadre')
+        await p.evaluate(() => document.querySelectorAll('.prog details').forEach(e => { e.open = true })); await controle(p, ou + ', tout ouvert')
+      }
+      // un mouvement se touche, la vidéo s'ouvre et se ferme au même endroit
+      await p.locator('.vigs button').first().click(); await p.waitForSelector('.demo-stage.grand video'); await controle(p, 'fiche, vidéo')
+      await p.click('[aria-label="Fermer la vidéo"]'); if (await y(p, '.demo-stage.grand')) ko('fiche', 'la vidéo ne se ferme pas')
+      await p.locator('.vigs button').nth(1).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(60); if (await y(p, '.demo-stage.grand')) ko('fiche', 'Échap ne ferme pas la vidéo')
+      // la corde change la fiche tout de suite ; une date passée ouvre la séance d'aujourd'hui
+      await p.click('.segm >> text=Avec corde'); await p.waitForTimeout(60); if (!/Corde/.test(await p.locator('.reperes').innerText())) ko('fiche', 'la corde n’est pas annoncée dans le matériel')
+      await va(p, `apercu/30/${hier}`); if (!await y(p, 'text=Commencer la séance')) ko('fiche', 'le lien d’hier ne permet pas de commencer')
+      await p.click('[aria-label="Retour"]'); await p.waitForTimeout(100); await p.context().close()
+    }))
+  },
+  /* Vibrations : légère au toucher, nette pendant l'effort, et le réglage les coupe vraiment */
+  async vibrations(b) {
+    const p = await page(b, { anime: true })
+    const lis = () => p.evaluate(() => window.__tel ? [__tel.touche || 0, __tel.vibre || 0] : [__vib.filter(x => x === 12).length, __vib.filter(x => x !== 12).length])
+    const init = () => p.evaluate(() => { if (window.__tel) { __tel.touche = __tel.vibre = 0 } else { window.__vib = []; navigator.vibrate = x => { __vib.push(x); return true } } })
+    const attendu = async (mode, leger, net) => {
+      await p.evaluate(m => { const s = JSON.parse(localStorage['boxe-app-v1']); s.settings.vib = m; delete s.pos; localStorage['boxe-app-v1'] = JSON.stringify(s) }, mode)
+      await va(p, 'today'); await p.reload(); await p.waitForTimeout(150); await init()
+      await p.click('text=Démarrer'); await p.waitForTimeout(150); const [l] = await lis()
+      if (!!l !== leger) ko('vibrations', `« ${mode} » : au toucher, ${l} vibration`)
+      await p.click('button:text-is("Commencer")'); await p.waitForTimeout(250); const [, un] = await lis()
+      await p.evaluate(() => { __avance += 31000 }); await p.waitForTimeout(300); const [, deux] = await lis()
+      if ((un > 0) !== net || (deux > un) !== net) ko('vibrations', `« ${mode} » : départ ${un}, puis changement de mouvement ${deux}`)
+      await p.evaluate(() => { __avance = 0 })
+    }
+    await attendu('tout', true, true); await attendu('seance', false, true); await attendu('non', false, false)
+    await va(p, 'reglages'); await init(); await p.click('.segm >> text=En séance'); await p.waitForTimeout(60); await controle(p, 'réglages, vibrations')
+    if ((await lis())[1] !== 1 || (await p.etat()).settings.vib !== 'seance') ko('vibrations', 'le choix ne se fait pas sentir, ou n’est pas gardé')
+    await p.click('.segm >> text=Aucune'); if ((await lis())[1] !== 1) ko('vibrations', '« Aucune » vibre'); await p.context().close()
+  },
+  /* Rappels : dans l'app Android seulement. Un seul par séance, reporté depuis la notification, et l'autorisation demandée au bon moment */
+  async rappels(b) {
+    const log = { id: 'a', date: jour, seanceId: 1, minutes: 30, completed: true, reps: {} }
+    if (!ANDROID) {
+      const p = await page(b, { sessions: [log] }); if (!await y(p, "text=L'app n'envoie pas de notification") || await y(p, '[role=switch]')) ko('rappels', 'le site propose un rappel qu’il ne peut pas tenir')
+      await va(p, 'reglages'); if (await y(p, 'h2:text-is("Rappels")')) ko('rappels', 'réglage des rappels visible sur le site'); return p.context().close()
+    }
+    await Promise.all([{ width: 390, height: 844 }, { width: 360, height: 640 }].map(async vue => {
+      const p = await page(b, { sessions: [log] }, vue), liste = () => p.evaluate(() => __tel.rappels), txt = () => p.locator('main').innerText().then(x => x.replace(/\s+/g, ' '))
+      if ((await liste()).length || await p.evaluate(() => __tel.demandes)) ko('rappels', 'un rappel ou une demande sans rien avoir choisi')
+      await controle(p, 'accueil, tu reviens quand')
+      await p.click('[role=switch]'); await p.waitForTimeout(80); await controle(p, 'rappel activé, notifications bloquées')
+      if ((await p.evaluate(() => __tel.demandes)).join() !== 'false' || !await y(p, 'text=Autoriser les notifications')) ko('rappels', 'autorisation non demandée au moment d’activer')
+      await p.click('text=Autoriser les notifications'); if ((await p.evaluate(() => __tel.demandes)).join() !== 'false,true') ko('rappels', 'le bouton n’ouvre pas les réglages')
+      await p.evaluate(() => { sessionStorage.permis = 1; dispatchEvent(new Event('boxe-permis')) }); await p.waitForTimeout(60); if (await y(p, 'text=Autoriser les notifications')) ko('rappels', 'le message reste après l’accord')
+      if (await p.locator('input[type=time]').inputValue() !== '18:30' || !/Un seul rappel, \S+ à 18 h\./.test(await txt())) ko('rappels', 'l’heure proposée ou la phrase est fausse')
+      await p.click('.segm >> text=/^La veille/'); await p.waitForTimeout(60); if (!/Un seul rappel, \S+ à 19 h\./.test(await txt())) ko('rappels', 'la veille : phrase fausse')
+      await p.click("text=À l'heure"); await p.click('.btn:has-text("Noter")'); await p.waitForTimeout(120); await controle(p, 'rendez-vous noté, avec rappel')
+      let l = await liste(); const s = await p.etat()
+      if (l.length !== 1 || l[0].id !== s.rdv.date || new Date(l[0].at).getHours() !== 18 || !/Rappel : /.test(await txt())) ko('rappels', 'la séance notée n’est pas programmée : ' + JSON.stringify(l))
+      // « Plutôt demain » dans la notification, l'app étant restée ouverte derrière
+      const r = l[0].report; await p.evaluate(x => { sessionStorage.reports = JSON.stringify([x]); document.dispatchEvent(new Event('visibilitychange')) }, { de: l[0].id, vers: r.alerte.id, time: r.time }); await p.waitForTimeout(150)
+      l = await liste(); if ((await p.etat()).rdv.date !== r.alerte.id || l.length !== 1 || l[0].id !== r.alerte.id) ko('rappels', 'le report choisi dans la notification est perdu')
+      // jours habituels
+      await va(p, 'reglages'); await p.click('.choix:has-text("Mes jours habituels")'); await p.waitForTimeout(60); await controle(p, 'réglages, rappels')
+      if (!/Choisis au moins un jour/.test(await txt())) ko('rappels', 'aucun jour choisi, et rien ne le dit')
+      const jours = p.locator('.pick:text-is("Mar"), .pick:text-is("Dim")'); for (let k = await jours.count() - 2; k < await jours.count(); k++) await jours.nth(k).click()
+      await p.waitForTimeout(80); await controle(p, 'réglages, jours habituels'); l = await liste()
+      if (l.length < 7 || new Set(l.map(x => x.id)).size !== l.length || l.some(x => x.at < Date.now() || !x.titre || !x.texte || !x.img)) ko('rappels', 'jours habituels mal programmés : ' + l.map(x => x.id).join())
+      await p.click('.choix:has-text("Aucun rappel")'); await p.waitForTimeout(80); if ((await liste()).length) ko('rappels', '« Aucun rappel » en laisse')
+      // une notification ouvre la fiche, et on peut commencer
+      await va(p, `apercu/30/${jour}`); if (!await y(p, 'text=Commencer la séance')) ko('rappels', '« Voir la séance » ne permet pas de commencer'); await p.context().close()
+    }))
+  },
   /* App Android : sauvegarde, voix, écran allumé, bouton Retour. Sur le site, rien de tout ça ne doit apparaître. */
   async android(b) {
     if (!ANDROID) {
@@ -621,7 +710,7 @@ const essais = {
     // réglages : textes de l'app, export
     await va(p, 'reglages'); await controle(p, 'APK, réglages')
     const txt = await p.locator('.wrap').innerText()
-    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.1/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
+    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.2/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
     await p.click('text=Exporter une sauvegarde')
     const f = await p.evaluate(() => __tel.fichiers[0])
     if (!f || !/^boxe-sauvegarde-.*\.json$/.test(f[0]) || JSON.parse(f[1]).sessions.length !== 1) ko('android', 'export incomplet')
