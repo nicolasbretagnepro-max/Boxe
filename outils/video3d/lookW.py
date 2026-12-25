@@ -68,5 +68,5 @@ def buildW(sc,clipname,clip,k):
             br=[n for n in nt.nodes if n.type=='TEX_BRICK'][0]; nt.links.new(br.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=float(os.environ.get('GRILLE',.30))
     for p in('body','boots','sole'): attr_rest(F.o[p],C['parts'][p]['v'])
     attr_rest(F.sh,subdiv_rest(C['parts']['shorts']['v'],C['parts']['shorts']['f'],0,0)); o0=clip.pose(0)[1]
-    for S in 'LR': ribbon('empreinte'+S,sole_outline(S,o0),.009,trace)
+    for S in getattr(clip,'EMPREINTES','LR'): ribbon('empreinte'+S,sole_outline(S,o0),.009,trace)   # EMPREINTES='R' : l'autre pied ne touche jamais le sol
     return F
