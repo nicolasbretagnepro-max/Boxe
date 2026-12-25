@@ -42,3 +42,13 @@ test('chaque geste, chaque notion et chaque séance a sa vidéo', () => {
   const cles = [...Object.keys(GESTES).filter(k => k !== 'shadow' && k !== 'test'), ...NOTIONS.map(n => n.key), ...SEANCES.flatMap(gestesDe)]
   expect([...new Set(cles)].filter(k => !videosOf(k).length)).toEqual([])
 })
+
+/** Début du round → l'enchaînement qu'il annonce : la vidéo doit montrer celui-là, pas seulement le coup du jour */
+const NOMME: [RegExp, string][] = [[/^1-2-3-4/, 'c1234'], [/^(Jab ou )?3-4/, 'c34'], [/^Uppercut, (puis )?crochet/, 'c632'], [/^Jab, puis crochet/, 'c13'], [/^Jab, direct au corps/, 'c12corps'], [/^1-2, puis au corps/, 'c123corps'], [/^Corps, puis tête, lentement/, 'c33']]
+test('un round qui nomme un enchaînement montre cet enchaînement', () => {
+  for (const [r, k] of NOMME) {
+    const l = SEANCES.flatMap(s => [...s.geste.rounds, ...s.suite.rounds]).filter(x => r.test(x.mot))
+    expect(l.length, k).toBeGreaterThan(0)
+    for (const x of l) expect(x.demo, x.mot).toBe(k)
+  }
+})
