@@ -16,6 +16,7 @@ import Douleur, { BoutonMal } from '../ui/Douleur'
 import { audio, beep, hush, say, wake } from '../ui/son'
 import { exoDe, videosOf } from '../data/videos'
 import Exos from '../ui/Exos'
+import Exemple from '../ui/Exemple'
 
 type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'done'
 
@@ -322,6 +323,7 @@ export default function Player() {
     {!repos && round && <div className="s-count"><b>{p.n > 1 ? 'Premier round : ' : ''}{round.mot}.</b> {round.txt}</div>}
     {(p.g === 'corde' || p.g === 'cardio') && <ChoixCorde />}
     {p.g === 'renfo' && p.list.some(x => x.startsWith('Pompes')) && <div className="s-count col" style={{ gap: 8 }}><b>Tes pompes</b><ChoixPompes /></div>}
+    {shadow && !repos && <Exemple />}
     {shadow && aDesAnnonces(p) && !repos && (
       <div className="s-count col" style={{ gap: 12 }}>
         <div><b>Annonces :</b> l'app dit ce que fait ton adversaire, ou le coup à lancer. Réagis, puis reviens en garde.{p.rounds && ' Au dernier round, elle se tait : à toi de choisir.'}</div>
