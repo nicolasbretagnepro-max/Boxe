@@ -141,15 +141,31 @@ public class RappelsTest {
     }
 
     @Config(sdk = {34, 36})
-    @Test public void demandeLeDroitUneFoisPuisOuvreLesReglages() {
+    @Test public void demandeLeDroitPuisOuvreLesReglages() {
         Accueil a = Robolectric.buildActivity(Accueil.class).setup().get();
-        a.new Pont().autorise(false); shadowOf(Looper.getMainLooper()).idle();
-        assertEquals("android.content.pm.action.REQUEST_PERMISSIONS", shadowOf(a).getNextStartedActivity().getAction());
-        // déjà refusé : activer un rappel ne fait pas sortir de l'app, le bouton « Autoriser » si
-        a.new Pont().autorise(false); shadowOf(Looper.getMainLooper()).idle();
+        String demande = "android.content.pm.action.REQUEST_PERMISSIONS";
+        // fermer la question sans répondre n'est pas un refus : elle se repose la fois suivante
+        for (int k = 0; k < 2; k++) {
+            a.new Pont().autorise(false); shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(demande, shadowOf(a).getNextStartedActivity().getAction());
+        }
+        // Android ne pose plus la question : activer un rappel ne fait pas sortir de l'app, le bouton « Autoriser » si
+        shadowOf(c.getSystemService(NotificationManager.class)).setNotificationsEnabled(false);
+        a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
         assertNull(shadowOf(a).getNextStartedActivity());
         a.new Pont().autorise(true); shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(demande, shadowOf(a).getNextStartedActivity().getAction());
+        a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
         assertEquals(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS, shadowOf(a).getNextStartedActivity().getAction());
+        // premier refus donné à la main, puis second : l'utilisateur vient de répondre, on n'insiste pas
+        org.robolectric.shadows.ShadowPackageManager pm = shadowOf(c.getPackageManager());
+        for (boolean avant : new boolean[] {false, true}) {
+            pm.setShouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS", avant);
+            a.new Pont().autorise(true); shadowOf(Looper.getMainLooper()).idle(); shadowOf(a).getNextStartedActivity();
+            pm.setShouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS", !avant);
+            a.onRequestPermissionsResult(Accueil.NOTIFIER, new String[0], new int[0]);
+            assertNull(shadowOf(a).getNextStartedActivity());
+        }
     }
 
     @Test public void laMusiqueBaissePendantLaVoixPuisRemonte() {

@@ -43,6 +43,9 @@ public class Accueil extends Activity {
     static final int CHOISIR = 1, ENREGISTRER = 2, CAMERA = 3, CAMERA_PUIS_FILMER = 4, NOTIFIER = 5;
     /** l'app est à l'écran : un rappel n'a rien à ajouter */
     static boolean visible;
+    private static final String NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS";
+    /** demande faite par le bouton « Autoriser les notifications », alors qu'aucun premier refus n'est en cours */
+    private boolean versReglages;
 
     WebView page;
     private Voix voix;
@@ -205,7 +208,12 @@ public class Accueil extends Activity {
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] quoi, int[] reponses) {
-        if (code == NOTIFIER) page.evaluateJavascript("dispatchEvent(new Event('boxe-permis'))", null);
+        if (code == NOTIFIER) {
+            page.evaluateJavascript("dispatchEvent(new Event('boxe-permis'))", null);
+            boolean muet = versReglages && !rappels.permis() && !shouldShowRequestPermissionRationale(NOTIFICATIONS);
+            versReglages = false;
+            if (muet) reglagesNotifications();
+        }
         boolean oui = camera();
         if (code == CAMERA && demande != null) {
             if (oui) demande.grant(new String[] {PermissionRequest.RESOURCE_VIDEO_CAPTURE}); else demande.deny();
@@ -218,22 +226,21 @@ public class Accueil extends Activity {
     }
 
     /**
-     * Demande le droit d'afficher les notifications. Après deux refus, Android ne pose plus la question :
-     * on ouvre alors ses réglages, mais seulement si l'utilisateur a touché le bouton prévu pour ça.
+     * Demande le droit d'afficher les notifications. Après deux refus, Android répond « non » sans rien afficher : le bouton
+     * prévu pour autoriser ouvre alors ses réglages. Android ne le dit pas, mais il n'annonce un refus « à expliquer » ni avant
+     * ni après ; on ne se fie pas à la durée de la réponse, qui dépend du téléphone.
      */
     private void demandeNotifications(boolean reglages) {
-        String droit = "android.permission.POST_NOTIFICATIONS";
-        android.content.SharedPreferences p = getPreferences(MODE_PRIVATE);
-        boolean posable = Build.VERSION.SDK_INT >= 33 && checkSelfPermission(droit) != PackageManager.PERMISSION_GRANTED
-            && (!p.getBoolean("demande", false) || shouldShowRequestPermissionRationale(droit));
-        if (posable) {
-            p.edit().putBoolean("demande", true).apply();
-            requestPermissions(new String[] {droit}, NOTIFIER);
-        } else if (reglages) {
-            Intent i = Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
-                : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
-            try { startActivity(i); } catch (ActivityNotFoundException e) { message("Réglages du téléphone, Applications, Boxe 2, Notifications."); }
-        }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            versReglages = reglages && !shouldShowRequestPermissionRationale(NOTIFICATIONS);
+            requestPermissions(new String[] {NOTIFICATIONS}, NOTIFIER);
+        } else if (reglages) reglagesNotifications();
+    }
+
+    private void reglagesNotifications() {
+        Intent i = Build.VERSION.SDK_INT >= 26 ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+            : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+        try { startActivity(i); } catch (ActivityNotFoundException e) { message("Réglages du téléphone, Applications, Boxe 2, Notifications."); }
     }
 
     private void message(String m) { Toast.makeText(this, m, Toast.LENGTH_LONG).show(); }
