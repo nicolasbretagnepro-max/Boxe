@@ -32,6 +32,9 @@ async function controle(p, ou) {
       if (b.height < 36 && !e.closest('.vid')) pb.push(`« ${nom} » trop petit (${Math.round(b.height)} px)`)
       if (e.scrollWidth > e.clientWidth + 2 && e.tagName === 'BUTTON') pb.push(`« ${nom} » : texte coupé`)
     }
+    // la ponctuation ne passe pas seule à la ligne : l'espace qui la précède est insécable
+    const seule = txt.match(/.{0,25} [:;!?»]/)
+    if (seule) pb.push(`« ${seule[0]} » : ponctuation qui peut passer seule à la ligne`)
     // un titre ou un chiffre ne sort pas de sa place : une boîte écrasée laisse le texte dépasser dans la marge
     for (const e of [...document.querySelectorAll('h1, h2, .num')].filter(vu)) {
       const t = document.createRange(); t.selectNodeContents(e)
@@ -270,7 +273,7 @@ const essais = {
     for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
       const p = await page(b, {}, vue), dit = () => p.evaluate(() => __dit.length), passe = async s => { await p.evaluate(x => { __avance += x * 1000 }, s); await p.waitForTimeout(260) }
       await va(p, `apercu/30/${jour}/6`); await p.click('text=Commencer la séance'); await p.waitForTimeout(150)
-      for (let i = 0; i < 60 && !await y(p, 'text=/^Annonces :/'); i++) await pas(p)
+      for (let i = 0; i < 60 && !await y(p, 'text=/^Annonces\\s:/'); i++) await pas(p)
       await controle(p, 'avant le shadow')
       // le premier round se fait sans annonce, le deuxième est guidé
       await pas(p); await passe(20); if (await y(p, '.s-call')) ko('annonces', 'une annonce au premier round'); await pas(p); await pas(p, 150)
@@ -477,7 +480,7 @@ const essais = {
       const vus = []
       for (let i = 0; i < 40 && !await fini(p); i++) {
         await controle(p, 'séance libre, en cours')
-        if (await y(p, '.avec-annonces')) { for (let k = 0; k < 6; k++) { await p.evaluate(() => { __avance += 6000 }); await p.waitForTimeout(230); if (await y(p, '.s-call')) vus.push(await p.locator('.s-call').innerText()) } }
+        if (await y(p, '.avec-annonces')) { for (let k = 0; k < 6; k++) { await p.evaluate(() => { __avance += 6000 }); await p.waitForTimeout(230); if (await y(p, '.s-call')) vus.push((await p.locator('.s-call').innerText()).replace(/\u00a0/g, ' ')) } }
         await pas(p)
         await p.waitForTimeout(80)
       }
