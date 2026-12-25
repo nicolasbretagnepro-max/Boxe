@@ -1,5 +1,5 @@
 // Cache simple : l'app marche sans réseau une fois ouverte une première fois.
-const CACHE = 'boxe-v6'
+const CACHE = 'boxe-v7'
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => {
@@ -35,6 +35,17 @@ self.addEventListener('fetch', e => {
       caches.open(CACHE).then(c => c.put('./index.html', copy))
       return r
     }).catch(() => caches.match('./index.html', { ignoreVary: true })))
+    return
+  }
+  // vignettes : celle du cache s'affiche tout de suite, la nouvelle la remplace pour la fois suivante
+  // (leur nom ne change pas quand la vidéo est refaite)
+  if (url.pathname.endsWith('.jpg')) {
+    const neuve = fetch(req, { cache: 'no-cache' }).then(async r => {
+      if (r.ok) await (await caches.open(CACHE)).put(req, r.clone())
+      return r
+    })
+    e.waitUntil(neuve.catch(() => {}))
+    e.respondWith(caches.match(req, { ignoreVary: true }).then(hit => hit || neuve))
     return
   }
   // fichiers (JS, CSS, polices) : cache d'abord
