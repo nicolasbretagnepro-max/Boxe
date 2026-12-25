@@ -1,12 +1,13 @@
 """Futuriste pour n'importe quel geste : chaque côté du corps peut s'allumer, coup par coup."""
 from lookW import *
-CAN=['piedL','piedR','cuisseL','cuisseR','centre','buste','epauleL','epauleR','brasL','brasR','ventre']   # ventre : la paroi avant seulement, du pubis aux côtes (centre = tout le bassin, fesses comprises)
+CAN=['piedL','piedR','cuisseL','cuisseR','centre','buste','epauleL','epauleR','brasL','brasR','ventre','cou']   # ventre : la paroi avant seulement, du pubis aux côtes (centre = tout le bassin, fesses comprises)
 def canal(n):
     S=n[-1] if n.endswith(('.L','.R')) else ''
     if n.startswith(('foot','toe','lowerleg')): return 'pied'+S
     if n.startswith('upperleg'): return 'cuisse'+S
     if n.startswith(('pelvis','root','spine05','spine04')): return 'centre'
     if n.startswith(('spine03','spine02','spine01','breast')): return 'buste'
+    if n.startswith('neck'): return 'cou'
     if n.startswith(('clavicle','shoulder01')): return 'epaule'+S
     if n.startswith(('upperarm','lowerarm','wrist')): return 'bras'+S
 def poids(part):

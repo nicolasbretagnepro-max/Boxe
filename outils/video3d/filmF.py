@@ -50,6 +50,14 @@ def ajuste(P,L,X,w,h,mx,my,maxi=95):
     for _ in range(4):
         d=(L-P)/np.linalg.norm(L-P); rx=np.cross(d,[0,0,1]); rx/=np.linalg.norm(rx); q=X-P; z=q@d; u,v=q@rx/z,q@np.cross(rx,d)/z; D_=np.linalg.norm(L-P); L=L+rx*(u.max()+u.min())/2*D_+np.cross(rx,d)*(v.max()+v.min())/2*D_
     return tuple(P),tuple(L),float(min(maxi,36/max((u.max()-u.min())/(1-2*mx)*h/w,(v.max()-v.min())/(1-2*my))))
+def haut_(o):
+    """tête, épaules, bras et mains : les points à garder dans un plan rapproché"""
+    if clip.HAUT==2: return np.array([o['pos'][k] for k in o['pos'] if k.startswith(('spine02','spine01','neck','head','clavicle','shoulder','upperarm'))]+[o['EL'],o['ER'],o['pos']['head']+np.array([0,0,.20])])   # HAUT=2 : la tête et les épaules seulement
+    return np.array([o['pos'][k] for k in o['pos'] if k.startswith(('spine03','spine02','spine01','neck','head','clavicle','shoulder','upperarm','lowerarm','wrist'))]+[o['fistL'],o['fistR'],o['WL']+(o['fistL']-o['WL'])*1.45,o['WR']+(o['fistR']-o['WR'])*1.45,o['pos']['head']+np.array([0,0,.20])])
+def cadre_haut(az):
+    """HAUT=1 : les jambes ne bougent pas, l'image se rapproche de la taille à la tête ; la petite vue de gauche montre le même geste de profil"""
+    X=np.concatenate([haut_(clip.pose(t)[1]) for t in np.arange(0,END+.001,.05)]); X=np.concatenate([X,X+[0,0,-.04]]); m=(X.min(0)+X.max(0))/2; q=lambda a:np.array([np.sin(np.radians(a)),-np.cos(np.radians(a)),.05]); p=getattr(clip,'PROFIL',az-68)
+    return dict(corps=ajuste(m+q(az)*5.2,m,X,720,816,.075,.10,170),pieds=ajuste(m+q(p)*4.2,m,X,357,458,.08,.08,170),dessus=None)
 def tenus(o,t):
     """points des objets à garder dans l'image : corde, haltères, chaise"""
     q=clip.objet(o,t) if hasattr(clip,'objet') else {}; R=[q['corde']] if 'corde' in q else []
@@ -65,13 +73,15 @@ def cadre_libre(az):
     if getattr(clip,'BASSIN',0): Y=np.concatenate([np.array([o[k+S] for S in 'LR' for k in('ball','heel','kn','hip')[:5-clip.BASSIN]]) for o in (clip.pose(t)[1] for t in np.arange(0,END+.001,.03))]); Y=np.concatenate([Y,Y.max(0)[None]+[[0,0,.10]]])   # genoux et pieds posés : la petite vue montre les jambes et la bascule du bassin (BASSIN=1) ou les jambes jusqu'aux genoux (BASSIN=2)
     a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
     return dict(corps=ajuste(np.array([m[0],m[1],1.32])+s_*5.4,[m[0],m[1],.95],X,720,816,.07,.055),pieds=ajuste(np.array([n[0],n[1],.62])+s_*2.7,[n[0],n[1],.15],Y,357,458,*([getattr(clip,'MPIEDS',.10)]*2)),dessus=None)
-V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))
+V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_haut(getattr(clip,'AZ',-25)) if getattr(clip,'HAUT',0) else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))
 if getattr(clip,'MAINS',0):   # les pieds ne bougent pas et tout se passe dans les mains : la petite vue de gauche montre un poing et son poignet en gros plan, sur le fond noir
     O_=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; X_=np.concatenate([np.array([o['fistL'],o['WL'],o['WL']*.55+o['EL']*.45]) for o in O_]); X_=np.concatenate([X_+[0,0,z] for z in(-.05,.05)]); m_=(X_.min(0)+X_.max(0))/2; a_=np.radians(clip.MAINS); V['pieds']=ajuste(m_+np.array([np.sin(a_),-np.cos(a_),.18])*2.4,m_,X_,357,458,.17,.10,260)
 if c not in FIXE: V['dessus']=cadre_dessus()
 def adverse(sc,adv):
     """l'adversaire : même corps, plus sombre, gants roses. Son short vient de la simulation de son geste."""
-    import subprocess; from lookW import nacre; from lookA import FighterSim; n=dict(crochet_haut='hook').get(adv.nom,adv.nom)
+    import subprocess; from lookW import nacre; from lookA import FighterSim; n=dict(crochet_haut='hook').get(adv.nom,adv.nom); propre=getattr(clip,'ADVSIM',0)
+    if propre:   # il fait un pas ou deux coups : son short est simulé sur son mouvement entier, dans le temps du geste
+        n='adv_'+c; open(n+'.py','w').write(f'"""L’adversaire de {c}, dans le temps du geste (écrit par filmF.py), pour simuler son short."""\nimport {c} as m\nEND=m.END\ndef pose(t): return {{}},m.adv.brut(m.adv.temps(t),t)\n')
     if not os.path.exists(f'sim_{n}.pkl'): subprocess.run([sys.executable,'-W','ignore','sim.py',n],check=True)
     b=(.115,.085,.20); nu=(.012,.010,.034); g=(.62,.035,.30); M=dict(body=nacre('advC',b,.36,.45),eye=nacre('advO',b),boots=nacre('advB',nu,.25,.5),sole=nacre('advS',(.20,.17,.34),.4),shorts=nacre('advH',nu,.38,.5),gloveL=nacre('advG',g,.28,.5),gloveR=nacre('advD',g,.28,.5),cuff=nacre('advM',(.20,.17,.34),.3),strap=nacre('advT',nu,.3))
     avant=set(sc.objects); E=FighterSim(M,n); neufs=[q for q in sc.objects if q not in avant]; co=bpy.data.collections.get('mannequin')
@@ -79,7 +89,7 @@ def adverse(sc,adv):
         if co and q.name not in co.objects: co.objects.link(q)
     X=np.eye(4); X[:3,:3]=Rz(180); X[:3,3]=adv.T; X=mathutils.Matrix(X.tolist()); gants=set(E.g.values())
     def place_(t):
-        u=adv.temps(t); E.set(adv.brut(u),u)
+        u=adv.temps(t); E.set(adv.brut(u,t),t if propre else u)
         for q in neufs: q.matrix_world=X@q.matrix_world if q in gants else X
     def cache(x):
         for q in neufs: q.hide_render=x

@@ -246,7 +246,7 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .s-feet { position: relative }
 .s-feet i { position: absolute; left: 4px; right: 4px; bottom: 0; height: 22px; border: 3px solid rgba(255,255,255,.75); border-top: 0; border-radius: 0 0 14px 14px }
 .s-panel { position: relative; margin: 0 -20px; background: var(--bg); border-radius: 28px 28px 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px }
-.s-filmclock { font-size: min(28vw, 112px); line-height: .86 }
+.s-filmclock { flex: none; font-size: min(28vw, 112px); line-height: .86 }
 
 /* ---------- Gestes ---------- */
 .search { display: flex; align-items: center; gap: 10px; min-height: 50px; border-radius: 25px; padding: 0 18px; background: var(--card2); color: var(--mute) }
@@ -416,6 +416,7 @@ details.plain summary::after { margin-left: 4px }
 .rev-geste { font-size: min(20vw, 84px); line-height: .95; text-align: center; text-wrap: balance }
 .li { display: flex; align-items: center; gap: 14px; min-height: 68px; border-radius: 18px; background: var(--card); padding: 10px 14px; text-decoration: none; text-align: left; width: 100% }
 .li .s-round { width: 48px; height: 48px }
+button.li { border: 0; color: inherit; font: inherit; cursor: pointer }
 .li b, .li .ink2 { display: block } .li .ink2 { font-size: 15px }
 @media (max-height: 700px) { .gestetxt .etat { margin-top: 2px } }
 .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--ink2) }

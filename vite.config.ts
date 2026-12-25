@@ -30,10 +30,22 @@ const androidAutonome = (): Plugin => ({
   },
 })
 
+// Espace insécable avant « : ; ! ? » » et après « « » dans tous les textes : la ponctuation ne passe jamais seule à la ligne.
+// Dans le code, cet espace vaut un espace ordinaire.
+const insecables = (): Plugin => ({
+  name: 'espaces-insecables',
+  apply: 'build',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!/\/src\/.*\.tsx?$/.test(id) || /\.test\.tsx?$/.test(id)) return
+    return { code: code.replace(/(?<=\S) (?=[:;!?»])/g, '\u00a0').replace(/« /g, '«\u00a0'), map: null }
+  },
+})
+
 // base relative : fonctionne sur GitHub Pages (/Boxe/) comme en local
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), versionFile(), ...(mode === 'android' ? [androidAutonome()] : [])],
+  plugins: [insecables(), react(), versionFile(), ...(mode === 'android' ? [androidAutonome()] : [])],
   build: mode === 'android' ? { outDir: 'dist-android' } : {},
   define: { __BUILD__: JSON.stringify(BUILD) },
   test: { environment: 'jsdom' },

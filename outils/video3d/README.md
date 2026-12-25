@@ -15,6 +15,7 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
     ./brouillon.sh jab           # brouillon gris, à montrer
     python sim.py jab            # tissu du short, 1 à 2 min ; à refaire si le geste change
     python cadre.py jab          # cadrage et allumage, avant le calcul long
+    python titre_avant.py jab    # le titre tient et aucun poing ne passe devant, 30 s ; « frôle » ou une erreur = titre à raccourcir dans titres.py
     python filmF.py jab          # images finales, environ 8 s chacune, reprise possible
     python final.py jab jab .55 ../../public/videos
 
@@ -36,6 +37,7 @@ Python 3.13 avec `bpy==5.3.1 numpy scipy scikit-image pillow`, plus `ffmpeg`. La
 - `motion.py` : moteur (appuis fixes, équilibre, jambes, buste, bras). `hook.py` : le geste, en courbes de temps. `fit.py` : règle le bras pour que le poing suive l'arc voulu (réécrit `hook.py`).
 - `audit.py`, `vit.py`, `controle.py` : mesures (talon, pivot, bassin, buste, coude, vitesse du poing, contacts, pieds qui glissent).
 - `prev.py` : planches rapides, avant tout rendu long.
+- `mains_croix.py <geste> <t…>` : pour un geste où les mains nues se touchent, mesure si elles se traversent (1 à 2 mm = contact ; au-delà, reprendre la prise).
 - `sim.py hook` → `sim_hook.pkl` : tissu du short (environ 1 min). À relancer dès que `hook.py` ou `char.py` change.
 - `lookA.py` (ring réaliste), `lookB.py` (décryptage, retenu), `lookC.py` (planche illustrée), `lookV.py` (déclinaisons du décryptage : V1 boxeur réel, V2 studio clair) ; `film.py` : les montages. `lookW.py` et `stillW.py` : ambiances futuriste (F), rétro (R), naturelle (N) en images fixes, par exemple `python stillW.py R .42,.654 1.5 24`.
 
@@ -58,3 +60,7 @@ Les angles viennent d'extraits d'études et de guides d'entraîneurs, pas d'une 
 ## Reflet au sol
 
 Sous certains angles, la lampe violette se reflète dans le sol et fait une lueur claire au bord de l'image (gestes avec adversaire). `final.py` la retire tout seul : `halo.py` calcule le sol vide avec et sans cette lampe (moins d'une minute, une fois par geste), `sansreflet.py` enlève l'écart aux seuls pixels du sol.
+
+## Un adversaire qui bouge
+
+`adversaire(..., reel=pas_adv((pied, début, fin, recul), …))` lui fait faire un vrai pas dans le temps du geste (recul > 0 : il s'éloigne). Pour deux coups adverses, écrire un petit module (`adv34.py`, `advroul.py`) avec `rejoue`, qui arrête un coup sur un gant puis le ramène par le même chemin. Dans les deux cas, mettre `ADVSIM=1` dans le geste : `filmF.py` simule alors son short sur son mouvement entier.

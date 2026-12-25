@@ -1,6 +1,6 @@
 import { GESTES, GRADED } from '../data/gestes'
 import { SEANCES } from '../data/seances'
-import { adapte, adapteMobilite, avecPompes, CALME, CIRCUITS, CORDE, CORDE_DEBUT, HAUT, MOBILITES, SANS_CORDE, SANS_SAUT, sansSaut, type Physique } from '../data/physique'
+import { adapte, adapteMobilite, avecPompes, CALMES, CIRCUITS, CORDE, CORDE_DEBUT, HAUT, MOBILITES, SANS_CORDE, SANS_SAUT, sansSaut, type Physique } from '../data/physique'
 import type { Seance, Step } from '../data/types'
 import { addDays, diffDays } from './dates'
 import { CLUB_NOTES } from '../data/journal'
@@ -223,7 +223,10 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   // un exercice du coach en plus : un exercice de renfo en moins, la durée promise est tenue
   const liste = avecPompes(ph ? adapte(circuit, ph, !o.noLegs) : circuit, o.pompes).slice(0, ajout && !long ? 3 : 4)
   steps.push({ b: 'Physique', t: o.noLegs ? 'Physique, haut du corps' : 'Physique', w: MOUV * liste.length + PLACE * (liste.length - 1), tr: PLACE, n: court || ph?.genes.includes('coeur') ? 1 : long ? 3 : 2, r: 30, pk: 'renfo', g: 'renfo', cue: o.noLegs ? 'Tes jambes se reposent : club demain' : 'À ton rythme : tu dois pouvoir parler', list: liste })
-  steps.push({ b: 'Retour au calme', t: 'Souffle et étire-toi', w: court ? 90 : long ? 180 : 120, n: 1, r: 0, pk: 'calme', g: null, cue: 'Sans forcer, sans à-coups', list: court ? CALME.slice(0, 3) : CALME })
+  const etire = CALMES[tour % CALMES.length], calme = ph ? adapte(etire, ph) : etire
+  // de 30 à 45 secondes par position, même quand une gêne en retire une
+  const pos = court ? calme.slice(0, 3) : calme
+  steps.push({ b: 'Retour au calme', t: 'Souffle et étire-toi', w: (long ? 45 : MOUV) * pos.length, n: 1, r: 0, pk: 'calme', g: null, cue: 'Sans forcer, sans à-coups', list: pos })
   return steps
 }
 

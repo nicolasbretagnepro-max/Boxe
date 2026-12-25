@@ -20,6 +20,8 @@ def ecarts(m):
     for n in D:
         ref=D[n][0] if n in('le','re','lb','rb') else G_.get(n,np.zeros(D[n].shape[1])); D[n]=D[n]-ref
         if n in('lw','rw','le','re'): D[n]=D[n]-D[n][0]
+        elif n in('lfh','rfh'):   # un geste qui part d'un talon un peu plus haut que la garde (crochet) ne fait pas sauter le pied quand il s'ajoute au précédent
+            e=lambda x:(lambda u:u*u*(3-2*u))(np.clip(x/.2,0,1))[:,None]; D[n]=D[n]-D[n][0]*(1-e(ts))-D[n][-1]*e(ts-ts[-1]+.2)
     _C[m.__name__]=(ts,D); return ts,D
 def enchaine(L,END,pas=(),lever=.012,**plus):
     """L : [(module, décalage, options)] ; options : signe=+1/-1 (rotation dans un seul sens : le coup précédent a déjà chargé), sauf=(pistes ignorées), jusque=temps où le coup s'efface, depuis=temps où il prend effet, gain={piste:facteur}, ajout={piste:{t:écart}}"""
@@ -44,3 +46,8 @@ def enchaine(L,END,pas=(),lever=.012,**plus):
     for n in('lfh','rfh'): f=T[n]; T[n]=(lambda f:lambda t:max(0.,f(t)))(f)
     for n,f in plus.items(): T[n]=f if callable(f) else K(f)
     return T
+class rejoue:
+    """un geste rejoué à une autre allure (arrêté sur un gant, puis ramené par le même chemin) : temps={t: instant du geste}. S'emploie comme un geste dans enchaine."""
+    def __init__(s,nom,m,temps): s.__name__,s.m,s.f,s.END=nom,m,K(temps),max(temps)
+    def raw(s,t): return s.m.raw(float(np.clip(s.f(t),0,s.m.END)))
+    def pose(s,t): return s.m.pose(float(np.clip(s.f(t),0,s.m.END)))

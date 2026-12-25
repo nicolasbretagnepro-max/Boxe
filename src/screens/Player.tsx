@@ -16,6 +16,7 @@ import Douleur, { BoutonMal } from '../ui/Douleur'
 import { audio, change, cloche, hush, note, say, tic, vibre, wake } from '../ui/son'
 import { exoDe, videosOf } from '../data/videos'
 import Exos from '../ui/Exos'
+import Exemple from '../ui/Exemple'
 
 type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'done'
 
@@ -231,7 +232,7 @@ export default function Player() {
   const shadow = p.pk === 'situation'
   // un exercice peut changer de démonstration à chaque round
   const gDemo = round?.demo ?? p.demo ?? p.g
-  const animKey = hasAnim(gDemo) ? gDemo! : p.sch ? SCH2ANIM[p.sch] : undefined
+  const animKey = [gDemo, p.g].find(hasAnim) ?? (p.sch ? SCH2ANIM[p.sch] : undefined)
   const demo = <Demo key={gDemo} g={gDemo}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   const annonces = annoncesDe(p, upcoming).length > 0
   const call = annonces && cadence(p, opt.calls) && t.call ? ANNONCES[t.call] : null
@@ -351,6 +352,7 @@ export default function Player() {
     {!repos && round && <div className="s-count"><b>{p.n > 1 ? 'Premier round : ' : ''}{round.mot}.</b> {round.txt}</div>}
     {(p.g === 'corde' || p.g === 'cardio') && <ChoixCorde />}
     {p.g === 'renfo' && p.list.some(x => x.startsWith('Pompes')) && <div className="s-count col" style={{ gap: 8 }}><b>Tes pompes</b><ChoixPompes /></div>}
+    {shadow && !repos && <Exemple />}
     {shadow && aDesAnnonces(p) && !repos && (
       <div className="s-count col" style={{ gap: 12 }}>
         <div><b>Annonces :</b> l'app dit ce que fait ton adversaire, ou le coup à lancer. Réagis, puis reviens en garde.{p.rounds && ' Au dernier round, elle se tait : à toi de choisir.'}</div>

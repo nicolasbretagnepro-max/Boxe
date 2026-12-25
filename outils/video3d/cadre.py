@@ -17,6 +17,7 @@ for v,(w,h) in dict(corps=(720,816),pieds=(357,458),dessus=(357,458)).items():
     cam_=V[v] if v!='dessus' else (V[v][0],(V[v][0][0],V[v][0][1],0),V[v][1]); B=[]
     for o,a_ in zip(PZ,PA):
         X=corps_(o)
+        if getattr(clip,'HAUT',0) and v!='dessus': X=haut_(o); q=proj(cam_,w,h,X); B.append([q[:,0].min(),q[:,1].min(),q[:,0].max(),q[:,1].max()]); continue
         if a_ is not None and v=='corps': X=np.concatenate([X,corps_(a_)])
         if a_ is not None and v=='dessus': X=np.concatenate([X,[a_['fistL'],a_['fistR']]])
         if v=='pieds': X=np.array([o['pos'][k] for k in o['pos'] if k.startswith(('foot','toe'))]) if getattr(clip,'SOL',0) else X[X[:,2]<.13]
