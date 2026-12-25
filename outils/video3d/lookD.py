@@ -37,9 +37,15 @@ def activation2(clip,ts):
     for a,b,S in PO:      # déplacements : la jambe qui pousse, pendant qu'elle pousse
         if clip.COUPS and any(a<q_[1]+.05 and b>q_[0]-.05 for q_ in clip.COUPS): continue   # déjà montré par le coup
         x=r(tt-a-.02,.015)*r(b-tt,.020); met('pied'+S,x); met('cuisse'+S,x)
-    for a,b,Z in getattr(clip,'VERT',[]):   # défenses : zones données, avec leur moment
-        if getattr(clip,'CYCLE',0): continue
-        for c_ in Z: met(c_,r(tt-a-.02,.015)*r(b-tt,.020))
+    if not getattr(clip,'CYCLE',0):   # défenses et exercices : zones données, avec leur moment. Deux moments presque collés (moins de 0,12 s) n'en font qu'un : sinon la zone clignote
+        W_={}
+        for a,b,Z in getattr(clip,'VERT',[]): [W_.setdefault(c_,[]).append([a,b]) for c_ in Z]
+        for c_,I in W_.items():
+            J=[]
+            for a,b in sorted(I):
+                if J and a<=J[-1][1]+.12: J[-1][1]=max(J[-1][1],b)
+                else: J.append([a,b])
+            for a,b in J: met(c_,r(tt-a-.02,.015)*r(b-tt,.020))
     if getattr(clip,'CYCLE',0):   # geste répété : une zone allumée à la fin d'un tour et au début du suivant ne s'éteint pas entre les deux
         N=clip.CYCLE; V_={}
         for a,b,Z in getattr(clip,'VERT',[]): [V_.setdefault(c_,[]).append([a,b]) for c_ in Z]
