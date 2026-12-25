@@ -74,6 +74,7 @@ def solve(P,com=None):
         Sw=swing(Dp,J('lowerleg01.'+s)-J(hipj),kn-hp)
         child(hipj,slerp(Sw,Du,.55)); child('upperleg02.'+s,Du); child('lowerleg01.'+s,Ds); child('lowerleg02.'+s,slerp(Ds,swing(Df,J('foot.'+s)-J('lowerleg02.'+s),an-kn),.5)); child('foot.'+s,Df)
         Dtoe=P.get(k+'fD',Rz(th))
+        if k+'fD' not in P and P.get(k+'fz',0.)>.03: q_=min((P[k+'fz']-.03)/.05,1.); Dtoe=slerp(Dtoe,Df,q_*q_*(3-2*q_))   # pied en l'air : les orteils suivent le pied, au lieu de rester à plat (la pointe de la chaussure se recourbait en crochet)
         for n in names:
             if n.startswith('toe') and n.endswith(s): child(n,Dtoe)
         out['knee'+s]=180-np.degrees(np.arccos(np.clip((l1*l1+l2*l2-Lc*Lc)/(2*l1*l2),-1,1))); out['over'+s]=L-(l1+l2)
