@@ -12,7 +12,7 @@ const MAINS = new Set(['poignets'])
 const V = (src: string, nom: string, t: string): Video => ({ src, nom, t, ...(ANCIENNES.has(src) ? {} : { vues: MAINS.has(src) ? 'mains' as const : true as const }) })
 
 /** En cours de calcul : retirées de l'app tant que le fichier n'est pas là */
-const ATTENTE = new Set('genoux balancements talons chenille burpee etirement-mollets chaise-mur planche-courte'.split(' '))
+const ATTENTE = new Set('balancements talons burpee etirement-mollets chaise-mur'.split(' '))
 const pret = (v: Video) => !ATTENTE.has(v.src)
 /** La vidéo faite pour ce geste ; en attendant, celles qui s'en approchent */
 const ou = (v: Video, ...sinon: Video[]) => (pret(v) ? [v] : sinon)
