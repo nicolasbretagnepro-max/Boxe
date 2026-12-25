@@ -1,7 +1,7 @@
 """Assis, jabs légers : assis, pieds à plat, buste penché en arrière, ventre serré. Les poings partent l'un après l'autre, sans forcer."""
 from gym import *; from scipy.optimize import least_squares; mains()
-T=.52; END=2*T; CYCLE=END; TOURS=3; RALENTI=5; LENTS=1; SOL=1; COUPS=[]; MAIN='L'; IMP=T/2; AZ=-62; T2=END
-VERT=[(.02,T2-.02,('centre',)),(T*.18,T*.62,('epauleL','brasL')),(T*1.18,T*1.62,('epauleR','brasR'))]
+T=.52; END=2*T; CYCLE=END; TOURS=3; RALENTI=5; LENTS=1; SOL=1; DEBOUT=1.4; COUPS=[]; MAIN='L'; IMP=T/2; AZ=-62; T2=END
+VERT=[(.02,T2-.02,('ventre',)),(T*.18,T*.62,('epauleL','brasL')),(T*1.18,T*1.62,('epauleR','brasR'))]
 kp=lambda a,m1,m2,v:KP({0:a,T*.18:a,T*.32:m1,T*.41:m2,T*.50:v,T*.56:v,T*.76:m1,T*.95:a,T2-.02:a},T2)
 LW=kp((.130,.215,-.140),(.105,.360,-.150),(.062,.500,-.130),(.020,.620,-.115)); LE=kp((.35,.2,-1),(.26,.12,-1),(.42,.05,-.9),(.75,0,-.65)); LB=kp((.8,.6,.1),(.75,.5,.35),(.45,.35,.75),(.08,.2,1))
 A=kp(0.,.35,.75,1.); PZ_=.092

@@ -10,9 +10,9 @@ def objets(sc,clip):
     q=clip.objet(clip.pose(0)[1],0); H={}
     if 'corde' in q: H['corde']=tube(sc,'corde',len(q['corde']),.0045,neon('corde',(.10,.95,.80),1.6))
     if 'poignees' in q: H['pL'],H['pR']=[tube(sc,'poignee'+S,2,.0145,neon('poignee'+S,(.45,.36,.80),.30)) for S in 'LR']
-    if 'halteres' in q:   # une barre et deux disques sombres, liseré turquoise. halteres : [(milieu, axe)]
-        N=neon('fonte',(.035,.03,.075),0); N.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=.6; F=neon('lisere',(.10,.95,.80),1.6)
-        H['hal']=[[tube(sc,f'barre{i}',2,.014,N,6)]+[tube(sc,f'disque{i}{k}',2,.046,N,10) for k in(0,1)]+[tube(sc,f'lisere{i}{k}',2,.0475,F,10) for k in(0,1)] for i in range(len(q['halteres']))]
+    if 'halteres' in q:   # une barre claire et deux disques turquoise, comme la corde et la serviette : en noir, l'haltère disparaît sur le fond et sur le short. halteres : [(milieu, axe)]
+        B_=neon('barre',(.62,.64,.72),.05); B_.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value=.7; N=neon('disque',(.03,.42,.38),.35); N.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.3; F=neon('lisere',(.10,.95,.80),1.6)
+        H['hal']=[[tube(sc,f'barre{i}',2,.014,B_,6)]+[tube(sc,f'disque{i}{k}',2,.046,N,10) for k in(0,1)]+[tube(sc,f'lisere{i}{k}',2,.0475,F,10) for k in(0,1)] for i in range(len(q['halteres']))]
     if 'chaise' in q:   # assise, quatre pieds et dossier sur le côté
         x,y,h,l=q['chaise'][:4]; av=len(q['chaise'])>4; av_=-1 if not av or q['chaise'][4]>0 else 1;   # 5e valeur : 1 dossier devant, -1 dossier derrière
         N=neon('chaise',(.05,.045,.11),0); F=neon('liseretC',(.10,.95,.80),1.2)
