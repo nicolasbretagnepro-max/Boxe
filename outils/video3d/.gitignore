@@ -7,3 +7,4 @@ char.pkl
 journal/
 mains.pkl
 mains_ouvertes.pkl
+adv_*.py

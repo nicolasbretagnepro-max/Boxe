@@ -91,6 +91,9 @@ export const MOTS: Record<string, string> = {
   parade1: 'Dévie, réponds aussitôt', bloc3: 'Bloque, la hanche repart', retrait2: 'Il tombe court, frappe', epaule2: 'Épaule haute, puis direct', int3: 'Esquive, la hanche repart', blockbody: 'Le coude ferme les côtes', flexion: 'Les genoux plient', oblique: 'En diagonale, toujours face', c12cote: 'Mains revenues, puis côté',
   c13: 'La même main, deux chemins', c34: 'Une hanche après l’autre', c1234: 'Du long vers le court', c1232: 'Le crochet recharge le direct', c232: 'La hanche donne le rythme', c632: 'Dessous, côté, tout droit', c33: 'En bas, puis en haut', c12corps: 'Jab haut, direct en bas', c123corps: 'Fléchis après le direct', body4: 'Descends avec les genoux', body6: 'La jambe pousse le poing',
   jabct: 'En bas, puis en haut', jabc2: 'Descends, remonte, pousse', c23corps: 'La remontée lance le crochet', bloc3c: 'Bloque, puis touche en bas', bloc5: 'La jambe avant pousse', int3c: 'Reste en bas, hanche chargée', roll4: 'Ressors chargé à droite', roll6: 'La jambe arrière pousse',
+  recpiv: 'Freine-le, puis tourne', c3piv: 'La main revient, puis pivote', c54: 'La jambe avant pousse', c16: 'Entre, fléchis, puis pousse', cb12: 'En bas, remonte, 1-2', c12b1: 'En haut, puis en bas',
+  par12: 'Dévie, puis deux coups', par11: 'Dévie, réponds deux fois', par1c: 'Dévie, puis descends', bloc12: 'Bloque, puis deux coups', bloc123: 'Bloque, puis trois coups', blocdeux: 'Gant collé, coude serré',
+  c12esq: 'Mains revenues, puis esquive', c12bloc: 'Main droite vite revenue', c123b: 'Finis gants aux tempes', c123r: 'Poids derrière, puis dessous', rolldeux: 'Un U dans chaque sens',
   hook4: 'Court, buste qui tourne', body3: 'Descends avec les jambes', slipin: 'Genoux souples, regard devant', roll: 'Descends avec les genoux', shoulder: 'Épaule haute, menton caché', c1632: 'Chaque coup charge le suivant',
 }
 
