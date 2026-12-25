@@ -90,6 +90,7 @@ export const MOTS: Record<string, string> = {
   parade2: 'La même main dévie, frappe', contre2: 'Esquive et frappe ensemble', contre3: 'La hanche lance le crochet', feinte2: 'Montre le jab, puis frappe', roll32: 'Descends avec les genoux', c112: 'Deux petits pas, puis direct', c121: 'Le dernier jab couvre', esq4: 'Relâché, souffle',
   parade1: 'Dévie, réponds aussitôt', bloc3: 'Bloque, la hanche repart', retrait2: 'Il tombe court, frappe', epaule2: 'Épaule haute, puis direct', int3: 'Esquive, la hanche repart', blockbody: 'Le coude ferme les côtes', flexion: 'Les genoux plient', oblique: 'En diagonale, toujours face', c12cote: 'Mains revenues, puis côté',
   c13: 'La même main, deux chemins', c34: 'Une hanche après l’autre', c1234: 'Du long vers le court', c1232: 'Le crochet recharge le direct', c232: 'La hanche donne le rythme', c632: 'Dessous, côté, tout droit', c33: 'En bas, puis en haut', c12corps: 'Jab haut, direct en bas', c123corps: 'Fléchis après le direct', body4: 'Descends avec les genoux', body6: 'La jambe pousse le poing',
+  jabct: 'En bas, puis en haut', jabc2: 'Descends, remonte, pousse', c23corps: 'La remontée lance le crochet', bloc3c: 'Bloque, puis touche en bas', bloc5: 'La jambe avant pousse', int3c: 'Reste en bas, hanche chargée', roll4: 'Ressors chargé à droite', roll6: 'La jambe arrière pousse',
   hook4: 'Court, buste qui tourne', body3: 'Descends avec les jambes', slipin: 'Genoux souples, regard devant', roll: 'Descends avec les genoux', shoulder: 'Épaule haute, menton caché', c1632: 'Chaque coup charge le suivant',
 }
 

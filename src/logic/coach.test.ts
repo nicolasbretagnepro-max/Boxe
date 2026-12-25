@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ALL, MIN } from './fixtures'
-import { gestesDe, LEVELS, SEANCES } from '../data/seances'
+import { ENCHAINE, gestesDe, LEVELS, SEANCES } from '../data/seances'
 import { NOTIONS } from '../data/notions'
 import { GESTES, GRADED, MOTS } from '../data/gestes'
 import { ANNONCES } from '../data/annonces'
@@ -84,7 +84,7 @@ describe('contenu', () => {
     const vus = LEVELS.slice(0, 5).flatMap(l => l.gestes)
     for (const s of SEANCES) {
       expect(!!s.intention, s.sub).toBe(LEVELS[5].seances.includes(s.id))
-      if (s.intention) for (const g of gestesDe(s)) if (g !== 'c1632') expect(vus, `${s.sub} ${g}`).toContain(g)
+      if (s.intention) for (const g of gestesDe(s)) if (g !== 'c1632') for (const x of ENCHAINE[g] ?? [g]) expect(vus, `${s.sub} ${g}`).toContain(x)
       const b = buildSession(s, { minutes: 30, priority: null, noLegs: false }).map(x => x.b)
       expect(b.includes('La situation du jour'), s.sub).toBe(!!s.intention)
     }

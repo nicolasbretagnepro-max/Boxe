@@ -256,7 +256,7 @@ const PROGRAMME: Seance[] = [
     geste: { t: 'Toucher au corps', coupe: 1, rounds: [
       R('Descends, jab, remonte', 'Lentement : l’épaule arrive à hauteur de la cible.', 'jabcorps'),
       R('Un pas, jab au corps', 'Le pied avance pendant que les genoux fléchissent.', 'jabcorps'),
-      R('Corps, puis tête', 'Un jab au corps, puis un jab au visage.', 'jabcorps'),
+      R('Corps, puis tête', 'Un jab au corps, puis un jab au visage.', 'jabct'),
       R('Parade, jab au corps', 'Dévie son jab, puis réponds en bas.', 'parry'),
       R('En haut, en bas', 'Écoute : jab au visage, ou jab au corps.', 'jabcorps', ['jab', 'corps', 'recule']),
       R('Jab, direct au corps', 'Le jab en haut l’occupe, le direct touche en bas. Puis sors.', 'c12corps'),
@@ -388,12 +388,12 @@ const PROGRAMME: Seance[] = [
       R('Main droite, lentement', 'Fléchis, la hanche pousse, le poing monte devant toi.', 'upper6'),
       R('Main gauche, lentement', 'Même départ, de l’autre côté. L’autre main à la joue.', 'upper5'),
       R('Un pas, un uppercut', 'Entre au jab : l’uppercut ne se lance que de près.', 'upper6'),
-      R('Bloque, puis uppercut', 'Encaisse sur le gant, puis réponds par en dessous.', 'block'),
+      R('Bloque, puis uppercut', 'Encaisse sur le gant, puis réponds par en dessous.', 'bloc5'),
       R('Uppercut à l’annonce', 'Jab de loin, uppercut de près.', 'upper6', ['jab', 'uppercut', 'recule']),
       R('Uppercut, puis crochet', 'Main droite qui monte, puis crochet avant. Et tu sors.', 'c632'),
     ] },
     suite: { t: 'Dessous, puis uppercut', g: 'upper6', rounds: [
-      R('Dessous, uppercut droit', 'Passe sous son crochet : tes jambes sont déjà fléchies.', 'roll'),
+      R('Dessous, uppercut droit', 'Passe sous son crochet : tes jambes sont déjà fléchies.', 'roll6'),
       R('Uppercut, crochet, direct', 'Trois coups courts, puis une sortie.', 'c632'),
       R('Mélange tout de près', 'Crochets et uppercuts à l’annonce, puis sors.', null, ['crochet', 'uppercut', 'sors']),
     ] },
@@ -441,7 +441,7 @@ const PROGRAMME: Seance[] = [
       R('Descends, tourne, remonte', 'Lentement : les genoux, la hanche, puis le poing au corps.', 'body3'),
       R('Un pas, puis au corps', 'Entre d’un petit pas, pose-toi, descends et frappe.', 'body3'),
       R('En bas, puis sors', 'Crochet au corps, remonte en garde, un pas de côté.', 'body3'),
-      R('Bloque, puis au corps', 'Son crochet tombe sur ton gant, le tien part en bas.', 'block'),
+      R('Bloque, puis au corps', 'Son crochet tombe sur ton gant, le tien part en bas.', 'bloc3c'),
       R('De loin, de près', 'Jab de loin. Au foie quand il est tout près.', 'body3', ['jab', 'foie', 'recule']),
       R('1-2, puis au corps', 'Le 1-2 fait monter ses mains, le crochet passe dessous.', 'c123corps'),
     ] },
@@ -467,7 +467,7 @@ const PROGRAMME: Seance[] = [
       R('Sur place, lentement', 'Talon, hanche, puis le bras plié. Le poing s’arrête devant toi.', 'hook4'),
       R('Un pas, un crochet', 'Entre d’un petit pas : ce coup ne touche que de près.', 'hook4'),
       R('3-4, lentement', 'Le crochet avant charge la hanche, le crochet arrière part.', 'c34'),
-      R('Dessous, puis crochet arrière', 'Passe sous son crochet avant : tu ressors à droite, déjà chargé.', 'roll'),
+      R('Dessous, puis crochet arrière', 'Passe sous son crochet avant : tu ressors à droite, déjà chargé.', 'roll4'),
       R('Jab ou 3-4', 'Jab de loin, 3-4 de près, puis bouge.', 'c34', ['jab', 'c34', 'recule']),
       R('3-4, puis sors', 'Deux crochets courts, les mains reviennent, un pas de côté.', 'c34'),
     ] },
@@ -493,7 +493,7 @@ const PROGRAMME: Seance[] = [
       R('À gauche, lentement', 'Contre son jab : épaules vers la gauche, main droite à la joue.', 'slipin'),
       R('Un pas, une esquive', 'Avance d’un petit pas en même temps que l’esquive.', 'slipin'),
       R('Esquive, puis crochet', 'La hanche est chargée : ton crochet avant part de là.', 'int3'),
-      R('Esquive, puis au corps', 'La même esquive, mais ton crochet touche en bas.', 'body3'),
+      R('Esquive, puis au corps', 'La même esquive, mais ton crochet touche en bas.', 'int3c'),
       R('Esquive à l’annonce', 'Son jab : esquive et crochet. Son crochet : bloque.', 'slipin', ['sonjabi', 'soncrochet', 'recule']),
       R('Jab, esquive, crochet', 'Tu jabes, il jabe aussi : esquive, réponds, puis sors.', 'int3'),
     ] },
@@ -577,8 +577,8 @@ const PROGRAMME: Seance[] = [
       R('De près, puis dehors', 'Entre au jab, deux coups courts, et ressors aussitôt.', 'hook3'),
     ] },
     suite: { t: 'En bas, puis en haut', g: 'jabcorps', rounds: [
-      R('Jab au corps, direct', 'Le jab fait descendre ses mains, le direct touche en haut.', 'jabcorps'),
-      R('Direct au corps, crochet', 'Le direct en bas, puis ton crochet avant au visage.', 'body3'),
+      R('Jab au corps, direct', 'Le jab fait descendre ses mains, le direct touche en haut.', 'jabc2'),
+      R('Direct au corps, crochet', 'Le direct en bas, puis ton crochet avant au visage.', 'c23corps'),
       R('Hauteur à l’annonce', 'En haut, en bas, puis sors.', null, ['corps', 'undeux', 'sors']),
     ] },
     shadow: { t: 'Shadow : il est plus grand', cue: 'Dehors ou tout près, jamais entre les deux', rounds: [
@@ -660,6 +660,9 @@ export const SEANCES: Seance[] = LEVELS.flatMap(l => l.seances.flatMap((id, k) =
 export const RETIREES: Record<number, string> = { 8: 'Bilan du niveau', 102: 'Entrer, toucher, sortir' }
 
 /** Tous les gestes qu'une séance fait travailler */
+/** Enchaînements montrés au niveau 6 : pas un geste nouveau, seulement des gestes déjà appris, mis bout à bout */
+export const ENCHAINE: Record<string, string[]> = { jabc2: ['jabcorps', 'direct'], c23corps: ['body3', 'hook3'] }
+
 export const gestesDe = (s: Seance): string[] =>
   [...new Set([...s.focus, ...[...s.geste.rounds, ...s.suite.rounds].flatMap(r => r.demo ?? []), s.suite.g])]
 
