@@ -92,6 +92,14 @@ if __name__=='__main__':
     gd=bpy.data.materials.get('gantD'); installe(F,gd); A=activation2(clip,TS)
     if os.environ.get('REFAIRE')=='boucle':   # geste répété : seulement les images de la jonction
         todo=[i for i in sorted(set(plan)) if TS[i]<.09 or TS[i]>END-.09]; print('à refaire :',len(todo),flush=True)
+    elif os.environ.get('REFAIRE')=='gant':   # seulement les images où la main de garde avance (motion.COUDE_MIN), chez l'un ou l'autre boxeur ; reprise possible
+        import motion as M_; vu=D+'refait_gant.txt'; deja=set(open(vu).read().split()) if os.path.exists(vu) else set(); C_=M_.COUDE_MIN; todo=[]
+        for i in sorted(set(plan)):
+            q=[]
+            for v_ in(C_,0.): M_.COUDE_MIN=v_; q.append([o[n+s] for o in [clip.pose(TS[i])[1]]+([ADV(TS[i])] if ADV else []) for n in('E','fist') for s in 'LR'])
+            r_=getattr(clip,'REFAIT',(9,0)); r_[0]<=TS[i]<=r_[1] or max(np.linalg.norm(a-b) for a,b in zip(*q))>.003 or q.clear(); q and todo.append(i)   # REFAIT : intervalle où autre chose a changé (le bras adverse)
+        M_.COUDE_MIN=C_; todo=[i for i in todo if str(i) not in deja]; print('à refaire :',len(todo),'sur',len(set(plan)),flush=True)
+        if os.environ.get('COMPTE'): sys.exit()
     elif os.environ.get('REFAIRE'):   # REFAIRE=buste : recalcule seulement les images où cette zone est allumée (reprise possible)
         k=CAN.index(os.environ['REFAIRE']); vu=D+'refait_'+os.environ['REFAIRE']+'.txt'; deja=set(open(vu).read().split()) if os.path.exists(vu) else set()
         todo=[i for i in sorted(set(plan)) if A[i,k]>.03 and str(i) not in deja]; print('à refaire :',len(todo),flush=True)

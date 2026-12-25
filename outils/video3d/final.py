@@ -2,7 +2,7 @@
 import sys,json,subprocess,os; from PIL import Image; from titres import Titre; from sansreflet import correcteur; import numpy as np; from raccord import raccord,MAX
 c,nom,ta,dst=sys.argv[1],sys.argv[2],float(sys.argv[3]),sys.argv[4]; D=f'out/F_{c}/'; p=json.load(open(D+'plan.json')); P,TT=p['plan'],p['t']; n=len(P)
 U=sorted(set(P)); manque=[k for k in U if not os.path.exists(f'{D}{k:04d}.png')]; assert not manque,f'images manquantes : {manque}'
-corrige=correcteur(c); ouvre=lambda k:corrige(Image.open(f'{D}{k:04d}.png').convert('RGB')); TI=Titre(c,[ouvre(k) for k in U[::max(1,len(U)//16)]])
+corrige=correcteur(c); ouvre=lambda k:corrige(Image.open(f'{D}{k:04d}.png').convert('RGB')); TI=Titre(c,[ouvre(k).crop((0,0,720,300)) for k in U])   # toutes les images : un poing qui passe une seule fois sur le titre se voit
 mp4=f'{dst}/{nom}.mp4'; tmp=f'{dst}/.{nom}.mp4'
 E=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','720x1280','-framerate','24','-i','-','-c:v','libx264','-crf','21','-preset','slow','-pix_fmt','yuv420p','-movflags','+faststart',tmp],stdin=subprocess.PIPE); n_=0; tampon=[]; debut=None
 def ajoute(im):

@@ -94,7 +94,7 @@ def solve(P,com=None):
             q=np.cos(r(ro))*hz+np.sin(r(ro))*up; E=S+u*l1; f=-np.cos(r(be))*u+np.sin(r(be))*q; Wp=E+f*l2; bend=q
         else:
             ref=pos['head']+Dh@(np.array([0,-.0,0])); Hy=Rz(P['hyaw'])
-            tl,tf,tu=P[k+'w']; Wp=P[k+'ww'] if k+'ww' in P else ref+Hy@np.array([tl,-tf,tu]); d=Wp-S; L=np.linalg.norm(d); Lc=np.clip(L,abs(l1-l2)+.02,(l1+l2)*.999); u=d/L; Wp=S+u*Lc
+            tl,tf,tu=P[k+'w']; Wp=P[k+'ww'] if k+'ww' in P else ref+Hy@np.array([tl,-tf,tu]); Wp=gant_devant(Wp,S,l1,l2,Hy,P.get(k+'gd')) if k+'ww' not in P else Wp; d=Wp-S; L=np.linalg.norm(d); Lc=np.clip(L,abs(l1-l2)+.02,(l1+l2)*.999); u=d/L; Wp=S+u*Lc
             pl=P[k+'e']; q=Dt@np.array([pl[0],-pl[1],pl[2]]); q=nz(q-u*(q@u)); a=(l1*l1-l2*l2+Lc*Lc)/(2*Lc); E=S+u*a+q*np.sqrt(max(l1*l1-a*a,0)); f=nz(Wp-E)
         ua=nz(E-S); f=nz(Wp-E); n=nz(np.cross(ua,f)); n0=nz(np.cross(e0-s0,w0-e0))
         Du=basis(ua,n)@basis(e0-s0,n0).T; Dfa=basis(f,n)@basis(w0-e0,n0).T
@@ -115,6 +115,13 @@ def solve(P,com=None):
     out['w']=float((com_[:2]-mf['R'][:2])@ax/(ax@ax)); out['lat']=float(np.cross(np.append(ax/np.linalg.norm(ax),0),np.append(com_[:2]-mf['R'][:2],0))[2]); out['mf']=mf
     out['head']=Hd; out['D']=D; out['pos']=pos
     return out
+COUDE_MIN=32.   # un coude plié ne se ferme pas plus (angle entre le bras et l'avant-bras)
+def gant_devant(W,S,l1,l2,Hy,D=None):   # D : direction (dehors, devant, haut) où le gant s'écarte ; droit devant par défaut
+    """la main de garde suit la tête ; si l'épaule vient trop près, le gant avance au lieu d'écraser l'avant-bras contre le bras et de lever le coude"""
+    d=W-S; L=np.linalg.norm(d); m=np.sqrt(l1*l1+l2*l2-2*l1*l2*np.cos(np.radians(COUDE_MIN))); e=.007
+    if not COUDE_MIN or L>m+4*e: return W
+    g=m+e*(np.log1p(np.exp((L-m)/e))-np.log1p(np.exp(4.))+4.); F=Hy@np.array([0,-1.,0]) if D is None else Hy@nz(np.array([D[0],-D[1],D[2]],float)); q=d@F   # passage doux, sans à-coup ; égal à L à m+4e
+    return W if g<=L else W+F*(-q+np.sqrt(max(q*q+g*g-L*L,0)))
 def balanced(P):
     """place le bassin pour que le centre de gravité donne la répartition de poids voulue"""
     P=dict(P)
