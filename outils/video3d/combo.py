@@ -46,3 +46,8 @@ def enchaine(L,END,pas=(),lever=.012,**plus):
     for n in('lfh','rfh'): f=T[n]; T[n]=(lambda f:lambda t:max(0.,f(t)))(f)
     for n,f in plus.items(): T[n]=f if callable(f) else K(f)
     return T
+class rejoue:
+    """un geste rejoué à une autre allure (arrêté sur un gant, puis ramené par le même chemin) : temps={t: instant du geste}. S'emploie comme un geste dans enchaine."""
+    def __init__(s,nom,m,temps): s.__name__,s.m,s.f,s.END=nom,m,K(temps),max(temps)
+    def raw(s,t): return s.m.raw(float(np.clip(s.f(t),0,s.m.END)))
+    def pose(s,t): return s.m.pose(float(np.clip(s.f(t),0,s.m.END)))

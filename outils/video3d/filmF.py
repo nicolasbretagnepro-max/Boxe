@@ -79,7 +79,9 @@ if getattr(clip,'MAINS',0):   # les pieds ne bougent pas et tout se passe dans l
 if c not in FIXE: V['dessus']=cadre_dessus()
 def adverse(sc,adv):
     """l'adversaire : même corps, plus sombre, gants roses. Son short vient de la simulation de son geste."""
-    import subprocess; from lookW import nacre; from lookA import FighterSim; n=dict(crochet_haut='hook').get(adv.nom,adv.nom)
+    import subprocess; from lookW import nacre; from lookA import FighterSim; n=dict(crochet_haut='hook').get(adv.nom,adv.nom); propre=getattr(clip,'ADVSIM',0)
+    if propre:   # il fait un pas ou deux coups : son short est simulé sur son mouvement entier, dans le temps du geste
+        n='adv_'+c; open(n+'.py','w').write(f'"""L’adversaire de {c}, dans le temps du geste (écrit par filmF.py), pour simuler son short."""\nimport {c} as m\nEND=m.END\ndef pose(t): return {{}},m.adv.brut(m.adv.temps(t),t)\n')
     if not os.path.exists(f'sim_{n}.pkl'): subprocess.run([sys.executable,'-W','ignore','sim.py',n],check=True)
     b=(.115,.085,.20); nu=(.012,.010,.034); g=(.62,.035,.30); M=dict(body=nacre('advC',b,.36,.45),eye=nacre('advO',b),boots=nacre('advB',nu,.25,.5),sole=nacre('advS',(.20,.17,.34),.4),shorts=nacre('advH',nu,.38,.5),gloveL=nacre('advG',g,.28,.5),gloveR=nacre('advD',g,.28,.5),cuff=nacre('advM',(.20,.17,.34),.3),strap=nacre('advT',nu,.3))
     avant=set(sc.objects); E=FighterSim(M,n); neufs=[q for q in sc.objects if q not in avant]; co=bpy.data.collections.get('mannequin')
@@ -87,7 +89,7 @@ def adverse(sc,adv):
         if co and q.name not in co.objects: co.objects.link(q)
     X=np.eye(4); X[:3,:3]=Rz(180); X[:3,3]=adv.T; X=mathutils.Matrix(X.tolist()); gants=set(E.g.values())
     def place_(t):
-        u=adv.temps(t); E.set(adv.brut(u),u)
+        u=adv.temps(t); E.set(adv.brut(u,t),t if propre else u)
         for q in neufs: q.matrix_world=X@q.matrix_world if q in gants else X
     def cache(x):
         for q in neufs: q.hide_render=x
