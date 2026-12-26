@@ -3590,7 +3590,7 @@
 },
 "esquive-direct-avant":{
 "geste":"contre2av",
-"sig":"b0d7b0d039",
+"sig":"a330959a97",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -3629,14 +3629,14 @@
 "adv":{
 "clip":"jabpas",
 "gaucheTete":[
-35,
-1.05
+27,
+0.8
 ],
 "droiteTete":[
 79,
 1.2
 ],
-"gantTouche":17,
+"gantTouche":15,
 "avance":14,
 "recule":0
 }
