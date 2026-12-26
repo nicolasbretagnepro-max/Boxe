@@ -6,7 +6,7 @@ export interface Round {
   mot: string
   /** la consigne dite par la voix, 80 caractères au plus (deux lignes à l'écran) */
   txt: string
-  /** démonstration, si ce n'est pas celle du geste */
+  /** démonstration, si ce n'est pas celle du geste ; « jab+direct » en montre deux, l'une après l'autre */
   demo?: string
   /** annonces dites pendant le round (data/annonces.ts) */
   ann?: string[]

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ALL, MIN } from './fixtures'
-import { ENCHAINE, gestesDe, LEVELS, SEANCES } from '../data/seances'
+import { demosDe, ENCHAINE, gestesDe, LEVELS, SEANCES } from '../data/seances'
 import { NOTIONS } from '../data/notions'
 import { GESTES, GRADED, MOTS } from '../data/gestes'
 import { ANNONCES } from '../data/annonces'
@@ -61,7 +61,7 @@ describe('contenu', () => {
   })
   it('chaque démonstration et chaque annonce existent', () => {
     for (const s of SEANCES) for (const r of rounds(s)) {
-      if (r.demo) expect(VIDEOS[r.demo], `${s.sub} ${r.demo}`).toBeTruthy()
+      for (const d of demosDe(r)) expect(VIDEOS[d], `${s.sub} ${d}`).toBeTruthy()
       for (const a of r.ann ?? []) expect(ANNONCES[a], a).toBeTruthy()
       // à l'oreille, deux annonces d'un même round ne se confondent pas
       const mots = (r.ann ?? []).map(a => ANNONCES[a].mot)
