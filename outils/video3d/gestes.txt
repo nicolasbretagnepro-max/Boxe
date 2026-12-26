@@ -161,3 +161,4 @@ feinte12 feinte-12 1.67
 jabint3 jab-interieure-crochet 1.60
 c12epaule2 c12-epaule-direct 1.92
 parepaule parade-epaule 1.16
+epaule23 epaule-direct-crochet 1.56
