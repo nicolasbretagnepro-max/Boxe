@@ -1,7 +1,7 @@
 // @ts-ignore : module de Node, présent quand les tests tournent
 import { createHash } from 'node:crypto'
 // @ts-ignore
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { NOTIONS } from './notions'
 import { demosDe, SEANCES } from './seances'
@@ -34,8 +34,21 @@ const videos = [...new Map(Object.values(VIDEOS).flat().map(v => [v.src, v])).va
 const EXERCICES = ['corde', 'cardio', 'mobil', 'renfo'].flatMap(k => VIDEOS[k]).map(v => v.src)
 const boxe = videos.filter(v => M[v.src] && !EXERCICES.includes(v.src) && (M[v.src].coups.length || bouge(M[v.src])))
 
+/** empreinte d'un geste et de tous les fichiers qu'il nomme : même calcul que signature() dans outils/video3d/mesures.py */
+const lus = new Map<string, { brut: Uint8Array; mots: string[] } | null>()
+const lire = (f: string) => {
+  if (!lus.has(f)) { const p = `outils/video3d/${f}.py`, brut = existsSync(p) ? readFileSync(p) : null; lus.set(f, brut && { brut, mots: [...new Set<string>(brut.toString('utf8').match(/[A-Za-z_0-9]+/g) ?? [])] }) }
+  return lus.get(f)
+}
+const signature = (g: string) => {
+  const vus = new Set<string>(), file = [g]
+  while (file.length) { const f = file.pop()!; if (vus.has(f)) continue; const l = lire(f); if (l) { vus.add(f); file.push(...l.mots) } }
+  const h = createHash('sha1'); for (const f of [...vus].sort()) h.update(lire(f)!.brut)
+  return h.digest('hex').slice(0, 10)
+}
+
 test('les mesures sont celles des gestes d’aujourd’hui', () => {
-  const vieux = Object.values(M).filter(x => createHash('sha1').update(readFileSync(`outils/video3d/${x.geste}.py`)).digest('hex').slice(0, 10) !== x.sig).map(x => x.geste)
+  const vieux = Object.values(M).filter(x => signature(x.geste) !== x.sig).map(x => x.geste)
   expect(vieux, 'à remesurer : outils/video3d/mesures.py').toEqual([])
   for (const v of videos) m(v.src)
 })
@@ -93,6 +106,24 @@ test('chaque fiche correspond à sa première vidéo', () => {
     const x = m(f.src), t = `${n.name}. ${n.brief}. ${n.keys.join('. ')}`
     if (bouge(x) && !DEPLACE.test(t)) faux.push(`${n.name} : la vidéo se déplace, la fiche ne le dit pas`)
     const suite = /^\d(?:-\d)*/.exec(n.num ?? '')?.[0].replace(/-/g, ''); if (suite && !numeros(x).startsWith(suite)) faux.push(`${n.name} : ${suite} annoncé, ${numeros(x)} montré`)
+  }
+  expect(faux).toEqual([])
+})
+
+/** Même geste du mannequin, vidéos gardées quand même : ce que voit l'élève est différent, et on dit en quoi */
+const JUMELLES: Record<string, string> = {
+  'esquive esquive-interieure': 'même esquive, mais contre son direct (dehors) ou contre son jab (entre ses bras)',
+  'jabrec jab-recule': 'le jab part pendant le pas arrière, ou le pas vient après le jab',
+  'jab-pas-direct undeux-avant': 'le pas entre les deux coups, ou avec le jab',
+  'blocage-123 c123-blocage': 'le blocage avant l’attaque, ou après',
+}
+test('deux vidéos ne montrent jamais la même chose', () => {
+  const vues = new Map<string, string>(), faux: string[] = []
+  for (const v of boxe.concat(videos.filter(v => /^(esquive|rouler|parade|blocage|epaule|retrait|garde|flexion|poids)/.test(v.src)))) {
+    const x = m(v.src), defense = (v.nom.toLowerCase().match(/blocage|parade|feinte|pause|retrait|épaule|esquive|rouler|deux (côtés|sens)|garde|flexion|poids/g) ?? []).sort()
+    const cle = [numeros(x), x.coups.map(c => c.cible[0]).join(''), ...[avance(x), recule(x), x.pied.avant.g, x.pied.avant.d].map(d => +(d >= 8)), +(tourne(x) >= 30), /corps/.test(v.nom) ? 'corps' : '', /droite/.test(v.nom) ? 'droite' : '', ...defense].join(' ')
+    const autre = vues.get(cle); if (autre && autre !== v.src && !JUMELLES[`${autre} ${v.src}`]) faux.push(`${autre} ${v.src} : ${cle}`)
+    if (!autre) vues.set(cle, v.src)
   }
   expect(faux).toEqual([])
 })
