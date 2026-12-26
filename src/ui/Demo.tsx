@@ -10,21 +10,24 @@ const VUES = ['corps', 'pieds', 'dessus']
  * et en grand les trois se voient ensemble.
  * Sans réseau, on retombe sur l'animation.
  */
-export default function Demo({ g, video, children, note, lent, liste, titre, onClose }: {
+export default function Demo({ g, video, children, note, lent, liste, titre, defile, onClose }: {
   g?: string | null; /** une vidéo précise, à la place de celles du geste */ video?: Video; children?: ReactNode
   /** affiche ce que montre la vidéo */ note?: boolean; /** démarre au ralenti */ lent?: boolean; /** vidéos imposées, pour les vérifications */ liste?: Video[]
+  /** plusieurs vidéos : passe seul à la suivante, on ne touche pas le téléphone pendant l'effort */ defile?: boolean
   /** ouverte en grand depuis une liste : le bouton la ferme */ onClose?: () => void; titre?: string
 }) {
   const list = liste ?? (video ? [video] : videosOf(g))
   const [i, setI] = useState(0)
   const [ko, setKo] = useState(false)
+  // un choix à la main arrête le défilé : la vidéo choisie reste
+  const [choisie, setChoisie] = useState(false)
   const [slow, setSlow] = useState(!!lent)
   const [vue, setVue] = useState(0)
   const [play, setPlay] = useState(true)
   const [agrandie, setGrand] = useState(false)
   const grand = agrandie || !!onClose
   const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => { setI(0); setKo(false); setVue(0); setGrand(false) }, [g, video])
+  useEffect(() => { setI(0); setChoisie(false); setKo(false); setVue(0); setGrand(false) }, [g, video])
   useEffect(() => { setSlow(!!lent) }, [lent])
   useEffect(() => {
     if (!agrandie) return
@@ -46,12 +49,13 @@ export default function Demo({ g, video, children, note, lent, liste, titre, onC
   }
   // l'enveloppe ne change jamais : passer en grand ne recharge pas la vidéo
   const cadre = v.vues && !grand
+  const suite = !!defile && !choisie && list.length > 1
   return (
     <div className="demo">
       <div className={'demo-stage' + (grand ? ' grand' : '')} onTouchStart={e => { if (grand) e.stopPropagation() }}>
         <button className="demo-vid" onClick={toggle} aria-label={play ? 'Mettre la vidéo en pause' : 'Lire la vidéo'}>
           <span className={cadre ? 'vues' : ''} data-vue={vue} style={{ display: 'block' }}><span className={cadre ? 'cad' : ''}>
-            <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline preload="auto"
+            <video key={v.src} ref={ref} src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop={!suite} playsInline preload="auto" onEnded={() => { if (suite) setI((i + 1) % list.length) }}
               onLoadedMetadata={e => { e.currentTarget.playbackRate = slow ? 0.5 : 1 }}
               onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onError={() => setKo(true)} />
           </span></span>
@@ -66,7 +70,7 @@ export default function Demo({ g, video, children, note, lent, liste, titre, onC
       </div>
       {list.length > 1 && (
         <div className="row demo-pick" role="group" aria-label="Choix de la vidéo">
-          {list.map((x, k) => <button key={x.src} className="pick" aria-pressed={k === i} onClick={() => setI(k)}>{x.nom}</button>)}
+          {list.map((x, k) => <button key={x.src} className="pick" aria-pressed={k === i} onClick={() => { setChoisie(true); setI(k) }}>{x.nom}</button>)}
         </div>
       )}
       {note && <div className="small mute demo-note">{v.t}</div>}

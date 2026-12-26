@@ -3,6 +3,7 @@ import Anim, { hasAnim } from '../anim/Anim'
 import { GESTES, GRADED } from '../data/gestes'
 import { NOTIONS } from '../data/notions'
 import { gestesDe, SEANCES } from '../data/seances'
+import { FICHE } from '../data/videos'
 import { allClub, CONFIRME } from '../logic/coach'
 import { finDate, fmtDate, today } from '../logic/dates'
 import { attendMedecin } from '../logic/state'
@@ -63,7 +64,7 @@ export default function Fiche({ k, from }: { k: string; from: 'biblio' | 'geste'
     <div className="wrap full fiche">
       <button className="s-quit" onClick={() => (from === 'geste' ? back('parcours') : place.open ? back('biblio') : go('biblio'))}>{Icon.left}{from === 'geste' ? 'Retour' : 'Réviser'}</button>
       <div className="fiche-stage" onTouchStart={onStart} onTouchEnd={onEnd}>
-        <Demo g={gk ?? k} note>{anim}</Demo>
+        <Demo g={FICHE[gk ?? k] ?? gk ?? k} note>{anim}</Demo>
         {i >= 0 && <>
           <button className="s-round prev" aria-label="Geste précédent" onClick={() => show(i - 1)}>{Icon.left}</button>
           <button className="s-round next" aria-label="Geste suivant" onClick={() => show(i + 1)}>{Icon.right}</button>

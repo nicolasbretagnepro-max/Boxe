@@ -1,8 +1,8 @@
 """Blocage, puis 1-2-3 : le gant droit arrête son crochet à la tempe ; il ressort d'un pas, le 1-2 le suit, il revient, et le crochet avant part de la hanche que le direct a chargée."""
 import blocage,jab,direct,hook
 from combo import *; from duo import *
-D1=.56; D2=D1+.38; D3=D2+.36; IMP=.60+D3; END=2.85; MAIN='L'; CONTACT=1; COUPS=[(.28+D1,.55+D1,'L'),(.27+D2,.60+D2,'R'),(.31+D3,.60+D3,'L','C','l')]; COTE='droite'; AZ=98; SOL_SOMBRE=1; ADVSIM=1; PAS=.03; FENETRE=(.36,2.06)
-T=enchaine([(blocage,0,dict(jusque=1.06,fondu=.34)),(jab,D1,{}),(direct,D2,dict(signe=-1,signew=0)),(hook,D3,dict(lance=1,signe=1,signew=-1))],END,[('l',.30+D1,.50+D1,0,PAS),('r',.56+D1,.71+D1,0,PAS),('r',2.26,2.42,0,-PAS),('l',2.40,2.56,0,-PAS)])
+D1=.56; D2=D1+.38; D3=D2+.36; IMP=.60+D3; END=2.85; MAIN='L'; CONTACT=1; COUPS=[(.28+D1,.55+D1,'L'),(.27+D2,.60+D2,'R'),(.31+D3,.60+D3,'L','C','l')]; COTE='droite'; AZ=98; SOL_SOMBRE=1; ADVSIM=1; PAS=0; FENETRE=(.36,2.06)
+T=enchaine([(blocage,0,dict(jusque=1.06,fondu=.34)),(jab,D1,{}),(direct,D2,dict(signe=-1,signew=0)),(hook,D3,dict(lance=1,signe=1,signew=-1))],END)
 VERT=[(.42,.84,('brasR','epauleR')),(.62,.84,('buste',))]
 RECUL,REV=.32,.30
 _f=resout(T,.60+D2)[1]['fistR']

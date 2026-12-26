@@ -1,8 +1,8 @@
 """1-2-3, puis blocage : la série finie, les mains reviennent ; son crochet avant répond et s'arrête sur le gant droit, à la tempe."""
 import jab,direct,hook,blocage
 from combo import *; from duo import *
-DB=1.20; IMP=.74+DB; END=2.90; MAIN='R'; CONTACT=1; COUPS=[(.28,.55,'L'),(.62,.95,'R'),(1.02,1.31,'L','C','l')]; COTE='droite'; AZ=98; SOL_SOMBRE=1; ADVSIM=1; PAS=.06; FENETRE=(.22,2.10)
-T=enchaine([(jab,0,{}),(direct,.35,dict(signe=-1,signew=0)),(hook,.71,dict(lance=1,signe=1,signew=-1)),(blocage,DB,{})],END,[('l',.30,.50,0,PAS),('r',.56,.71,0,PAS),('r',2.34,2.50,0,-PAS),('l',2.48,2.64,0,-PAS)])
+DB=1.20; IMP=.74+DB; END=2.90; MAIN='R'; CONTACT=1; COUPS=[(.28,.55,'L'),(.62,.95,'R'),(1.02,1.31,'L','C','l')]; COTE='droite'; AZ=98; SOL_SOMBRE=1; ADVSIM=1; PAS=0; FENETRE=(.22,2.10)
+T=enchaine([(jab,0,{}),(direct,.35,dict(signe=-1,signew=0)),(hook,.71,dict(lance=1,signe=1,signew=-1)),(blocage,DB,{})],END)
 VERT=[(.42+DB,.84+DB,('brasR','epauleR')),(.62+DB,.84+DB,('buste',))]
 REV=.22
 _f=resout(T,.95)[1]['fistR']
