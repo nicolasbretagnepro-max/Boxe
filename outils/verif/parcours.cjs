@@ -513,7 +513,39 @@ const essais = {
     if (!await y(p, 'text=Tu as déjà boxé')) return ko('hors ligne', 'page blanche sans réseau après une seule ouverture')
     await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1'] || '{"v":1,"conv":2}'); e.settings = { ...e.settings, depart: true }; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload()
     await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, 'séance hors ligne', false)
-    if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau'); await c.close()
+    if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau')
+    await c.close()
+  },
+  /* Plusieurs vidéos pour un round ou une fiche : elles passent seules, un choix à la main reste, et chacune montre autre chose */
+  async plusieurs(b) {
+    const etat = p => p.evaluate(() => { const l = [...document.querySelectorAll('.demo-pick .pick')], k = l.findIndex(x => x.getAttribute('aria-pressed') === 'true'), r = l[k]?.getBoundingClientRect(); return { n: l.length, k, nom: l[k]?.innerText, src: document.querySelector('.demo video')?.src, vu: !!r && r.left >= -1 && r.right <= innerWidth + 1 } })
+    const finVideo = async p => { await p.evaluate(async () => { const v = document.querySelector('.demo video'); if (!(v.duration > 0)) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); v.currentTime = Math.max(0, v.duration - 0.05); await v.play().catch(() => {}) }); await p.waitForTimeout(700) }
+    const p = await page(b, {}, { width: 360, height: 640 })
+    await p.click('text=Démarrer'); await p.waitForTimeout(150)
+    let trouve = false
+    for (let i = 0; i < 60 && !await fini(p) && !trouve; i++) { trouve = await y(p, '.sess.effort .demo-pick .pick') > 1; if (!trouve) await pas(p) }
+    if (!trouve) ko('plusieurs vidéos', 'aucun round à plusieurs vidéos dans la séance 1')
+    else {
+      const a = await etat(p); await finVideo(p); const c = await etat(p)
+      if (c.src === a.src) ko('plusieurs vidéos', `« ${a.nom} » ne laisse pas la place à la suivante`)
+      if (!c.vu) ko('plusieurs vidéos', `« ${c.nom} » est montrée, son nom est hors écran`)
+      await controle(p, 'round à plusieurs vidéos')
+      await p.locator('.demo-pick .pick').first().click(); const d = await etat(p); await finVideo(p)
+      if ((await etat(p)).src !== d.src) ko('plusieurs vidéos', 'une vidéo choisie à la main ne reste pas')
+    }
+    for (const k of ['direct', 'djab', 'undeux', 'jabcorps', 'c123', 'hook3', 'slipin', 'roll', 'contre2']) {
+      await va(p, `biblio/${k}`); const n = (await etat(p)).n, vues = new Set()
+      if (n < 2) { ko(`fiche ${k}`, 'la version avec un pas manque'); continue }
+      for (let i = 0; i < n; i++) { await p.locator('.demo-pick .pick').nth(i).click(); await p.waitForTimeout(60); const e = await etat(p); vues.add(e.src); if (!e.vu) ko(`fiche ${k}`, `« ${e.nom} » est hors écran`); await controle(p, `fiche ${k}, vidéo ${i + 1}`) }
+      if (vues.size !== n) ko(`fiche ${k}`, 'deux boutons montrent la même vidéo')
+    }
+    await p.context().close()
+    // une vidéo qui ne se charge pas laisse la place à l'autre, au lieu de faire tout disparaître
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), q = await c.newPage(); q.setDefaultTimeout(5000)
+    await q.route('**/djab-avant.mp4', r => r.abort()); await q.goto(URL + '#/biblio/djab'); await q.waitForTimeout(300)
+    if (await y(q, '.demo-pick .pick') < 2) ko('plusieurs vidéos', 'le double jab devrait avoir deux vidéos')
+    else { await q.locator('.demo-pick .pick').nth(1).click(); await q.waitForTimeout(400); if (!/djab\.mp4/.test(await q.evaluate(() => document.querySelector('.demo video')?.src || ''))) ko('plusieurs vidéos', 'une vidéo absente fait disparaître l’autre') }
+    await c.close()
   },
   /* Lecteur à trois vues, et les 6 niveaux ouverts */
   async vues(b) {
