@@ -11,7 +11,7 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
 
 ## Un geste, du calcul à l'app
 
-    python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer
+    python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer. Une esquive : le coup adverse aurait touché sans elle
     ./brouillon.sh jab           # brouillon gris, à montrer
     python sim.py jab            # tissu du short, 1 à 2 min ; à refaire si le geste change
     python cadre.py jab          # cadrage et allumage, avant le calcul long
