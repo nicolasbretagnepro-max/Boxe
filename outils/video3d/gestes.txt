@@ -3,7 +3,7 @@ jab jab .55
 direct direct .60
 undeux undeux .95
 pas pas .46
-lateral lateral .46
+lateral lateral .76
 pivot pivot .50
 djab djab .86
 jabrec jabrec .55
@@ -97,7 +97,7 @@ int3 interieure-crochet 1.08
 parade1 parade-jab 1.09
 bloccorps blocage-corps .82
 flexion flexion .74
-oblique oblique .46
+oblique oblique .80
 c12cote c12-cote 1.42
 shadow shadow 3.05
 cou cou 1.1
@@ -131,3 +131,7 @@ bloc123 blocage-123 1.90
 c123b c123-blocage 1.31
 c12bloc c12-blocage-jab .95
 c123r c123-rouler 1.94
+undeuxav undeux-avant .95
+djabav djab-avant .86
+jabcorpsav jabcorps-avant .60
+c12pas c12-pas 1.50

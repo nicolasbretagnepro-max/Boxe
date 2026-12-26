@@ -9,6 +9,8 @@ for c in "$@"; do
   $P -W ignore verif_rupture.py $c > journal/rupture_$c.txt 2>&1; grep -q '^OK' journal/rupture_$c.txt || { echo "ECHEC $c : une articulation saute"; tail -1 journal/rupture_$c.txt; R=1; continue; }
   # GANT=1 : la main de garde a changé (motion.COUDE_MIN). Images déjà calculées ici : ne refait que celles où le gant bouge ; sinon tout le geste.
   unset REFAIRE; if [ -n "$GANT" ]; then if [ -f sim_$c.pkl ] && ls out/F_$c/0*.png > /dev/null 2>&1; then touch sim_$c.pkl; export REFAIRE=gant; else rm -f sim_$c.pkl; fi; fi
+  # geste modifié depuis le dernier calcul : les anciennes images ne servent plus
+  [ -n "$REFAIRE" ] || { [ -f sim_$c.pkl ] && [ sim_$c.pkl -nt $c.py ]; } || { [ -d out/F_$c ] && find out/F_$c -name '*.png' -delete; }
   [ -f sim_$c.pkl ] && [ sim_$c.pkl -nt $c.py ] || $P sim.py $c > journal/sim_$c.txt 2>&1 || { echo "ECHEC $c : tissu"; tail -3 journal/sim_$c.txt; R=1; continue; }
   $P -W ignore verif_tissu.py $c >> journal/sim_$c.txt 2>&1; tail -1 journal/sim_$c.txt   # froissement du short, et retour à sa forme de départ
   ok=; for k in 1 2 3; do $P filmF.py $c >> journal/film_$c.txt 2>&1 && { ok=1; break; }; done

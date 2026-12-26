@@ -15,6 +15,7 @@ def adversaire(clip,dec,but,imp,main,recul=.155,haut=0.,cote=0.,retouche=None,te
     """but : point visé (repère du boxeur) ; recul : du centre du gant au centre de la tête. retouche : {piste:{t:écart}} en temps de l'adversaire ; temps : {t:temps de l'adversaire}, pour un coup arrêté ou retenu ;
     face=(point, instant) : place l'adversaire pour que la riposte arrive sur son visage ;
     reel : {piste:{t:écart}} dans le temps du geste (un pas en arrière pendant que son coup revient, par exemple)."""
+    if clip=='jab': clip='jabpas'   # il vient toucher : son jab garde un petit pas, le nôtre se fait sur place
     m=importlib.import_module(clip) if isinstance(clip,str) else clip; R_={n:K(q) for n,q in(retouche or {}).items()}; V_={n:K(q) for n,q in(reel or {}).items()}
     def brut(t,tr=0.):
         if not R_ and not V_: return m.pose(t)[1]

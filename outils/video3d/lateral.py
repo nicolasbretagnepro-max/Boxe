@@ -1,11 +1,12 @@
-"""Pas latéral : à gauche (pied gauche, puis droit), puis à droite (pied droit, puis gauche). Le buste reste face à l'adversaire."""
-from depl import *
-IMP=.46; END=1.90; MAIN='L'; COUPS=[]; PAS=.16; POUSSE=[(.22,.46,'R'),(1.02,1.26,'L')]
-T=corps(dict(trajet([('l',.30,.46,PAS,0),('r',.43,.60,PAS,0),('r',1.10,1.26,-PAS,0),('l',1.23,1.40,-PAS,0)],END),
- w=K({0:.5,.22:.46,.34:.44,.46:.53,.60:.52,.75:.5,1.02:.54,1.14:.56,1.26:.47,1.40:.48,1.55:.5,END:.5}),
- pz=K({0:.985,.22:.970,.38:.964,.60:.973,.80:.985,1.02:.970,1.18:.964,1.40:.973,1.60:.985,END:.985}),
- rfh=K({0:.045,.22:.040,.34:.066,.44:.074,.60:.050,.75:.045,1.10:.045,1.18:.055,1.26:.048,1.40:.045,END:.045}),
- lfh=K({0:.004,.30:.014,.46:.004,1.02:.008,1.14:.034,1.24:.042,1.40:.008,1.55:.004,END:.004}),
- pll=K({0:0,.34:1.5,.60:0,1.02:0,1.16:-1.5,1.40:0,END:0})),END)
+"""Pas latéral : à gauche (pied gauche, puis droit), puis à droite (pied droit, puis gauche). La distance avec lui ne change pas, le buste reste tourné vers l'avant."""
+from depl import *; from duo import *
+IMP=.52; END=2.30; MAIN='L'; COUPS=[]; PAS=.28; POUSSE=[(.22,.50,'R'),(1.22,1.50,'L')]; COTE='droite'; AZ=155; SOL_SOMBRE=1; ADVSIM=1
+T=corps(dict(trajet([('l',.28,.52,PAS,0),('r',.48,.74,PAS,0),('r',1.28,1.52,-PAS,0),('l',1.48,1.74,-PAS,0)],END,lever=.016),
+ w=K({0:.5,.20:.45,.34:.43,.52:.55,.74:.53,.92:.5,1.20:.55,1.34:.57,1.52:.45,1.74:.47,1.92:.5,END:.5}),
+ pz=K({0:.985,.20:.966,.40:.952,.74:.968,.96:.985,1.20:.966,1.40:.952,1.74:.968,1.96:.985,END:.985}),
+ rfh=K({0:.045,.20:.040,.34:.072,.48:.082,.74:.052,.92:.045,1.28:.045,1.40:.055,1.52:.048,1.70:.045,END:.045}),
+ lfh=K({0:.004,.28:.014,.52:.004,1.22:.008,1.38:.036,1.48:.046,1.74:.008,1.90:.004,END:.004}),
+ pll=K({0:0,.38:2.,.74:0,1.22:0,1.40:-2.,1.74:0,END:0})),END)
+adv=adversaire('jab',0,VISAGE,.55,'L',recul=.02,temps={0:0,END:0})   # il reste en garde : on voit que la distance ne change pas et que tu n'es plus en face
 def raw(t): return {n:f(t) for n,f in T.items()}
 def pose(t): return resout(T,t)
