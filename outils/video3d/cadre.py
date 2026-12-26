@@ -24,6 +24,10 @@ for v,(w,h) in dict(corps=(720,816),pieds=(357,458),dessus=(357,458)).items():
         q=proj(cam_,w,h,X); B.append([q[:,0].min(),q[:,1].min(),q[:,0].max(),q[:,1].max()])
     B=np.array(B); m=(B[:,0].min(),B[:,1].min(),w-B[:,2].max(),h-B[:,3].max()); r=.045*h; ok=min(m)>r; al+=not ok
     print('OK    ' if ok else 'ALERTE',c,v,'marges mini gauche, haut, droite, bas (px) :',[int(x) for x in m],'minimum',int(r),'RECALE' if v in RECALE else '')
+if V['corps'] is not None and not any(getattr(clip,k,0) for k in('MAINS','HAUT','SOL')):   # pieds qui se déplacent : le même pied à gauche dans la grande vue et dans la petite
+    Q=np.array([[o['ballL'],o['ballR']] for o in PZ]); e_=lambda v,w,h:np.array([(lambda q:(q[0,0]-q[1,0])*357/w)(proj(V[v],w,h,q)) for q in Q]); a_,b_=e_('corps',720,816),e_('pieds',357,458); g_=(abs(a_)>8)&(abs(b_)>8)
+    inv=np.linalg.norm(Q-Q[:1],axis=2).max()>.10 and g_.any() and (np.sign(a_[g_])==np.sign(a_[g_][0])).all() and (np.sign(a_[g_])!=np.sign(b_[g_])).any(); al+=bool(inv)
+    if inv: print('ALERTE',c,'pieds : gauche et droite inversées par rapport à la grande vue')
 if os.environ.get('SANS_IMAGE'): sys.exit(al>0)   # SANS_IMAGE=1 : seulement la mesure, sans image témoin (calcul.sh s'arrête sur une alerte)
 sc=reset(); sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_cavity=True
 M=dict(body=flat('b',(.55,.56,.6)),eye=flat('e',(.9,.9,.9)),boots=flat('bt',(.08,.08,.1)),sole=flat('so',(.95,.95,.95)),shorts=flat('s',(.1,.12,.2)),gloveL=flat('gl',(.85,.25,.02)),gloveR=flat('gr',(.05,.2,.7)),cuff=flat('c',(.9,.9,.9)),strap=flat('st',(.1,.1,.1)))

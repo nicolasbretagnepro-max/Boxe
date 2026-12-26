@@ -87,8 +87,9 @@ def cadre_pieds(cam_):
     q=proj(cam_,357,458,X); dos=ADV and getattr(clip,'AZ',54)>110 and np.linalg.norm(B-B[:1],axis=2).max()>.10
     if not dos and min(q[:,0].min(),q[:,1].min(),357-q[:,0].max(),458-q[:,1].max())>.05*458: return cam_
     X=np.concatenate([X+[0,0,z] for z in(-.02,.02)]); m=(X.min(0)+X.max(0))/2; X=np.concatenate([X,[[m[0],m[1],z] for z in(0,.46)]]); v=np.array(cam_[0],float)-np.array(cam_[1],float)
-    if dos:   # derrière lui, l'angle où les deux pieds restent le mieux séparés à l'écran, du début à la fin
-        u=lambda a:np.array([np.sin(np.radians(a)),-np.cos(np.radians(a))]); e=lambda a:np.abs((B[:,0]-B[:,1])@np.array([-u(a)[1],u(a)[0]])).min(); a=max(range(135,226,5),key=e); v=np.array([*u(a)*2.56,.62])
+    if dos:   # derrière lui, l'angle où les deux pieds restent le mieux séparés à l'écran, du début à la fin : le pied part du même côté que dans la grande vue, et si la grande vue garde le même pied à gauche tout du long, la petite aussi
+        r=lambda a:np.array([np.cos(np.radians(a)),np.sin(np.radians(a))]); A=int(clip.AZ if clip.COTE=='gauche' else -clip.AZ); e=lambda a:(B[:,0]-B[:,1])@r(a); d=np.linalg.norm(B-B[:1],axis=2); i,j=np.unravel_index(d.argmax(),d.shape); D=B[i,j]-B[0,j]; k=D@r(A); g=np.sign(e(A)); fixe=(g==g[0]).all()
+        a=max([a for a in range(A-70,A+71,5) if D@r(a)*np.sign(k)>=.6*abs(k)],key=lambda a:(e(a)*g[0]).min() if fixe else np.abs(e(a)).min()); v=np.array([np.sin(np.radians(a))*2.56,-np.cos(np.radians(a))*2.56,.62])
     return ajuste(np.array([m[0],m[1],.135])+v,[m[0],m[1],.135],X,357,458,.10,.08,cam_[2])
 def corps_(o): return np.concatenate([np.array([o['fist'+S] for S in 'LR']),np.array([o['pos'][k] for k in o['pos']]),[o['pos']['head']+np.array([0,0,.20])]])
 def elargit(v,cam_,w,h):
