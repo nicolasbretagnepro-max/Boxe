@@ -8,7 +8,10 @@ const racine = path.join(__dirname, '../..')
 let pw
 try { pw = require('playwright') } catch { pw = require(path.join(execSync('npm root -g').toString().trim(), 'playwright')) }
 
-const PORT = 4321, URL = `http://127.0.0.1:${PORT}/`
+/** npm run verif:android : joue le contenu de l'APK, avec un faux pont Android et sans réseau ni voix de navigateur, comme dans l'app */
+const ANDROID = process.argv.includes('--android')
+const SEUL = process.argv.slice(2).find(x => !x.startsWith('--'))
+const PORT = ANDROID ? 4322 : 4321, URL = `http://127.0.0.1:${PORT}/`
 /** problème → écrans touchés */
 const ERREURS = new Map()
 let ecrans = 0, exos = 0
@@ -83,15 +86,35 @@ async function controle(p, ou) {
 /** Réglages d'un boxeur en club, équipé, avec les notes de Claude : ce que l'app supposait avant le questionnaire */
 const NICO = { depart: true, club: true, clubDays: [4], carnet: true, corde: true, halteres: true, doux: false, pompes: 1 }
 
+/** Le téléphone vu par le contenu : les fonctions de Pont (Accueil.java), et ce qui manque à l'écran web d'Android */
+const faux = () => {
+  delete window.speechSynthesis; delete window.SpeechSynthesisUtterance
+  Object.defineProperty(navigator, 'wakeLock', { value: undefined }); Object.defineProperty(navigator, 'serviceWorker', { value: undefined })
+  window.__tel = { allume: false, fichiers: [] }
+  window.BoxeNatif = {
+    version: () => '2.3', vibre() { __tel.vibre = (__tel.vibre || 0) + 1 }, dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
+    // les essais écrivent leurs données dans le navigateur : la copie ne sert que dans l'essai « android »
+    garde: s => { if (sessionStorage.copie) sessionStorage.copie = s }, reprend: () => sessionStorage.copie || '',
+    enregistre: (nom, texte) => __tel.fichiers.push([nom, texte]),
+    touche() { __tel.touche = (__tel.touche || 0) + 1 }, rappels: s => { __tel.rappels = JSON.parse(s) },
+    reports: () => { const r = sessionStorage.reports || ''; sessionStorage.removeItem('reports'); return r },
+    notifiable: () => !!sessionStorage.permis, autorise: o => { __tel.demandes = [...(__tel.demandes || []), o] },
+  }
+}
+
 /** neuf = true : première ouverture, sans réponse au questionnaire */
 async function page(b, etat = {}, vue = { width: 390, height: 844 }) {
-  const c = await b.newContext({ viewport: vue, locale: 'fr-FR', permissions: ['camera'], colorScheme: etat.clair ? 'light' : 'dark' })
+  const c = await b.newContext({ viewport: vue, locale: 'fr-FR', permissions: ['camera'], reducedMotion: etat.anime ? 'no-preference' : 'reduce', colorScheme: etat.clair ? 'light' : 'dark' })
   const p = await c.newPage()
   p.setDefaultTimeout(5000)
   p.on('pageerror', e => ko('erreur', e.message))
   p.on('console', m => { if (m.type() === 'error') ko('console', m.text().slice(0, 160)) })
+  if (ANDROID) {
+    await c.route(u => u.hostname !== '127.0.0.1', r => { ko('réseau', 'l’app appelle ' + r.request().url()); r.abort() })
+    await p.addInitScript(faux)
+  }
   await p.addInitScript(() => {
-    window.__dit = []; speechSynthesis.speak = u => window.__dit.push(u.text)
+    window.__dit = []; if (window.BoxeNatif) BoxeNatif.dis = t => window.__dit.push(t); else speechSynthesis.speak = u => window.__dit.push(u.text)
     // horloge accélérée : on avance le temps au lieu d'attendre
     window.__avance = 0; const o = performance.now.bind(performance); performance.now = () => o() + window.__avance
   })
@@ -106,12 +129,12 @@ const y = (p, s) => p.locator(s).count()
 
 const fini = p => p.evaluate(() => location.hash === '#/fin')
 /** Un appui de plus : finit le round, ou commence le suivant */
-const pas = async (p, ms = 70) => { for (const c of ['[aria-label="Finir le round"]', 'button:text-is("Commencer")']) if (await y(p, c)) { await p.click(c); break } await p.waitForTimeout(ms) }
+const pas = async (p, ms = 70) => { for (const c of ['.s-suite', 'button:text-is("Commencer")']) if (await y(p, c)) { await p.click(c); break } await p.waitForTimeout(ms) }
 
 /** Joue la séance ouverte jusqu'au bilan. seul = true : on ne touche à rien, l'app avance seule. Rend les titres vus. */
 async function joue(p, nom, seul) {
   const vus = []
-  for (let i = 0; i < 160; i++) {
+  for (let i = 0; i < 260; i++) {
     if (await fini(p)) return vus
     const h = await p.locator('h1').first().innerText()
     if (vus.at(-1) !== h) vus.push(h)
@@ -135,8 +158,8 @@ async function joue(p, nom, seul) {
       await p.click('[aria-label="Fermer la vidéo"]'); await p.waitForTimeout(60)
       if (await y(p, '.demo-stage.grand') || await p.locator('h1').first().innerText() !== h) ko(nom, "exemple de shadow : on ne revient pas à la séance")
     }
-    if (await y(p, '[aria-label="Finir le round"]') || (seul && await y(p, '[role=timer]'))) {
-      if (seul) await p.evaluate(() => { __avance += 400000 }); else await p.click('[aria-label="Finir le round"]')
+    if (await y(p, '.s-suite') || (seul && await y(p, '[role=timer]'))) {
+      if (seul) await p.evaluate(() => { __avance += 400000 }); else await p.click('.s-suite')
     } else if (await y(p, 'button:text-is("Commencer")')) await p.click('button:text-is("Commencer")')
     else { ko(`${nom} › ${h}`, 'écran sans suite'); return vus }
     await p.waitForTimeout(seul ? 260 : 70)
@@ -210,7 +233,7 @@ const essais = {
     await p.click('text=Passer à la séance suivante'); await p.waitForTimeout(100); await controle(p, 'accueil, séance suivante')
     if ((await p.etat()).seances[2] !== 'ok' || await y(p, 'text=Passer à la séance suivante')) ko('avancer', 'le passage à la suite ne marche pas')
     // les trois durées annoncent bien plus ou moins d'étapes
-    const n = []; for (const m of [20, 30, 45]) { await va(p, `apercu/${m}/${jour}/6`); await controle(p, `aperçu ${m} min`); n.push(await y(p, '.steprow')) }
+    const n = []; for (const m of [20, 30, 45]) { await va(p, `apercu/${m}/${jour}/6`); await controle(p, `aperçu ${m} min`); n.push(await y(p, '.prog-etape')) }
     if (!(n[0] <= n[1] && n[1] < n[2])) ko('avancer', 'la version longue n’ajoute rien : ' + n.join())
   },
   /* L'icône : chaque fichier annoncé existe, à la taille annoncée ; iPhone et Android reçoivent un carré plein */
@@ -501,7 +524,10 @@ const essais = {
   /* Mémoire du téléphone : une vignette refaite s'actualise ; sans réseau dès la deuxième ouverture, l'app s'ouvre et une séance se joue */
   async horsligne(b) {
     const c = await b.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(5000)
-    await p.goto(URL); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600)
+    await p.goto(URL)
+    // l'APK n'a jamais de réseau : ses fichiers sont servis par l'app, sans mise en cache
+    if (!ANDROID) {
+    await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(600)
     // une vignette refaite garde son nom : celle du téléphone doit se remplacer toute seule
     const [avant, apres] = await p.evaluate(async () => {
       const u = './videos/jab.jpg', lit = async () => (await (await fetch(u)).blob()).size
@@ -509,10 +535,12 @@ const essais = {
       const a = await lit(); await new Promise(r => setTimeout(r, 500)); return [a, await lit()]
     })
     if (avant !== 7 || apres < 1000) ko('hors ligne', `vignette refaite : l'ancienne reste en mémoire (${avant} puis ${apres} octets)`)
-    await c.setOffline(true); await p.reload(); await p.waitForTimeout(500)
+    await c.setOffline(true)
+    }
+    await p.reload(); await p.waitForTimeout(500)
     if (!await y(p, 'text=Tu as déjà boxé')) return ko('hors ligne', 'page blanche sans réseau après une seule ouverture')
     await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1'] || '{"v":1,"conv":2}'); e.settings = { ...e.settings, depart: true }; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload()
-    await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, 'séance hors ligne', false)
+    await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, ANDROID ? 'séance de l’APK' : 'séance hors ligne', false)
     if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau')
     await c.close()
   },
@@ -547,6 +575,49 @@ const essais = {
     else { await q.locator('.demo-pick .pick').nth(1).click(); await q.waitForTimeout(400); if (!/djab\.mp4/.test(await q.evaluate(() => document.querySelector('.demo video')?.src || ''))) ko('plusieurs vidéos', 'une vidéo absente fait disparaître l’autre') }
     await c.close()
   },
+  /* Échauffement et physique : un chrono par mouvement, un changement de côté annoncé, le temps de s'installer */
+  async mouvements(b) {
+    const p = await page(b, { anime: true })
+    const avance = async s => { await p.evaluate(ms => { __avance += ms }, s * 1000); await p.waitForTimeout(280) }
+    const chrono = async () => { const [m, s] = (await p.locator('[role=timer]').innerText()).split(':'); return +m * 60 + +s }
+    const mot = () => p.locator('.s-mot').innerText().then(x => x.replace(/\s+/g, ' ')), dit = () => p.evaluate(() => __dit.at(-1))
+    await p.click('text=Démarrer'); await p.waitForTimeout(150); await p.click('text=Sans corde')
+    if (!await y(p, 'text=/4 mouvements de 30 secondes/')) ko('mouvements', 'la durée d’un mouvement n’est pas annoncée')
+    await p.click('button:text-is("Commencer")'); await p.waitForTimeout(250)
+    if (await chrono() > 30) ko('mouvements', `le chrono montre toute l'étape (${await chrono()} s), pas le mouvement en cours`)
+    const un = await mot(); await avance(31); const deux = await mot()
+    if (un === deux || !(await dit()).startsWith(deux.slice(0, 6))) ko('mouvements', 'le mouvement suivant ne s’enchaîne pas, ou la voix ne le dit pas')
+    await p.click('.s-suite'); await p.waitForTimeout(260)
+    if (await mot() === deux || await chrono() < 29) ko('mouvements', 'le bouton suivant ne passe pas au mouvement d’après')
+    if (!await y(p, 'text=/^Ensuite\\s: /')) ko('mouvements', 'la suite n’est pas annoncée')
+    // un mouvement à deux côtés
+    for (let i = 0; i < 20 && !/change de/.test(await p.locator('.sess').innerText().catch(() => '')); i++) await pas(p, 260)
+    while (!await y(p, '.sess.effort')) await pas(p, 260)
+    for (let i = 0; i < 6 && !/change de/i.test(await p.locator('.s-geste').innerText()); i++) await pas(p, 260)
+    await avance(13); if (!/^Change de/.test(await dit())) ko('mouvements', `la voix ne dit pas de changer de côté (« ${await dit()} »)`)
+    // physique : huit secondes pour s'installer
+    for (let i = 0; i < 90 && !/^Physique/.test(await p.locator('h1').first().innerText()); i++) await pas(p, 60)
+    while (!await y(p, '.sess.effort')) await pas(p, 200)
+    await avance(31); if (!await y(p, 'text=Installe-toi') || await chrono() > 8) ko('mouvements', 'pas de temps pour s’installer entre deux exercices')
+    await controle(p, 'physique, installation'); await avance(8.2)
+    if (await y(p, 'text=Installe-toi') || await chrono() < 28) ko('mouvements', 'l’exercice ne démarre pas après l’installation')
+    await p.context().close()
+  },
+  /* Mise en forme : la même sur un grand écran que sur un petit, et les panneaux se ferment */
+  async forme(b) {
+    for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+      const p = await page(b, {}, vue), ici = `${vue.width} × ${vue.height}`
+      await va(p, 'libre'); if (await p.evaluate(() => getComputedStyle(document.querySelector('.libre')).gridTemplateColumns.split(' ').length) !== 2) ko('forme', `séance libre sur une colonne (${ici})`)
+      await va(p, 'carnet'); if (await p.evaluate(() => document.querySelector('.legende i')?.getBoundingClientRect().height) !== 14) ko('forme', `légende du carnet déformée (${ici})`)
+      // la tête du boxeur est en haut de l'affiche : elle ne doit pas sortir du cadre
+      await va(p, 'today'); if (await p.evaluate(() => { const i = document.querySelector('.hero .pic :is(img, video)').getBoundingClientRect(), c = document.querySelector('.hero .pic').getBoundingClientRect(); return (c.top - i.top) / i.height }) > 0.04) ko('forme', `la tête est coupée sur l'accueil (${ici})`)
+      await p.click('.hero-min'); await p.waitForTimeout(80); await controle(p, `durée (${ici})`)
+      await p.click('.sheet .choix:has-text("45 min")'); if (await y(p, '.sheet') || !/45/.test(await p.locator('.hero-min').innerText())) ko('forme', 'la durée choisie n’est pas prise')
+      await p.click('.hero-min'); await p.keyboard.press('Escape'); await p.waitForTimeout(60); if (await y(p, '.sheet')) ko('forme', 'Échap ne ferme pas le choix de la durée')
+      if (ANDROID) { await p.click('.hero-min'); if (!await p.evaluate(() => boxeRetour()) || await y(p, '.sheet')) ko('forme', 'Retour ne ferme pas le choix de la durée') }
+      await p.context().close()
+    }
+  },
   /* Lecteur à trois vues, et les 6 niveaux ouverts */
   async vues(b) {
     for (const vue of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
@@ -560,15 +631,157 @@ const essais = {
       await p.waitForTimeout(100); await controle(p, 'progrès, tout ouvert'); await p.context().close()
     }
   },
+  /* La fiche de séance : « Au programme », dont les durées font le total, et chaque mouvement en image */
+  async fiche(b) {
+    const ids = [1, 2, 3, 5, 6, 13, 4, 9, 10, 14, 7, 11, 12, 15, 16, 101, 103, 104, 105, 106, 201, 202, 203, 204]
+    await Promise.all([[390, 844, 0], [360, 640, 1]].map(async ([width, height, reste]) => {
+      const p = await page(b, {}, { width, height })
+      for (const [k, id] of ids.entries()) for (const m of [20, 30, 45]) {
+        if ((k + m / 5) % 2 !== reste && m !== 30) continue
+        const ou = `fiche ${id} (${m} min)`
+        await va(p, `apercu/${m}/${jour}/${id}`)
+        const l = await p.evaluate(() => ({
+          total: parseInt(document.querySelector('.reperes .num').innerText), blocs: [...document.querySelectorAll('.prog summary > .num')].map(e => parseInt(e.innerText)),
+          ouverts: [...document.querySelectorAll('.prog details[open] summary b')].map(e => e.innerText), sans: [...document.querySelectorAll('.prog-etape')].filter(e => e.querySelector('.vigs li:not(:has(img))')).length,
+          titre: (r => r.right <= innerWidth - 8 && r.left >= 8)(document.querySelector('.af-haut h1').getBoundingClientRect()),
+        }))
+        if (l.blocs.length < 5) ko(ou, 'des étapes manquent au programme')
+        // les pauses entre deux blocs et l'arrondi : quatre minutes d'écart au plus
+        if (Math.abs(l.blocs.reduce((a, x) => a + x, 0) - l.total) > 4) ko(ou, `les durées du programme (${l.blocs.join(' + ')}) ne font pas le total (${l.total})`)
+        if (l.ouverts.length !== 1 || !/du jour$/.test(l.ouverts[0])) ko(ou, 'le geste du jour n’est pas ouvert au départ')
+        if (l.sans) ko(ou, 'un mouvement n’a pas d’image')
+        if (!l.titre) ko(ou, 'titre hors du cadre')
+        await p.evaluate(() => document.querySelectorAll('.prog details').forEach(e => { e.open = true })); await controle(p, ou + ', tout ouvert')
+      }
+      // un mouvement se touche, la vidéo s'ouvre et se ferme au même endroit
+      await p.locator('.vigs button').first().click(); await p.waitForSelector('.demo-stage.grand video'); await controle(p, 'fiche, vidéo')
+      await p.click('[aria-label="Fermer la vidéo"]'); if (await y(p, '.demo-stage.grand')) ko('fiche', 'la vidéo ne se ferme pas')
+      await p.locator('.vigs button').nth(1).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(60); if (await y(p, '.demo-stage.grand')) ko('fiche', 'Échap ne ferme pas la vidéo')
+      // un round à deux vidéos les montre l'une après l'autre (séance 1, « Bouge, puis mains hautes »)
+      await va(p, `apercu/30/${jour}/1`); await p.locator('.prog details[open] .vigs button').nth(2).click(); await p.waitForSelector('.demo-stage.grand video')
+      const film = () => p.evaluate(() => document.querySelector('.demo-stage.grand video').src), un = await film()
+      await p.evaluate(async () => { const v = document.querySelector('.demo-stage.grand video'); if (!(v.duration > 0)) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); v.currentTime = Math.max(0, v.duration - 0.05); await v.play().catch(() => {}) }); await p.waitForTimeout(700)
+      if (await film() === un) ko('fiche', 'la seconde vidéo du round n’est jamais montrée'); await p.keyboard.press('Escape'); await p.waitForTimeout(60)
+      // la corde change la fiche tout de suite ; une date passée ouvre la séance d'aujourd'hui
+      await p.click('.segm >> text=Avec corde'); await p.waitForTimeout(60); if (!/Corde/.test(await p.locator('.reperes').innerText())) ko('fiche', 'la corde n’est pas annoncée dans le matériel')
+      await va(p, `apercu/30/${hier}`); if (!await y(p, 'text=Commencer la séance')) ko('fiche', 'le lien d’hier ne permet pas de commencer')
+      await p.click('[aria-label="Retour"]'); await p.waitForTimeout(100); await p.context().close()
+    }))
+  },
+  /* Vibrations : légère au toucher, nette pendant l'effort, et le réglage les coupe vraiment */
+  async vibrations(b) {
+    const p = await page(b, { anime: true })
+    const lis = () => p.evaluate(() => window.__tel ? [__tel.touche || 0, __tel.vibre || 0] : [__vib.filter(x => x === 12).length, __vib.filter(x => x !== 12).length])
+    const init = () => p.evaluate(() => { if (window.__tel) { __tel.touche = __tel.vibre = 0 } else { window.__vib = []; navigator.vibrate = x => { __vib.push(x); return true } } })
+    const attendu = async (mode, leger, net) => {
+      await p.evaluate(m => { const s = JSON.parse(localStorage['boxe-app-v1']); s.settings.vib = m; delete s.pos; localStorage['boxe-app-v1'] = JSON.stringify(s) }, mode)
+      await va(p, 'today'); await p.reload(); await p.waitForTimeout(150); await init()
+      await p.click('text=Démarrer'); await p.waitForTimeout(150); const [l] = await lis()
+      if (!!l !== leger) ko('vibrations', `« ${mode} » : au toucher, ${l} vibration`)
+      await p.click('button:text-is("Commencer")'); await p.waitForTimeout(250); const [, un] = await lis()
+      await p.evaluate(() => { __avance += 31000 }); await p.waitForTimeout(300); const [, deux] = await lis()
+      if ((un > 0) !== net || (deux > un) !== net) ko('vibrations', `« ${mode} » : départ ${un}, puis changement de mouvement ${deux}`)
+      await p.evaluate(() => { __avance = 0 })
+    }
+    await attendu('tout', true, true); await attendu('seance', false, true); await attendu('non', false, false)
+    await va(p, 'reglages'); await init(); await p.click('.segm >> text=En séance'); await p.waitForTimeout(60); await controle(p, 'réglages, vibrations')
+    if ((await lis())[1] !== 1 || (await p.etat()).settings.vib !== 'seance') ko('vibrations', 'le choix ne se fait pas sentir, ou n’est pas gardé')
+    await p.click('.segm >> text=Aucune'); if ((await lis())[1] !== 1) ko('vibrations', '« Aucune » vibre'); await p.context().close()
+  },
+  /* Rappels : dans l'app Android seulement. Un seul par séance, reporté depuis la notification, et l'autorisation demandée au bon moment */
+  async rappels(b) {
+    const log = { id: 'a', date: jour, seanceId: 1, minutes: 30, completed: true, reps: {} }
+    if (!ANDROID) {
+      const p = await page(b, { sessions: [log] }); if (!await y(p, "text=L'app n'envoie pas de notification") || await y(p, '[role=switch]')) ko('rappels', 'le site propose un rappel qu’il ne peut pas tenir')
+      await va(p, 'reglages'); if (await y(p, 'h2:text-is("Rappels")')) ko('rappels', 'réglage des rappels visible sur le site'); return p.context().close()
+    }
+    await Promise.all([{ width: 390, height: 844 }, { width: 360, height: 640 }].map(async vue => {
+      const p = await page(b, { sessions: [log] }, vue), liste = () => p.evaluate(() => __tel.rappels), txt = () => p.locator('main').innerText().then(x => x.replace(/\s+/g, ' '))
+      if ((await liste()).length || await p.evaluate(() => __tel.demandes)) ko('rappels', 'un rappel ou une demande sans rien avoir choisi')
+      await controle(p, 'accueil, tu reviens quand')
+      await p.click('[role=switch]'); await p.waitForTimeout(80); await controle(p, 'rappel activé, notifications bloquées')
+      if ((await p.evaluate(() => __tel.demandes)).join() !== 'false' || !await y(p, 'text=Autoriser les notifications')) ko('rappels', 'autorisation non demandée au moment d’activer')
+      await p.click('text=Autoriser les notifications'); if ((await p.evaluate(() => __tel.demandes)).join() !== 'false,true') ko('rappels', 'le bouton n’ouvre pas les réglages')
+      await p.evaluate(() => { sessionStorage.permis = 1; dispatchEvent(new Event('boxe-permis')) }); await p.waitForTimeout(60); if (await y(p, 'text=Autoriser les notifications')) ko('rappels', 'le message reste après l’accord')
+      if (await p.locator('input[type=time]').inputValue() !== '18:30' || !/Un seul rappel, \S+ à 18 h\./.test(await txt())) ko('rappels', 'l’heure proposée ou la phrase est fausse')
+      await p.click('.segm >> text=/^La veille/'); await p.waitForTimeout(60); if (!/Un seul rappel, \S+ à 19 h\./.test(await txt())) ko('rappels', 'la veille : phrase fausse')
+      await p.click("text=À l'heure"); await p.click('.btn:has-text("Noter")'); await p.waitForTimeout(120); await controle(p, 'rendez-vous noté, avec rappel')
+      let l = await liste(); const s = await p.etat()
+      if (l.length !== 1 || l[0].id !== s.rdv.date || new Date(l[0].at).getHours() !== 18 || !/Rappel : /.test(await txt())) ko('rappels', 'la séance notée n’est pas programmée : ' + JSON.stringify(l))
+      // « Plutôt demain » dans la notification, l'app étant restée ouverte derrière
+      const r = l[0].report; await p.evaluate(x => { sessionStorage.reports = JSON.stringify([x]); document.dispatchEvent(new Event('visibilitychange')) }, { de: l[0].id, vers: r.alerte.id, time: r.time }); await p.waitForTimeout(150)
+      l = await liste(); if ((await p.etat()).rdv.date !== r.alerte.id || l.length !== 1 || l[0].id !== r.alerte.id) ko('rappels', 'le report choisi dans la notification est perdu')
+      // jours habituels
+      await va(p, 'reglages'); await p.click('.choix:has-text("Mes jours habituels")'); await p.waitForTimeout(60); await controle(p, 'réglages, rappels')
+      if (!/Choisis au moins un jour/.test(await txt())) ko('rappels', 'aucun jour choisi, et rien ne le dit')
+      const jours = p.locator('.pick:text-is("Mar"), .pick:text-is("Dim")'); for (let k = await jours.count() - 2; k < await jours.count(); k++) await jours.nth(k).click()
+      await p.waitForTimeout(80); await controle(p, 'réglages, jours habituels'); l = await liste()
+      if (l.length < 7 || new Set(l.map(x => x.id)).size !== l.length || l.some(x => x.at < Date.now() || !x.titre || !x.texte || !x.img)) ko('rappels', 'jours habituels mal programmés : ' + l.map(x => x.id).join())
+      await p.click('.choix:has-text("Aucun rappel")'); await p.waitForTimeout(80); if ((await liste()).length) ko('rappels', '« Aucun rappel » en laisse')
+      // une notification ouvre la fiche, et on peut commencer
+      await va(p, `apercu/30/${jour}`); if (!await y(p, 'text=Commencer la séance')) ko('rappels', '« Voir la séance » ne permet pas de commencer'); await p.context().close()
+    }))
+  },
+  /* App Android : sauvegarde, voix, écran allumé, bouton Retour. Sur le site, rien de tout ça ne doit apparaître. */
+  async android(b) {
+    if (!ANDROID) {
+      const p = await page(b, { neuf: true })
+      if (await y(p, 'text=Reprendre ma progression')) ko('android', 'le site propose la reprise réservée à l’APK')
+      await va(p, 'reglages'); if (!await y(p, 'text=Installer l\'app') || !await y(p, 'text=Vérifier')) ko('android', 'réglages du site incomplets')
+      return p.context().close()
+    }
+    const retour = p => p.evaluate(() => boxeRetour()).then(async r => { await p.waitForTimeout(150); return r })
+    const h = p => p.evaluate(() => location.hash)
+    const p = await page(b, { neuf: true }), fichier = e => ({ name: 'boxe-sauvegarde.json', mimeType: 'application/octet-stream', buffer: Buffer.from(e) })
+    // questions : Retour revient à la question d'avant, puis sort de l'app
+    await controle(p, 'APK, première question'); await p.click('button:text-is("Passer")'); await p.waitForTimeout(60)
+    if (!await retour(p) || !await y(p, 'text=Tu as déjà boxé ?')) ko('android', 'Retour ne revient pas à la question d’avant')
+    if (await retour(p)) ko('android', 'Retour ne quitte pas l’app à la première question')
+    // reprendre sa progression
+    await p.setInputFiles('.filebtn input', fichier('bonjour')); await p.waitForTimeout(100)
+    if (!await y(p, "text=n'est pas une sauvegarde")) ko('android', 'mauvais fichier accepté sans message')
+    const moi = { v: 1, conv: 2, settings: { ...NICO, voice: true, snd: true }, sessions: [{ id: 'a', date: hier, seanceId: 1, minutes: 30, completed: true, reps: {} }], seances: {}, gestes: {}, club: [], sparring: {} }
+    await p.setInputFiles('.filebtn input', fichier(JSON.stringify(moi))); await p.waitForTimeout(200)
+    if (!await y(p, 'text=Démarrer') || (await p.etat()).sessions.length !== 1) ko('android', 'la progression n’est pas reprise')
+    await controle(p, 'APK, accueil repris')
+    // réglages : textes de l'app, export
+    await va(p, 'reglages'); await controle(p, 'APK, réglages')
+    const txt = await p.locator('.wrap').innerText()
+    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.3/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
+    await p.click('text=Exporter une sauvegarde')
+    const f = await p.evaluate(() => __tel.fichiers[0])
+    if (!f || !/^boxe-sauvegarde-.*\.json$/.test(f[0]) || JSON.parse(f[1]).sessions.length !== 1) ko('android', 'export incomplet')
+    if (!await retour(p) || await h(p) === '#/reglages') ko('android', 'Retour ne ferme pas les réglages')
+    // séance : voix et écran allumé, puis tout s'arrête en sortant
+    await va(p, 'today'); await p.click('text=Démarrer'); await p.waitForTimeout(150)
+    for (let i = 0; i < 6 && !await p.evaluate(() => __tel.allume); i++) await pas(p, 120)
+    if (!await p.evaluate(() => __tel.allume)) ko('android', 'l’écran peut s’éteindre pendant l’effort')
+    if (!await p.evaluate(() => __dit.length)) ko('android', 'aucune annonce vocale')
+    if (await y(p, '[aria-label="Agrandir la vidéo"]')) {
+      await p.click('[aria-label="Agrandir la vidéo"]'); await p.waitForTimeout(80)
+      if (!await retour(p) || await y(p, '.demo-stage.grand') || await h(p) !== '#/play') ko('android', 'Retour quitte la séance au lieu de réduire la vidéo')
+    } else ko('android', 'pas de vidéo à agrandir')
+    await retour(p); if (await h(p) === '#/play') ko('android', 'Retour ne sort pas de la séance')
+    if (await p.evaluate(() => __tel.allume)) ko('android', 'l’écran reste allumé après la séance')
+    // l'app fermée trop vite : le navigateur n'a rien écrit, la copie du téléphone suffit
+    const avant = await p.etat()
+    await p.evaluate(e => { sessionStorage.copie = JSON.stringify(e); localStorage.clear() }, avant); await p.goto('about:blank'); await p.goto(URL); await p.waitForTimeout(200)
+    if (!await y(p, 'text=Reprendre') && !await y(p, 'text=Démarrer')) ko('android', 'données perdues après une fermeture brutale')
+    if ((await p.etat()).sessions.length !== 1) ko('android', 'copie du téléphone non relue')
+    await p.context().close()
+  },
 }
 
+// les icônes de l'onglet et de l'écran d'accueil n'existent que sur le site
+if (ANDROID) delete essais.icones
+
 ;(async () => {
-  const srv = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: racine })
+  const srv = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort', ...(ANDROID ? ['--outDir', 'dist-android'] : []), '--host', '127.0.0.1'], { cwd: racine })
   await new Promise((ok, non) => { srv.stdout.on('data', d => /Local/.test(d) && ok()); srv.on('exit', () => non(Error('le serveur local ne démarre pas'))) })
   const b = await pw.chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] })
-  await Promise.all(Object.entries(essais).filter(([k]) => !process.argv[2] || k === process.argv[2]).map(async ([k, f]) => { try { await f(b); console.log('✓', k) } catch (e) { ko(k, e.message.split('\n')[0]) } }))
+  await Promise.all(Object.entries(essais).filter(([k]) => !SEUL || k === SEUL).map(async ([k, f]) => { try { await f(b); console.log('✓', k) } catch (e) { ko(k, e.message.split('\n')[0]) } }))
   srv.removeAllListeners('exit'); await b.close(); srv.kill()
-  if (!process.argv[2] && !exos) ko('exercices', 'aucune vidéo d’exercice ouverte')
+  if (!SEUL && !exos) ko('exercices', 'aucune vidéo d’exercice ouverte')
   console.log(`${ecrans} écrans contrôlés, ${ERREURS.size} problème(s)`)
   for (const [quoi, ou] of ERREURS) { const l = [...new Set(ou)]; console.log(` ✗ ${quoi} (${l.length}) : ${l.slice(0, 5).join(' ; ')}`) }
   process.exit(ERREURS.size ? 1 : 0)

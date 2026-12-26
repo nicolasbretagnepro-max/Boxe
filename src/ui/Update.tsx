@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { natif } from '../natif'
 
 /** Vérifie si une version plus récente est en ligne (au lancement et à chaque retour dans l'app). */
 export async function checkUpdate(): Promise<string | null> {
@@ -23,7 +24,7 @@ export async function applyUpdate() {
 export default function UpdateBanner() {
   const [next, setNext] = useState<string | null>(null)
   useEffect(() => {
-    if (!import.meta.env.PROD) return
+    if (!import.meta.env.PROD || natif) return
     const run = () => { if (document.visibilityState === 'visible') checkUpdate().then(setNext) }
     run()
     document.addEventListener('visibilitychange', run)

@@ -3,6 +3,7 @@ import { GESTES, GRADED } from '../data/gestes'
 import { today } from '../logic/dates'
 import { uid, type ClubLog } from '../logic/state'
 import { back, go, useStore } from '../store'
+import { Icon } from '../ui/common'
 
 const CHOICES = ['garde', 'pas', 'lateral', 'pivot', 'jab', 'direct', 'undeux', 'c12pas', 'parry', 'block', 'esquive', 'hook3', 'c123', 'djab', 'jabrec', 'contre2', 'contre3', 'parade2', 'jabcorps', 'esq4']
 
@@ -27,7 +28,7 @@ export default function JournalForm({ params }: { params: string[] }) {
   return (
     <div className="wrap full">
       <div className="row between">
-        <button className="back" onClick={() => back()}>‹ Retour</button>
+        <button className="back" onClick={() => back()}>{Icon.left}Retour</button>
         <input type="date" value={date} max={today()} onChange={e => setDate(e.target.value || today())} aria-label="Date"
           style={{ background: 'var(--card2)', border: 0, borderRadius: 10, padding: '8px 10px', fontSize: 14 }} />
       </div>

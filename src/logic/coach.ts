@@ -1,6 +1,6 @@
 import { GESTES, GRADED } from '../data/gestes'
 import { SEANCES } from '../data/seances'
-import { adapte, adapteMobilite, avecPompes, CALMES, CIRCUITS, CORDE, HAUT, MOBILITES, SANS_CORDE, SANS_SAUT, sansSaut, type Physique } from '../data/physique'
+import { adapte, adapteMobilite, avecPompes, CALMES, CIRCUITS, CORDE, CORDE_DEBUT, HAUT, MOBILITES, SANS_CORDE, SANS_SAUT, sansSaut, type Physique } from '../data/physique'
 import type { Seance, Step } from '../data/types'
 import { addDays, diffDays } from './dates'
 import { CLUB_NOTES } from '../data/journal'
@@ -160,6 +160,9 @@ export function drillOf(g: string, palier = 0) {
   return G?.drill ? { ...G.drill, t: G.n, ok: undefined, demo: undefined, et: undefined, pk: 'repeter' as const } : undefined
 }
 
+/** Secondes par mouvement de cardio ou de renfo, et pour s'installer entre deux exercices de renfo */
+export const MOUV = 30, PLACE = 8
+
 const minuscule = (x: string) => x.replace(/^./, c => c.toLowerCase())
 
 /**
@@ -173,12 +176,13 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
   const steps: Step[] = []
 
   /* ---------- Échauffement : 5 minutes au moins ---------- */
-  const E = 'Échauffement', cardio = court ? 90 : 120
-  if (ph && sansSaut(ph)) steps.push({ b: E, t: 'Mise en route sans sauts', w: cardio, n: 1, r: 0, pk: 'echauf', g: null, cue: 'Pose le pied en douceur, garde un rythme où tu peux parler', list: SANS_SAUT })
-  else if (o.corde === false) steps.push({ b: E, t: 'Cardio sans corde', w: cardio, n: 1, r: 0, pk: 'echauf', g: 'cardio', cue: 'Commence doucement, sans bruit', list: SANS_CORDE[tour % SANS_CORDE.length] })
-  else steps.push({ b: E, t: 'Corde', w: cardio, n: 1, r: 0, pk: 'echauf', g: 'corde', cue: 'Commence doucement. Trop dur : saute sans la corde, en mimant', list: CORDE })
-  const mob = MOBILITES[tour % MOBILITES.length], mobList = ph ? adapteMobilite(mob.list, ph) : mob.list
-  steps.push({ b: E, t: 'Mobilité', w: court ? 90 : 120, n: 1, r: 0, pk: 'echauf', g: 'mobil', cue: mobList.join() === mob.list.join() ? mob.cue : 'Délie tout, sans forcer', list: mobList })
+  const E = 'Échauffement', nb = court ? 3 : 4, cardio = nb * MOUV
+  const corde = niveau <= 2 ? CORDE_DEBUT : CORDE, sans = SANS_CORDE[tour % SANS_CORDE.length].slice(0, nb)
+  if (ph && sansSaut(ph)) steps.push({ b: E, t: 'Mise en route sans sauts', w: cardio, n: 1, r: 0, pk: 'echauf', g: null, cue: 'Pose le pied en douceur, garde un rythme où tu peux parler', list: SANS_SAUT.slice(0, nb) })
+  else if (o.corde === false) steps.push({ b: E, t: 'Cardio sans corde', w: cardio, n: 1, r: 0, pk: 'echauf', g: 'cardio', cue: 'Commence doucement, sans bruit', list: ph ? adapte(sans, ph) : sans })
+  else steps.push({ b: E, t: 'Corde', w: cardio, n: 1, r: 0, pk: 'echauf', g: 'corde', cue: 'Commence doucement. Trop dur : saute sans la corde, en mimant', list: corde.slice(0, nb) })
+  const mob = MOBILITES[tour % MOBILITES.length], base = mob.list.slice(0, court ? 4 : 5), mobList = ph ? adapteMobilite(base, ph) : base
+  steps.push({ b: E, t: 'Mobilité', w: base.length * 25, n: 1, r: 0, pk: 'echauf', g: 'mobil', cue: mobList.join() === base.join() ? mob.cue : 'Délie tout, sans forcer', list: mobList })
   steps.push({ b: E, t: 'En garde, tout léger', w: 60, n: 2, r: 0, pk: 'echauf', g: seance.focus[0], cue: `Deux minutes sans forcer pour préparer ${seance.intention ? 'la situation' : 'le geste'} du jour`, list: [], rounds: seance.prepa })
 
   if (long && o.revoir && GESTES[o.revoir]) steps.push({
@@ -216,12 +220,30 @@ export function buildSession(seance: Seance, o: BuildOptions): Step[] {
 
   /* ---------- Physique, puis retour au calme ---------- */
   const circuit = o.noLegs ? HAUT : CIRCUITS[tour % CIRCUITS.length]
-  const liste = avecPompes(ph ? adapte(circuit, ph, !o.noLegs) : circuit, o.pompes)
-  steps.push({ b: 'Physique', t: o.noLegs ? 'Physique, haut du corps' : 'Physique', w: 30 * liste.length, n: court || ph?.genes.includes('coeur') ? 1 : long ? 3 : 2, r: 30, pk: 'renfo', g: 'renfo', cue: o.noLegs ? 'Tes jambes se reposent : club demain' : 'À ton rythme : tu dois pouvoir parler', list: liste })
+  // un exercice du coach en plus : un exercice de renfo en moins, la durée promise est tenue
+  const liste = avecPompes(ph ? adapte(circuit, ph, !o.noLegs) : circuit, o.pompes).slice(0, ajout && !long ? 3 : 4)
+  steps.push({ b: 'Physique', t: o.noLegs ? 'Physique, haut du corps' : 'Physique', w: MOUV * liste.length + PLACE * (liste.length - 1), tr: PLACE, n: court || ph?.genes.includes('coeur') ? 1 : long ? 3 : 2, r: 30, pk: 'renfo', g: 'renfo', cue: o.noLegs ? 'Tes jambes se reposent : club demain' : 'À ton rythme : tu dois pouvoir parler', list: liste })
   const etire = CALMES[tour % CALMES.length], calme = ph ? adapte(etire, ph) : etire
-  steps.push({ b: 'Retour au calme', t: 'Souffle et étire-toi', w: court ? 60 : long ? 180 : 120, n: 1, r: 0, pk: 'calme', g: null, cue: 'Sans forcer, sans à-coups', list: court ? calme.slice(0, 3) : calme })
+  // de 30 à 45 secondes par position, même quand une gêne en retire une
+  const pos = court ? calme.slice(0, 3) : calme
+  steps.push({ b: 'Retour au calme', t: 'Souffle et étire-toi', w: (long ? 45 : MOUV) * pos.length, n: 1, r: 0, pk: 'calme', g: null, cue: 'Sans forcer, sans à-coups', list: pos })
   return steps
 }
+
+/** Étape faite de mouvements qui s'enchaînent tout seuls : échauffement, physique, étirements */
+export const defile = (p: Step) => !p.rounds && p.list.length > 1 && ['echauf', 'renfo', 'calme'].includes(p.pk)
+
+/** Où en est une étape à mouvements : lequel, combien de secondes il lui reste, et si l'on est en train de s'installer */
+export function moment(p: Step, left: number): { k: number; reste: number; duree: number; place: boolean } {
+  const n = p.list.length, tr = p.tr ?? 0, duree = (p.w - tr * (n - 1)) / n
+  const t = Math.min(Math.max(0, p.w - left), p.w - 0.001), k = Math.min(n - 1, Math.floor((t + tr) / (duree + tr)))
+  // chaque mouvement, sauf le premier, commence par le temps de s'installer
+  const debut = k * (duree + tr), place = t < debut
+  return { k, place, duree, reste: place ? debut - t : debut + duree - t }
+}
+
+/** « change de bras à la moitié » : ce que la voix dit au milieu du mouvement */
+export const moitie = (x: string): string | undefined => x.match(/change de (bras|côté|jambe|pied|sens) à la moitié/)?.[0].replace(' à la moitié', '').replace(/^c/, 'C')
 
 /** Repos avant l'étape suivante : un exercice en un seul round se repose après, pas entre les rounds */
 export const restAfter = (p: Step) => (p.n === 1 ? Math.min(p.r, 30) : 0)
@@ -232,6 +254,14 @@ export const prepOf = (p: Step) => (p.pk === 'ralentir' || (p.rounds && p.pk ===
 export const stepSeconds = (p: Step) => prepOf(p) + p.w * p.n + p.r * (p.n - 1)
 /** La première étape démarre quand on appuie : pas de temps de préparation */
 export const totalSeconds = (steps: Step[]) => steps.reduce((a, p) => a + stepSeconds(p), 0) - (steps[0] ? prepOf(steps[0]) : 0)
+
+/** Ce qu'il reste à faire de la séance, à partir de l'étape i, dans l'état du lecteur */
+export function resteSecondes(steps: Step[], i: number, ph: string, r: number, left: number): number {
+  const p = steps[i], suite = totalSeconds(steps.slice(i + 1)) + (steps[i + 1] ? prepOf(steps[i + 1]) : 0)
+  if (!p) return 0
+  const apres = (p.n - r) * (p.w + p.r)
+  return suite + (ph === 'work' ? left + apres : ph === 'rest' ? left + apres - p.r : (ph === 'prep' ? left : 0) + p.w * p.n + p.r * (p.n - 1))
+}
 
 /* ---------- Régularité ---------- */
 

@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+// App autonome : tout le contenu est dans l'APK, aucun accès à Internet.
+// Avant : « npm run build:android » à la racine. Clé de signature : comme dans app/build.gradle.
+def cle = System.getenv('BOXE_CLE')
+def contenu = rootProject.file('../dist-android')
+
+android {
+    namespace 'app.boxe.autonome'
+    compileSdk 36
+    buildToolsVersion "36.0.0"
+    defaultConfig {
+        applicationId 'app.boxe.autonome'
+        minSdk 24
+        targetSdk 36
+        versionCode 8
+        versionName '2.3'
+    }
+    signingConfigs {
+        if (cle) boxe {
+            storeFile file(cle)
+            storePassword System.getenv('BOXE_CLE_MDP')
+            keyAlias 'boxe'
+            keyPassword System.getenv('BOXE_CLE_MDP')
+        }
+    }
+    sourceSets { main { assets.srcDirs = [contenu] } }
+    // lues par morceaux : elles restent telles quelles dans l'APK
+    androidResources { noCompress 'mp4', 'jpg', 'woff2' }
+    testOptions { unitTests { includeAndroidResources = true; all { maxParallelForks = 2 } } }
+    buildTypes { release { if (cle) signingConfig signingConfigs.boxe } }
+}
+
+tasks.named('preBuild') {
+    doFirst { if (!new File(contenu, 'index.html').exists()) throw new GradleException('Contenu absent : lance « npm run build:android » à la racine du projet') }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+}

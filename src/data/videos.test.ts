@@ -1,5 +1,7 @@
 // @ts-ignore : module de Node, présent quand les tests tournent
-import { readFileSync } from 'node:fs'
+import { closeSync, openSync, readSync } from 'node:fs'
+// @ts-ignore
+import { Buffer } from 'node:buffer'
 import { expect, test } from 'vitest'
 import { GESTES } from './gestes'
 import { NOTIONS } from './notions'
@@ -19,12 +21,22 @@ test('chaque vidéo et son image existent, et chaque clé correspond à un geste
 
 /** Images par seconde, lues dans l'en-tête du fichier : 24 pour les vidéos à trois vues, le seul format que le lecteur recadre bien */
 const cadence = (src: string) => {
-  const b = readFileSync(`public/videos/${src}.mp4`), i = b.indexOf('mdhd'); expect(i, src).toBeGreaterThan(0)
-  return b.readUInt32BE(i + 16) / 512
+  // un mp4 est une suite de blocs : on saute de l'un à l'autre jusqu'à l'en-tête (moov), sans lire les images
+  const f = openSync(`public/videos/${src}.mp4`, 'r'), lis = (n: number, a: number) => { const b = Buffer.alloc(n); return readSync(f, b, 0, n, a) === n ? b : null }
+  try {
+    for (let a = 0, t = lis(16, 0); t; t = lis(16, a)) {
+      const n = t.readUInt32BE(0), taille = n === 1 ? Number(t.readBigUInt64BE(8)) : n
+      if (t.toString('latin1', 4, 8) === 'moov') { const b = lis(taille, a)!, i = b.indexOf('mdhd'); expect(i, src).toBeGreaterThan(0); return b.readUInt32BE(i + 16) / 512 }
+      if (taille < 8) break
+      a += taille
+    }
+  } finally { closeSync(f) }
+  throw Error(`${src} : pas d'en-tête`)
 }
 test('toutes les vidéos sont au format à trois vues', () => {
-  const toutes = [...Object.values(VIDEOS).flat(), ...EXO_VIDEOS]
-  expect(toutes.filter(v => cadence(v.src) !== 24).map(v => v.src)).toEqual([])
+  // une même vidéo sert à plusieurs gestes : un fichier ne se lit qu'une fois
+  const toutes = [...new Set([...Object.values(VIDEOS).flat(), ...EXO_VIDEOS].map(v => v.src))]
+  expect(toutes.filter(x => cadence(x) !== 24)).toEqual([])
 })
 
 /** Toutes les consignes qui peuvent s'afficher, remplaçants compris : chaque gêne seule, avec et sans haltères, débutant ou non */

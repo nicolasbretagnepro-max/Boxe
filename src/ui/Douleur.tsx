@@ -20,7 +20,7 @@ export default function Douleur({ onSuite, onStop, onRetour, dernier }: { onSuit
         <button ref={ref} className="btn big" onClick={onSuite}>{dernier ? 'Finir ici' : 'Passer à la suite'}</button>
         <button className="btn ghost big" onClick={onStop}>Arrêter la séance</button>
         <div className="card alerte"><b>Douleur à la poitrine ou malaise ?</b><br />Arrête tout et appelle le 15 ou le 112.</div>
-        <button className="link" style={{ alignSelf: 'center', minHeight: 44 }} onClick={onRetour}>Fausse alerte, je reprends</button>
+        <button className="link" data-ferme style={{ alignSelf: 'center', minHeight: 44 }} onClick={onRetour}>Fausse alerte, je reprends</button>
       </div>
     </div>
   )

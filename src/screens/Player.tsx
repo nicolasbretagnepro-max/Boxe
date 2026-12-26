@@ -3,7 +3,7 @@ import Anim, { hasAnim, SCH2ANIM } from '../anim/Anim'
 import { aDesAnnonces, ANNONCES, annoncesDe, cadence, tire } from '../data/annonces'
 import { GESTES, MOTS, PALIERS } from '../data/gestes'
 import type { Step } from '../data/types'
-import { prepOf, restAfter } from '../logic/coach'
+import { defile, moitie, moment, prepOf, resteSecondes, restAfter } from '../logic/coach'
 import { sessionFor } from '../logic/plan'
 import { attendMedecin, type Draft } from '../logic/state'
 import { go, useStore } from '../store'
@@ -13,7 +13,7 @@ import Rythme from '../ui/Rythme'
 import { ChoixCorde, ChoixPompes } from '../ui/Physique'
 import Medecin from '../ui/Medecin'
 import Douleur, { BoutonMal } from '../ui/Douleur'
-import { audio, beep, hush, say, wake } from '../ui/son'
+import { audio, change, cloche, hush, note, say, tic, vibre, wake } from '../ui/son'
 import { exoDe, videosOf } from '../data/videos'
 import Exos from '../ui/Exos'
 import Exemple from '../ui/Exemple'
@@ -22,10 +22,6 @@ type Phase = 'idle' | 'prep' | 'work' | 'rest' | 'done'
 
 /** Exercices où l'on garde la consigne du coach en tête */
 const TECHNIQUE = ['ralentir', 'repeter', 'bouger', 'situation']
-
-/** Mouvements montrés un par un, au fil du temps : pas besoin de revenir au téléphone */
-const defile = (p: Step) => !p.rounds && p.list.length > 1 && ['echauf', 'renfo', 'calme'].includes(p.pk)
-const rang = (p: Step, left: number, dur: number) => Math.max(0, Math.min(p.list.length - 1, Math.floor(((dur - left) / dur) * p.list.length)))
 
 /** « Rowing, change de bras à la moitié : un genou… » → le nom à lire de loin, puis le reste */
 const decoupe = (x: string): [string, string | undefined] => {
@@ -46,7 +42,7 @@ export default function Player() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [pos?.seanceId, pos?.minutes, pos?.date, pos?.mini, state.settings.corde, state.settings.pompes])
   const [, force] = useReducer((x: number) => x + 1, 0)
-  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, call: null as string | null, callAt: 0, dit: 0, item: 0 })
+  const T = useRef({ ph: 'idle' as Phase, r: 1, left: 0, dur: 0, end: 0, run: false, lb: -1, mid: false, call: null as string | null, callAt: 0, dit: 0, item: 0, place: false, demi: false, saute: 0 })
   const [mal, setMal] = useState(false)
   const opt = state.settings
 
@@ -63,20 +59,20 @@ export default function Player() {
     const t = T.current, st = steps[iRef.current]
     // la consigne a déjà été dite pendant le repos : au départ, quelques mots suffisent
     const lu = ['prep', 'rest'].includes(t.ph) && t.dur - t.left > 8
-    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: ph === 'work' && defile(st), call: null, callAt: dur - (lu ? 5 : 8), dit: dur, item: 0 })
+    Object.assign(t, { ph, dur, left: dur, end: performance.now() + dur * 1000, lb: -1, mid: ph === 'work' && defile(st), call: null, callAt: dur - (lu ? 5 : 8), dit: dur, item: 0, place: false, demi: false, saute: 0 })
     const voix = (d: string) => say(opt.voice, d), nom = st.n > 1 ? `Round ${t.r}. ` : ''
     if (ph === 'work') {
       const r = st.rounds?.[t.r - 1]
-      beep(opt.snd, 880, 0.5)
+      cloche(opt.snd); vibre()
       voix(r ? nom + (lu ? r.mot : r.txt) : defile(st) ? st.list[0] : nom + (st.mot ?? st.t))
     }
-    if (ph === 'rest') { beep(opt.snd, 520, 0.15, 2); voix(st.rounds ? `Repos. Round ${t.r + 1} : ${st.rounds[t.r].txt}` : `Repos. Ensuite, ${st.pk === 'renfo' ? 'tour' : 'round'} ${t.r + 1} sur ${st.n}.`) }
+    if (ph === 'rest') { cloche(opt.snd, 2); vibre(); voix(st.rounds ? `Repos. Round ${t.r + 1} : ${st.rounds[t.r].txt}` : `Repos. Ensuite, ${st.pk === 'renfo' ? 'tour' : 'round'} ${t.r + 1} sur ${st.n}.`) }
     if (ph === 'prep') {
-      beep(opt.snd, 660, 0.15)
+      note(opt.snd)
       const reperes = st.pk === 'repeter' || st.pk === 'ralentir' ? st.list.filter(x => !NOTE.test(x)).slice(0, 2) : [st.cue]
       voix(['Ensuite : ' + st.t, ...reperes, st.rounds ? `Premier round : ${st.rounds[0].txt}` : ''].filter(Boolean).join('. '))
     }
-    if (ph === 'done') { beep(opt.snd, 880, 0.2, 3); voix('Terminé. Bravo.') }
+    if (ph === 'done') { cloche(opt.snd, 3); vibre(); voix('Terminé. Bravo.') }
     window.scrollTo(0, 0)
     force()
   }, [steps, opt.snd, opt.voice])
@@ -92,7 +88,7 @@ export default function Player() {
     const t = T.current, st = steps[iRef.current]
     if (t.ph === 'rest') { t.r++; setPhase('work', st.w); return }
     if (t.ph !== 'work') { setPhase('work', st.w); return }
-    const fait = Math.max(0, Math.round(st.w - Math.max(0, t.left)))
+    const fait = Math.max(0, Math.round(st.w - Math.max(0, t.left) - t.saute))
     setPos(d => ({ ...d, worked: d.worked + fait }))
     if (t.r < st.n) {
       if (st.r) setPhase('rest', st.r)
@@ -112,10 +108,20 @@ export default function Player() {
       if (!t.run || ['done', 'idle'].includes(t.ph)) return
       const cur = steps[iRef.current]
       t.left = (t.end - performance.now()) / 1000
-      const s = Math.ceil(t.left)
-      if (t.ph === 'work' && defile(cur)) {
-        const k = rang(cur, t.left, t.dur)
-        if (k > t.item) { t.item = k; beep(opt.snd, 660, 0.12); say(opt.voice, cur.list[k]) }
+      // des mouvements qui s'enchaînent : chacun a son chrono, son départ et, s'il le faut, son changement de côté
+      const m = t.ph === 'work' && defile(cur) ? moment(cur, t.left) : null
+      const s = Math.ceil(m ? m.reste : t.left)
+      if (m) {
+        const x = cur.list[m.k]
+        if (m.k > t.item) {
+          Object.assign(t, { item: m.k, place: m.place, demi: false, lb: -1 })
+          change(opt.snd); vibre(); say(opt.voice, (m.place ? 'Ensuite : ' : '') + x)
+        } else if (t.place && !m.place) { Object.assign(t, { place: false, lb: -1 }); cloche(opt.snd); vibre() }
+        else if (!m.place && !t.demi && m.reste <= m.duree / 2) {
+          t.demi = true
+          const autre = moitie(x)
+          if (autre) { change(opt.snd); vibre(); say(opt.voice, autre) }
+        }
       }
       // un rappel à mi-temps : l'écran est loin, la voix prend le relais. Pendant les annonces elle parle déjà : seule la consigne du coach passe
       const st = steps[iRef.current], gap = cadence(st, opt.calls), parle = !!gap && annoncesDe(st, t.r).length > 0
@@ -135,12 +141,12 @@ export default function Player() {
           t.dit = t.left
           const a = ANNONCES[t.call]
           // voix coupée : un bip prévient qu'il faut regarder l'écran
-          if (opt.voice) say(true, a.dit ?? a.mot); else beep(opt.snd, 740, 0.12)
+          if (opt.voice) say(true, a.dit ?? a.mot); else note(opt.snd)
         }
         // un peu d'irrégularité, pour ne pas anticiper
         t.callAt = t.left - gap * (0.8 + Math.random() * 0.4)
       }
-      if (s <= 3 && s > 0 && s !== t.lb) { t.lb = s; beep(opt.snd, 1000, 0.08) }
+      if (s <= 3 && s > 0 && s !== t.lb) { t.lb = s; tic(opt.snd) }
       if (t.left <= 0) advance()
       else force()
     }, 200)
@@ -158,7 +164,7 @@ export default function Player() {
     }
   }, [])
 
-  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">‹ Retour</a><Medecin /></div>
+  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">{Icon.left}Retour</a><Medecin /></div>
   if (!pos || !plan || !p) {
     return (
       <div className="wrap full">
@@ -193,6 +199,16 @@ export default function Player() {
     setPhase('work', p.w)
   }
   const skip = () => { audio(); advance() }
+  /** Un mouvement ne te plaît pas : le suivant, sans perdre les autres. Pendant l'installation : on démarre. */
+  const saute = () => {
+    const m = moment(p, t.left)
+    if (!m.place && m.k >= p.list.length - 1) { skip(); return }
+    audio()
+    // rien ne s'est écoulé pendant l'arrondi : on tombe juste après la limite
+    const d = m.reste + 0.01
+    t.saute += d; t.left -= d; t.end -= d * 1000
+    force()
+  }
   const pause = () => { t.run = false; hush(); force() }
   const resume = () => { audio(); t.run = true; t.end = performance.now() + t.left * 1000; wake(true); force() }
   const more15 = () => { t.end += 15000; t.left += 15; t.dur += 15; force() }
@@ -222,14 +238,18 @@ export default function Player() {
   const call = annonces && cadence(p, opt.calls) && t.call ? ANNONCES[t.call] : null
   const roundLabel = p.n > 1 ? `${p.pk === 'renfo' ? 'Tour' : 'Round'} ${upcoming} sur ${p.n}` : ''
 
+  const encore = Math.max(1, Math.ceil(resteSecondes(steps, i, ph, t.r, t.left) / 60))
+  // l'étape en cours se remplit au fil des rounds
+  const fait = ph === 'idle' || ph === 'prep' ? 0.04 : Math.max(0.04, Math.min(1, (ph === 'rest' ? t.r : t.r - 1 + (p.w - Math.max(0, t.left)) / p.w) / p.n))
+  const fin = (x: number) => (Math.ceil(x) <= 3 ? ' fin' : '')
   const top = (
     <>
       <div className="row between s-top">
         <button className="s-quit" onClick={quit}>{Icon.close}Quitter</button>
-        <span style={{ fontWeight: 600 }}>Étape {i + 1} sur {steps.length}</span>
+        <span className="s-etape"><b>Étape {i + 1} sur {steps.length}</b><small>{encore === 1 ? 'dernière minute' : `encore ${encore} min`}</small></span>
         <button className="s-round" aria-label={opt.voice ? 'Couper la voix' : 'Remettre la voix'} aria-pressed={opt.voice} onClick={() => toggleOpt('voice')}>{opt.voice ? Icon.voice : Icon.mute}</button>
       </div>
-      <div className="s-segs" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
+      <div className="s-segs" aria-hidden="true">{steps.map((_, k) => <i key={k} className={k < i ? 'on' : ''}>{k === i && <b style={{ transform: `scaleX(${fait})` }} />}</i>)}</div>
     </>
   )
   const sheet = mal && <Douleur onSuite={passeDouleur} onStop={arrete} onRetour={() => { setMal(false); if (ph !== 'idle') resume() }} dernier={!next} />
@@ -237,20 +257,24 @@ export default function Player() {
 
   /* ---------- Pendant l'effort ---------- */
   if (ph === 'work' && !paused) {
+    const m = defile(p) ? moment(p, t.left) : null
+    const avance = m ? (m.place ? 0 : 1 - m.reste / m.duree) : 1 - t.left / t.dur
+    const barre = <div className="s-avance" aria-hidden="true"><i style={{ transform: `scaleX(${Math.max(0, Math.min(1, avance))})` }} /></div>
     const ctl = (
       <div className="s-ctl">
         <BoutonMal onClick={douleur} />
         <button className="s-pause" aria-label="Mettre en pause" onClick={pause}>{Icon.pause}</button>
-        <button className="s-side" aria-label="Finir le round" onClick={skip}>{Icon.right}</button>
+        <button className="s-side s-suite" aria-label={!m ? 'Finir le round' : m.place ? 'Commencer ce mouvement' : m.k < p.list.length - 1 ? 'Mouvement suivant' : 'Finir'} onClick={m ? saute : skip}>{Icon.right}</button>
       </div>
     )
     // le geste reste visible pendant qu'on le travaille ; en shadow, la voix et l'annonce suffisent
     if (!shadow && !defile(p) && (videosOf(gDemo).length > 0 || animKey)) return screen('effort', <>
       {top}
       <Demo key={gDemo} g={gDemo} defile lent={p.pk === 'ralentir'}>{animKey ? <Anim g={animKey} compact /> : null}</Demo>
-      <div className="s-geste">
+      {barre}
+      <div className="s-geste" key={t.r}>
         <h1 className="sr">{p.t}</h1>
-        <div className="num s-time" role="timer">{fmt(t.left)}</div>
+        <div className={'num s-time' + fin(t.left)} role="timer">{fmt(t.left)}</div>
         {call ? <><div className="num s-call">{call.mot}</div><div className="s-sous">{call.aide}</div></>
           : <><div className="num s-mot">{round?.mot ?? p.mot ?? MOTS[p.g ?? ''] ?? p.cue}</div>{round && <div className="s-sous">{round.txt}</div>}</>}
         {roundLabel && <div style={{ fontWeight: 600 }}>{roundLabel}</div>}
@@ -259,19 +283,22 @@ export default function Player() {
       {ctl}
     </>)
     // un mouvement à la fois
-    const item = defile(p) ? p.list[rang(p, t.left, t.dur)] : ''
+    const item = m ? p.list[m.k] : ''
     const [nom, detail] = item ? decoupe(item) : [round?.mot ?? p.cue, round?.txt]
-    // l'exercice en cours se voit en grand, comme un geste
+    // l'exercice en cours se voit en grand, comme un geste ; le chrono est le sien, pas celui de toute l'étape
     const film = item ? exoDe(item) : undefined
-    if (film) return screen('effort', <>
+    if (m && film) return screen('effort', <>
       {top}
       <Demo key={item} video={film}><div className="grow" /></Demo>
-      <div className="s-geste">
+      {barre}
+      <div className="s-geste" key={`${t.r}-${m.k}`}>
         <h1 className="sr">{p.t}</h1>
-        <div className="num s-time" role="timer">{fmt(t.left)}</div>
+        <div className={'num s-time' + (m.place ? ' place' : fin(m.reste))} role="timer">{fmt(m.reste)}</div>
+        {m.place && <b className="s-place">Installe-toi</b>}
         <div className="num s-mot">{nom}</div>
         {detail && <div className="s-sous">{detail}</div>}
-        <div className="small mute">{roundLabel && roundLabel + ', '}{roundLabel ? 'exercice ' : ''}{rang(p, t.left, t.dur) + 1} sur {p.list.length}</div>
+        <div className="s-points" aria-hidden="true">{p.list.map((x, k) => <i key={x} className={k < m.k ? 'on' : k === m.k ? 'ici' : ''} />)}</div>
+        <div className="small ink2">{[roundLabel, m.k < p.list.length - 1 ? `Ensuite : ${decoupe(p.list[m.k + 1])[0].replace(/^./, c => c.toLowerCase())}` : `Mouvement ${m.k + 1} sur ${p.list.length}`].filter(Boolean).join('. ')}</div>
       </div>
       {ctl}
     </>)
@@ -279,14 +306,15 @@ export default function Player() {
       {top}
       <div className="s-mid">
         <h1 style={{ fontSize: p.t.length > 22 ? 32 : 40, lineHeight: 1 }}>{p.t}</h1>
-        <div className={'num s-time' + (item ? ' small' : '')} role="timer">{fmt(t.left)}</div>
+        <div className={'num s-time' + (item ? ' small' : '') + fin(m ? m.reste : t.left)} role="timer">{fmt(m ? m.reste : t.left)}</div>
         {roundLabel && <div style={{ fontSize: 20, fontWeight: 600, color: 'var(--violet)' }}>{roundLabel}</div>}
         {rappel && <div className="s-fil">{rappel}</div>}
       </div>
+      {barre}
       <div className={'s-cue' + (annonces ? ' avec-annonces' : '')}>
         {call ? <><div className="num s-call">{call.mot}</div><div className="ink2">{call.aide}</div></>
           : <><div className="num" style={{ fontSize: Math.min(annonces ? 34 : 44, cueSize(nom)) }}>{nom}</div>{detail && <div className="ink2">{detail.replace(/^./, c => c.toUpperCase())}</div>}</>}
-        {item && <div className="small mute" style={{ marginTop: 6 }}>{rang(p, t.left, t.dur) + 1} sur {p.list.length}</div>}
+        {m && <div className="small mute" style={{ marginTop: 6 }}>{m.k + 1} sur {p.list.length}</div>}
         {annonces && <Rythme />}
       </div>
       {ctl}
@@ -300,7 +328,8 @@ export default function Player() {
   // la phrase du coach et le repère de réussite ne sont pas des étapes du geste
   const notes = repos ? [] : p.list.filter(x => NOTE.test(x))
   const label = paused ? 'En pause' : ph === 'idle' ? 'Prêt ?' : ph === 'prep' ? 'Prépare-toi' : 'Repos'
-  const duree = p.n > 1 && !repos ? `${p.n} ${p.pk === 'renfo' ? 'tours' : 'rounds'} de ${durText(p.w)}` : `${roundLabel ? roundLabel + ', ' : ''}${durText(p.w)}`
+  const un = defile(p) ? durText(Math.floor(moment(p, p.w).duree)) : ''
+  const duree = defile(p) ? (p.pk === 'renfo' ? `${p.n > 1 ? `${p.n} tours de ` : ''}${p.list.length} exercices, ${un} chacun` : `${p.list.length} mouvements de ${un}`) : p.n > 1 && !repos ? `${p.n} ${p.pk === 'renfo' ? 'tours' : 'rounds'} de ${durText(p.w)}` : `${roundLabel ? roundLabel + ', ' : ''}${durText(p.w)}`
   return screen('', <>
     {top}
     <div className="s-nav">
@@ -312,7 +341,7 @@ export default function Player() {
       <b className="s-clock" style={{ fontSize: 20 }}>{label}</b>
     </div>
     {!shadow && !defile(p) && demo}
-    <div className="col" style={{ gap: 6 }}>
+    <div className="col monte" key={ph + i + '-' + t.r} style={{ gap: 6 }}>
       {(p.tag || p.et) && <span className="chip amber" style={{ alignSelf: 'flex-start' }}>{['Priorité coach', p.et].filter(Boolean).join(', ')}</span>}
       <div className="ink2" style={{ fontWeight: 600 }}>{duree}</div>
       <h1 style={{ fontSize: titre.length > 26 ? 36 : titre.length > 16 ? 40 : 46, lineHeight: 1 }}>{titre}</h1>
@@ -337,9 +366,9 @@ export default function Player() {
         {G && G.bad.length > 0 && <div className="small"><b style={{ color: 'var(--rose)' }}>À éviter :</b> {G.bad.slice(0, 2).join(' ')}</div>}
         {G && <div className="small"><b style={{ color: 'var(--lime)' }}>C'est bon si :</b> {G.ok}</div>}
         {PALIERS[p.pk] && <div className="small mute"><b>{PALIERS[p.pk][0]}.</b> {PALIERS[p.pk][1]}</div>}
-        {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()} ›</a>}
+        {G && p.g !== 'mobil' && <a className="link" href={`#/geste/${p.g}`}>Fiche complète : {G.n.toLowerCase()}{Icon.chev}</a>}
         <div className="row wrapf" style={{ gap: 8 }}>
-          <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Bips {opt.snd ? 'oui' : 'non'}</button>
+          <button className="pick" aria-pressed={opt.snd} onClick={() => toggleOpt('snd')}>Sons {opt.snd ? 'oui' : 'non'}</button>
         </div>
       </div>
     </details>

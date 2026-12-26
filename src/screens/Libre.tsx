@@ -13,7 +13,7 @@ export default function Libre() {
   const { state, update } = useStore()
   const [coups, setCoups] = useState(() => libreDefaut(state))
   const [rounds, setRounds] = useState(2)
-  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">‹ Retour</a><Medecin /></div>
+  if (attendMedecin(state)) return <div className="wrap full"><a className="back" href="#/today">{Icon.left}Retour</a><Medecin /></div>
   const muet = state.settings.calls === 'non'
   const start = () => {
     update(s => ({ ...s, settings: { ...s.settings, libre: coups }, pos: libreDraft(s, coups, rounds, today()) }))
@@ -29,7 +29,7 @@ export default function Libre() {
   }
   return (
     <div className="wrap full">
-      <button className="back" onClick={() => back('biblio')}>‹ Retour</button>
+      <button className="back" onClick={() => back('biblio')}>{Icon.left}Retour</button>
       <div>
         <h1>Séance libre</h1>
         <p className="ink2" style={{ margin: '6px 0 0' }}>Coche ce que tu veux travailler. La voix l'annonce au hasard, tu réagis.</p>

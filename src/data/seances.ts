@@ -16,7 +16,7 @@ const PROGRAMME: Seance[] = [
     pourquoi: 'Bouger sans perdre l’équilibre, et toucher dès le premier jour.',
     goal: 'tu avances, tu recules et tu jabes sans que ta main droite quitte ta joue.',
     points: ['Pour avancer, le pied avant part. Pour reculer, le pied arrière part', 'Le jab va tout droit et revient à la joue, le bras jamais tendu à fond'],
-    prepa: [R('Genoux souples, épaules relâchées', 'En garde, passe ton poids d’un pied sur l’autre, sans sauter.', 'poids'), R('Petits pas, mains hautes', 'Pied gauche devant. Petits pas en avant et en arrière.', 'pas')],
+    prepa: [R('Genoux souples, épaules relâchées', 'Passe ton poids d’un pied sur l’autre, puis deux petits pas. Recommence.', 'poids+pas'), R('Petits pas, mains hautes', 'Pied gauche devant. Petits pas en avant et en arrière.', 'pas')],
     geste: { t: 'Les pas, puis le jab', coupe: 1, rounds: [
       R('Avance, recule', 'Deux pas en avant, deux pas en arrière. Garde le même écart de pieds.', 'pas'),
       R('Pas à l’annonce', 'Il avance : tu recules. Il recule : tu avances.', 'pas', ['avance', 'recule']),
@@ -26,7 +26,7 @@ const PROGRAMME: Seance[] = [
       R('Jab à l’annonce', 'Bouge tout le temps. Au signal, un jab, puis repars.', 'jab+pas', ['jab', 'avance', 'recule']),
     ] },
     suite: { t: 'Changer de rythme', g: 'jabav', rounds: [
-      R('Trois pas, un jab', 'Compte tes pas dans ta tête : un, deux, trois, jab.', 'pas+jab'),
+      R('Trois pas, un jab', 'Trois petits pas, puis le jab part tout de suite.', 'pas+jab'),
       R('Pas lents, jab vif', 'Bouge lentement, puis le jab part d’un coup.', 'pas+jab'),
       R('Jab, puis recule', 'Touche, puis le pied arrière recule tout de suite.', 'jabsors'),
     ] },
@@ -95,7 +95,7 @@ const PROGRAMME: Seance[] = [
     pourquoi: 'Ton coup le plus fort à distance : il part du sol, pas du bras.',
     goal: 'ton talon arrière tourne à chaque direct et ta main gauche reste à la joue.',
     points: ['Le talon arrière tourne, puis la hanche, puis le bras', 'La main gauche reste à la joue, et le bras n’est jamais tendu à fond'],
-    prepa: [R('Pas et jabs légers', 'Avance, recule, et un jab de temps en temps.', 'pas+jab'), R('Le talon arrière tourne', 'Le même départ, sans frapper : le talon, puis la hanche.', 'direct')],
+    prepa: [R('Pas et jabs légers', 'Avance, recule, et un jab de temps en temps.', 'pas+jab'), R('Le talon arrière tourne', 'Sans frapper : tourne le pied arrière, la hanche suit, puis un pas.', 'direct+pas')],
     geste: { t: 'Le direct', coupe: 2, rounds: [
       R('Sur place, lentement', 'Talon, hanche, puis bras. Reviens en garde après chaque coup.', 'direct'),
       R('Un pas, un direct', 'Pose d’abord le pied avant, puis le direct part.', 'directav'),
@@ -121,7 +121,7 @@ const PROGRAMME: Seance[] = [
     pourquoi: 'L’enchaînement que tu utiliseras toute ta vie de boxeur.',
     goal: 'le direct part pendant que le jab revient, et tes deux mains reviennent à la joue.',
     points: ['Le direct part pendant que le jab revient', 'Après le 2, les deux mains reviennent à la joue'],
-    prepa: [R('Jab, un pas, direct', 'Des coups séparés, légers, en te déplaçant.', 'jabpas2'), R('Les épaules tournent', 'Debout, tourne le buste à droite, puis à gauche. Bras relâchés.', 'buste')],
+    prepa: [R('Jab, un pas, direct', 'Des coups séparés, légers, en te déplaçant.', 'jabpas2'), R('Les épaules tournent', 'Tourne le buste à droite, à gauche, puis deux pas. Bras relâchés.', 'buste+pas')],
     geste: { t: 'Le 1-2', coupe: 1, rounds: [
       R('Un, deux, lentement', 'Sur place. Le direct part pendant que le jab revient.', 'undeux'),
       R('1-2 relâché', 'Épaules basses. Souffle sur chaque coup.', 'undeux'),
@@ -410,7 +410,7 @@ const PROGRAMME: Seance[] = [
     pourquoi: 'Le faire réagir, puis frapper là où il s’est ouvert.',
     goal: 'ta feinte ressemble à ton vrai jab, et ton direct part juste derrière.',
     points: ['La feinte : l’épaule et le pied partent, le bras s’arrête à mi-chemin', 'Le retrait : le poids passe derrière, puis le direct revient'],
-    prepa: [R('Jabs et faux jabs', 'Un vrai, un faux, en te déplaçant. Tout doux.', 'jab+feinte2'), R('Poids devant, poids derrière', 'En garde, passe ton poids sur la jambe arrière, puis reviens.', 'poids')],
+    prepa: [R('Jabs et faux jabs', 'Un vrai, un faux, en te déplaçant. Tout doux.', 'jab+feinte2'), R('Poids devant, poids derrière', 'Passe ton poids sur la jambe arrière, reviens, puis change de place.', 'poids+pas')],
     geste: { t: 'Faire réagir, puis frapper', coupe: 1, rounds: [
       R('Feinte, pause, direct', 'Lentement : l’épaule et le pied font croire au jab.', 'feinte2'),
       R('Un vrai, un faux', 'Deux vrais jabs, puis la feinte et le direct.', 'jab+feinte2'),
@@ -514,7 +514,7 @@ const PROGRAMME: Seance[] = [
     pourquoi: 'Son direct glisse sur ton épaule, et le tien part pendant que son bras est encore loin.',
     goal: 'ton épaule monte, ton menton reste caché et ton direct part dès que son coup a glissé.',
     points: ['L’épaule gauche monte au menton, le buste tourne vers la droite', 'La main droite reste à la joue : l’épaule n’arrête pas son crochet'],
-    prepa: [R('1-2 léger en bougeant', 'Des 1-2 tout doux, jamais au même endroit.', 'undeux+pas'), R('Poids devant, poids derrière', 'En garde, passe ton poids sur la jambe arrière, puis reviens.', 'poids')],
+    prepa: [R('1-2 léger en bougeant', 'Des 1-2 tout doux, jamais au même endroit.', 'undeux+pas'), R('Poids devant, poids derrière', 'Passe ton poids sur la jambe arrière, reviens, puis change de place.', 'poids+pas')],
     geste: { t: 'Laisser glisser', coupe: 1, rounds: [
       R('Tourne l’épaule, lentement', 'Poids derrière, épaule gauche haute, menton caché.', 'shoulder'),
       R('Un pas, puis l’épaule', 'Bouge, pose-toi, laisse glisser son direct.', 'pas+shoulder'),

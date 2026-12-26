@@ -18,8 +18,11 @@ const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\
 export const inCat = (cat: Cat | 'all') => NOTIONS.filter(n => cat === 'all' || n.cat === cat)
 
 /** Image d'un geste : l'affiche de sa vidéo recadrée, sinon le dessin de l'animation */
-export function Picture({ n, cls }: { n: Notion; cls: string }) {
+export function Picture({ n, cls, anime }: { n: Notion; cls: string; /** le geste tourne en boucle, sauf si le téléphone demande moins d'animations */ anime?: boolean }) {
   const v = videosOf(n.geste ?? n.key)[0]
+  if (v && anime && !matchMedia('(prefers-reduced-motion: reduce)').matches) return (
+    <span className={'pic ' + cls + (v.vues ? ' neuf' : '')} aria-hidden="true"><video src={`./videos/${v.src}.mp4`} poster={`./videos/${v.src}.jpg`} autoPlay muted loop playsInline /></span>
+  )
   return <span className={'pic ' + cls + (v?.vues ? ' neuf' : '')} aria-hidden="true">{v ? <img src={`./videos/${v.src}.jpg`} alt="" loading="lazy" /> : <Thumb g={n.anim} />}</span>
 }
 

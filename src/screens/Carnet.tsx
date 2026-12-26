@@ -36,7 +36,7 @@ export default function Carnet() {
 
   return (
     <div className="wrap">
-      <a className="back" href="#/parcours">‹ Progrès</a>
+      <a className="back" href="#/parcours">{Icon.left}Progrès</a>
       <div className="row between">
         <h1 className="h-big">Carnet</h1>
         {state.settings.club && <a className="btn sm" href="#/journal/new">Noter un cours</a>}
@@ -110,7 +110,7 @@ function Club({ c, del }: { c: ClubLog; del: () => void }) {
           {c.difficultes && c.difficultes.length > 0 && <div><b style={{ color: 'var(--violet)' }}>Difficile :</b> {c.difficultes.join(' ; ')}</div>}
           {c.worked && <div><b style={{ color: 'var(--lime)' }}>A marché :</b> {c.worked}</div>}
           {c.hit && <div><b style={{ color: 'var(--rose)' }}>Pris :</b> {c.hit}</div>}
-          {c.geste && GESTES[c.geste] && <a href={`#/geste/${c.geste}`} className="link">Fiche : {GESTES[c.geste].n.toLowerCase()} ›</a>}
+          {c.geste && GESTES[c.geste] && <a href={`#/geste/${c.geste}`} className="link">Fiche : {GESTES[c.geste].n.toLowerCase()}{Icon.chev}</a>}
           {c.by !== 'claude' && <button className="link" style={{ alignSelf: 'flex-start' }} onClick={del}>Supprimer</button>}
         </div>
       </details>

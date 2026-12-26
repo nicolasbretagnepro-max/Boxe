@@ -45,3 +45,9 @@ export function sessionFor(state: AppState, date: string, minutes?: 20 | 30 | 45
     steps: buildSession(seance, { minutes: m, priority, noLegs, revoir, tour: state.sessions.filter(s => s.completed && !s.mini).length, corde: state.settings.corde, pompes: state.settings.pompes, physique: physiqueDe(state.settings), palier: priority?.geste ? palierOf(state.sessions, priority.geste) : 0 }),
   }
 }
+
+/** Ce qu'il faut avoir sous la main */
+export const materiel = (steps: Step[]): string[] => {
+  const l = steps.flatMap(p => p.list)
+  return [steps.some(p => p.g === 'corde') && 'Corde', l.some(x => /haltère/.test(x)) && 'Haltères', l.some(x => /une chaise/.test(x)) && 'Chaise', l.some(x => /une table/.test(x)) && 'Table'].filter(x => !!x) as string[]
+}

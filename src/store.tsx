@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { AppState } from './logic/state'
+import { alertes, reporte, type Report } from './logic/rappels'
 import { load, save } from './logic/storage'
+import { natif } from './natif'
+import { regleVib } from './ui/son'
 
 interface Store {
   state: AppState
@@ -12,7 +15,20 @@ const Ctx = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(load)
-  useEffect(() => save(state), [state])
+  useEffect(() => { save(state); regleVib(state.settings.vib) }, [state])
+  // rappels : reprogrammés à chaque changement et à chaque retour dans l'app
+  useEffect(() => {
+    if (!natif?.rappels) return
+    const programme = () => {
+      if (document.visibilityState === 'hidden') return
+      const r: Report[] = JSON.parse(natif!.reports?.() || '[]')
+      if (r.length) { setState(s => r.reduce(reporte, s)); return }
+      natif!.rappels!(JSON.stringify(alertes(state)))
+    }
+    programme()
+    document.addEventListener('visibilitychange', programme)
+    return () => document.removeEventListener('visibilitychange', programme)
+  }, [state])
   const update = useCallback((fn: (s: AppState) => AppState) => setState(s => fn(s)), [])
   const replace = useCallback((s: AppState) => setState(s), [])
   return <Ctx.Provider value={{ state, update, replace }}>{children}</Ctx.Provider>

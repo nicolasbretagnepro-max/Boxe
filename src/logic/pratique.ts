@@ -1,6 +1,7 @@
 import { GESTES, GRADED } from '../data/gestes'
 import { LIBRE } from '../data/annonces'
 import { NOTIONS } from '../data/notions'
+import { MOB_COURTE } from '../data/physique'
 import { SEANCES } from '../data/seances'
 import type { Step } from '../data/types'
 import { drillOf, dueReviews, etatGeste, palierOf, prioriteClub } from './coach'
@@ -119,7 +120,7 @@ export function miniSteps(k: string, sessions: SessionLog[] = []): Step[] {
 export function libreSteps(coups: string[], rounds: number): Step[] {
   const annonces = LIBRE.filter(x => coups.includes(x.k)).flatMap(x => x.a)
   return [
-    { b: 'Échauffement', t: 'Mise en route', w: 60, n: 1, r: 0, pk: 'echauf', g: 'mobil', cue: 'Sans forcer', list: ['Épaules : 10 grands cercles lents', 'Hanches : 10 cercles', 'Chevilles : 10 rotations par pied'] },
+    { b: 'Échauffement', t: 'Mise en route', w: 60, n: 1, r: 0, pk: 'echauf', g: 'mobil', cue: 'Sans forcer', list: MOB_COURTE },
     { b: 'Échauffement', t: 'Garde et pas lents', w: 60, n: 1, r: 0, pk: 'echauf', g: 'pas', cue: 'Petits pas, mains hautes', mot: 'Petits pas, mains hautes', list: ['Épaules relâchées, souffle tranquille'] },
     { b: 'Séance libre', t: 'Shadow à l’annonce', w: 120, n: rounds, r: 45, pk: 'situation', g: 'shadow', cue: 'Réagis à la voix, puis reviens en garde', list: LIBRE.filter(x => coups.includes(x.k)).map(x => x.nom), annonces },
   ]

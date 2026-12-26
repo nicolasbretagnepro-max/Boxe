@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { videosOf, type Video } from '../data/videos'
+import { natif } from '../natif'
 import { Icon } from './common'
 
 const VUES = ['corps', 'pieds', 'dessus']
@@ -48,7 +49,7 @@ export default function Demo({ g, video, children, note, lent, liste, titre, def
   }, [i, v?.src])
 
   if (ko && onClose) return (
-    <div className="demo"><div className="demo-stage grand"><p>La vidéo ne se charge pas. Vérifie ta connexion.</p><button className="demo-big" aria-label="Fermer la vidéo" onClick={onClose}>{Icon.left}Fermer</button></div></div>
+    <div className="demo"><div className="demo-stage grand"><p>La vidéo ne se charge pas.{!natif && ' Vérifie ta connexion.'}</p><button className="demo-big" aria-label="Fermer la vidéo" onClick={onClose}>{Icon.left}Fermer</button></div></div>
   )
   if (!v) return <>{children}</>
   const toggle = () => {

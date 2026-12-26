@@ -37,7 +37,8 @@ a { color: inherit }
 .btn.ghost { background: var(--card2); color: var(--ink) }
 .btn.sm { min-height: 44px; font-size: 15px; width: auto }
 .btn:disabled { opacity: .5 }
-.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 600; color: var(--mute); text-decoration: none }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; margin-left: -6px; font-weight: 600; color: var(--ink2); text-decoration: none }
+.link svg { margin-left: 4px }
 .link { display: inline-flex; align-items: center; min-height: 40px; font-weight: 600; color: var(--violet); text-decoration: none }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--card2); font-size: 13px; font-weight: 500 }
@@ -66,9 +67,11 @@ details[open] summary::after { transform: rotate(-135deg) }
 ul.clean, ol.clean { margin: 6px 0 0; padding-left: 20px } ul.clean li, ol.clean li { margin: 4px 0 }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); z-index: 5 }
-.tabs a { flex: 1; max-width: 160px; min-height: 50px; border-radius: 14px; font-weight: 600; font-size: 13px; color: var(--mute); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none }
-.tabs a[aria-current='page'] { background: var(--card2); color: var(--ink) }
-.tabs svg { width: 20px; height: 20px }
+.tabs a { flex: 1; max-width: 160px; min-height: 52px; border-radius: 14px; font-weight: 600; font-size: 13px; color: var(--mute); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none }
+.tabs a[aria-current='page'] { color: var(--ink) }
+.tabs svg { width: 22px; height: 22px; display: block }
+.tab-ic { padding: 4px 20px; border-radius: 16px; transition: background .2s }
+[aria-current='page'] > .tab-ic { background: var(--violetsoft); color: var(--lime) }
 
 
 .steprow { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px }
@@ -169,13 +172,13 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 
 /* image d'un geste : l'affiche de la vidéo, recadrée sous son titre */
 .pic { display: block; position: relative; overflow: hidden; background: #020305 }
-.pic img { position: absolute; left: -6%; top: 0; width: 112%; height: auto; transform: translateY(-17.5%) }
+.pic :is(img, video) { position: absolute; left: -6%; top: 0; width: 112%; height: auto; transform: translateY(-17.5%) }
 .pic .thumb { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--card2) }
 .pic .a-lbl, .pic .a-view, .pic .a-focus { display: none }
 .pic.mini { width: 48px; height: 48px; border-radius: 12px; flex: none }
 .pic.mini img { width: 210%; left: -52%; transform: translateY(-18%) }
 /* affiches des vidéos à trois vues : le corps est en haut de l'image */
-.pic.neuf img { transform: translateY(-1.5%) }
+.pic.neuf :is(img, video) { transform: translateY(-1.5%) }
 .pic.neuf.mini img { transform: translateY(-4%) }
 
 /* vidéo du geste */
@@ -207,9 +210,12 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 /* ---------- Séance ---------- */
 .sess { min-height: 100vh; min-height: 100dvh; max-width: 640px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px }
 .sess.effort { height: 100vh; height: 100dvh; min-height: 0; gap: 12px }
+.sess.effort .s-segs { margin-top: 0 }
+.s-etape { display: flex; flex-direction: column; align-items: center; line-height: 1.25 } .s-etape b { font-weight: 600 } .s-etape small { font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums }
 .s-top { min-height: 44px }
 .s-segs { display: flex; gap: 4px; margin-top: -4px }
-.s-segs i { flex: 1; height: 5px; border-radius: 3px; background: var(--card2) }
+.s-segs i { flex: 1; height: 5px; border-radius: 3px; background: var(--card2); overflow: hidden }
+.s-segs b { display: block; height: 100%; background: var(--lime); transform-origin: left; transition: transform .25s linear }
 .s-segs i.on { background: var(--lime) }
 .s-clock { color: var(--lime) }
 .num.s-clock, .s-time, .s-filmclock { font-variant-numeric: tabular-nums }
@@ -269,6 +275,11 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .strip button { flex: none; border-radius: 14px; padding: 2px; border: 2px solid transparent }
 .strip button[aria-current] { border-color: var(--ink) }
 .segm { display: flex; background: var(--card2); border-radius: 22px }
+.segm.petit button { font-size: 14px; padding: 0 4px }
+.inter { flex: none; width: 60px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: flex-end }
+.inter i { display: block; width: 56px; height: 32px; border-radius: 99px; padding: 4px; background: var(--line); transition: background-color .15s }
+.inter i::after { content: ''; display: block; width: 24px; height: 24px; border-radius: 50%; background: var(--ink2); transition: transform .15s }
+.inter[aria-checked='true'] i { background: var(--lime) } .inter[aria-checked='true'] i::after { transform: translateX(24px); background: var(--noir) }
 .segm button { flex: 1; min-height: 44px; border-radius: 22px; font-size: 15px; font-weight: 600 }
 .etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 17px; color: var(--mute) }
 .etapes li { display: flex; gap: 12px; align-items: center }
@@ -288,13 +299,13 @@ ol.keys li::before { content: counter(k); flex: none; width: 22px; height: 22px;
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 6px }
 .hero { border-radius: 26px; background: var(--card); border: 1px solid var(--line); overflow: hidden }
 .hero > .pic { height: min(28vh, 240px) }
-.hero > .pic img { width: 100%; left: 0 }
+.hero > .pic :is(img, video) { width: 100%; left: 0 }
 .hero-txt { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px }
 .hero-title { text-decoration: none; display: block }
 .hero h2 { text-wrap: balance; font-size: 36px; line-height: 1; margin: 2px 0 4px }
 .hero-link { display: inline-flex; align-items: center; gap: 4px; font-size: 15px }
 .hero-coach { background: var(--card2); border-radius: 14px; padding: 10px 14px }
-.hero-min { flex: none; min-height: 60px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--card2); font-weight: 600 }
+.hero-min { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 60px; padding: 0 14px 0 18px; border: 0; border-radius: 16px; background: var(--card2); font-weight: 600 }
 .mini5 { display: flex; align-items: center; gap: 14px; text-align: left; border-radius: 18px; background: var(--card); padding: 12px 14px; width: 100%; min-height: 72px }
 .mini5 > .num { font-size: 44px; color: var(--violet); width: 48px; text-align: center }
 .mini5 b, .mini5 .ink2 { display: block } .mini5 .ink2 { font-size: 15px }
@@ -332,14 +343,15 @@ details.plain summary { padding: 0; min-height: 44px; font-weight: 600; justify-
 details.plain summary::after { margin-left: 4px }
 
 .s-q { font-size: 46px; line-height: 1 }
-.sess .demo-vid video { height: min(36vh, 340px) }
+.sess .demo-vid video { height: min(30vh, 300px) }
 .sess.effort .demo-vid video { height: 100% }
 
 /* petits téléphones : le bouton principal reste visible sans défiler */
 @media (max-height: 700px) {
   .h-big { font-size: 36px }
   .hero > .pic { height: 128px }
-  .hero > .pic img { width: 78%; left: 11%; transform: translateY(-16%) }
+  .hero > .pic :is(img, video) { width: 78%; left: 11%; transform: translateY(-16%) }
+  .hero > .pic.neuf :is(img, video) { transform: translateY(-1.5%) }
   .hero h2 { font-size: 30px }
   .hero-txt { gap: 10px; padding: 12px 16px 14px }
   .hero-txt .btn, .hero-min { min-height: 52px }
@@ -350,7 +362,7 @@ details.plain summary::after { margin-left: 4px }
   .effort { gap: 8px } .effort .s-mid { gap: 4px } .effort .s-mid h1 { font-size: 28px !important }
   .s-cue { padding: 14px 16px } .s-cue ul { font-size: 16px; line-height: 1.35 }
   .s-pause { width: 68px; height: 68px } .s-side { width: 52px; height: 52px }
-  .sess:not(.effort) .demo-vid video { height: 30vh }
+  .sess:not(.effort) .demo-vid video { height: 28vh }
   .s-rest { font-size: 60px }
 }
 
@@ -394,7 +406,7 @@ details.plain summary::after { margin-left: 4px }
 
 /* vidéo à trois vues : une seule image, recadrée */
 .vues { position: relative; container-type: size; overflow: hidden; height: min(42vh, 380px); width: 100% }
-.effort .vues { height: 100% } .sess:not(.effort) .vues { height: min(36vh, 340px) }
+.effort .vues { height: 100% } .sess:not(.effort) .vues { height: min(30vh, 300px) }
 .vues .cad { position: absolute; overflow: hidden; --w: min(100cqw, calc(100cqh * .8824)); width: var(--w); height: calc(var(--w) * 1.1333); left: calc((100cqw - var(--w)) / 2); top: 0; -webkit-mask: linear-gradient(90deg, #0000, #000 3% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 3% 88%, #0000) }
 .vues .cad video, .sess .demo-vid .vues .cad video { position: absolute; left: 0; top: 0; width: var(--w); height: calc(var(--w) * 1.775); max-width: none; object-fit: fill }
 .vues[data-vue='1'] .cad, .vues[data-vue='2'] .cad { --w: min(100cqw, calc(100cqh * .7829)); height: calc(var(--w) * 1.277) }
@@ -411,10 +423,92 @@ details.plain summary::after { margin-left: 4px }
 .li .s-round { width: 48px; height: 48px }
 button.li { border: 0; color: inherit; font: inherit; cursor: pointer }
 .li b, .li .ink2 { display: block } .li .ink2 { font-size: 15px }
-@media (max-height: 700px) { .gestetxt .etat { margin-top: 2px }
+@media (max-height: 700px) { .gestetxt .etat { margin-top: 2px } }
 .legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 14px; color: var(--ink2) }
 .legende span { display: flex; align-items: center; gap: 7px } .legende i.calday { width: 14px; height: 14px; min-height: 0; aspect-ratio: auto; border-radius: 50%; flex: none }
 .libre { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } .libre .choix { min-height: 62px; padding: 8px 14px; font-size: 16px }
 .mini5 { text-decoration: none }
 .s-geste .s-call { font-size: min(14vw, 60px); line-height: 1; text-wrap: balance }
 .gestecard .etat { flex-direction: column; align-items: flex-start; gap: 5px }
+
+/* ---------- Pendant un mouvement : son propre chrono, ce qui a été fait, ce qui vient ---------- */
+.s-avance { height: 4px; margin: -12px -20px 0; background: var(--card2); overflow: hidden; flex: none }
+.s-avance i { display: block; height: 100%; background: var(--lime); transform-origin: left; transition: transform .25s linear }
+.demo:has(.demo-pick) + .s-avance { margin-top: 0 }
+.s-mid + .s-avance { margin: 0; border-radius: 2px }
+.s-time.fin, .s-time.place { color: var(--lime) }
+.s-place { color: var(--lime); font-size: 17px }
+.s-points { display: flex; gap: 6px; margin: 6px 0 2px }
+.s-points i { width: 8px; height: 8px; border-radius: 4px; background: var(--card2); transition: width .25s, background .25s }
+.s-points .on { background: var(--mute) } .s-points .ici { width: 24px; background: var(--lime) }
+
+/* ---------- Fin de séance ---------- */
+.bravo { display: flex; align-items: center; gap: 14px }
+.bravo svg { flex: none; width: 64px; height: 64px; fill: none; stroke: var(--lime); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round }
+.bravo h1 { font-size: 46px; line-height: .95 }
+.chiffres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.chiffres > div { background: var(--card); border-radius: 16px; padding: 10px 14px; line-height: 1.25; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink2) }
+.chiffres .num { flex: none; font-size: 38px; line-height: 1; color: var(--ink) }
+
+/* ---------- Fiche de séance : l'affiche ---------- */
+.affiche { padding-top: 0; gap: 16px }
+.af-haut { position: relative; height: min(56vh, 470px); margin: 0 -18px -6px; padding: calc(14px + env(safe-area-inset-top)) 18px 0; display: flex; flex-direction: column }
+.af-haut { background: #020204 }
+/* le nom et les numéros du coup sont dans la vidéo, en haut à gauche : ils se lisent sous la barre */
+.af-haut > .pic { position: absolute; inset: calc(56px + env(safe-area-inset-top)) 0 0; background: none }
+.af-haut > .pic :is(img, video) { width: 100%; left: 0; transform: none }
+.af-haut::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, var(--bg) 94%); pointer-events: none }
+.af-haut > .row, .af-haut > h1 { position: relative; z-index: 1 }
+.af-haut h1 { margin-top: auto; font-size: 60px; line-height: .92; max-width: 330px; text-wrap: balance }
+.af-haut h1.long { font-size: 48px }
+.af-haut .chip { background: var(--card); min-height: 34px; padding: 5px 14px; font-size: 14px }
+.back.rond { width: 48px; margin: 0; justify-content: center; border-radius: 14px; background: var(--card2); color: var(--ink); border: 0 }
+.reperes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.reperes > div { background: var(--card); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 2px }
+.reperes .num { font-size: 28px } .reperes span { font-size: 13px; letter-spacing: -.01em; color: var(--mute) }
+.prog { display: flex; flex-direction: column; gap: 8px }
+.prog > h2 { font-size: 28px; margin: 4px 0 2px }
+.prog summary { gap: 12px; padding: 8px 16px 8px 8px; min-height: 76px }
+.prog summary > img { flex: none; width: 60px; height: 60px; border-radius: 14px; object-fit: cover; object-position: 50% 14%; background: #020305 }
+.prog summary .grow { min-width: 0; line-height: 1.3 } .prog summary .grow > * { display: block } .prog summary b { font-size: 17px }
+.prog summary .grow > span { font-size: 14px; font-weight: 400; color: var(--mute) } .prog summary .grow > .chip { display: inline-block; color: var(--violet); font-weight: 600; margin-top: 4px }
+.prog summary > .num { font-size: 24px; white-space: nowrap }
+.prog summary::after { margin: -4px 0 0 2px }
+.prog details[open] summary::after { margin-top: 4px }
+.prog-etape { padding: 2px 0 14px } .prog-etape > div { padding: 0 16px; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 15px }
+.prog-etape > div > b { flex: 1 0 100% } .prog-etape > div > .ink2 { flex: 1; min-width: 0 }
+.prog-etape > .link, .prog-etape > .clean { margin: 4px 16px 0 }
+.vigs { list-style: none; margin: 8px 0 0; padding: 0 16px 0 8px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none } .vigs::-webkit-scrollbar { display: none }
+.vigs li { flex: none; width: 136px; font-size: 14px; line-height: 1.3 } .vigs b, .vigs span { display: block } .vigs span { color: var(--ink2); font-size: 13px; margin-top: 2px }
+.vigs button { display: block; position: relative; width: 100%; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: #020305; margin-bottom: 6px }
+.vigs img { display: block; width: 136px; height: 146px; object-fit: cover; object-position: 50% 0 }
+.vigs i { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #07060fcc; color: var(--ink) } .vigs i svg { width: 14px }
+@media (max-height: 700px) { .af-haut { height: 320px } .af-haut h1 { font-size: 48px } .af-haut h1.long { font-size: 40px } }
+
+/* ---------- Mouvement : 100 à 250 ms, jamais pour faire attendre ----------
+   Ressort : un bouton s'enfonce sous le doigt, puis rebondit un peu plus grand quand on le lâche */
+.btn, .choix, .seg, .pick, .mini5, .li, .gestecard, .s-pause, .s-side, .s-round, .s-mal, .hero-min, .card.hl, .links a, .path a, .grow4, .rdv-jours button, .segm button, .cats button, .filters button, .strip button, .vigs button, .back.rond { transition: transform .38s cubic-bezier(.3, 2.8, .5, 1), background-color .15s, border-color .15s, color .15s }
+.btn:active:not(:disabled), .hero-min:active, .seg:active, .pick:active, .segm button:active, .rdv-jours button:active, .vigs button:active, .back.rond:active { transform: scale(.94); transition: transform .07s ease-out }
+/* une grande carte bouge moins : même distance sous le doigt */
+.choix:active, .mini5:active, .li:active, .gestecard:active, .s-mal:active, .card.hl:active, .path a:active { transform: scale(.975); transition: transform .07s ease-out }
+.s-pause:active, .s-side:active, .s-round:active { transform: scale(.9); transition: transform .07s ease-out }
+.links a:active, .grow4:active { opacity: .6 }
+@media (prefers-reduced-motion: no-preference) {
+  /* un écran arrive en douceur ; la barre du bas, elle, ne bouge pas */
+  .wrap > :not(.tabs, .s-go), .sess > :not(.s-top, .s-segs, .s-go, .sheet, video) { animation: arrive .24s cubic-bezier(.2, 0, 0, 1) }
+  .sess .monte, .effort > .s-geste { animation: arrive .22s cubic-bezier(.2, 0, 0, 1) }
+  .s-time.fin { animation: bat 1s ease-out infinite }
+  .sheet { animation: fond .18s ease-out } .sheet > div { animation: feuille .26s cubic-bezier(.05, .7, .1, 1) }
+  .bravo .rond { stroke-dasharray: 170; animation: trace .5s ease-out } .bravo .coche { stroke-dasharray: 50; animation: trace2 .3s .38s ease-out backwards }
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords }
+    details::details-content { height: 0; overflow: clip; transition: height .22s cubic-bezier(.2, 0, 0, 1), content-visibility .22s allow-discrete }
+    details[open]::details-content { height: auto }
+  }
+}
+@keyframes arrive { from { opacity: 0; transform: translateY(8px) } }
+@keyframes fond { from { background: #0000 } }
+@keyframes feuille { from { transform: translateY(40px); opacity: 0 } }
+@keyframes bat { 0% { transform: scale(1.06) } 40% { transform: none } }
+@keyframes trace { from { stroke-dashoffset: 170 } }
+@keyframes trace2 { from { stroke-dashoffset: 50 } }

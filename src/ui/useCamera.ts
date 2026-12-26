@@ -67,7 +67,9 @@ export function useCamera(onTake: (b: Blob) => void) {
       // si le téléphone coupe la caméra (appel, app en arrière-plan), on garde ce qui a été filmé
       r.onstop = () => {
         if (rec.current === c) { rec.current = null; setRecording(false) }
-        if (c.keep && parts.length) take.current(new Blob(parts, { type: r.mimeType }))
+        if (!c.keep) return
+        if (parts.length) take.current(new Blob(parts, { type: r.mimeType }))
+        else if (alive.current) setError("Rien n'a été enregistré. Recommence, ou filme avec l'appareil photo du téléphone.")
       }
       r.start()
       rec.current = c
