@@ -5,14 +5,14 @@ import { GESTES } from './gestes'
 import { NOTIONS } from './notions'
 import type { Gene } from '../logic/state'
 import { type Physique, adapte, adapteMobilite, avecPompes, CALMES, CIRCUITS, CORDE, HAUT, MOBILITES, POMPES, SANS_CORDE, SANS_SAUT } from './physique'
-import { gestesDe, SEANCES } from './seances'
-import { EXO_VIDEOS, EXOS, VIDEOS, videosOf } from './videos'
+import { demosDe, gestesDe, SEANCES } from './seances'
+import { EXO_VIDEOS, EXOS, FICHE, VIDEOS, videosOf } from './videos'
 
 const files = Object.keys(import.meta.glob('../../public/videos/*')).map(f => f.split('/').pop())
 
 test('chaque vidéo et son image existent, et chaque clé correspond à un geste ou une notion', () => {
   for (const [k, list] of Object.entries(VIDEOS)) {
-    expect(GESTES[k] || NOTIONS.some(n => n.key === k) || SEANCES.some(s => gestesDe(s).includes(k)), k).toBeTruthy()
+    expect(GESTES[k] || NOTIONS.some(n => n.key === k) || SEANCES.some(s => gestesDe(s).includes(k) || s.prepa.some(r => demosDe(r).includes(k))) || Object.values(FICHE).some(f => f.split('+').includes(k)), k).toBeTruthy()
     for (const v of list) for (const ext of ['mp4', 'jpg']) expect(files).toContain(`${v.src}.${ext}`)
   }
 })
@@ -44,7 +44,7 @@ test('chaque geste, chaque notion et chaque séance a sa vidéo', () => {
 })
 
 /** Début du round → l'enchaînement qu'il annonce : la vidéo doit montrer celui-là, pas seulement le coup du jour */
-const NOMME: [RegExp, string][] = [[/^1-2-3-4/, 'c1234'], [/^(Jab ou )?3-4/, 'c34'], [/^Uppercut, (puis )?crochet/, 'c632'], [/^Jab, puis crochet/, 'c13'], [/^Jab, direct au corps/, 'c12corps'], [/^1-2, puis au corps/, 'c123corps'], [/^Corps, puis tête, lentement/, 'c33'],
+const NOMME: [RegExp, string][] = [[/^1-2-3-4/, 'c1234'], [/^(Jab ou )?3-4/, 'c34'], [/^Uppercut, crochet, direct/, 'c632'], [/^Uppercut, puis crochet/, 'c63'], [/^Jab, puis crochet/, 'c13'], [/^Jab, direct au corps/, 'c12corps'], [/^1-2, puis au corps/, 'c123corps'], [/^Corps, puis tête, lentement/, 'c33'],
   [/^Corps, puis tête$/, 'jabct'], [/^Jab au corps, direct/, 'jabc2'], [/^Direct au corps, crochet/, 'c23corps'], [/^Bloque, puis au corps/, 'bloc3c'], [/^Bloque, puis uppercut/, 'bloc5'], [/^Bloque, puis crochet/, 'bloc3'], [/^Esquive, puis au corps/, 'int3c'], [/^Dessous, puis crochet arrière/, 'roll4'], [/^Dessous, uppercut droit/, 'roll6'],
   [/^Parade, puis 1-2/, 'par12'], [/^Parade, double jab/, 'par11'], [/^Parade, jab au corps/, 'par1c'], [/^Bloque, puis 1-2$/, 'bloc12'], [/^Bloque, puis 1-2-3/, 'bloc123'], [/^1-2, bloque, jab/, 'c12bloc'], [/^1-2, esquive/, 'c12esq'],
   [/^1-2-3, puis bloque/, 'c123b'], [/^1-2-3, puis dessous/, 'c123r'], [/^Dans les deux sens/, 'rolldeux'], [/^Crochet, puis (sors|pivot)/, 'c3piv'], [/^Il fonce sur toi|^Jab en reculant, pivot/, 'recpiv'],
@@ -53,6 +53,6 @@ test('un round qui nomme un enchaînement montre cet enchaînement', () => {
   for (const [r, k] of NOMME) {
     const l = SEANCES.flatMap(s => [...s.geste.rounds, ...s.suite.rounds]).filter(x => r.test(x.mot))
     expect(l.length, k).toBeGreaterThan(0)
-    for (const x of l) expect(x.demo, x.mot).toBe(k)
+    for (const x of l) expect(demosDe(x), x.mot).toContain(k)
   }
 })
