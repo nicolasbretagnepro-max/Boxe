@@ -1,7 +1,7 @@
 """Parade, jab, puis un pas de côté : la main droite dévie son jab, la gauche répond, le pied gauche s'écarte et le droit suit : on n'est plus en face."""
 import parade1,parade,jab
 from foulee import *; from duo import *
-D1=.54; IMP=.55+D1; END=2.35; MAIN='L'; CONTACT=1; COUPS=[(.28+D1,.55+D1,'L')]; COTE='droite'; AZ=150; PAS=.28; SOL_SOMBRE=1; BOUCLE=False; FENETRE=(.46,2.00)
+D1=.54; IMP=.55+D1; END=2.35; MAIN='L'; CONTACT=1; COUPS=[(.28+D1,.55+D1,'L')]; COTE='droite'; AZ=150; PAS=.28; SOL_SOMBRE=1; BOUCLE=False; FENETRE=(.46,2.00); TITRE_Y=-11
 F_=foulee([('gauche',1.48,PAS)]); POUSSE=F_.pousse()
 T=F_.accompagne(enchaine([(parade,0,{}),(jab,D1,{})],END,F_.pas))
 VERT=[(.54,.78,('brasR','epauleR'))]
