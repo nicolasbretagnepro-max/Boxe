@@ -3432,7 +3432,7 @@
 },
 "epaule-direct-crochet":{
 "geste":"epaule23",
-"sig":"2d182704ee",
+"sig":"eaa74a831b",
 "duree":2.5,
 "pied":{
 "avant":{
@@ -3911,7 +3911,7 @@
 },
 "feinte-12":{
 "geste":"feinte12",
-"sig":"e7d82f1c0c",
+"sig":"82981ce628",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -3972,7 +3972,7 @@
 },
 "feinte2":{
 "geste":"feinte2",
-"sig":"d006eeba8d",
+"sig":"2a58ea170b",
 "duree":1.8,
 "pied":{
 "avant":{
@@ -5127,7 +5127,7 @@
 },
 "parade":{
 "geste":"parade",
-"sig":"31b94eaaa0",
+"sig":"624b159939",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -5171,7 +5171,7 @@
 },
 "parade-12":{
 "geste":"par12",
-"sig":"663927eb7e",
+"sig":"b2c7796333",
 "duree":2.35,
 "pied":{
 "avant":{
@@ -5232,7 +5232,7 @@
 },
 "parade-double-jab":{
 "geste":"par11",
-"sig":"4c0730642d",
+"sig":"c10693f0bc",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -5293,7 +5293,7 @@
 },
 "parade-epaule":{
 "geste":"parepaule",
-"sig":"e9a5caa53b",
+"sig":"f98f9ba222",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -5337,7 +5337,7 @@
 },
 "parade-jab":{
 "geste":"parade1",
-"sig":"4489413351",
+"sig":"2f70d6aa26",
 "duree":1.95,
 "pied":{
 "avant":{
@@ -5390,7 +5390,7 @@
 },
 "parade-jab-corps":{
 "geste":"par1c",
-"sig":"5f066b9527",
+"sig":"23404338de",
 "duree":2.25,
 "pied":{
 "avant":{
@@ -5443,7 +5443,7 @@
 },
 "parade-jab-cote":{
 "geste":"par1cote",
-"sig":"4f9ef08e8b",
+"sig":"458abba79d",
 "duree":2.35,
 "pied":{
 "avant":{
@@ -5496,7 +5496,7 @@
 },
 "parade2":{
 "geste":"parade2",
-"sig":"35ff09f3f7",
+"sig":"6f2345c481",
 "duree":1.85,
 "pied":{
 "avant":{

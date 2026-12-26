@@ -1,7 +1,7 @@
 """Touche épaule, direct, crochet : son poing glisse sur l'épaule, le direct part ; il avance quand même, la hanche avant chargée l'accueille d'un crochet."""
 import epaule,direct,hook,epaule2
 from combo import *; from duo import *
-D2=epaule2.D2; D3=D2+.42; IMP=.60+D2; END=2.50; MAIN='R'; EPAULE=1; T_EPAULE=.74; COUPS=[(.30+D2,.60+D2,'R'),(.31+D3,.60+D3,'L','C','l')]; COTE='droite'; AZ=80; DESCENTE=.10; FENETRE=(.34,1.72); PASADV=.20; PAS=.00
+D2=epaule2.D2; D3=D2+.42; IMP=.60+D2; END=2.50; ADVSIM=1; MAIN='R'; EPAULE=1; T_EPAULE=.74; COUPS=[(.30+D2,.60+D2,'R'),(.31+D3,.60+D3,'L','C','l')]; COTE='droite'; AZ=80; DESCENTE=.10; FENETRE=(.34,1.72); PASADV=.20; PAS=.00
 T=enchaine([(epaule,0,dict(jusque=.96,fondu=.34)),(direct,D2,dict(signe=-1,signew=1)),(hook,D3,dict(lance=1,signe=1,signew=-1))],END,[('l',1.18,1.36,0,PAS),('r',1.30,1.46,0,PAS),('r',1.92,2.08,0,-PAS),('l',2.06,2.22,0,-PAS)] if PAS else [])
 _w=T['w']; T['w']=lambda t:_w(t)+.05*float(np.clip((t-1.16)/.16,0,1))*float(np.clip((1.95-t)/.3,0,1))   # le poids reste un peu en retrait : la tête ne passe pas devant le genou
 ligne(T,'R',.34+D2,IMP)

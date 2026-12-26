@@ -78,6 +78,12 @@ if getattr(m,'adv',None):
     from duo import place; o0_=O[0]; dp=lambda o_:((o_['ballL']+o_['ballR'])-(o0_['ballL']+o0_['ballR']))/2
     s_=min((degagement(place(o0_,0,q_),m.adv(t_))['tete'],t_) for t_,o_ in zip(ts[::2],O[::2]) for q_ in((0,0,0),(*dp(o_)[:2],0.)))
     if __import__('re').search('squive|etrait|oul|assage|blique',m.__doc__ or ''): r('sans la défense, son coup aurait touché (cm, instant)',(round(float(s_[0]),1),float(s_[1])),s_[0]<3)
+    # sans ADVSIM, son short vient du geste d'origine : si ses hanches ou ses jambes s'en écartent (un pas en plus), le short reste en arrière
+    if not getattr(m,'ADVSIM',0):
+        import importlib; n_=dict(crochet_haut='hook').get(m.adv.nom,m.adv.nom); g0=importlib.import_module(n_); J_=[q for q in O[0]['pos'] if 'pelvis' in q or 'leg' in q]; e_=[]
+        for t_ in ts[::4]:
+            u_=m.adv.temps(t_); a_=m.adv.brut(u_,t_)['pos']; b_=g0.pose(min(u_,g0.END))[1]['pos']; e_.append((max(np.linalg.norm(a_[q]-b_[q]) for q in J_)*100,float(t_)))
+        e_=max(e_); r('le short de l’adversaire suit ses hanches (cm, instant), sinon ADVSIM=1',(round(e_[0],1),round(e_[1],2)),e_[0]<6)
     if getattr(m,'EPAULE',0):   # touche épaule : son gant glisse sur l'épaule gauche, sans s'enfoncer
         from motion import skin; g=[(np.linalg.norm(skin(o_,'body')-m.adv(t_)['fistR'],axis=1).min()*100-7.5,t_) for t_,o_ in zip(ts,O) if abs(t_-getattr(m,'T_EPAULE',m.IMP))<.09]; e_=min(g); r('son gant touche mon épaule (cm)',(round(float(e_[0]),1),round(float(e_[1]),2)),-1.5<e_[0]<1); r('durée de la glissade sur mon épaule (s)',round(sum(x<1.8 for x,_ in g)*.01,2),sum(x<1.8 for x,_ in g)>=5)
     ct=getattr(m,'CONTACT',None); k_=min(g_,key=lambda q:min(q[0]['gantG'],q[0]['gantD'])); q_=float(min(k_[0]['gantG'],k_[0]['gantD'])); r('son bras contre mes gants (cm, négatif = contact'+(' voulu' if ct else '')+')',(round(q_,1),float(k_[1])),(-3<q_<2) if ct else q_>-1)
