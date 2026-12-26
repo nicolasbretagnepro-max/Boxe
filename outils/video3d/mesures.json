@@ -1,7 +1,7 @@
 {
 "assis-jabs":{
 "geste":"assisjabs",
-"sig":"b20f11e24e",
+"sig":"4208a41c80",
 "duree":1.04,
 "pied":{
 "avant":{
@@ -31,7 +31,7 @@
 },
 "balancements":{
 "geste":"balance",
-"sig":"5902d0efe6",
+"sig":"ac67614aad",
 "duree":1.6,
 "pied":{
 "avant":{
@@ -61,7 +61,7 @@
 },
 "blocage":{
 "geste":"blocage",
-"sig":"c511d13a85",
+"sig":"db4f44d864",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -105,7 +105,7 @@
 },
 "blocage-12":{
 "geste":"bloc12",
-"sig":"0222b92932",
+"sig":"55c388f3ab",
 "duree":2.55,
 "pied":{
 "avant":{
@@ -166,7 +166,7 @@
 },
 "blocage-123":{
 "geste":"bloc123",
-"sig":"3b808ce710",
+"sig":"e6ad5e68e4",
 "duree":2.85,
 "pied":{
 "avant":{
@@ -235,7 +235,7 @@
 },
 "blocage-corps":{
 "geste":"bloccorps",
-"sig":"1d856518d5",
+"sig":"b8dd2d59e1",
 "duree":1.6,
 "pied":{
 "avant":{
@@ -279,7 +279,7 @@
 },
 "blocage-crochet":{
 "geste":"bloc3",
-"sig":"b4fffe7299",
+"sig":"b1a77a14cf",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -332,7 +332,7 @@
 },
 "blocage-crochet-corps":{
 "geste":"bloc3c",
-"sig":"d326cbe359",
+"sig":"5a048cb7c1",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -385,7 +385,7 @@
 },
 "blocage-crochet-pivot":{
 "geste":"bloc3piv",
-"sig":"cd18196f4b",
+"sig":"5e53fe8188",
 "duree":2.45,
 "pied":{
 "avant":{
@@ -438,7 +438,7 @@
 },
 "blocage-deux":{
 "geste":"blocdeux",
-"sig":"07dab6c66a",
+"sig":"ee76a0eee6",
 "duree":2.45,
 "pied":{
 "avant":{
@@ -482,7 +482,7 @@
 },
 "blocage-jab":{
 "geste":"bloc1",
-"sig":"a5b8d3e2cd",
+"sig":"4aaaece87b",
 "duree":2.2,
 "pied":{
 "avant":{
@@ -535,7 +535,7 @@
 },
 "blocage-pivot":{
 "geste":"blocpiv",
-"sig":"86202af1e2",
+"sig":"070afcaf70",
 "duree":2.2,
 "pied":{
 "avant":{
@@ -579,7 +579,7 @@
 },
 "blocage-uppercut":{
 "geste":"bloc5",
-"sig":"ec8c7441d3",
+"sig":"bf726462fe",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -632,7 +632,7 @@
 },
 "boxer-skip":{
 "geste":"skip",
-"sig":"290ba8445c",
+"sig":"85af58c286",
 "duree":0.92,
 "pied":{
 "avant":{
@@ -662,7 +662,7 @@
 },
 "bras":{
 "geste":"bras",
-"sig":"71efc2e752",
+"sig":"404fdba2aa",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -692,7 +692,7 @@
 },
 "burpee":{
 "geste":"burpee",
-"sig":"f4d4013bec",
+"sig":"646a2b2512",
 "duree":4.0,
 "pied":{
 "avant":{
@@ -722,7 +722,7 @@
 },
 "buste":{
 "geste":"buste",
-"sig":"fe1d1d12a7",
+"sig":"404fdba2aa",
 "duree":2.0,
 "pied":{
 "avant":{
@@ -752,7 +752,7 @@
 },
 "c112":{
 "geste":"c112",
-"sig":"9beebdd971",
+"sig":"23c39a4015",
 "duree":2.35,
 "pied":{
 "avant":{
@@ -807,7 +807,7 @@
 },
 "c12-blocage-jab":{
 "geste":"c12bloc",
-"sig":"24423beca4",
+"sig":"27079f8a18",
 "duree":2.7,
 "pied":{
 "avant":{
@@ -876,7 +876,7 @@
 },
 "c12-corps":{
 "geste":"c12c",
-"sig":"4ea7f9c257",
+"sig":"c27914fb63",
 "duree":2.0,
 "pied":{
 "avant":{
@@ -923,7 +923,7 @@
 },
 "c12-cote":{
 "geste":"c12cote",
-"sig":"740a5462d2",
+"sig":"3466c0e17f",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -970,7 +970,7 @@
 },
 "c12-epaule-direct":{
 "geste":"c12epaule2",
-"sig":"15b046b02b",
+"sig":"55094bf436",
 "duree":3.05,
 "pied":{
 "avant":{
@@ -1039,7 +1039,7 @@
 },
 "c12-esquive":{
 "geste":"c12esq",
-"sig":"9f0b243cb0",
+"sig":"963a353bca",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -1100,7 +1100,7 @@
 },
 "c12-jab-corps":{
 "geste":"c12b1",
-"sig":"7d80307ea4",
+"sig":"0566e6e80c",
 "duree":2.3,
 "pied":{
 "avant":{
@@ -1155,7 +1155,7 @@
 },
 "c12-pas":{
 "geste":"c12pas",
-"sig":"7ea47d8e99",
+"sig":"859889a6ba",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -1202,7 +1202,7 @@
 },
 "c121":{
 "geste":"c121",
-"sig":"3c3b34cf30",
+"sig":"1729149a70",
 "duree":2.65,
 "pied":{
 "avant":{
@@ -1257,7 +1257,7 @@
 },
 "c123":{
 "geste":"c123",
-"sig":"2817ca312b",
+"sig":"e70974097c",
 "duree":2.0,
 "pied":{
 "avant":{
@@ -1312,7 +1312,7 @@
 },
 "c123-avant":{
 "geste":"c123av",
-"sig":"83314f9747",
+"sig":"6ccea0142c",
 "duree":2.5,
 "pied":{
 "avant":{
@@ -1367,7 +1367,7 @@
 },
 "c123-blocage":{
 "geste":"c123b",
-"sig":"f25d5b32cf",
+"sig":"65d887c9aa",
 "duree":2.9,
 "pied":{
 "avant":{
@@ -1436,7 +1436,7 @@
 },
 "c123-corps":{
 "geste":"c123c",
-"sig":"2c8b89a17b",
+"sig":"9939df15ef",
 "duree":2.9,
 "pied":{
 "avant":{
@@ -1491,7 +1491,7 @@
 },
 "c123-rouler":{
 "geste":"c123r",
-"sig":"1a94cbe7af",
+"sig":"26a0a0099b",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -1560,7 +1560,7 @@
 },
 "c1232":{
 "geste":"c1232",
-"sig":"d0d88458a9",
+"sig":"3eea05b3d5",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -1623,7 +1623,7 @@
 },
 "c1234":{
 "geste":"c1234",
-"sig":"8d13b1e918",
+"sig":"06f88e162d",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -1686,7 +1686,7 @@
 },
 "c12piv":{
 "geste":"c12piv",
-"sig":"b746d19839",
+"sig":"9faa5004f1",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -1733,7 +1733,7 @@
 },
 "c13":{
 "geste":"c13",
-"sig":"9f83243968",
+"sig":"e6f259d3c4",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -1780,7 +1780,7 @@
 },
 "c16":{
 "geste":"c16",
-"sig":"37a2edd119",
+"sig":"91c98a83f4",
 "duree":2.15,
 "pied":{
 "avant":{
@@ -1827,7 +1827,7 @@
 },
 "c1632":{
 "geste":"c1632",
-"sig":"73add32e85",
+"sig":"5224fbcfd7",
 "duree":2.95,
 "pied":{
 "avant":{
@@ -1890,7 +1890,7 @@
 },
 "c232":{
 "geste":"c232",
-"sig":"c76847b6d8",
+"sig":"be040f8803",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -1945,7 +1945,7 @@
 },
 "c32-pivot":{
 "geste":"c32piv",
-"sig":"ab2c796de3",
+"sig":"cbb33a7875",
 "duree":2.55,
 "pied":{
 "avant":{
@@ -1992,7 +1992,7 @@
 },
 "c33":{
 "geste":"c33",
-"sig":"ed378fd446",
+"sig":"c2631db2a7",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -2039,7 +2039,7 @@
 },
 "c34":{
 "geste":"c34",
-"sig":"5cb662faec",
+"sig":"6ac3104229",
 "duree":1.9,
 "pied":{
 "avant":{
@@ -2086,7 +2086,7 @@
 },
 "c63":{
 "geste":"c63",
-"sig":"c980d8ee4b",
+"sig":"0a225747ba",
 "duree":1.72,
 "pied":{
 "avant":{
@@ -2133,7 +2133,7 @@
 },
 "c632":{
 "geste":"c632",
-"sig":"2622a61084",
+"sig":"f80a3a27ef",
 "duree":2.2,
 "pied":{
 "avant":{
@@ -2188,7 +2188,7 @@
 },
 "carre":{
 "geste":"carre",
-"sig":"9c7f30d340",
+"sig":"bcf123f6ea",
 "duree":3.55,
 "pied":{
 "avant":{
@@ -2218,7 +2218,7 @@
 },
 "cercles-epaules":{
 "geste":"roulepaules",
-"sig":"2abf66c5ac",
+"sig":"e58a384b09",
 "duree":1.6,
 "pied":{
 "avant":{
@@ -2248,7 +2248,7 @@
 },
 "chaise-mur":{
 "geste":"chaisemur",
-"sig":"565c3711ec",
+"sig":"70c02d5a33",
 "duree":4.4,
 "pied":{
 "avant":{
@@ -2278,7 +2278,7 @@
 },
 "chenille":{
 "geste":"chenille",
-"sig":"156185432d",
+"sig":"aa1cd54da7",
 "duree":6.7,
 "pied":{
 "avant":{
@@ -2308,7 +2308,7 @@
 },
 "chevilles":{
 "geste":"chevilles",
-"sig":"803064fd7d",
+"sig":"404fdba2aa",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -2338,7 +2338,7 @@
 },
 "contre2":{
 "geste":"contre2",
-"sig":"328175eaa8",
+"sig":"cd17ddd166",
 "duree":1.9,
 "pied":{
 "avant":{
@@ -2391,7 +2391,7 @@
 },
 "contre3":{
 "geste":"contre3",
-"sig":"76ea17c657",
+"sig":"125e4f5fe1",
 "duree":1.9,
 "pied":{
 "avant":{
@@ -2444,7 +2444,7 @@
 },
 "corde":{
 "geste":"corde",
-"sig":"e979cf2b04",
+"sig":"404fdba2aa",
 "duree":0.46,
 "pied":{
 "avant":{
@@ -2474,7 +2474,7 @@
 },
 "corps-12":{
 "geste":"cb12",
-"sig":"c02df2fb8b",
+"sig":"22135adf2d",
 "duree":2.3,
 "pied":{
 "avant":{
@@ -2529,7 +2529,7 @@
 },
 "corps2":{
 "geste":"corps2",
-"sig":"c948676416",
+"sig":"f57bf6855a",
 "duree":1.65,
 "pied":{
 "avant":{
@@ -2568,7 +2568,7 @@
 },
 "corps3":{
 "geste":"corps3",
-"sig":"b8c8e28bf1",
+"sig":"defebd764d",
 "duree":1.42,
 "pied":{
 "avant":{
@@ -2607,7 +2607,7 @@
 },
 "corps3-pas":{
 "geste":"body3av",
-"sig":"deb7a6649c",
+"sig":"8afad276a8",
 "duree":2.6,
 "pied":{
 "avant":{
@@ -2646,7 +2646,7 @@
 },
 "corps4":{
 "geste":"corps4",
-"sig":"dc2aa95ee8",
+"sig":"f7dc4e2d8b",
 "duree":1.3,
 "pied":{
 "avant":{
@@ -2685,7 +2685,7 @@
 },
 "corps6":{
 "geste":"corps6",
-"sig":"ef1f7d33dd",
+"sig":"40a61d9d63",
 "duree":1.36,
 "pied":{
 "avant":{
@@ -2724,7 +2724,7 @@
 },
 "cou":{
 "geste":"cou",
-"sig":"efe7292afd",
+"sig":"404fdba2aa",
 "duree":8.0,
 "pied":{
 "avant":{
@@ -2754,7 +2754,7 @@
 },
 "crochet":{
 "geste":"hook",
-"sig":"2d996d077e",
+"sig":"404fdba2aa",
 "duree":1.2,
 "pied":{
 "avant":{
@@ -2793,7 +2793,7 @@
 },
 "crochet-pas":{
 "geste":"hookav",
-"sig":"3856dbd837",
+"sig":"a57327e300",
 "duree":2.45,
 "pied":{
 "avant":{
@@ -2832,7 +2832,7 @@
 },
 "crochet-pivot":{
 "geste":"c3piv",
-"sig":"52c893137e",
+"sig":"4dbf6a0cc6",
 "duree":1.9,
 "pied":{
 "avant":{
@@ -2871,7 +2871,7 @@
 },
 "crochet4":{
 "geste":"crochet4",
-"sig":"7015ad06f9",
+"sig":"c1d976d705",
 "duree":1.3,
 "pied":{
 "avant":{
@@ -2910,7 +2910,7 @@
 },
 "crochet4-pas":{
 "geste":"hook4av",
-"sig":"ecb414ea22",
+"sig":"d7a1bb86c6",
 "duree":2.5,
 "pied":{
 "avant":{
@@ -2949,7 +2949,7 @@
 },
 "demi-squat":{
 "geste":"demisquat",
-"sig":"da3f5bc1ec",
+"sig":"6430a6576f",
 "duree":2.8,
 "pied":{
 "avant":{
@@ -2979,7 +2979,7 @@
 },
 "deux-pas-cote":{
 "geste":"reccote",
-"sig":"cb826e3d40",
+"sig":"638ef2ce91",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -3009,7 +3009,7 @@
 },
 "deux-pas-pivot":{
 "geste":"recpivot",
-"sig":"7384477754",
+"sig":"9a03c20244",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -3039,7 +3039,7 @@
 },
 "direct":{
 "geste":"direct",
-"sig":"0bdc4465e9",
+"sig":"404fdba2aa",
 "duree":1.25,
 "pied":{
 "avant":{
@@ -3078,7 +3078,7 @@
 },
 "direct-avant":{
 "geste":"directav",
-"sig":"d6a4de2ade",
+"sig":"f81b2ba03b",
 "duree":2.45,
 "pied":{
 "avant":{
@@ -3117,7 +3117,7 @@
 },
 "direct-corps-crochet":{
 "geste":"c23b",
-"sig":"93a05052a3",
+"sig":"9adab7795e",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -3164,7 +3164,7 @@
 },
 "djab":{
 "geste":"djab",
-"sig":"6bf4fcf881",
+"sig":"ea09fb69fb",
 "duree":1.65,
 "pied":{
 "avant":{
@@ -3211,7 +3211,7 @@
 },
 "djab-avant":{
 "geste":"djabav",
-"sig":"c92f9e00e2",
+"sig":"72e7b66326",
 "duree":2.35,
 "pied":{
 "avant":{
@@ -3258,7 +3258,7 @@
 },
 "djab-cote":{
 "geste":"djabcote",
-"sig":"b5ec55192d",
+"sig":"04e9a26138",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -3305,7 +3305,7 @@
 },
 "dos-rond":{
 "geste":"dosrond",
-"sig":"b8dbe0a081",
+"sig":"2ee4693f41",
 "duree":4.0,
 "pied":{
 "avant":{
@@ -3335,7 +3335,7 @@
 },
 "epaule":{
 "geste":"epaule",
-"sig":"aad296bc5c",
+"sig":"336815b9b3",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -3379,7 +3379,7 @@
 },
 "epaule-direct":{
 "geste":"epaule2",
-"sig":"e69ecbc9b3",
+"sig":"ba43820b15",
 "duree":2.0,
 "pied":{
 "avant":{
@@ -3432,7 +3432,7 @@
 },
 "epaule-direct-crochet":{
 "geste":"epaule23",
-"sig":"a8579a7731",
+"sig":"2d182704ee",
 "duree":2.5,
 "pied":{
 "avant":{
@@ -3493,7 +3493,7 @@
 },
 "esq21":{
 "geste":"esq21",
-"sig":"d81459fd67",
+"sig":"66ad6e1536",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -3546,7 +3546,7 @@
 },
 "esquive":{
 "geste":"esquive",
-"sig":"cad080f1e4",
+"sig":"404fdba2aa",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -3590,7 +3590,7 @@
 },
 "esquive-direct-avant":{
 "geste":"contre2av",
-"sig":"c689cb9d3d",
+"sig":"b0d7b0d039",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -3643,7 +3643,7 @@
 },
 "esquive-droite":{
 "geste":"esquive_droite",
-"sig":"8b0319a280",
+"sig":"41d82d0480",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -3687,7 +3687,7 @@
 },
 "esquive-interieure":{
 "geste":"esquive_int",
-"sig":"a643223402",
+"sig":"9e2faf4c5c",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -3731,7 +3731,7 @@
 },
 "etirement-avant-bras":{
 "geste":"etiravantbras",
-"sig":"33571317b5",
+"sig":"938b4d6dd5",
 "duree":7.0,
 "pied":{
 "avant":{
@@ -3761,7 +3761,7 @@
 },
 "etirement-cuisses":{
 "geste":"etirischios",
-"sig":"bcf9002489",
+"sig":"31efe4ab21",
 "duree":5.4,
 "pied":{
 "avant":{
@@ -3791,7 +3791,7 @@
 },
 "etirement-epaules":{
 "geste":"etirepaules",
-"sig":"d561b009c2",
+"sig":"3d96e9b351",
 "duree":7.0,
 "pied":{
 "avant":{
@@ -3821,7 +3821,7 @@
 },
 "etirement-hanches":{
 "geste":"etirhanches",
-"sig":"c8c5e79c01",
+"sig":"e120581c82",
 "duree":5.4,
 "pied":{
 "avant":{
@@ -3851,7 +3851,7 @@
 },
 "etirement-mollets":{
 "geste":"etirmollets",
-"sig":"ee16be9d53",
+"sig":"342ba6ae18",
 "duree":5.4,
 "pied":{
 "avant":{
@@ -3881,7 +3881,7 @@
 },
 "etirement-poitrine":{
 "geste":"etirpoitrine",
-"sig":"b366431697",
+"sig":"204505ebe5",
 "duree":5.6,
 "pied":{
 "avant":{
@@ -3911,7 +3911,7 @@
 },
 "feinte-12":{
 "geste":"feinte12",
-"sig":"550a6ca9d5",
+"sig":"f33548c360",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -3972,7 +3972,7 @@
 },
 "feinte2":{
 "geste":"feinte2",
-"sig":"8b747fbcb6",
+"sig":"3fea230923",
 "duree":1.8,
 "pied":{
 "avant":{
@@ -4025,7 +4025,7 @@
 },
 "fente":{
 "geste":"fente",
-"sig":"bcff7b1848",
+"sig":"9dd83ab5e2",
 "duree":3.2,
 "pied":{
 "avant":{
@@ -4055,7 +4055,7 @@
 },
 "fente-rotation":{
 "geste":"fenterot",
-"sig":"6a38cc5577",
+"sig":"06194bdd14",
 "duree":2.8,
 "pied":{
 "avant":{
@@ -4085,7 +4085,7 @@
 },
 "flexion":{
 "geste":"flexion",
-"sig":"d76b0c32c6",
+"sig":"404fdba2aa",
 "duree":1.55,
 "pied":{
 "avant":{
@@ -4129,7 +4129,7 @@
 },
 "garde":{
 "geste":"garde",
-"sig":"f10bfe47d8",
+"sig":"404fdba2aa",
 "duree":4.8,
 "pied":{
 "avant":{
@@ -4159,7 +4159,7 @@
 },
 "genoux":{
 "geste":"genoux",
-"sig":"623f18329a",
+"sig":"404fdba2aa",
 "duree":0.83,
 "pied":{
 "avant":{
@@ -4189,7 +4189,7 @@
 },
 "goblet":{
 "geste":"goblet",
-"sig":"ecf7082f93",
+"sig":"6f811a5f88",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -4219,7 +4219,7 @@
 },
 "hanches":{
 "geste":"hanches",
-"sig":"8129104d28",
+"sig":"404fdba2aa",
 "duree":2.0,
 "pied":{
 "avant":{
@@ -4249,7 +4249,7 @@
 },
 "interieure-crochet":{
 "geste":"int3",
-"sig":"55b4083d4f",
+"sig":"a8c660a212",
 "duree":1.95,
 "pied":{
 "avant":{
@@ -4302,7 +4302,7 @@
 },
 "interieure-crochet-corps":{
 "geste":"int3c",
-"sig":"217709aa2a",
+"sig":"18bc1fc868",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -4355,7 +4355,7 @@
 },
 "interieure-pas":{
 "geste":"intav",
-"sig":"9316e2e0fc",
+"sig":"06ac465274",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -4399,7 +4399,7 @@
 },
 "jab":{
 "geste":"jab",
-"sig":"a4d9a464bb",
+"sig":"404fdba2aa",
 "duree":1.35,
 "pied":{
 "avant":{
@@ -4438,7 +4438,7 @@
 },
 "jab-avant":{
 "geste":"jabav",
-"sig":"f249cd824d",
+"sig":"41adb09657",
 "duree":2.3,
 "pied":{
 "avant":{
@@ -4491,7 +4491,7 @@
 },
 "jab-corps-direct":{
 "geste":"jabc2",
-"sig":"fa27547e3e",
+"sig":"ad72167a45",
 "duree":1.8,
 "pied":{
 "avant":{
@@ -4538,7 +4538,7 @@
 },
 "jab-corps-visage":{
 "geste":"jabct",
-"sig":"727ab9bb93",
+"sig":"1f1ea4acf9",
 "duree":1.85,
 "pied":{
 "avant":{
@@ -4585,7 +4585,7 @@
 },
 "jab-interieure-crochet":{
 "geste":"jabint3",
-"sig":"4573777949",
+"sig":"743ffd8d22",
 "duree":2.7,
 "pied":{
 "avant":{
@@ -4646,7 +4646,7 @@
 },
 "jab-pas-direct":{
 "geste":"jabpas2",
-"sig":"c2745aaa47",
+"sig":"5ad1f6f34a",
 "duree":3.15,
 "pied":{
 "avant":{
@@ -4693,7 +4693,7 @@
 },
 "jab-pause-direct":{
 "geste":"jabatt",
-"sig":"ea8c599f55",
+"sig":"74ba5c396f",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -4740,7 +4740,7 @@
 },
 "jab-recule":{
 "geste":"jabsors",
-"sig":"7067dccc61",
+"sig":"b17a0930b0",
 "duree":1.65,
 "pied":{
 "avant":{
@@ -4779,7 +4779,7 @@
 },
 "jabcorps":{
 "geste":"jabcorps",
-"sig":"dd2c565847",
+"sig":"b4f9acb680",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -4818,7 +4818,7 @@
 },
 "jabcorps-avant":{
 "geste":"jabcorpsav",
-"sig":"5a45c8b687",
+"sig":"312da4f14f",
 "duree":1.75,
 "pied":{
 "avant":{
@@ -4857,7 +4857,7 @@
 },
 "jabpivot":{
 "geste":"jabpivot",
-"sig":"d4e6c15926",
+"sig":"9384cbb1a4",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -4896,7 +4896,7 @@
 },
 "jabrec":{
 "geste":"jabrec",
-"sig":"4267931a3c",
+"sig":"2c1d537fa1",
 "duree":1.95,
 "pied":{
 "avant":{
@@ -4949,7 +4949,7 @@
 },
 "lateral":{
 "geste":"lateral",
-"sig":"8c309880f0",
+"sig":"243dd66e18",
 "duree":2.3,
 "pied":{
 "avant":{
@@ -4993,7 +4993,7 @@
 },
 "marche":{
 "geste":"marche",
-"sig":"c960948bcc",
+"sig":"404fdba2aa",
 "duree":1.08,
 "pied":{
 "avant":{
@@ -5023,7 +5023,7 @@
 },
 "marche-avant-arriere":{
 "geste":"marcheavar",
-"sig":"b785b5e69e",
+"sig":"01b7e0091d",
 "duree":2.96,
 "pied":{
 "avant":{
@@ -5053,7 +5053,7 @@
 },
 "marche-rapide":{
 "geste":"marcherapide",
-"sig":"a7099102b0",
+"sig":"da62920c36",
 "duree":0.92,
 "pied":{
 "avant":{
@@ -5083,7 +5083,7 @@
 },
 "oblique":{
 "geste":"oblique",
-"sig":"3d8f896ee0",
+"sig":"480e85d3f9",
 "duree":1.9,
 "pied":{
 "avant":{
@@ -5127,7 +5127,7 @@
 },
 "parade":{
 "geste":"parade",
-"sig":"29459ef806",
+"sig":"a983558dd3",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -5171,7 +5171,7 @@
 },
 "parade-12":{
 "geste":"par12",
-"sig":"1b5b12ddff",
+"sig":"660cf690be",
 "duree":2.35,
 "pied":{
 "avant":{
@@ -5232,7 +5232,7 @@
 },
 "parade-double-jab":{
 "geste":"par11",
-"sig":"b5111d5108",
+"sig":"d516e9588e",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -5293,7 +5293,7 @@
 },
 "parade-epaule":{
 "geste":"parepaule",
-"sig":"b03b1a1b85",
+"sig":"f440446196",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -5337,7 +5337,7 @@
 },
 "parade-jab":{
 "geste":"parade1",
-"sig":"861c6a3e0a",
+"sig":"bd43c30cea",
 "duree":1.95,
 "pied":{
 "avant":{
@@ -5390,7 +5390,7 @@
 },
 "parade-jab-corps":{
 "geste":"par1c",
-"sig":"aab59ed780",
+"sig":"13f3e46c13",
 "duree":2.25,
 "pied":{
 "avant":{
@@ -5443,7 +5443,7 @@
 },
 "parade-jab-cote":{
 "geste":"par1cote",
-"sig":"21bd95f4b3",
+"sig":"9a9d49201b",
 "duree":2.35,
 "pied":{
 "avant":{
@@ -5496,7 +5496,7 @@
 },
 "parade2":{
 "geste":"parade2",
-"sig":"614d6e7303",
+"sig":"5960b95e06",
 "duree":1.85,
 "pied":{
 "avant":{
@@ -5549,7 +5549,7 @@
 },
 "pas":{
 "geste":"pas",
-"sig":"6e4d55d8a1",
+"sig":"404fdba2aa",
 "duree":1.9,
 "pied":{
 "avant":{
@@ -5579,7 +5579,7 @@
 },
 "pas-chasses":{
 "geste":"chasses",
-"sig":"e447dd1b81",
+"sig":"99a5d2a86e",
 "duree":2.75,
 "pied":{
 "avant":{
@@ -5609,7 +5609,7 @@
 },
 "pas-jabs":{
 "geste":"pasjabs",
-"sig":"4972bc1e7e",
+"sig":"10ddcfffbe",
 "duree":4.0,
 "pied":{
 "avant":{
@@ -5672,7 +5672,7 @@
 },
 "pivot":{
 "geste":"pivot",
-"sig":"7eda678826",
+"sig":"404fdba2aa",
 "duree":1.35,
 "pied":{
 "avant":{
@@ -5702,7 +5702,7 @@
 },
 "planche":{
 "geste":"planche",
-"sig":"1d7cbda546",
+"sig":"404fdba2aa",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -5732,7 +5732,7 @@
 },
 "planche-courte":{
 "geste":"planchecourte",
-"sig":"3a613c39cf",
+"sig":"4c2c1fa1b8",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -5762,7 +5762,7 @@
 },
 "planche-haute":{
 "geste":"haute",
-"sig":"b0b522a2e9",
+"sig":"99204c595b",
 "duree":3.2,
 "pied":{
 "avant":{
@@ -5792,7 +5792,7 @@
 },
 "planche-laterale":{
 "geste":"laterale",
-"sig":"da24377d16",
+"sig":"387fb92764",
 "duree":3.2,
 "pied":{
 "avant":{
@@ -5822,7 +5822,7 @@
 },
 "poids":{
 "geste":"poids",
-"sig":"575d29ede3",
+"sig":"404fdba2aa",
 "duree":2.4,
 "pied":{
 "avant":{
@@ -5852,7 +5852,7 @@
 },
 "poignets":{
 "geste":"poignets",
-"sig":"34f0806cb5",
+"sig":"404fdba2aa",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -5882,7 +5882,7 @@
 },
 "pompes":{
 "geste":"pompes",
-"sig":"43d9b1211a",
+"sig":"9f6eebf4b5",
 "duree":2.6,
 "pied":{
 "avant":{
@@ -5912,7 +5912,7 @@
 },
 "pompes-chaise":{
 "geste":"pompeschaise",
-"sig":"3d954197c9",
+"sig":"896937df82",
 "duree":2.6,
 "pied":{
 "avant":{
@@ -5942,7 +5942,7 @@
 },
 "pompes-lentes":{
 "geste":"pompeslentes",
-"sig":"a9f7a4958f",
+"sig":"a821c74ea8",
 "duree":5.8,
 "pied":{
 "avant":{
@@ -5972,7 +5972,7 @@
 },
 "pont":{
 "geste":"pont",
-"sig":"8de46dfba5",
+"sig":"346e3b59af",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -6002,7 +6002,7 @@
 },
 "rebonds":{
 "geste":"rebonds",
-"sig":"42e72a7c31",
+"sig":"fde3110fd6",
 "duree":1.67,
 "pied":{
 "avant":{
@@ -6032,7 +6032,7 @@
 },
 "recule-direct":{
 "geste":"recdir",
-"sig":"2add4861a4",
+"sig":"fb8d8a49b0",
 "duree":2.45,
 "pied":{
 "avant":{
@@ -6071,7 +6071,7 @@
 },
 "reculer-pivot":{
 "geste":"recpiv",
-"sig":"9dc6513315",
+"sig":"dc4b57a574",
 "duree":2.15,
 "pied":{
 "avant":{
@@ -6110,7 +6110,7 @@
 },
 "respiration":{
 "geste":"respire",
-"sig":"9a5711dcf9",
+"sig":"404fdba2aa",
 "duree":6.5,
 "pied":{
 "avant":{
@@ -6140,7 +6140,7 @@
 },
 "retrait":{
 "geste":"retrait",
-"sig":"af41e41ce0",
+"sig":"8ef7bb2ce6",
 "duree":1.5,
 "pied":{
 "avant":{
@@ -6184,7 +6184,7 @@
 },
 "retrait-direct":{
 "geste":"retrait2",
-"sig":"ed03ef437b",
+"sig":"66057e0ded",
 "duree":2.0,
 "pied":{
 "avant":{
@@ -6237,7 +6237,7 @@
 },
 "rouler":{
 "geste":"rouler",
-"sig":"52832fd6fc",
+"sig":"5618a45eba",
 "duree":1.65,
 "pied":{
 "avant":{
@@ -6281,7 +6281,7 @@
 },
 "rouler-crochet-arriere":{
 "geste":"roll4",
-"sig":"6d96127743",
+"sig":"fde1d29ce0",
 "duree":2.1,
 "pied":{
 "avant":{
@@ -6334,7 +6334,7 @@
 },
 "rouler-deux":{
 "geste":"rouldeux",
-"sig":"e3242a4137",
+"sig":"b4d88fff41",
 "duree":2.6,
 "pied":{
 "avant":{
@@ -6378,7 +6378,7 @@
 },
 "rouler-pas":{
 "geste":"rollpas",
-"sig":"4930853ef4",
+"sig":"188798f3bf",
 "duree":2.6,
 "pied":{
 "avant":{
@@ -6422,7 +6422,7 @@
 },
 "rouler-uppercut":{
 "geste":"roll6",
-"sig":"9ebe07a817",
+"sig":"040d2c8af4",
 "duree":2.05,
 "pied":{
 "avant":{
@@ -6475,7 +6475,7 @@
 },
 "rouler32":{
 "geste":"rouler32",
-"sig":"d33ed837e4",
+"sig":"05a8a6c9f7",
 "duree":2.45,
 "pied":{
 "avant":{
@@ -6536,7 +6536,7 @@
 },
 "rowing":{
 "geste":"rowing",
-"sig":"a49a6adcd7",
+"sig":"a6fe5ccc4b",
 "duree":2.6,
 "pied":{
 "avant":{
@@ -6566,7 +6566,7 @@
 },
 "sauts-jabs":{
 "geste":"sautsjabs",
-"sig":"2626a8c082",
+"sig":"53e1156fed",
 "duree":3.76,
 "pied":{
 "avant":{
@@ -6613,7 +6613,7 @@
 },
 "serviette":{
 "geste":"serviette",
-"sig":"e77e022102",
+"sig":"003af1a20f",
 "duree":7.0,
 "pied":{
 "avant":{
@@ -6643,7 +6643,7 @@
 },
 "shadow":{
 "geste":"shadow",
-"sig":"3e3b37154a",
+"sig":"404fdba2aa",
 "duree":6.6,
 "pied":{
 "avant":{
@@ -6706,7 +6706,7 @@
 },
 "squat":{
 "geste":"squat",
-"sig":"b59cbae97f",
+"sig":"800a92b9b3",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -6736,7 +6736,7 @@
 },
 "squat-jabs":{
 "geste":"squatjabs",
-"sig":"c327b70733",
+"sig":"9bebaf346c",
 "duree":3.0,
 "pied":{
 "avant":{
@@ -6783,7 +6783,7 @@
 },
 "talons":{
 "geste":"talons",
-"sig":"bf22c066dd",
+"sig":"404fdba2aa",
 "duree":0.75,
 "pied":{
 "avant":{
@@ -6813,7 +6813,7 @@
 },
 "trot":{
 "geste":"trot",
-"sig":"636a4fd5f2",
+"sig":"d0997b558e",
 "duree":0.75,
 "pied":{
 "avant":{
@@ -6843,7 +6843,7 @@
 },
 "undeux":{
 "geste":"undeux",
-"sig":"c426a73966",
+"sig":"26c870f0ca",
 "duree":1.75,
 "pied":{
 "avant":{
@@ -6890,7 +6890,7 @@
 },
 "undeux-avant":{
 "geste":"undeuxav",
-"sig":"d281250a3f",
+"sig":"c339945176",
 "duree":2.15,
 "pied":{
 "avant":{
@@ -6937,7 +6937,7 @@
 },
 "uppercut":{
 "geste":"uppercut",
-"sig":"96d246699f",
+"sig":"3e11a7520c",
 "duree":1.32,
 "pied":{
 "avant":{
@@ -6976,7 +6976,7 @@
 },
 "uppercut-crochet":{
 "geste":"c54",
-"sig":"db965ac362",
+"sig":"c108b72a1a",
 "duree":1.95,
 "pied":{
 "avant":{
@@ -7023,7 +7023,7 @@
 },
 "uppercut5":{
 "geste":"uppercut5",
-"sig":"3fd6c6086a",
+"sig":"9c063815dc",
 "duree":1.28,
 "pied":{
 "avant":{
@@ -7062,7 +7062,7 @@
 },
 "woodchop":{
 "geste":"woodchop",
-"sig":"d30e73205e",
+"sig":"1e49ed28b5",
 "duree":2.8,
 "pied":{
 "avant":{
