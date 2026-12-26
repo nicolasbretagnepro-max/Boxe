@@ -21,7 +21,7 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
 
 `garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. `depl.py` et `pas.py`, `lateral.py`, `pivot.py`, `djab.py`, `jabrec.py` : les déplacements et les jabs en mouvement (`POUSSE` : quel pied pousse, et quand). `coups.py` et `crochet4.py`, `uppercut.py`, `uppercut5.py`, `jabcorps.py`, `corps3.py` : crochets, uppercuts et coups au corps. `combo.py` : les enchaînements, par somme des coups déjà réglés (exemple : `c123.py`).
 
-    SANS_IMAGE=1 python cadre.py jab    # la mesure seule ; calcul.sh la fait avant chaque vidéo et s'arrête si un pied, un gant ou la tête sort du cadre
+    SANS_IMAGE=1 python cadre.py jab    # la mesure seule ; calcul.sh la fait avant chaque vidéo et s'arrête si un pied, un gant ou la tête sort du cadre, ou si la vue des pieds inverse la gauche et la droite par rapport à la grande vue
     python cadre.py jab hook     # rien ne sort du cadre, plus une planche des trois vues et de l'allumage : w/cadre_<geste>.png
     bash vue.sh pieds oblique           # seule la caméra d'une vue a changé : ne refait que cette vue, sur les images encore là (quelques minutes)
     GANT=1 bash calcul.sh rouler        # main de garde corrigée : ne refait que les images où le gant bouge si elles sont encore là, sinon tout le geste
