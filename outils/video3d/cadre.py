@@ -13,6 +13,7 @@ from filmF import *; from PIL import ImageDraw
 al=0; PZ=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; PA=[ADV(t) for t in np.arange(0,END+.001,.03)] if ADV else [None]*len(PZ)
 for v,(w,h) in dict(corps=(720,816),pieds=(357,458),dessus=(357,458)).items():
     if v=='corps' and V['corps'] is None: continue
+    if v=='pieds' and getattr(clip,'MAINS',0): continue   # cette petite vue montre un poing, pas les pieds
     cam_=V[v] if v!='dessus' else (V[v][0],(V[v][0][0],V[v][0][1],0),V[v][1]); B=[]
     for o,a_ in zip(PZ,PA):
         X=corps_(o)
