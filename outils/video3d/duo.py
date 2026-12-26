@@ -21,7 +21,7 @@ def adversaire(clip,dec,but,imp,main,recul=.155,haut=0.,cote=0.,retouche=None,te
         if not R_ and not V_: return m.pose(t)[1]
         P=dict(m.raw(t)); P.update(px=0,py=0,upmix=.6)
         for n,f in R_.items(): P[n]=np.asarray(P[n],float)+np.asarray(f(t))
-        for n,f in V_.items(): P[n]=np.asarray(P[n],float)+np.asarray(f(tr))
+        for n,f in V_.items(): P[n]=np.asarray(P.get(n,0.),float)+np.asarray(f(tr))
         return balanced(P)[1]
     o=m.pose(imp)[1]; f=Rz(180)@o['fist'+main]; T=np.array([but[0]+cote-f[0],but[1]-recul-f[1],0.])
     H=K(temps) if temps else (lambda t:t-dec)
