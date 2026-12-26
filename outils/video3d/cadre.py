@@ -1,19 +1,19 @@
-"""Contrôle du cadrage : cadre.py <gestes...>. Tout le corps doit rester dans les trois vues, à chaque instant. Image témoin au moment clé : w/cadre_<geste>.png"""
+"""Contrôle du cadrage : cadre.py <gestes...>. Tout le corps doit rester dans les trois vues, à chaque instant. SANS_IMAGE=1 : la mesure seule. Image témoin au moment clé : w/cadre_<geste>.png"""
 import os; os.makedirs('w',exist_ok=True)
 import sys,subprocess,os
 if len(sys.argv)>2:
     for c in sys.argv[1:]: subprocess.run([sys.executable,'-W','ignore','cadre.py',c])
     sys.exit()
-c=sys.argv[1]; os.makedirs(f'out/F_{c}',exist_ok=True); sauv=None; from filmF import *; from PIL import ImageDraw
-def proj(cam_,w,h,X):
-    p,l,z=cam_; p=np.array(p,float); d=nz(np.array(l,float)-p)
-    if abs(d[2])>.999: R=np.array([[-1,0,0],[0,-1,0],[0,0,-1.]])   # vue de dessus, tournée de 180°
-    else: rx=nz(np.cross(d,[0,0,1])); R=np.array([rx,np.cross(rx,d),d])
-    q=(X-p)@R.T; f=z/36*h; return np.c_[w/2+q[:,0]/q[:,2]*f,h/2-q[:,1]/q[:,2]*f]
-nz=lambda v:v/np.linalg.norm(v); al=0; PZ=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; PA=[ADV(t) for t in np.arange(0,END+.001,.03)] if ADV else [None]*len(PZ)
-def corps_(o): return np.concatenate([np.array([o['fist'+S] for S in 'LR']),np.array([o['pos'][k] for k in o['pos']]),[o['pos']['head']+np.array([0,0,.20])]])
+c=sys.argv[1]; os.makedirs(f'out/F_{c}',exist_ok=True); sauv=None
+import importlib,functools; clip=importlib.import_module(c)   # mêmes instants demandés plusieurs fois : une position n'est calculée qu'une fois
+memo=lambda f:functools.wraps(f)((lambda g:lambda t:g(round(float(t),6)))(functools.lru_cache(None)(f)))
+clip.pose=memo(clip.pose)
+if getattr(clip,'adv',None): clip.adv=memo(clip.adv)
+from filmF import *; from PIL import ImageDraw
+al=0; PZ=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; PA=[ADV(t) for t in np.arange(0,END+.001,.03)] if ADV else [None]*len(PZ)
 for v,(w,h) in dict(corps=(720,816),pieds=(357,458),dessus=(357,458)).items():
     if v=='corps' and V['corps'] is None: continue
+    if v=='pieds' and getattr(clip,'MAINS',0): continue   # cette petite vue montre un poing, pas les pieds
     cam_=V[v] if v!='dessus' else (V[v][0],(V[v][0][0],V[v][0][1],0),V[v][1]); B=[]
     for o,a_ in zip(PZ,PA):
         X=corps_(o)
@@ -23,7 +23,12 @@ for v,(w,h) in dict(corps=(720,816),pieds=(357,458),dessus=(357,458)).items():
         if v=='pieds': X=np.array([o['pos'][k] for k in o['pos'] if k.startswith(('foot','toe'))]) if getattr(clip,'SOL',0) else X[X[:,2]<.13]
         q=proj(cam_,w,h,X); B.append([q[:,0].min(),q[:,1].min(),q[:,0].max(),q[:,1].max()])
     B=np.array(B); m=(B[:,0].min(),B[:,1].min(),w-B[:,2].max(),h-B[:,3].max()); r=.045*h; ok=min(m)>r; al+=not ok
-    print('OK    ' if ok else 'ALERTE',c,v,'marges mini gauche, haut, droite, bas (px) :',[int(x) for x in m],'minimum',int(r))
+    print('OK    ' if ok else 'ALERTE',c,v,'marges mini gauche, haut, droite, bas (px) :',[int(x) for x in m],'minimum',int(r),'RECALE' if v in RECALE else '')
+if V['corps'] is not None and not any(getattr(clip,k,0) for k in('MAINS','HAUT','SOL')):   # pieds qui se déplacent : le même pied à gauche dans la grande vue et dans la petite
+    Q=np.array([[o['ballL'],o['ballR']] for o in PZ]); e_=lambda v,w,h:np.array([(lambda q:(q[0,0]-q[1,0])*357/w)(proj(V[v],w,h,q)) for q in Q]); a_,b_=e_('corps',720,816),e_('pieds',357,458); g_=(abs(a_)>8)&(abs(b_)>8)
+    inv=np.linalg.norm(Q-Q[:1],axis=2).max()>.10 and g_.any() and (np.sign(a_[g_])==np.sign(a_[g_][0])).all() and (np.sign(a_[g_])!=np.sign(b_[g_])).any(); al+=bool(inv)
+    if inv: print('ALERTE',c,'pieds : gauche et droite inversées par rapport à la grande vue')
+if os.environ.get('SANS_IMAGE'): sys.exit(al>0)   # SANS_IMAGE=1 : seulement la mesure, sans image témoin (calcul.sh s'arrête sur une alerte)
 sc=reset(); sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_cavity=True
 M=dict(body=flat('b',(.55,.56,.6)),eye=flat('e',(.9,.9,.9)),boots=flat('bt',(.08,.08,.1)),sole=flat('so',(.95,.95,.95)),shorts=flat('s',(.1,.12,.2)),gloveL=flat('gl',(.85,.25,.02)),gloveR=flat('gr',(.05,.2,.7)),cuff=flat('c',(.9,.9,.9)),strap=flat('st',(.1,.1,.1)))
 F=Fighter(M,sub=0); mesh('sol',[(-9,-9,0),(9,-9,0),(9,9,0),(-9,9,0)],[(0,1,2,3)],flat('g',(.3,.31,.33)))

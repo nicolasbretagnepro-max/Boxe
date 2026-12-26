@@ -1,7 +1,7 @@
-"""Double jab : un jab court, le poing revient à mi-chemin, puis un jab complet. Un petit pas à chaque jab."""
+"""Double jab : un jab court, le poing revient à mi-chemin, puis un jab complet. Sur place."""
 import jab
 from depl import *
-IMP=.86; END=1.85; MAIN='L'; COUPS=[(.28,.48,'L'),(.62,.86,'L')]; COURT=[0]; PAS=.09; POUSSE=[]
+IMP=.86; END=1.65; MAIN='L'; COUPS=[(.28,.48,'L'),(.62,.86,'L')]; COURT=[0]; PAS=0; POUSSE=[]
 B=jab.T['lw'](.55); f=lambda u:tuple(G+(B-G)*u)
 J_=jab.T; D=.31   # le deuxième jab est le jab complet, décalé
 def suite(n,a):
@@ -13,10 +13,10 @@ def suite(n,a):
     for t,v in zip(F.t,F.v):
         if .38<=t<1.0: q[round(t+D,3)]=tuple(v)
     q[END]=tuple(v0); return K(q)
-T=corps(dict({n:suite(n,.55) for n in('lcp','lce','rcp','rce','pel','tho','le','lb','hyaw','hpitch','tlf','rfa')},**trajet([('l',.28,.43,0,PAS),('r',.44,.58,0,PAS),('l',.61,.78,0,PAS),('r',.88,1.04,0,PAS),('r',1.32,1.50,0,-2*PAS),('l',1.47,1.66,0,-2*PAS)],END)),END)
+T=corps(dict({n:suite(n,.55) for n in('lcp','lce','rcp','rce','pel','tho','le','lb','hyaw','hpitch','tlf','rfa')},**trajet([],END)),END)
 T['lw']=K({0:tuple(G),.29:tuple(G),.34:f(.12),.39:f(.36),.44:f(.60),.48:f(.68),.51:f(.67),.56:f(.52),.61:f(.40),.65:f(.41),.71:f(.54),.77:f(.76),.83:f(.96),.86:f(1),.90:f(.995),.97:f(.72),1.05:f(.34),1.12:f(.08),1.19:tuple(G),END:tuple(G)})
-T.update(w=K({0:.5,.24:.46,.36:.46,.48:.54,.58:.52,.70:.49,.86:.58,.96:.57,1.15:.5,1.32:.54,1.44:.54,1.58:.47,1.72:.5,END:.5}),
- pz=K({0:.985,.24:.970,.48:.972,.62:.968,.86:.970,1.10:.980,1.32:.970,1.55:.970,1.75:.985,END:.985}),
- rfh=K({0:.045,.24:.038,.38:.064,.46:.066,.58:.052,.68:.066,.80:.082,.88:.085,1.04:.055,1.18:.045,1.40:.052,1.50:.046,END:.045}),lfh=K({0:.004,.28:.012,.43:.002,.61:.010,.78:0,1.10:.004,1.40:.026,1.50:.034,1.66:.008,1.76:.004,END:.004}))
+T.update(w=K({0:.5,.24:.46,.36:.46,.48:.54,.58:.52,.70:.49,.86:.58,.96:.57,1.15:.5,END:.5}),
+ pz=K({0:.985,.24:.970,.48:.972,.62:.968,.86:.970,1.10:.980,1.28:.985,END:.985}),
+ rfh=K({0:.045,.24:.038,.38:.064,.46:.066,.58:.052,.68:.066,.80:.082,.88:.085,1.04:.055,1.18:.045,END:.045}),lfh=K({0:.004,.28:.008,.43:.002,.61:.007,.78:0,1.10:.004,END:.004}))
 def raw(t): return {n:f_(t) for n,f_ in T.items()}
 def pose(t): return resout(T,t)

@@ -11,7 +11,7 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
 
 ## Un geste, du calcul à l'app
 
-    python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer
+    python verif3d.py jab        # contrôles : zéro ALERTE avant de continuer. Une esquive : le coup adverse aurait touché sans elle. Son short suit ses hanches (sinon ADVSIM=1)
     ./brouillon.sh jab           # brouillon gris, à montrer
     python sim.py jab            # tissu du short, 1 à 2 min ; à refaire si le geste change
     python cadre.py jab          # cadrage et allumage, avant le calcul long
@@ -21,7 +21,9 @@ Fabrique les nouvelles vidéos de geste : mannequin futuriste, trois vues synchr
 
 `garde.py`, `jab.py`, `direct.py`, `undeux.py` : les gestes. `COUPS` donne pour chaque coup son départ, son impact et sa main. `lookD.py` allume en vert la partie qui travaille, d'après le mouvement calculé. `depl.py` et `pas.py`, `lateral.py`, `pivot.py`, `djab.py`, `jabrec.py` : les déplacements et les jabs en mouvement (`POUSSE` : quel pied pousse, et quand). `coups.py` et `crochet4.py`, `uppercut.py`, `uppercut5.py`, `jabcorps.py`, `corps3.py` : crochets, uppercuts et coups au corps. `combo.py` : les enchaînements, par somme des coups déjà réglés (exemple : `c123.py`).
 
+    SANS_IMAGE=1 python cadre.py jab    # la mesure seule ; calcul.sh la fait avant chaque vidéo et s'arrête si un pied, un gant ou la tête sort du cadre, ou si la vue des pieds inverse la gauche et la droite par rapport à la grande vue
     python cadre.py jab hook     # rien ne sort du cadre, plus une planche des trois vues et de l'allumage : w/cadre_<geste>.png
+    bash vue.sh pieds oblique           # seule la caméra d'une vue a changé : ne refait que cette vue, sur les images encore là (quelques minutes)
     GANT=1 bash calcul.sh rouler        # main de garde corrigée : ne refait que les images où le gant bouge si elles sont encore là, sinon tout le geste
     python amplitude.py bras            # l'épaule et le coude restent dans ce qu'un bras réel peut faire
     REFAIRE=buste python filmF.py jab   # recalcule seulement les images où cette zone est allumée, puis relancer final.py
@@ -36,6 +38,7 @@ Python 3.13 avec `bpy==5.3.1 numpy scipy scikit-image pillow`, plus `ffmpeg`. La
 - `char.py` → `char.pkl.gz` : le boxeur (corps MakeHuman/MPFB2, licence CC0), gants, bottes, short. Déjà généré ; pour le refaire, `MPFB2=<dossier mpfb2 du paquet PyPI anny>`.
 - `motion.py` : moteur (appuis fixes, équilibre, jambes, buste, bras). `hook.py` : le geste, en courbes de temps. `fit.py` : règle le bras pour que le poing suive l'arc voulu (réécrit `hook.py`).
 - `audit.py`, `vit.py`, `controle.py` : mesures (talon, pivot, bassin, buste, coude, vitesse du poing, contacts, pieds qui glissent).
+- `mesures.py` → `mesures.json` : ce que montre chaque vidéo (pas en cm, rotation, coups, hauteur, adversaire). À relancer après tout changement d'un geste, 1 min : `python mesures.py` (`gestes.txt` donne la liste). `npm test` compare ces mesures à chaque nom, légende et consigne : le mannequin ne change de place que si le texte parle d'un pas, et deux vidéos ne montrent jamais la même chose.
 - `prev.py` : planches rapides, avant tout rendu long.
 - `mains_croix.py <geste> <t…>` : pour un geste où les mains nues se touchent, mesure si elles se traversent (1 à 2 mm = contact ; au-delà, reprendre la prise).
 - `sim.py hook` → `sim_hook.pkl` : tissu du short (environ 1 min). À relancer dès que `hook.py` ou `char.py` change.

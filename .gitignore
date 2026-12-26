@@ -4,3 +4,4 @@ dist
 .DS_Store
 
 dist-android
+outils/video3d/journal/

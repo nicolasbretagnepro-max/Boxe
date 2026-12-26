@@ -1,12 +1,13 @@
-"""Pas oblique : le pied avant part en diagonale vers l'extérieur, le pied arrière suit et remet la garde face à lui ; puis retour. On sort de la ligne sans reculer."""
-from depl import *
-IMP=.46; END=2.10; MAIN='L'; COUPS=[]; PAS=.17; DX=.17; DY=.15; POUSSE=[(.20,.46,'R'),(1.14,1.40,'L')]
-T=corps(dict(trajet([('l',.28,.46,DX,DY),('r',.44,.64,DX,DY),('r',1.22,1.40,-DX,-DY),('l',1.37,1.56,-DX,-DY)],END,lever=.016),
- w=K({0:.5,.20:.44,.33:.42,.46:.53,.62:.51,.78:.5,1.14:.55,1.28:.57,1.40:.46,1.56:.48,1.72:.5,END:.5}),
- pz=K({0:.985,.20:.965,.36:.955,.62:.970,.84:.985,1.14:.965,1.32:.955,1.56:.970,1.76:.985,END:.985}),
- rfh=K({0:.045,.20:.045,.32:.078,.44:.090,.62:.052,.78:.045,1.22:.045,1.31:.056,1.40:.050,1.56:.045,END:.045}),
- lfh=K({0:.004,.28:.014,.46:.004,1.14:.010,1.28:.038,1.38:.046,1.56:.008,1.72:.004,END:.004}),
- pll=K({0:0,.34:1.5,.62:0,1.14:0,1.30:-1.5,1.56:0,END:0}),plf=K({0:5,.32:6.5,.62:5,1.30:3.8,1.56:5,END:5})),END)
-CAM=dict(corps=((-1.2,-5.0,1.32),(.08,-.12,.905),78),pieds=((-.75,-2.65,.70),(.08,-.12,.125),64),dessus=None)
-def raw(t): return {n:f(t) for n,f in T.items()}
-def pose(t): return resout(T,t)
+"""Pas en diagonale : le pied avant part vers l'avant et l'extérieur, son direct passe à côté ; puis tout le corps tourne sur le pied avant et le pied arrière revient en garde : de nouveau face à lui, sur son côté."""
+from combo import *; from duo import *
+IMP=.62; END=1.90; MAIN='L'; COUPS=[]; PAS=.30; DX=.36; DY=.20; BOUCLE=False; ANGLE=30; C0=(.165+DX,-.25-DY); POUSSE=[(.20,.48,'R')]; COTE='droite'; AZ=155; SOL_SOMBRE=1; ADVSIM=1; FENETRE=(.18,1.12)
+A=lambda t:ANGLE*(lambda u:u*u*u*(10-15*u+6*u*u))(min(max((t-.47)/.35,0),1))
+T=corps(dict(trajet([('l',.24,.48,DX,DY),('r',.46,.83,DX,DY)],END,lever=.016),
+ w=K({0:.5,.18:.44,.32:.44,.48:.58,.64:.58,.82:.52,1.0:.5,END:.5}),
+ pz=K({0:.985,.18:.965,.36:.950,.62:.955,.84:.972,1.05:.985,END:.985}),
+ rfh=K({0:.045,.18:.050,.34:.085,.46:.095,.66:.055,.84:.045,END:.045}),lfh=K({0:.004,.24:.014,.46:.004,.56:.024,.70:.028,.84:.010,1.0:.004,END:.004}),
+ pel=K({0:40,.44:41,.60:37,.76:39,.90:40,END:40}),tho=K({0:42,.44:43,.60:40,.76:41,.90:42,END:42}),hyaw=K({0:8,.36:8,.52:15,.70:11,.88:8,END:8}),
+ pll=K({0:0,.34:2.,.62:0,END:0}),plf=K({0:5,.32:6.5,.62:5,END:5})),END)
+adv=adversaire('direct',.02,VISAGE,.60,'R',recul=.02)
+def raw(t): P={n:f(t) for n,f in T.items()}; P['A']=A(t); return P
+def pose(t): P,o=resout(T,t); P['A']=A(t); return P,tourne(o,A(t),C0)

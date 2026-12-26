@@ -233,7 +233,7 @@ export default function Player() {
   // un exercice peut changer de démonstration à chaque round
   const gDemo = round?.demo ?? p.demo ?? p.g
   const animKey = [gDemo, p.g].find(hasAnim) ?? (p.sch ? SCH2ANIM[p.sch] : undefined)
-  const demo = <Demo key={gDemo} g={gDemo}>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
+  const demo = <Demo key={gDemo} g={gDemo} defile>{animKey ? <Anim g={animKey} compact /> : p.sch ? <Schema k={p.sch} /> : null}</Demo>
   const annonces = annoncesDe(p, upcoming).length > 0
   const call = annonces && cadence(p, opt.calls) && t.call ? ANNONCES[t.call] : null
   const roundLabel = p.n > 1 ? `${p.pk === 'renfo' ? 'Tour' : 'Round'} ${upcoming} sur ${p.n}` : ''
@@ -270,7 +270,7 @@ export default function Player() {
     // le geste reste visible pendant qu'on le travaille ; en shadow, la voix et l'annonce suffisent
     if (!shadow && !defile(p) && (videosOf(gDemo).length > 0 || animKey)) return screen('effort', <>
       {top}
-      <Demo key={gDemo} g={gDemo} lent={p.pk === 'ralentir'}>{animKey ? <Anim g={animKey} compact /> : null}</Demo>
+      <Demo key={gDemo} g={gDemo} defile lent={p.pk === 'ralentir'}>{animKey ? <Anim g={animKey} compact /> : null}</Demo>
       {barre}
       <div className="s-geste" key={t.r}>
         <h1 className="sr">{p.t}</h1>

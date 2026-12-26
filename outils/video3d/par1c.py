@@ -1,5 +1,5 @@
 """Parade, jab au corps : la main arrière dévie son jab, les genoux descendent et le jab touche dessous, sous son bras."""
-import parade,jabcorps
+import parade,jabcorpsav as jabcorps
 from combo import *; from duo import *
 D1=.56; IMP=.60+D1; END=2.25; MAIN='L'; CONTACT=1; COUPS=[(.28+D1,.60+D1,'L','DB')]; COTE='droite'; AZ=70; PAS=.10; DESCENTE=.26; FENETRE=(.46,1.28); RALENTI=4.0
 T=enchaine([(parade,0,{}),(jabcorps,D1,{})],END,[('l',.30+D1,.52+D1,0,PAS),('r',.60+D1,.78+D1,0,PAS),('r',1.18+D1,1.34+D1,0,-PAS),('l',1.31+D1,1.47+D1,0,-PAS)])

@@ -7,12 +7,12 @@ import { bas } from '../logic/rdv'
 import { Icon, stepDur } from './common'
 import Demo from './Demo'
 
-/** Un mouvement ou un round : son image, son nom, sa consigne */
-interface Vignette { nom: string; txt: string; v?: Video }
+/** Un mouvement ou un round : ses vidéos, son nom, sa consigne */
+interface Vignette { nom: string; txt: string; v: Video[] }
 
 const vignettes = (p: Step): Vignette[] => (p.rounds
-  ? p.rounds.map(x => ({ nom: x.mot, txt: x.txt, v: videosOf(x.demo)[0] ?? (p.pk === 'situation' ? SHADOW : videosOf(p.g)[0]) }))
-  : p.list.map(x => { const [nom, ...txt] = x.split(' : '); return { nom, txt: txt.join(' : ').replace(/^./, c => c.toUpperCase()), v: exoDe(x) } }))
+  ? p.rounds.map(x => ({ nom: x.mot, txt: x.txt, v: [videosOf(x.demo), p.pk === 'situation' ? [SHADOW] : videosOf(p.g)].find(l => l.length) ?? [] }))
+  : p.list.map(x => { const [nom, ...txt] = x.split(' : '); return { nom, txt: txt.join(' : ').replace(/^./, c => c.toUpperCase()), v: [exoDe(x) ?? []].flat() } }))
 
 /** « Le direct, 6 rounds », « Corde et mobilité » */
 function resume(l: Step[]): string {
@@ -41,7 +41,7 @@ export default function Programme({ steps }: { steps: Step[] }) {
     <section className="prog" aria-label="Au programme">
       <h2>Au programme</h2>
       {blocs.map((l, k) => {
-        const img = l.flatMap(vignettes).find(x => x.v)?.v
+        const img = l.flatMap(vignettes).find(x => x.v.length)?.v[0]
         return (
           <details key={l[0].b + k} open={k === jour}>
             <summary>
@@ -56,11 +56,11 @@ export default function Programme({ steps }: { steps: Step[] }) {
                   <span className="ink2">{p.cue}</span>
                   <span className="mute">{stepDur(p)}</span>
                 </div>
-                {vignettes(p).some(x => x.v) ? (
+                {vignettes(p).some(x => x.v.length) ? (
                   <ul className="vigs">
                     {vignettes(p).map(x => (
                       <li key={x.nom + x.txt}>
-                        {x.v ? <button onClick={() => setVu(x)} aria-label={`Voir le mouvement : ${x.nom}`}><img src={`./videos/${x.v.src}.jpg`} alt="" loading="lazy" /><i aria-hidden="true">{Icon.play}</i></button> : null}
+                        {x.v.length ? <button onClick={() => setVu(x)} aria-label={`Voir le mouvement : ${x.nom}`}><img src={`./videos/${x.v[0].src}.jpg`} alt="" loading="lazy" /><i aria-hidden="true">{Icon.play}</i></button> : null}
                         <b>{x.nom}</b>{x.txt && <span>{x.txt}</span>}
                       </li>
                     ))}
@@ -72,7 +72,7 @@ export default function Programme({ steps }: { steps: Step[] }) {
           </details>
         )
       })}
-      {vu?.v && <Demo video={vu.v} onClose={() => setVu(null)} titre={vu.txt ? `${vu.nom} : ${bas(vu.txt)}` : vu.nom} />}
+      {vu && <Demo liste={vu.v} defile onClose={() => setVu(null)} titre={vu.txt ? `${vu.nom} : ${bas(vu.txt)}` : vu.nom} />}
     </section>
   )
 }

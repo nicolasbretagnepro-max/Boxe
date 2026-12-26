@@ -2,8 +2,8 @@
 import jab,direct,hook,rouler_g
 from combo import *; from duo import *
 from adv123r import DR
-IMP=.74+DR; END=3.00; MAIN='L'; COUPS=[(.28,.55,'L'),(.62,.95,'R'),(1.02,1.31,'L','C','l')]; COTE='gauche'; AZ=92; ADVSIM=1; DESCENTE=.36; PAS=.06; FENETRE=(.22,2.30)
-T=enchaine([(jab,0,{}),(direct,.35,dict(signe=-1,signew=0)),(hook,.71,dict(lance=1,signe=1,signew=-1)),(rouler_g,DR,{})],END,[('l',.30,.50,0,PAS),('r',.56,.71,0,PAS),('r',2.50,2.66,0,-PAS),('l',2.64,2.80,0,-PAS)])
+IMP=.74+DR; END=3.00; MAIN='L'; COUPS=[(.28,.55,'L'),(.62,.95,'R'),(1.02,1.31,'L','C','l')]; COTE='gauche'; AZ=92; ADVSIM=1; DESCENTE=.36; PAS=0; FENETRE=(.22,2.30)
+T=enchaine([(jab,0,{}),(direct,.35,dict(signe=-1,signew=0)),(hook,.71,dict(lance=1,signe=1,signew=-1)),(rouler_g,DR,{})],END)
 VERT=[(.40+DR,.72+DR,('piedR','cuisseR','cuisseL')),(.72+DR,1.00+DR,('piedL','cuisseL'))]
 REV=.22
 _f=resout(T,.95)[1]['fistR']

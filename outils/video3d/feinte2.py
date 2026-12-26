@@ -1,5 +1,5 @@
 """Feinte de jab, direct : l'épaule, la main et un petit appui avant ; il avance la main pour parer, le direct passe dans l'ouverture."""
-import djab,direct,parade
+import djabav as djab,direct,parade
 from combo import *; from duo import *
 D2=.46; IMP=.60+D2; END=1.80; MAIN='R'; COUPS=[(.27+D2,.60+D2,'R')]; COTE='droite'; AZ=70; FENETRE=(.22,1.16); RALENTI=3.8; PAS=.04
 _l=djab.T['lw']; _g=np.asarray(_l(0)); FE={t:tuple((np.asarray(_l(t))-_g)*.82) for t in(.29,.34,.39,.44,.48,.51,.56,.61)}

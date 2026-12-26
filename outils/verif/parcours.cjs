@@ -92,7 +92,7 @@ const faux = () => {
   Object.defineProperty(navigator, 'wakeLock', { value: undefined }); Object.defineProperty(navigator, 'serviceWorker', { value: undefined })
   window.__tel = { allume: false, fichiers: [] }
   window.BoxeNatif = {
-    version: () => '2.2', vibre() { __tel.vibre = (__tel.vibre || 0) + 1 }, dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
+    version: () => '2.3', vibre() { __tel.vibre = (__tel.vibre || 0) + 1 }, dis() {}, tais() {}, ecranAllume: o => { __tel.allume = o },
     // les essais écrivent leurs données dans le navigateur : la copie ne sert que dans l'essai « android »
     garde: s => { if (sessionStorage.copie) sessionStorage.copie = s }, reprend: () => sessionStorage.copie || '',
     enregistre: (nom, texte) => __tel.fichiers.push([nom, texte]),
@@ -541,7 +541,39 @@ const essais = {
     if (!await y(p, 'text=Tu as déjà boxé')) return ko('hors ligne', 'page blanche sans réseau après une seule ouverture')
     await p.evaluate(() => { const e = JSON.parse(localStorage['boxe-app-v1'] || '{"v":1,"conv":2}'); e.settings = { ...e.settings, depart: true }; localStorage['boxe-app-v1'] = JSON.stringify(e) }); await p.reload()
     await p.click('text=Démarrer'); await p.waitForTimeout(150); await joue(p, ANDROID ? 'séance de l’APK' : 'séance hors ligne', false)
-    if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau'); await c.close()
+    if (!await fini(p)) ko('hors ligne', 'la séance ne se joue pas sans réseau')
+    await c.close()
+  },
+  /* Plusieurs vidéos pour un round ou une fiche : elles passent seules, un choix à la main reste, et chacune montre autre chose */
+  async plusieurs(b) {
+    const etat = p => p.evaluate(() => { const l = [...document.querySelectorAll('.demo-pick .pick')], k = l.findIndex(x => x.getAttribute('aria-pressed') === 'true'), r = l[k]?.getBoundingClientRect(); return { n: l.length, k, nom: l[k]?.innerText, src: document.querySelector('.demo video')?.src, vu: !!r && r.left >= -1 && r.right <= innerWidth + 1 } })
+    const finVideo = async p => { await p.evaluate(async () => { const v = document.querySelector('.demo video'); if (!(v.duration > 0)) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); v.currentTime = Math.max(0, v.duration - 0.05); await v.play().catch(() => {}) }); await p.waitForTimeout(700) }
+    const p = await page(b, {}, { width: 360, height: 640 })
+    await p.click('text=Démarrer'); await p.waitForTimeout(150)
+    let trouve = false
+    for (let i = 0; i < 60 && !await fini(p) && !trouve; i++) { trouve = await y(p, '.sess.effort .demo-pick .pick') > 1; if (!trouve) await pas(p) }
+    if (!trouve) ko('plusieurs vidéos', 'aucun round à plusieurs vidéos dans la séance 1')
+    else {
+      const a = await etat(p); await finVideo(p); const c = await etat(p)
+      if (c.src === a.src) ko('plusieurs vidéos', `« ${a.nom} » ne laisse pas la place à la suivante`)
+      if (!c.vu) ko('plusieurs vidéos', `« ${c.nom} » est montrée, son nom est hors écran`)
+      await controle(p, 'round à plusieurs vidéos')
+      await p.locator('.demo-pick .pick').first().click(); const d = await etat(p); await finVideo(p)
+      if ((await etat(p)).src !== d.src) ko('plusieurs vidéos', 'une vidéo choisie à la main ne reste pas')
+    }
+    for (const k of ['direct', 'djab', 'undeux', 'jabcorps', 'c123', 'hook3', 'slipin', 'roll', 'contre2']) {
+      await va(p, `biblio/${k}`); const n = (await etat(p)).n, vues = new Set()
+      if (n < 2) { ko(`fiche ${k}`, 'la version avec un pas manque'); continue }
+      for (let i = 0; i < n; i++) { await p.locator('.demo-pick .pick').nth(i).click(); await p.waitForTimeout(60); const e = await etat(p); vues.add(e.src); if (!e.vu) ko(`fiche ${k}`, `« ${e.nom} » est hors écran`); await controle(p, `fiche ${k}, vidéo ${i + 1}`) }
+      if (vues.size !== n) ko(`fiche ${k}`, 'deux boutons montrent la même vidéo')
+    }
+    await p.context().close()
+    // une vidéo qui ne se charge pas laisse la place à l'autre, au lieu de faire tout disparaître
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), q = await c.newPage(); q.setDefaultTimeout(5000)
+    await q.route('**/djab-avant.mp4', r => r.abort()); await q.goto(URL + '#/biblio/djab'); await q.waitForTimeout(300)
+    if (await y(q, '.demo-pick .pick') < 2) ko('plusieurs vidéos', 'le double jab devrait avoir deux vidéos')
+    else { await q.locator('.demo-pick .pick').nth(1).click(); await q.waitForTimeout(400); if (!/djab\.mp4/.test(await q.evaluate(() => document.querySelector('.demo video')?.src || ''))) ko('plusieurs vidéos', 'une vidéo absente fait disparaître l’autre') }
+    await c.close()
   },
   /* Échauffement et physique : un chrono par mouvement, un changement de côté annoncé, le temps de s'installer */
   async mouvements(b) {
@@ -625,6 +657,11 @@ const essais = {
       await p.locator('.vigs button').first().click(); await p.waitForSelector('.demo-stage.grand video'); await controle(p, 'fiche, vidéo')
       await p.click('[aria-label="Fermer la vidéo"]'); if (await y(p, '.demo-stage.grand')) ko('fiche', 'la vidéo ne se ferme pas')
       await p.locator('.vigs button').nth(1).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(60); if (await y(p, '.demo-stage.grand')) ko('fiche', 'Échap ne ferme pas la vidéo')
+      // un round à deux vidéos les montre l'une après l'autre (séance 1, « Bouge, puis mains hautes »)
+      await va(p, `apercu/30/${jour}/1`); await p.locator('.prog details[open] .vigs button').nth(2).click(); await p.waitForSelector('.demo-stage.grand video')
+      const film = () => p.evaluate(() => document.querySelector('.demo-stage.grand video').src), un = await film()
+      await p.evaluate(async () => { const v = document.querySelector('.demo-stage.grand video'); if (!(v.duration > 0)) await new Promise(r => v.addEventListener('loadedmetadata', r, { once: true })); v.currentTime = Math.max(0, v.duration - 0.05); await v.play().catch(() => {}) }); await p.waitForTimeout(700)
+      if (await film() === un) ko('fiche', 'la seconde vidéo du round n’est jamais montrée'); await p.keyboard.press('Escape'); await p.waitForTimeout(60)
       // la corde change la fiche tout de suite ; une date passée ouvre la séance d'aujourd'hui
       await p.click('.segm >> text=Avec corde'); await p.waitForTimeout(60); if (!/Corde/.test(await p.locator('.reperes').innerText())) ko('fiche', 'la corde n’est pas annoncée dans le matériel')
       await va(p, `apercu/30/${hier}`); if (!await y(p, 'text=Commencer la séance')) ko('fiche', 'le lien d’hier ne permet pas de commencer')
@@ -710,7 +747,7 @@ const essais = {
     // réglages : textes de l'app, export
     await va(p, 'reglages'); await controle(p, 'APK, réglages')
     const txt = await p.locator('.wrap').innerText()
-    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.2/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
+    if (/navigateur|Chrome|écran d'accueil|Vérifier/.test(txt) || !/App 2\.3/.test(txt)) ko('android', 'réglages : textes du site dans l’APK')
     await p.click('text=Exporter une sauvegarde')
     const f = await p.evaluate(() => __tel.fichiers[0])
     if (!f || !/^boxe-sauvegarde-.*\.json$/.test(f[0]) || JSON.parse(f[1]).sessions.length !== 1) ko('android', 'export incomplet')

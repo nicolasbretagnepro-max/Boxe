@@ -1,8 +1,10 @@
-"""Jab en avançant : le poing part, le pied avant se pose à l'impact, le pied arrière suit de la même distance. Puis un pas glissé en arrière."""
+"""Jab en avançant : il est hors de portée ; le poing part, le pied avant se pose à l'impact, le pied arrière suit de la même distance. Puis un pas glissé en arrière."""
 import jab
-from combo import *
-IMP=.55; END=2.20; MAIN='L'; PAS=.26; COUPS=[(.28,.55,'L')]; POUSSE=[(1.26,1.50,'L')]
-T=enchaine([(jab,0,{})],END,[('l',.31,.54,0,PAS),('r',.52,.76,0,PAS),('r',1.32,1.52,0,-PAS),('l',1.49,1.70,0,-PAS)])
-CAM=dict(corps=((-3.75,-3.45,1.35),(-.02,-.26,.91),79),pieds=((-1.62,-2.02,.66),(.02,-.13,.135),60),dessus=None)
+from combo import *; from duo import *
+IMP=.55; END=2.30; MAIN='L'; PAS=.30; COUPS=[(.28,.55,'L')]; COTE='droite'; AZ=98; SOL_SOMBRE=1; ADVSIM=1; POUSSE=[(.22,.50,'R'),(1.30,1.54,'L')]; FENETRE=(.22,1.12)
+T=enchaine([(jab,0,{})],END,[('l',.29,.54,0,PAS),('r',.52,.78,0,PAS),('r',1.36,1.58,0,-PAS),('l',1.54,1.78,0,-PAS)])
+_f=resout(T,IMP)[1]['fistL']
+adv=adversaire('jab',0,VISAGE,.55,'L',retouche=dict(rw={0:(-.05,.02,-.15)},lw={0:(.05,0,-.17)}),temps={0:0,END:0},face=(_f,IMP),
+ reel=dict(w={0:0.,.50:0.,.64:-.08,.92:-.07,1.30:0.,9:0.},tlf={0:0.,.50:0.,.62:-3.,.90:-2.,1.25:0.,9:0.}))   # le jab le fait reculer sur sa jambe arrière
 def raw(t): return {n:f(t) for n,f in T.items()}
 def pose(t): return resout(T,t)

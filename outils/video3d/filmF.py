@@ -74,9 +74,38 @@ def cadre_libre(az):
     a=np.radians(az); s_=np.array([np.sin(a),-np.cos(a),0]); m=(X.min(0)+X.max(0))/2; n=(Y.min(0)+Y.max(0))/2
     return dict(corps=ajuste(np.array([m[0],m[1],1.32])+s_*5.4,[m[0],m[1],.95],X,720,816,.07,.055),pieds=ajuste(np.array([n[0],n[1],.62])+s_*2.7,[n[0],n[1],.15],Y,357,458,*([getattr(clip,'MPIEDS',.10)]*2)),dessus=None)
 V=dict(getattr(clip,'CAM',None) or (dict(corps=cadre_duo(clip.COTE),pieds=getattr(clip,'CPIEDS',None) or (gauche if clip.COTE=='gauche' else droite)['pieds'],dessus=None) if ADV else cadre_haut(getattr(clip,'AZ',-25)) if getattr(clip,'HAUT',0) else cadre_libre(getattr(clip,'AZ',-35)) if getattr(clip,'CYCLE',0) or getattr(clip,'LIBRE',0) else CAM.get(c,droite)))
+nz=lambda v:v/np.linalg.norm(v)
+def proj(cam_,w,h,X):
+    """place des points X dans l'image w x h d'une caméra (position, visée, focale)"""
+    p,l,z=cam_; p=np.array(p,float); d=nz(np.array(l,float)-p)
+    if abs(d[2])>.999: R=np.array([[-1,0,0],[0,-1,0],[0,0,-1.]])   # vue de dessus, tournée de 180°
+    else: rx=nz(np.cross(d,[0,0,1])); R=np.array([rx,np.cross(rx,d),d])
+    q=(X-p)@R.T; f=z/36*h; return np.c_[w/2+q[:,0]/q[:,2]*f,h/2-q[:,1]/q[:,2]*f]
+def cadre_pieds(cam_):
+    """petite vue des pieds : si un pied sort du cadre pendant un déplacement, la caméra vise plus large, sans jamais se rapprocher. Boxeur filmé de derrière (AZ > 110) et qui se déplace : même côté que la grande vue, pour qu'il parte dans le même sens dans les deux images"""
+    O=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; X=np.concatenate([np.array(list(o['pos'].values())) for o in O]); X=X[X[:,2]<.13]; B=np.array([[o['ball'+S] for S in 'LR'] for o in O])[:,:,:2]
+    q=proj(cam_,357,458,X); dos=ADV and getattr(clip,'AZ',54)>110 and np.linalg.norm(B-B[:1],axis=2).max()>.10
+    if not dos and min(q[:,0].min(),q[:,1].min(),357-q[:,0].max(),458-q[:,1].max())>.05*458: return cam_
+    X=np.concatenate([X+[0,0,z] for z in(-.02,.02)]); m=(X.min(0)+X.max(0))/2; X=np.concatenate([X,[[m[0],m[1],z] for z in(0,.46)]]); v=np.array(cam_[0],float)-np.array(cam_[1],float)
+    if dos:   # derrière lui, l'angle où les deux pieds restent le mieux séparés à l'écran, du début à la fin : le pied part du même côté que dans la grande vue, et si la grande vue garde le même pied à gauche tout du long, la petite aussi
+        r=lambda a:np.array([np.cos(np.radians(a)),np.sin(np.radians(a))]); A=int(clip.AZ if clip.COTE=='gauche' else -clip.AZ); e=lambda a:(B[:,0]-B[:,1])@r(a); d=np.linalg.norm(B-B[:1],axis=2); i,j=np.unravel_index(d.argmax(),d.shape); D=B[i,j]-B[0,j]; k=D@r(A); g=np.sign(e(A)); fixe=(g==g[0]).all()
+        a=max([a for a in range(A-70,A+71,5) if D@r(a)*np.sign(k)>=.6*abs(k)],key=lambda a:(e(a)*g[0]).min() if fixe else np.abs(e(a)).min()); v=np.array([np.sin(np.radians(a))*2.56,-np.cos(np.radians(a))*2.56,.62])
+    return ajuste(np.array([m[0],m[1],.135])+v,[m[0],m[1],.135],X,357,458,.10,.08,cam_[2])
+def corps_(o): return np.concatenate([np.array([o['fist'+S] for S in 'LR']),np.array([o['pos'][k] for k in o['pos']]),[o['pos']['head']+np.array([0,0,.20])]])
+def elargit(v,cam_,w,h):
+    """vues du corps et de dessus : si un gant ou la tête frôle le bord, la focale se raccourcit juste ce qu'il faut (mêmes points et même marge que cadre.py)"""
+    X=[]
+    for t in np.arange(0,END+.001,.03): X.append(corps_(clip.pose(t)[1])); A_=ADV(t) if ADV else None; X+=[] if A_ is None else [corps_(A_)] if v=='corps' else [np.array([A_['fistL'],A_['fistR']])]
+    X=np.concatenate(X); p,l,z=cam_
+    while (lambda q:min(q[:,0].min(),q[:,1].min(),w-q[:,0].max(),h-q[:,1].max()))(proj((p,l,z),w,h,X))<.0475*h: z*=.99
+    return p,l,z
 if getattr(clip,'MAINS',0):   # les pieds ne bougent pas et tout se passe dans les mains : la petite vue de gauche montre un poing et son poignet en gros plan, sur le fond noir
     O_=[clip.pose(t)[1] for t in np.arange(0,END+.001,.03)]; X_=np.concatenate([np.array([o['fistL'],o['WL'],o['WL']*.55+o['EL']*.45]) for o in O_]); X_=np.concatenate([X_+[0,0,z] for z in(-.05,.05)]); m_=(X_.min(0)+X_.max(0))/2; a_=np.radians(clip.MAINS); V['pieds']=ajuste(m_+np.array([np.sin(a_),-np.cos(a_),.18])*2.4,m_,X_,357,458,.17,.10,260)
 if c not in FIXE: V['dessus']=cadre_dessus()
+RECALE=set()   # vues recalées sur ce geste, pour cadre.py
+if not any(getattr(clip,k,0) for k in('CYCLE','LIBRE','HAUT','MAINS','SOL','CAM')) and c not in FIXE:
+    q_=(V['corps'],V['dessus'],V['pieds']); V['corps']=elargit('corps',V['corps'],720,816); x_,y_=V['dessus'][0][:2]; V['dessus']=(V['dessus'][0],elargit('dessus',(V['dessus'][0],(x_,y_,0),V['dessus'][1]),357,458)[2]); V['pieds']=cadre_pieds(V['pieds'])
+    RECALE={n for n,a_,b_ in zip(('corps','dessus','pieds'),q_,(V['corps'],V['dessus'],V['pieds'])) if repr(a_)!=repr(b_)}
 def adverse(sc,adv):
     """l'adversaire : même corps, plus sombre, gants roses. Son short vient de la simulation de son geste."""
     import subprocess; from lookW import nacre; from lookA import FighterSim; n=dict(crochet_haut='hook').get(adv.nom,adv.nom); propre=getattr(clip,'ADVSIM',0)
